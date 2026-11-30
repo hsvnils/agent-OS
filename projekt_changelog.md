@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-11-30 18:40] — Claude Code
+- **Was:** OFC_PORTAL MP0a umgesetzt: Satzung in LUNA (`core/ofc_satzung.py`): Import aus dem PDF-Text, Fassungen (freigegebene unveraenderlich, ein Entwurf), Korrekturen E16 im Entwurf (Online-Formular statt „GoogleForms“, Ausgabestand = Freigabedatum), CEO-Freigabe, PDF im HSVInside-Layout mit Logo (Ablage `fanclub/satzung/` auf der NAS, nicht im Git, altes Logo wird umbenannt, nie geloescht); Endpunkte unter `/api/ofc/satzung`; Oberflaeche „📜 Satzung“ (app-v2.js v198, style-v2.css v105). HSV-Mitglied im Verzeichnis als Auswahl Ja/Nein (Server prueft). E9c ergaenzt (Foerder anteilig, Pflicht-Eurobetrag). Tests `test_ofc_satzung.py` (7, Gegenproben rot geprueft); Baseline 2006.
+- **Warum:** CEO 2026-11-30: „Logo liegt auf dem Desktop (IMG_7801), Förder ja und sie müssen einen Eurobetrag angeben, Go für MP0a“.
+- **Betroffen:** `orchestrator/core/ofc_satzung.py`, `orchestrator/core/ofc_store.py`, `orchestrator/core/ofc_verzeichnis.py`, `orchestrator/channels/web/app.py`, `orchestrator/channels/web/static/app-v2.js`, `orchestrator/channels/web/static/style-v2.css`, `orchestrator/channels/web/static/index-v2.html`, `orchestrator/tests/test_ofc_satzung.py`, `OFC_PORTAL_ROADMAP.md`, `ROADMAP.md`, `docs/entscheidungs-register.md`, `docs/bekannte-fehler.md`, `projekt_changelog.md`
+
 ## [2026-11-30 17:58] — Claude Code
 - **Was:** OFC_PORTAL-Roadmap fortgeschrieben: Entscheidungen E9 (oeffentliches Formular, Felder, HSV-Mitglied Ja/Nein, Satzung lesen/herunterladen/bestaetigen), E9a (Minderjaehrige), E9b (Aufnahme durch CEO-Bestaetigung mit Nummer, Liste, Mail), E9c (Gold anteilig pro angefangenem Monat), E9d (HSV-Mitglied Ja/Nein im Verzeichnis), E10 (Kuendigung nach Satzung § 6, keine Frist), E11 (Impressum/Datenschutz wie Satzung), E16 (Satzung in LUNA mit Fassungen und PDF im HSVInside-Layout); neue Etappe MP0a geplant, MP3 ergaenzt. Satzung nur lokal gelesen (nicht im Git, an keinen Dienst).
 - **Warum:** CEO-Antworten 2026-11-30 zu E9-E11 und Auftrag „Satzung in LUNA einbauen … herunterladbar … bei Anfrage durchlesbar, herunterladbar und bestaetigt“.

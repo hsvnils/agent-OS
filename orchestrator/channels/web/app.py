@@ -7098,6 +7098,104 @@ async def ofc_mitglieder_import(request: Request):
     return import_anwenden(_ofc_store(), daten, b, von=_von(request))
 
 
+# -- OFC_PORTAL MP0a: Satzung in LUNA (Fassungen, Entwurf, Freigabe, PDF im HSVInside-Layout) -- nur CEO ----------------
+def _ofc_satzung_ordner():
+    return ROOT / "fanclub" / "satzung"
+
+
+@app.get("/api/ofc/satzung")
+def ofc_satzung(request: Request):
+    _nur_ceo(request)
+    from ...core.ofc_satzung import uebersicht
+    return uebersicht(_ofc_store().stand()) | {"logo": (_ofc_satzung_ordner() / "logo.png").is_file()}
+
+
+@app.get("/api/ofc/satzung/logo.png")
+def ofc_satzung_logo(request: Request):
+    _nur_ceo(request)
+    p = _ofc_satzung_ordner() / "logo.png"
+    if not p.is_file():
+        raise HTTPException(status_code=404)
+    return FileResponse(p, media_type="image/png")
+
+
+@app.get("/api/ofc/satzung/{fid}/pdf")
+def ofc_satzung_pdf(request: Request, fid: str):
+    _nur_ceo(request)
+    from ...core.ofc_satzung import pdf
+    f = (_ofc_store().stand().get("satzung") or {}).get(fid)
+    if not f:
+        raise HTTPException(status_code=404)
+    name = f"HSVInside-Satzung-{f.get('ausgabestand') or 'Entwurf'}.pdf"
+    return Response(pdf(f, _ofc_satzung_ordner() / "logo.png"), media_type="application/pdf",
+                    headers={"Content-Disposition": f'inline; filename="{name}"'})
+
+
+@app.post("/api/ofc/satzung/import")
+async def ofc_satzung_import(request: Request):
+    """Erst-Import aus dem Text der bisherigen Satzungs-PDF (F1 gueltig, F2 Entwurf mit den Korrekturen)."""
+    _nur_ceo(request)
+    body = await _json(request)
+    if body.get("bestaetigt") is not True:
+        return {"ok": False, "hinweis": "Import braucht die Bestätigung."}
+    from ...core.ofc_satzung import aus_text, importieren
+    d = aus_text(str(body.get("text") or "")[:300000])
+    return importieren(_ofc_store(), d, von=_von(request)) if d.get("ok") else d
+
+
+@app.post("/api/ofc/satzung/logo")
+async def ofc_satzung_logo_setzen(request: Request):
+    _nur_ceo(request)
+    body = await _json(request)
+    if body.get("bestaetigt") is not True:
+        return {"ok": False, "hinweis": "Logo braucht die Bestätigung."}
+    import base64
+    try:
+        daten = base64.b64decode(str(body.get("bild_base64") or "").split(",")[-1], validate=True)
+    except Exception:
+        return {"ok": False, "hinweis": "Bild nicht lesbar."}
+    if len(daten) > 15_000_000:
+        return {"ok": False, "hinweis": "Bild zu groß (höchstens 15 MB)."}
+    from ...core.ofc_satzung import logo_speichern
+    return logo_speichern(_ofc_satzung_ordner(), daten)
+
+
+@app.post("/api/ofc/satzung/entwurf")
+async def ofc_satzung_entwurf(request: Request):
+    _nur_ceo(request)
+    body = await _json(request)
+    if body.get("bestaetigt") is not True:
+        return {"ok": False, "hinweis": "Braucht die Bestätigung."}
+    from ...core.ofc_satzung import entwurf_anlegen
+    return entwurf_anlegen(_ofc_store(), von=_von(request))
+
+
+@app.post("/api/ofc/satzung/{fid}/paragraph")
+async def ofc_satzung_paragraph(request: Request, fid: str):
+    _nur_ceo(request)
+    body = await _json(request)
+    if body.get("bestaetigt") is not True:
+        return {"ok": False, "hinweis": "Ändern braucht die Bestätigung."}
+    from ...core.ofc_satzung import paragraph_setzen
+    try:
+        nr = int(body.get("nr"))
+    except (TypeError, ValueError):
+        return {"ok": False, "hinweis": "Paragraf fehlt."}
+    ab = body.get("absaetze") if isinstance(body.get("absaetze"), list) else []
+    return paragraph_setzen(_ofc_store(), fid, nr, str(body.get("titel") or ""), [str(a) for a in ab], von=_von(request))
+
+
+@app.post("/api/ofc/satzung/{fid}/freigeben")
+async def ofc_satzung_freigeben(request: Request, fid: str):
+    """CEO-Freigabe einer Fassung (Vorstandsbeschluss § 20) -- ab dann gilt sie; Ausgabestand = Datum."""
+    _nur_ceo(request)
+    body = await _json(request)
+    if body.get("bestaetigt") is not True:
+        return {"ok": False, "hinweis": "Freigabe braucht die Bestätigung."}
+    from ...core.ofc_satzung import freigeben
+    return freigeben(_ofc_store(), fid, str(body.get("datum") or ""), von=_von(request))
+
+
 @app.get("/api/ofc/verzeichnis")
 def ofc_verzeichnis_liste(request: Request):
     """OFC_MITGLIEDER MV2: LUNA-Verzeichnis (Mitglieder, Anfragen, Archiv) mit Zahlen je Mitgliedschaft -- nur CEO, keine KI."""

@@ -6394,7 +6394,7 @@ const ofcVName = (p) => `${p.vorname || ""} ${p.nachname || ""}`.trim() || "–"
 async function renderOfcVz(meldung, fehler) {
   OFC_M_AKTIV = true;
   const d = OFC_V.daten = await jget("/api/ofc/verzeichnis");
-  const kopf = secHead("👥 OFC · Mitglieder", `<button class="v2-btn" data-act="ofc-zurueck">← Spiele</button> <button class="v2-btn pri" data-act="ofc-v-form" data-id="">＋ Mitglied</button> <a class="v2-btn" href="/api/ofc/verzeichnis/export.csv?ansicht=${OFC_V.ansicht}">⬇ Export</a> <button class="v2-btn" data-act="ofc-vz">🗂 Abgleich</button>`);
+  const kopf = secHead("👥 OFC · Mitglieder", `<button class="v2-btn" data-act="ofc-zurueck">← Spiele</button> <button class="v2-btn pri" data-act="ofc-v-form" data-id="">＋ Mitglied</button> <a class="v2-btn" href="/api/ofc/verzeichnis/export.csv?ansicht=${OFC_V.ansicht}">⬇ Export</a> <button class="v2-btn" data-act="ofc-vz">🗂 Abgleich</button> <button class="v2-btn" data-act="ofc-satzung">📜 Satzung</button>`);
   if (!d || !d.ok) { $("#v2-app").innerHTML = kopf + emptyRow("Verzeichnis nicht erreichbar."); return; }
   const tab = (k, l, n) => `<button class="v2-btn ${OFC_V.ansicht === k ? "pri" : ""}" data-act="ofc-v-ansicht" data-id="${k}">${l} (${n})</button>`;
   const chip = (k, l) => `<button class="v2-btn sm ${OFC_V.filter === k ? "pri" : ""}" data-act="ofc-v-filter" data-id="${k}">${l}</button>`;
@@ -6410,6 +6410,72 @@ async function renderOfcVz(meldung, fehler) {
     </div><div class="v2-sub" style="margin-top:8px">Quelle: LUNA-Verzeichnis (Fanclub-Speicher auf der NAS, nur für dich, keine KI). Gekündigte stehen im Archiv und bekommen keine Nachrichten mehr.</div>`;
   const s = $("#ofc-v-suche"); s.addEventListener("input", () => { OFC_V.suche = s.value; ofcVListe(); });
   ofcVListe();
+}
+/* OFC_PORTAL MP0a: Satzung in LUNA -- gueltige Fassung lesen, Entwurf bearbeiten, freigeben (Vorstandsbeschluss § 20), PDF */
+let OFC_SZ = null, OFC_SZ_SICHT = "";
+const ofcSzStand = (f) => f && f.ausgabestand ? datumDe(f.ausgabestand) : "";
+async function renderOfcSatzung(meldung, fehler) {
+  OFC_M_AKTIV = true;
+  const d = OFC_SZ = await jget("/api/ofc/satzung");
+  const kopf = secHead("📜 OFC · Satzung", `<button class="v2-btn" data-act="ofc-v-zurueck">← Mitglieder</button>`);
+  if (!d || !d.ok) { $("#v2-app").innerHTML = kopf + emptyRow("Satzung nicht erreichbar."); return; }
+  const g = d.gueltig, e = d.entwurf;
+  if (!OFC_SZ_SICHT || !(d.fassungen || []).some(f => f.id === OFC_SZ_SICHT)) OFC_SZ_SICHT = e ? e.id : g ? g.id : "";
+  const sicht = [g, e].find(f => f && f.id === OFC_SZ_SICHT) || null;
+  const pdfKnopf = (f, pri) => `<a class="v2-btn ${pri ? "pri" : ""}" href="/api/ofc/satzung/${encodeURIComponent(f.id)}/pdf" target="_blank" rel="noopener">⬇ PDF${f.freigegeben_am ? "" : " (Entwurf)"}</a>`;
+  const geaendert = new Set(d.entwurf_geaendert || []);
+  const text = sicht ? (sicht.paragraphen || []).map(x => `<div class="v2-sz-para${!sicht.freigegeben_am && geaendert.has(x.nr) ? " neu" : ""}">
+      <div class="v2-sz-kopf"><h3>§ ${x.nr} ${esc(x.titel)}</h3>${!sicht.freigegeben_am ? `<button class="v2-btn sm" data-act="ofc-sz-para" data-id="${x.nr}" aria-label="§ ${x.nr} bearbeiten">✏️</button>` : ""}</div>
+      ${x.absaetze.map(a => `<p class="${/^\(?[a-z]\)/.test(a) ? "ein" : ""}">${esc(a)}</p>`).join("")}</div>`).join("") : "";
+  $("#v2-app").innerHTML = kopf + (meldung ? `<div class="v2-msg ${fehler ? "err" : "ok"}">${esc(meldung)}</div>` : "") + (!g && !e
+    ? `<div class="v2-tile w12">${emptyRow("Noch keine Satzung in LUNA. Der Erst-Import übernimmt die bisherige Fassung (PDF).")}</div>`
+    : `<div class="v2-grid">
+      ${tile("Gültige Fassung", g ? `<div class="v2-kpi">${esc(ofcSzStand(g) || "–")}</div><div class="v2-sub">Ausgabestand · Fassung ${esc(g.id)}</div><div class="v2-card-actions">${pdfKnopf(g, true)}</div>` : emptyRow("Noch keine."), "w4")}
+      ${tile("Entwurf", e ? `<div class="v2-kpi">${geaendert.size} §</div><div class="v2-sub">geändert gegenüber Fassung ${esc(e.basis || "–")}${(e.hinweise || []).length ? " · " + e.hinweise.map(esc).join(" · ") : ""}</div>
+          <div class="v2-card-actions">${pdfKnopf(e)} <button class="v2-btn pri" data-act="ofc-sz-frei" data-id="${esc(e.id)}">✅ Freigeben</button></div>`
+        : `<div class="v2-sub">Kein Entwurf offen.</div><div class="v2-card-actions"><button class="v2-btn" data-act="ofc-sz-entwurf">＋ Neuer Entwurf</button></div>`, "w4")}
+      ${tile("Logo", `${d.logo ? `<img class="v2-sz-logo" src="/api/ofc/satzung/logo.png" alt="HSVInside-Logo">` : `<div class="v2-sub">Noch kein Logo – das PDF erscheint ohne.</div>`}
+          <div class="v2-card-actions"><label class="v2-btn sm">🖼 ${d.logo ? "Logo ersetzen" : "Logo hochladen"}<input type="file" id="ofc-sz-logo" accept="image/png,image/jpeg" hidden></label></div>`, "w4")}
+      <div class="v2-tile w12"><div class="v2-card-actions" style="margin:0 0 8px">${[g, e].filter(Boolean).map(f => `<button class="v2-btn ${f.id === OFC_SZ_SICHT ? "pri" : ""}" data-act="ofc-sz-sicht" data-id="${esc(f.id)}">${f.freigegeben_am ? "Gültig (" + esc(ofcSzStand(f)) + ")" : "Entwurf"}</button>`).join(" ")}</div>
+        ${sicht ? `<div class="v2-sz"><div class="v2-sz-titel"><b>${esc(sicht.titel)}</b><div class="v2-sub">${esc(sicht.untertitel || "")}${ofcSzStand(sicht) ? " · Ausgabestand " + esc(ofcSzStand(sicht)) : " · Ausgabestand wird mit der Freigabe gesetzt"}</div></div>${text}</div>` : ""}</div>
+      ${(d.fassungen || []).length > 1 ? `<div class="v2-tile w12"><h3>Fassungen</h3>${d.fassungen.map(f => `<div class="v2-kv v2-ofc-feld"><span>${esc(f.id)}${f.gueltig ? " · gilt" : ""}</span><b>${f.freigegeben_am ? "freigegeben, Ausgabestand " + esc(datumDe(f.ausgabestand || f.freigegeben_am)) : "Entwurf"}</b></div>`).join("")}</div>` : ""}
+    </div>`) + `<div class="v2-sub" style="margin-top:8px">Freigegebene Fassungen bleiben unverändert; bearbeitet wird nur der Entwurf. Die Freigabe ist der Vorstandsbeschluss nach § 20 – ab dann gilt die Fassung, Ausgabestand = Datum der Freigabe. Gespeichert auf der NAS, keine KI.</div>`;
+  const lg = $("#ofc-sz-logo"); if (lg) lg.addEventListener("change", () => ofcSzLogo(lg.files[0]));
+}
+function ofcSzLogo(datei) {
+  if (!datei) return;
+  const r = new FileReader();
+  r.onload = async () => { const x = await jpost("/api/ofc/satzung/logo", { bestaetigt: true, bild_base64: String(r.result) });
+    renderOfcSatzung(x && x.ok ? "Logo gespeichert." : (x && x.hinweis) || "Fehler.", !(x && x.ok)); };
+  r.readAsDataURL(datei);
+}
+function ofcSzPara(nr) {
+  const e = OFC_SZ && OFC_SZ.entwurf, x = e && e.paragraphen.find(p => p.nr === Number(nr)); if (!x) return;
+  openModal(`✏️ § ${x.nr} im Entwurf`, `<label class="v2-feld"><small>Überschrift</small><input id="ofc-sz-t" class="v2-inp" style="width:100%;box-sizing:border-box" value="${esc(x.titel)}"></label>
+    <label class="v2-feld" style="margin-top:8px"><small>Text – eine Leerzeile trennt die Absätze</small><textarea id="ofc-sz-a" class="v2-inp" rows="14" style="width:100%;box-sizing:border-box">${esc(x.absaetze.join("\n\n"))}</textarea></label>
+    <div class="v2-card-actions"><button class="v2-btn pri" data-act="ofc-sz-para-ok" data-id="${x.nr}">Speichern</button></div><div class="v2-msg" id="ofc-sz-msg"></div>`);
+}
+async function ofcSzParaOk(el) {
+  const e = OFC_SZ.entwurf, ab = $("#ofc-sz-a").value.split(/\n\s*\n/).map(a => a.replace(/\s*\n\s*/g, " ").trim()).filter(Boolean);
+  el.disabled = true;
+  const r = await jpost(`/api/ofc/satzung/${encodeURIComponent(e.id)}/paragraph`, { bestaetigt: true, nr: Number(el.dataset.id), titel: $("#ofc-sz-t").value, absaetze: ab });
+  el.disabled = false;
+  if (!r || !r.ok) { const m = $("#ofc-sz-msg"); m.className = "v2-msg err"; m.textContent = (r && r.hinweis) || "Fehler."; return; }
+  closeModal(); renderOfcSatzung(r.geaendert ? `§ ${el.dataset.id} im Entwurf gespeichert.` : "Keine Änderung.");
+}
+function ofcSzFrei(fid) {
+  const heute = new Date().toISOString().slice(0, 10);
+  openModal("✅ Satzung freigeben", `<div class="v2-sub">Die Freigabe ist der Vorstandsbeschluss nach § 20 (einstimmig). Danach gilt diese Fassung, die bisherige bleibt als Historie erhalten und lässt sich nicht mehr ändern.</div>
+    <label class="v2-feld" style="margin-top:10px"><small>Ausgabestand (Datum der Freigabe)</small><input id="ofc-sz-datum" class="v2-inp" type="date" value="${heute}"></label>
+    <div class="v2-card-actions"><button class="v2-btn pri" data-act="ofc-sz-frei-ok" data-id="${esc(fid)}">Fassung freigeben</button></div><div class="v2-msg" id="ofc-sz-msg"></div>`);
+}
+async function ofcSzFreiOk(el) {
+  if (!confirm("Diese Fassung jetzt freigeben? Sie gilt dann als aktuelle Satzung.")) return;
+  el.disabled = true;
+  const r = await jpost(`/api/ofc/satzung/${encodeURIComponent(el.dataset.id)}/freigeben`, { bestaetigt: true, datum: $("#ofc-sz-datum").value });
+  el.disabled = false;
+  if (!r || !r.ok) { const m = $("#ofc-sz-msg"); m.className = "v2-msg err"; m.textContent = (r && r.hinweis) || "Fehler."; return; }
+  closeModal(); OFC_SZ_SICHT = ""; renderOfcSatzung(`Fassung ${r.id} freigegeben – Ausgabestand ${datumDe(r.ausgabestand)}.`);
 }
 function ofcVListe() {
   const d = OFC_V.daten, q = OFC_V.suche.trim().toLowerCase(), el = $("#ofc-v-liste"); if (!d || !el) return;
@@ -6427,7 +6493,7 @@ function ofcVListe() {
 async function ofcVPerson(pid) {
   const r = await jget("/api/ofc/verzeichnis/" + encodeURIComponent(pid)); if (!r || !r.ok) return alert("Eintrag nicht gefunden.");
   const p = r.person;
-  const wert = (k) => k === "vorstand" ? (p.vorstand ? "ja" : "") : k === "mitgliedschaft" ? (OFC_V_ART[p.mitgliedschaft] || "") : (k.endsWith("_am") && p[k] ? datumDe(p[k]) : p[k]);
+  const wert = (k) => k === "vorstand" ? (p.vorstand ? "ja" : "") : k === "hsv_mitglied" ? ({ ja: "Ja", nein: "Nein" }[String(p.hsv_mitglied || "").toLowerCase()] || p.hsv_mitglied || "") : k === "mitgliedschaft" ? (OFC_V_ART[p.mitgliedschaft] || "") : (k.endsWith("_am") && p[k] ? datumDe(p[k]) : p[k]);
   const knoepfe = p.status === "mitglied" ? `<button class="v2-btn" data-act="ofc-v-kuendigen" data-id="${esc(pid)}">Kündigen</button>`
     : p.status === "anfrage" ? `<button class="v2-btn pri" data-act="ofc-v-aufnehmen" data-id="${esc(pid)}">Als Mitglied aufnehmen</button>`
     : `<button class="v2-btn" data-act="ofc-v-wieder" data-id="${esc(pid)}">Wieder aufnehmen</button>`;
@@ -6450,7 +6516,7 @@ function ofcVForm(pid) {
       ${feld("foerder_betrag", "Förderbetrag (nur Förder)")}
       <label class="v2-feld"><small>Vorstand</small><span><input id="ofc-vf-vorstand" type="checkbox" ${p.vorstand ? "checked" : ""}> im Vorstand</span></label>
       ${feld("seit", "Mitglied seit")}${feld("beitrag", "Beitrag")}${feld("naechste_zahlung", "Nächste Zahlung")}
-      ${feld("hsv_mitglied", "HSV-Mitglied")}${feld("hsv_nr", "HSV-Mitgliedsnummer")}
+      <label class="v2-feld"><small>HSV-Mitglied</small><select id="ofc-vf-hsv_mitglied" class="v2-inp">${[["", "– bitte wählen –"], ["ja", "Ja"], ["nein", "Nein"]].map(([k, l]) => `<option value="${k}" ${String(p.hsv_mitglied || "").toLowerCase() === k ? "selected" : ""}>${l}</option>`).join("")}</select></label>${feld("hsv_nr", "HSV-Mitgliedsnummer")}
       <label class="v2-feld ofc-voll"><small>Anderer Fanclub</small><input id="ofc-vf-anderer_fanclub" class="v2-inp" autocomplete="off" value="${esc(p.anderer_fanclub || "")}"></label>
       <label class="v2-feld ofc-voll"><small>Kommentar</small><textarea id="ofc-vf-kommentar" class="v2-inp" rows="3">${esc(p.kommentar || "")}</textarea></label></div>
     <div class="v2-card-actions"><button class="v2-btn pri" data-act="ofc-v-speichern" data-id="${esc(pid || "")}">Speichern</button></div><div class="v2-msg" id="ofc-vf-msg"></div>`);
@@ -7183,6 +7249,14 @@ async function handleAct(act, el) {
     case "ofc-person": return ofcPerson(id);
     case "ofc-name": return ofcName(id);
     case "ofc-ue": return ofcUe(id, el.dataset.val === "zurueck");
+    case "ofc-satzung": return renderOfcSatzung();
+    case "ofc-v-zurueck": return renderOfcVz();
+    case "ofc-sz-sicht": OFC_SZ_SICHT = id; return renderOfcSatzung();
+    case "ofc-sz-para": return ofcSzPara(id);
+    case "ofc-sz-para-ok": return ofcSzParaOk(el);
+    case "ofc-sz-frei": return ofcSzFrei(id);
+    case "ofc-sz-frei-ok": return ofcSzFreiOk(el);
+    case "ofc-sz-entwurf": return jpost("/api/ofc/satzung/entwurf", { bestaetigt: true }).then(r => { OFC_SZ_SICHT = ""; renderOfcSatzung(r && r.ok ? "Neuer Entwurf angelegt." : (r && r.hinweis) || "Fehler.", !(r && r.ok)); });
     case "ofc-ue-ok": return ofcUeOk(el);
     case "ofc-ue-weg": OFC_UE = null; return ofcUeVorschau(id);
     case "ofc-name-ok": return ofcNameOk(el, false);

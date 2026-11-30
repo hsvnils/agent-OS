@@ -4,7 +4,7 @@
 - Stand: 2026-11-30
 - Arbeitsbranch: `ai/ofc-portal-roadmap`
 - Basiscommit: `f6e7961`
-- Naechster Schritt: MP1 umgesetzt und gemergt 2026-11-30 (Deploy durch den CEO, Sichtabnahme offen). MP1a live seit 2026-11-30 (Sichtabnahme offen). Plan MP0a (Satzung in LUNA, HSV-Mitglied Ja/Nein) wartet auf Go; E9-E11, E16 entschieden; offen E12, E13, E15.
+- Naechster Schritt: MP1 umgesetzt und gemergt 2026-11-30 (Deploy durch den CEO, Sichtabnahme offen). MP1a live seit 2026-11-30 (Sichtabnahme offen). MP0a umgesetzt 2026-11-30 (Branch `ai/ofc-mp0a-satzung`, wartet auf Push/Merge/Deploy, danach Erst-Import, Sichtabnahme und Freigabe der korrigierten Fassung durch den CEO); E9-E11, E16 entschieden; offen E12, E13, E15.
 - Hinweis: Diese Roadmap ist ein geplanter Ablauf und wird nur durch einen ausdruecklichen CEO-Auftrag zur
   aktuellen Arbeit. Sie aktiviert keine Umsetzung automatisch. Go pro Etappe (`governance/roadmap-workflow.md`).
 
@@ -37,7 +37,7 @@
 | E9 (CEO 2026-11-30) | Wer darf anfragen, welche Felder? | **Oeffentliches Formular** (Link fuer alle). Jede natuerliche Person (Satzung § 4). Pflicht: Anrede, Vorname, Nachname, E-Mail, Handy (§ 9), Adresse, Geburtstag, gewuenschte Mitgliedschaft (Standard / Gold 40 € / Foerder ab 40,01 €), HSV-Mitglied **Ja/Nein** (+ HSV-Nummer); freiwillig: anderer Fanclub, Kommentar. Pflicht-Haken: **Satzung gelesen und anerkannt** (§ 4 Abs. 3; Satzung im Formular lesbar und als PDF herunterladbar) und Datenschutz inkl. jaehrlicher Weitergabe an den HSV e.V. (§ 21). Gespeichert wird, welche Satzungsfassung bestaetigt wurde. |
 | E9a (CEO 2026-11-30) | Minderjaehrige | Unter 18 (aus dem Geburtsdatum): Name und E-Mail eines Erziehungsberechtigten werden Pflicht, dazu Haken „Zustimmung der Erziehungsberechtigten liegt vor“ (§ 4 Abs. 1). |
 | E9b (CEO 2026-11-30) | Aufnahme | Anfrage-Reiter in LUNA-OS; **Bestaetigung durch den CEO reicht** (§ 4 Abs. 2). Beim Bestaetigen: naechste freie Mitgliedsnummer, Uebernahme in die Mitgliederliste, **Bestaetigungsmail** (Nummer, Mitgliedschaft; bei Gold/Foerder erster Beitrag, PayPal, Verwendungszweck „Vor- und Nachname + Nummer“, Frist 14 Tage nach § 5 d). |
-| E9c (CEO 2026-11-30) | Erster Beitrag Gold | **Anteilig pro angefangenem Monat** bis zum 31.12. (§ 11), z. B. Beitritt im November = 2/12 von 40 €. |
+| E9c (CEO 2026-11-30) | Erster Beitrag Gold/Foerder | **Anteilig pro angefangenem Monat** bis zum 31.12. (§ 11), z. B. Beitritt im November = 2/12 des Jahresbeitrags. Gilt auch fuer **Foerder** (CEO: ja); Foerder-Mitglieder muessen im Formular einen **Eurobetrag** angeben (mindestens 40,01 €). |
 | E9d (CEO 2026-11-30) | HSV-Mitglied im System | Feld „HSV-Mitglied“ auch im LUNA-Verzeichnis als **Auswahl Ja/Nein** (Bestand NAS: 94 ja, 36 nein, 3 leer -- keine Umrechnung noetig). |
 | E10 (Satzung § 6) | Kuendigungsfrist und Form | **Keine Frist**: Kuendigung schriftlich/per Mail, gueltig sofort mit Bestaetigung durch den Vorstand per Mail. MP5: Anfrage -> CEO bestaetigt -> Mail (mit Hinweis § 6 Abs. 3: geleistete Beitraege werden nicht erstattet). |
 | E11 (CEO 2026-11-30) | Datenschutzerklaerung und Impressum | Angaben **wie in der Satzung** (Sitz Tangstedt, Vorstand als Verantwortlicher, Kontakt moin@hsvinside.de). Entwurf durch LUNA (CLO); Veroeffentlichung erst nach Pruefung durch eine Fachperson und CEO-Freigabe (`AGENTS.md` 4). |
@@ -119,6 +119,8 @@ Internet ── mitglieder.hsvinside.de ── Synology-Reverse-Proxy (443, Let'
 ## Etappen
 
 ### Etappe MP0a: Satzung in LUNA und HSV-Mitglied Ja/Nein (E16, E9d)
+
+- Status: umgesetzt 2026-11-30 (CEO-Go „Go fuer MP0a“, Logo IMG_7801 vom CEO). Umsetzung: `core/ofc_satzung.py` (Import aus dem PDF-Text ohne Inhaltsverzeichnis/Seitenzeilen, Korrekturen E16, Fassungen/Entwurf/Freigabe, PDF im HSVInside-Layout mit Logo und Logofarben, Logo-Ablage ohne Loeschen); Ereignisse `ofc_satzung`, `ofc_satzung_freigabe`; Logo unter `fanclub/satzung/logo.png` (NAS). Endpunkte `GET /api/ofc/satzung`, `GET /api/ofc/satzung/<id>/pdf`, `GET /api/ofc/satzung/logo.png`, `POST /api/ofc/satzung/import|logo|entwurf`, `POST /api/ofc/satzung/<id>/paragraph|freigeben` (nur CEO, mit Bestaetigung). Oberflaeche: Mitglieder -> „📜 Satzung“ (gueltige Fassung + PDF, Entwurf mit markierten Aenderungen, ✏️ je Paragraf, ✅ Freigeben mit Datum, Logo hochladen). HSV-Mitglied im Verzeichnis als Auswahl Ja/Nein (Server nimmt nur ja/nein/leer). Tests `test_ofc_satzung.py` (7, Gegenproben rot geprueft). Nach dem Deploy: Erst-Import der bisherigen Satzung und des Logos durch Claude Code (Text lokal aus der PDF, nur an LUNA-OS).
 
 - Ziel: Satzung als gegliederter Text (Paragrafen) in LUNA-OS (OFC -> Mitglieder -> „📜 Satzung“): lesen, Fassungen
   mit Verlauf (alte Fassungen bleiben), Entwurf der naechsten Fassung mit den Korrekturen aus E16, CEO-Freigabe einer
