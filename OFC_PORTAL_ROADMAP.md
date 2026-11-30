@@ -4,7 +4,7 @@
 - Stand: 2026-11-30
 - Arbeitsbranch: `ai/ofc-portal-roadmap`
 - Basiscommit: `f6e7961`
-- Naechster Schritt: MP1 umgesetzt und gemergt 2026-11-30 (Deploy durch den CEO, Sichtabnahme offen). MP1a live seit 2026-11-30 (Sichtabnahme offen). MP0a live 2026-11-30 (Satzung importiert, Freigabe F2 durch den CEO offen, To-do A-79c82f10); MP0-Entwuerfe erstellt 2026-11-30 (Gate: CEO/Fachperson); E9-E11, E16 entschieden; offen E12, E13, E15.
+- Naechster Schritt: MP1 umgesetzt und gemergt 2026-11-30 (Deploy durch den CEO, Sichtabnahme offen). MP1a live seit 2026-11-30 (Sichtabnahme offen). MP0a live 2026-11-30 (Satzung importiert, Freigabe F2 durch den CEO offen, To-do A-79c82f10); MP0: Mailtexte frei und Sicherheitskonzept bestaetigt 2026-11-30, Impressum/Datenschutz warten auf Anschrift und Fachperson; E9-E11, E16 entschieden; offen E12, E13, E15.
 - Hinweis: Diese Roadmap ist ein geplanter Ablauf und wird nur durch einen ausdruecklichen CEO-Auftrag zur
   aktuellen Arbeit. Sie aktiviert keine Umsetzung automatisch. Go pro Etappe (`governance/roadmap-workflow.md`).
 
@@ -39,6 +39,9 @@
 | E9b (CEO 2026-11-30) | Aufnahme | Anfrage-Reiter in LUNA-OS; **Bestaetigung durch den CEO reicht** (§ 4 Abs. 2). Beim Bestaetigen: naechste freie Mitgliedsnummer, Uebernahme in die Mitgliederliste, **Bestaetigungsmail** (Nummer, Mitgliedschaft; bei Gold/Foerder erster Beitrag, PayPal, Verwendungszweck „Vor- und Nachname + Nummer“, Frist 14 Tage nach § 5 d). |
 | E9c (CEO 2026-11-30) | Erster Beitrag Gold/Foerder | **Anteilig pro angefangenem Monat** bis zum 31.12. (§ 11), z. B. Beitritt im November = 2/12 des Jahresbeitrags. Gilt auch fuer **Foerder** (CEO: ja); Foerder-Mitglieder muessen im Formular einen **Eurobetrag** angeben (mindestens 40,01 €). |
 | E9d (CEO 2026-11-30) | HSV-Mitglied im System | Feld „HSV-Mitglied“ auch im LUNA-Verzeichnis als **Auswahl Ja/Nein** (Bestand NAS: 94 ja, 36 nein, 3 leer -- keine Umrechnung noetig). |
+| E9e (CEO 2026-11-30) | Verwendungszweck Beitrag | **„<Jahr, fuer das der Beitrag gilt>-<Mitgliedsnummer>“**, z. B. `2027-0001`. Mitglieder nutzen bei Zahlungen an den Fanclub **immer genau den Verwendungszweck aus der jeweiligen Zahlungsaufforderung** (kein „Name + Nummer“, kein Dauerauftrag -- PayPal kennt keinen). Beitragszuordnung per Zweck wird in MP3 gebaut (heute ordnet die Kasse Beitraege per Name/Betrag zu). |
+| E9f (CEO 2026-11-30) | Beitritt im Dezember | Ab 01.01. gilt trotzdem der volle Jahresbeitrag (faellig 01.01. + 14 Tage). |
+| E10a (CEO 2026-11-30) | Kuendigung mit bestellten, unbezahlten Karten | Karten gehen an den Fanclub zurueck und werden frei (MP5); bezahlte Karten fuer kommende Spiele bleiben gueltig. |
 | E10 (Satzung § 6) | Kuendigungsfrist und Form | **Keine Frist**: Kuendigung schriftlich/per Mail, gueltig sofort mit Bestaetigung durch den Vorstand per Mail. MP5: Anfrage -> CEO bestaetigt -> Mail (mit Hinweis § 6 Abs. 3: geleistete Beitraege werden nicht erstattet). |
 | E11 (CEO 2026-11-30) | Datenschutzerklaerung und Impressum | Angaben **wie in der Satzung** (Sitz Tangstedt, Vorstand als Verantwortlicher, Kontakt moin@hsvinside.de). Entwurf durch LUNA (CLO); Veroeffentlichung erst nach Pruefung durch eine Fachperson und CEO-Freigabe (`AGENTS.md` 4). |
 | E16 (CEO 2026-11-30) | Satzung in LUNA | Satzung als Text in LUNA (Fassungen mit Verlauf, auf der NAS, nicht im Git); naechste Fassung mit den Korrekturen „Google-Formular“ -> Online-Formular des Fanclubs (§ 4) und einheitlichem Ausgabestand (§ 22); **PDF im HSVInside-Layout** zum Herunterladen. Gueltig wird eine Fassung erst mit CEO-Freigabe (Vorstandsbeschluss § 20). |
@@ -135,7 +138,7 @@ Internet ── mitglieder.hsvinside.de ── Synology-Reverse-Proxy (443, Let'
 
 ### Etappe MP0: Recht und Konzept (nur Entwuerfe)
 
-- Status: Entwuerfe erstellt 2026-11-30 (CEO-Go „Go fuer MP0“), Gate offen. Ablage `strategie/ofc-portal/` (nicht im Git): `01-impressum-entwurf.txt`, `02-datenschutz-entwurf.txt` (je mit Fragen an die Fachperson), `03-mailtexte-entwurf.txt` (M1-M9: Mail bestaetigen, Eingang, Willkommen mit anteiligem Beitrag nach E9c, Ablehnung, Anmelde-Link, Mail-Aenderung neu/alt, Kuendigung Eingang/Bestaetigung), `04-sicherheitskonzept.md` (CISO: Grundsatz eigener Container ohne Schluessel, Lese-Auszug + Warteschlange; Bedrohungen B1-B17; Pruefliste MP6). Wartet auf: Anschrift fuer Impressum, Wahl der Fachperson, CEO-Bestaetigung Sicherheitskonzept und Mailtexte; zwei Rueckfragen (voller Beitrag ab 01.01. bei Beitritt im Dezember, unbezahlte Karten bei Kuendigung). Offene Punkte A21/B8 in `strategie/offene-punkte-ceo.md`.
+- Status: Entwuerfe erstellt 2026-11-30 (CEO-Go „Go fuer MP0“), Gate offen. Ablage `strategie/ofc-portal/` (nicht im Git): `01-impressum-entwurf.txt`, `02-datenschutz-entwurf.txt` (je mit Fragen an die Fachperson), `03-mailtexte-entwurf.txt` (M1-M9: Mail bestaetigen, Eingang, Willkommen mit anteiligem Beitrag nach E9c, Ablehnung, Anmelde-Link, Mail-Aenderung neu/alt, Kuendigung Eingang/Bestaetigung), `04-sicherheitskonzept.md` (CISO: Grundsatz eigener Container ohne Schluessel, Lese-Auszug + Warteschlange; Bedrohungen B1-B17; Pruefliste MP6). CEO 2026-11-30: **Mailtexte M1-M9 freigegeben** (mit Aenderungen in M3: Verwendungszweck `Jahr-Nummer`, kein Dauerauftrag, immer Zweck aus der Zahlungsaufforderung; M9: unbezahlte Karten zurueck an den Fanclub), **Sicherheitskonzept bestaetigt**, Rueckfragen E9f/E10a wie vorgeschlagen. Wartet noch auf: Anschrift fuer Impressum, Wahl der Fachperson (Impressum/Datenschutz), AVV All-Inkl und Loeschfristen (B8). Offene Punkte A21/B8 in `strategie/offene-punkte-ceo.md`.
 
 - Ziel: Datenschutzerklaerung und Impressum fuer den Mitgliederbereich (Entwurf), Text der Mails (Anmelde-Link,
   Bestaetigungen), Kuendigungsregeln aus der Satzung, Sicherheitskonzept (CISO) mit Bedrohungsliste.
@@ -199,6 +202,7 @@ Internet ── mitglieder.hsvinside.de ── Synology-Reverse-Proxy (443, Let'
 
 ### Etappe MP3: Mitgliedschaftsanfrage (oeffentliches Formular)
 
+- Dazu (E9e): Beitragseingaenge per Verwendungszweck `Jahr-Nummer` automatisch zuordnen (wie bei Tickets `Spieltag-Nummer`).
 - Ziel: Formular mit Feldern nach E9/E9a, Satzung im Formular lesbar und als PDF herunterladbar, Pflicht-Haken
   (Satzung, Datenschutz); Bestaetigung der Mail-Adresse per Link, danach Anfrage im LUNA-Verzeichnis (Status `anfrage`,
   mit bestaetigter Satzungsfassung); Hinweis an den CEO in LUNA-OS (kein Telegram). Anfrage-Reiter: Bestaetigen nach

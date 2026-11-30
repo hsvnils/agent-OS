@@ -17,6 +17,16 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-11-30 19:32] — Claude Code
+- **Was:** Satzungsentwurf F2 (live in LUNA-OS) § 5 angepasst: f) Beitraege spaetestens bis 14.01. mit Verwendungszweck „Jahr-Mitgliedsnummer“ (z. B. 2027-0001) wie in der Zahlungsaufforderung, ohne Dauerauftrag/„Vor- und Zuname“; (2) PayPal, Verwendungszweck genau wie in der Zahlungsaufforderung. Entwurf zeigt jetzt § 4 und § 5 als geaendert. Danach Branch `ai/ofc-mp0-freigabe` (nur Doku) per `--no-ff` in `main` gemergt, gepusht, Branch geloescht; kein Deploy noetig.
+- **Warum:** CEO 2026-11-30: „ja übernehmen mit 14.01., Go für Merge“.
+- **Betroffen:** Fanclub-Protokoll auf der NAS (Ereignis `ofc_satzung` F2), `strategie/offene-punkte-ceo.md` (nicht im Git), `main`, `projekt_changelog.md`
+
+## [2026-11-30 19:17] — Claude Code
+- **Was:** OFC_PORTAL MP0: Mailtexte M1-M9 als freigegeben markiert und nach CEO-Vorgabe geaendert (M3: Verwendungszweck Beitrag `Jahr-Mitgliedsnummer`, Dauerauftrag-Hinweis entfernt, „immer genau den Verwendungszweck aus der Zahlungsaufforderung“; M9: unbezahlte Karten gehen an den Fanclub zurueck); Entscheidungen E9e, E9f, E10a in Roadmap und Register; MP3 um Beitragszuordnung per Zweck ergaenzt; offene Punkte A21 fortgeschrieben.
+- **Warum:** CEO 2026-11-30: „Mailtexte frei, Konzept bestätigt, 3 und 4 wie vorgeschlagen“ plus Aenderung Verwendungszweck/Dauerauftrag/Zahlungshinweis.
+- **Betroffen:** `strategie/ofc-portal/03-mailtexte-entwurf.txt` und `strategie/offene-punkte-ceo.md` (nicht im Git), `OFC_PORTAL_ROADMAP.md`, `docs/entscheidungs-register.md`, `projekt_changelog.md`
+
 ## [2026-11-30 19:09] — Claude Code
 - **Was:** Branch `ai/ofc-mp0-entwuerfe` (MP0, nur Roadmap/Changelog; Entwuerfe liegen in `strategie/`, nicht im Git) per `--no-ff` in `main` gemergt, gepusht, Branch lokal und remote geloescht. Kein Code geaendert -> kein Deploy noetig.
 - **Warum:** CEO 2026-11-30: „Push gemacht, Go für Merge, Push und Deploy“.
