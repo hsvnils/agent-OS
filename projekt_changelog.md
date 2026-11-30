@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-11-30 13:19] — Claude Code
+- **Was:** Knopf in den Zahlungsbitten heisst jetzt „Ticket bezahlt“ bzw. „Tickets bezahlt“ (statt „alle bezahlt“); Hinweistext nennt „in diesem Spiel“. Cache app-v2.js v194. Sichtpruefung Desktop + iPhone mit erfundenen Daten.
+- **Warum:** CEO-Wunsch; „alle bezahlt“ klang nach allen Karten des Mitglieds ueber alle Spiele, der Knopf wirkt aber nur auf die offenen Karten im geoeffneten Spiel.
+- **Betroffen:** `orchestrator/channels/web/static/app-v2.js`, `orchestrator/channels/web/static/index-v2.html`
+
 ## [2026-11-30 11:34] — Claude Code
 - **Was:** Branch `ai/ofc-eigene-zahlung-hand` (E1/E2/E2b: eigene Zahlung von Hand, Auslagen als Schuld des OFC im Kassenbuch) per `--no-ff` in `main` gemergt, gepusht, Branch lokal und remote geloescht; Deploy nur `luna-os` durch den CEO.
 - **Warum:** CEO: „Push gemacht, Go fuer Merge, Push und Deploy“.
