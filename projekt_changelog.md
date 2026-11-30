@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-11-30 19:09] — Claude Code
+- **Was:** Branch `ai/ofc-mp0-entwuerfe` (MP0, nur Roadmap/Changelog; Entwuerfe liegen in `strategie/`, nicht im Git) per `--no-ff` in `main` gemergt, gepusht, Branch lokal und remote geloescht. Kein Code geaendert -> kein Deploy noetig.
+- **Warum:** CEO 2026-11-30: „Push gemacht, Go für Merge, Push und Deploy“.
+- **Betroffen:** `main`, `projekt_changelog.md`
+
 ## [2026-11-30 18:55] — Claude Code
 - **Was:** OFC_PORTAL MP0 (nur Entwuerfe): Impressum, Datenschutzerklaerung (je mit Fragen an die Fachperson), Mailtexte M1-M9 (inkl. Rechenregel anteiliger erster Beitrag) und Sicherheitskonzept (CISO, Bedrohungen B1-B17, Pruefliste MP6) unter `strategie/ofc-portal/` (nicht im Git) erstellt; offene Punkte A21/B8 in `strategie/offene-punkte-ceo.md`; Roadmap-Status MP0 nachgetragen. Vorher: MP0a nach dem Deploy eingerichtet (Satzung F1 gueltig + Entwurf F2 importiert, Logo abgelegt, To-do A-79c82f10).
 - **Warum:** CEO 2026-11-30: „Go für MP0“ (davor „Deploy gemacht“ fuer MP0a).
