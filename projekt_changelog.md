@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-11-30 13:55] — Claude Code
+- **Was:** Branch `ai/ofc-tv8-automatik-hand` nach main gemergt (TV8); Branch lokal und remote geloescht. Deploy mit `OFC_AUTO_TICKETVERSAND=1` in der NAS-`.env` und Neuerstellung `luna-os` an den CEO gegeben.
+- **Warum:** CEO-Go fuer Merge, Push und Deploy; Automatik soll eingeschaltet werden.
+- **Betroffen:** `orchestrator/core/ofc_versand.py`, `orchestrator/core/ofc_eingang.py`, `orchestrator/tests/test_ofc_tv8.py`, `projekt_changelog.md`
+
 ## [2026-11-30 13:35] — Claude Code
 - **Was:** OFC_TICKETVERSAND TV8: Die Ticket-Automatik sendet jetzt auch nach einer Zuordnung von Hand (neues Feld `zugeordnet_am`) und nach „bezahlt“ von Hand (Ausloeser = Zeitpunkt der Hand-Aktion, 14 Tage); alle uebrigen Bedingungen unveraendert (alle Karten der Person bezahlt, Adresse, PDF + Wallet, nie doppelt, nie bei „nicht bezahlt“/vor Zahlung, 30/h). Tests `test_ofc_tv8.py` (10) mit Gegenproben; Vorab-Zaehlung auf der NAS: Einschalten loest keine Mail aus (3 von 4 Hand-Markierungen schon gesendet, 1 ohne Person). Doku: Roadmap TV8, ROADMAP.md, Entscheidungs-Register, Datenfluesse, Baseline 1968.
 - **Warum:** CEO-Auftrag: Automatik schon vor TV5 einschalten, Versand auch bei Hand-Zuordnung und Hand-bezahlt.
