@@ -6416,6 +6416,60 @@ async def ofc_zahlung_zuordnen(request: Request, zid: str):
     return zuordnen(_ofc_store(), zid, str(body.get("spiel") or ""), ignorieren=body.get("ignorieren") is True, von=_von(request))
 
 
+@app.post("/api/ofc/spiel/{sid}/eigene_zahlung")
+async def ofc_eigene_zahlung_hand(request: Request, sid: str):
+    """E1: eigene Zahlung von Hand vermerken (privat/bar ausgelegt oder vom Fanclub-Konto) -- nur mit Text."""
+    _nur_ceo(request)
+    body = await _json(request)
+    if body.get("bestaetigt") is not True:
+        return {"ok": False, "hinweis": "Vermerken braucht die Bestätigung."}
+    from ...core.ofc_zahlung import hand_vermerken
+    return hand_vermerken(_ofc_store(), sid, weg=str(body.get("weg") or ""), datum=str(body.get("datum") or ""),
+                          betrag_cent=body.get("betrag_cent"), notiz=str(body.get("notiz") or ""), von=_von(request))
+
+
+@app.post("/api/ofc/zahlung/{zid}/hand")
+async def ofc_zahlung_hand_aendern(request: Request, zid: str):
+    """E1: Hand-Zahlung aendern oder zuruecknehmen -- nur mit Grund, nichts geloescht."""
+    _nur_ceo(request)
+    body = await _json(request)
+    if body.get("bestaetigt") is not True:
+        return {"ok": False, "hinweis": "Ändern braucht die Bestätigung."}
+    from ...core.ofc_zahlung import hand_aendern
+    kw = {k: body[k] for k in ("weg", "datum", "betrag_cent", "notiz") if k in body}
+    return hand_aendern(_ofc_store(), zid, grund=str(body.get("grund") or ""), zuruecknehmen=body.get("zuruecknehmen") is True,
+                        von=_von(request), **kw)
+
+
+@app.get("/api/ofc/zahlung/{zid}/erstattung")
+def ofc_auslage_kandidaten(request: Request, zid: str):
+    """E2: Abgaenge der Kasse, die die Erstattung dieser Auslage sein koennen."""
+    _nur_ceo(request)
+    from ...core.ofc_zahlung import erstattung_kandidaten
+    return erstattung_kandidaten(_ofc_store().stand(), zid)
+
+
+@app.post("/api/ofc/zahlung/{zid}/erstattung")
+async def ofc_auslage_erstatten(request: Request, zid: str):
+    """E2: Auslage mit einer Kassenbuchung als erstattet verbinden; loesen nur mit Grund."""
+    _nur_ceo(request)
+    body = await _json(request)
+    if body.get("bestaetigt") is not True:
+        return {"ok": False, "hinweis": "Braucht die Bestätigung."}
+    from ...core.ofc_zahlung import erstattung_setzen
+    return erstattung_setzen(_ofc_store(), zid, str(body.get("buchung") or ""), grund=str(body.get("grund") or ""),
+                             von=_von(request))
+
+
+@app.get("/api/ofc/auslagen")
+def ofc_auslagen(request: Request):
+    """E2: von Hand vermerkte Auslagen (privat/bar bezahlt) mit Status offen/erstattet."""
+    _nur_ceo(request)
+    from ...core.ofc_zahlung import auslagen
+    a = auslagen(_ofc_store().stand())
+    return {"auslagen": a, "offen_cent": sum(x["betrag_cent"] for x in a if not x["erstattet"])}
+
+
 @app.get("/api/ofc/eingaenge")
 def ofc_eingaenge(request: Request):
     """O5: Zahlungseingaenge der Mitglieder mit Zuordnung, offene Tickets (zum Zuordnen) und Saldo je Zahler."""

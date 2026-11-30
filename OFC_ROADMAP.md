@@ -195,6 +195,30 @@ zuordnen, viel Handarbeit. Wunsch:
 - Risiko / Rueckweg: Ordner zurueckschieben (Knopf „wieder oeffnen“).
 - Abhaengig von / Aufwand / Risiko: O1-O5 / klein / gering.
 
+## Erweiterung E1/E2: Eigene Zahlung von Hand (CEO 2026-11-30, Go 2026-11-30)
+
+Anlass: Tickets HSV gegen Augsburg hat der CEO privat per PayPal bezahlt (Abbuchung vom privaten Bankkonto). Im
+Fanclub-Postfach kommt deshalb keine PayPal-Mail an; LUNA zeigt „Eigene Zahlung nicht zugeordnet“.
+
+- **E1 Von Hand vermerken:** Im Spiel unter „Eigene Zahlung“ ein Knopf „Von Hand vermerken“ mit Weg (privat ausgelegt /
+  bar ausgelegt / vom Fanclub-Konto), Datum, Betrag (vorbelegt mit dem offenen Rechnungsbetrag) und **Pflichttext**
+  (mindestens 3 Zeichen). Aendern oder zuruecknehmen nur mit Grund; nichts wird geloescht, der Verlauf steht im Spiel.
+  Ereignis `ofc_zahlung` mit `hand: true` (Id `h-...`), Verlauf je Aktion. Die Zuordnung in der Liste „Eigene Zahlungen“
+  greift fuer Hand-Eintraege nicht (Aenderung nur im Spiel).
+- **E2 Auslage:** „Privat/bar ausgelegt“ ist **kein Abgang** in der Fanclub-Kasse (das Geld kam nicht vom Fanclub-Konto);
+  das Spiel gilt als bezahlt. Saisonuebersicht zeigt „Von dir ausgelegt, noch nicht erstattet“. Die Erstattung ordnet der
+  CEO einer Kassenbuchung (Abgang, z. B. aus dem CSV-Import oder einer Handbuchung) zu; jede Buchung erstattet hoechstens
+  eine Auslage; Zahlungen an Eventim/HSV kommen dafuer nicht in Frage; Loesen nur mit Grund; eine stornierte Buchung zaehlt
+  nicht. „Vom Fanclub-Konto“ ist ein Abgang wie eine PayPal-Zahlung (der CSV-Abgleich findet ihn ohne Transaktionscode).
+- **E2b Kassenbuch (CEO 2026-11-30: „der OFC schuldet mir die Summe, das gehoert ins Kassenbuch“):** Das Kassenbuch zeigt
+  die Auslagen als Schuld des OFC („Auslagen – der OFC schuldet dir X“, je Auslage offen/erstattet) und den „Kassenstand
+  nach Auslagen“; der Kassenbericht fuehrt „Offene Auslagen (schuldet der OFC)“ bei den offenen Posten. Der Kassenstand
+  bleibt das PayPal-Guthaben (Abgleich mit dem PayPal-Auszug geht weiter auf). Als Ausgabe zaehlt die Auslage einmal, und
+  zwar mit der Erstattung: die zugeordnete Buchung wird automatisch Kategorie „Tickets“ (wenn sie noch „offen“,
+  „Sonstiges“ oder „Auslagen“ war).
+- Gebaut auf `ai/ofc-eigene-zahlung-hand`, Tests `orchestrator/tests/test_ofc_eigene_zahlung_hand.py` (10, mit
+  Gegenproben), UI v193. Sichtabnahme durch den CEO nach dem Deploy.
+
 ## Folgethemen (CEO 2026-11-24, eigene Roadmap)
 
 - **Mitgliedsbeitraege und Fanclub-Kasse** -- Beitraege und Kasse laufen ueber PayPal; eigene Roadmap nach OFC (nutzt

@@ -19,7 +19,7 @@ from pathlib import Path
 from . import ofc
 from .ofc_eingang import bezahlt_stand
 from .ofc_store import OfcStore, _LOCK
-from .ofc_zahlung import zahlungs_status
+from .ofc_zahlung import auslagen_offen_cent, zahlungs_status
 
 
 def _eur(c: int) -> str:
@@ -156,7 +156,8 @@ def saison_summen(st: dict) -> dict:
     return {"spiele": len(sp), "karten": sum(1 for t in st["tickets"].values() if t["spiel"] in sp),
             "karten_bezahlt": sum(1 for nr, t in st["tickets"].items() if t["spiel"] in sp and bz.get(nr, {}).get("bezahlt")),
             "eingekauft_cent": eingekauft + ohne_rg, "eigene_zahlungen_cent": eigene, "eingenommen_cent": eingenommen,
-            "nicht_zugeordnet_cent": nicht_zu, "offen_cent": offen, "differenz_cent": eingenommen - (eingekauft + ohne_rg)}
+            "nicht_zugeordnet_cent": nicht_zu, "offen_cent": offen, "differenz_cent": eingenommen - (eingekauft + ohne_rg),
+            "ausgelegt_offen_cent": auslagen_offen_cent(st)}
 
 
 def statistik(st: dict) -> dict:

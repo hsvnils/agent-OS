@@ -4,7 +4,7 @@
 - Stand: 2026-11-28
 - Arbeitsbranch: `ai/ofc-ticketversand`
 - Basiscommit: `81ee7f0`
-- Naechster Schritt: TV6+TV7 live und vom CEO getestet (2026-11-28, „Test ok“; Status-Knopf nachgebessert, v191). Weiter mit TV5: Test mit dem Spiel gegen Leverkusen (Zweck 15-<Nr>), dann `OFC_AUTO_TICKETVERSAND=1` in der NAS-`.env` + Neuerstellung `luna-os`.
+- Naechster Schritt: TV6+TV7 live und vom CEO getestet (2026-11-28, „Test ok“; Status-Knopf nachgebessert, v191). Weiter mit TV5: Test mit dem Spiel gegen Augsburg (Tickets am 2026-11-30 bestellt und eingelesen; statt Leverkusen, CEO 2026-11-30), dann `OFC_AUTO_TICKETVERSAND=1` in der NAS-`.env` + Neuerstellung `luna-os`.
 - Hinweis: Diese Roadmap ist ein geplanter Ablauf und wird nur durch einen ausdruecklichen CEO-Auftrag zur
   aktuellen Arbeit. Sie aktiviert keine Umsetzung automatisch.
 

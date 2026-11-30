@@ -13,6 +13,7 @@ from __future__ import annotations
 import email
 import hashlib
 import re
+import secrets
 from datetime import date, timedelta
 from email import policy
 from email.utils import parseaddr, parsedate_to_datetime
@@ -241,6 +242,8 @@ def zuordnen(store: OfcStore, zid: str, spiel: str, *, ignorieren: bool = False,
     st = store.stand()
     if zid not in st.get("zahlungen", {}):
         return {"ok": False, "hinweis": "Zahlung nicht gefunden."}
+    if st["zahlungen"][zid].get("hand"):
+        return {"ok": False, "hinweis": "Von Hand vermerkt – bitte im Spiel ändern oder zurücknehmen."}
     if spiel and spiel not in st["spiele"]:
         return {"ok": False, "hinweis": "Spiel nicht gefunden."}
     zu = "ignoriert" if ignorieren else ("manuell" if spiel else "offen")
@@ -251,7 +254,7 @@ def zuordnen(store: OfcStore, zid: str, spiel: str, *, ignorieren: bool = False,
 def zahlungs_status(st: dict, heute: date | None = None) -> list[dict]:
     """Alle eigenen Zahlungen mit Status; „Später bezahlen“ mit Faelligkeit und Abbuchung (gleicher Betrag, 45 Tage)."""
     heute = heute or date.today()
-    zs = sorted((z for z in st.get("zahlungen", {}).values() if not z.get("ersetzt")), key=lambda z: (z.get("datum") or "", z["id"]))
+    zs = sorted((z for z in st.get("zahlungen", {}).values() if not z.get("ersetzt") and not z.get("storniert")), key=lambda z: (z.get("datum") or "", z["id"]))
     info = [z for z in zs if z.get("art") in ("abbuchung_ok", "abbuchung_fehler", "abbuchung_hinweis")]
     out = []
     for z in zs:
@@ -290,3 +293,152 @@ def lauf(store: OfcStore, postfach, *, von: str = "auto") -> dict:
         return oeffentlich(zahl_anwenden(store, postfach.posteingang(tage=TAGE, nur=PAYPAL_DOMAINS), von=von))
     except Exception as exc:
         return {"ok": False, "hinweis": f"Postfach-Abruf fehlgeschlagen ({exc.__class__.__name__})."}
+
+
+# -- E1/E2: eigene Zahlung von Hand (z. B. privat bezahlt, keine PayPal-Mail im Fanclub-Postfach) -----------------------
+WEGE = {"privat": "Privat ausgelegt (Konto/PayPal)", "bar": "Bar ausgelegt", "fanclub": "Vom Fanclub-Konto"}
+AUSLAGE = ("privat", "bar")                       # Geld kam nicht vom Fanclub-Konto -> kein Abgang in der Kasse, Auslage offen
+
+
+def ist_auslage(z: dict) -> bool:
+    return bool(z.get("hand")) and z.get("weg") in AUSLAGE
+
+
+def _grund(text: str) -> str | None:
+    from .ofc_store import GRUND_MIN
+    g = re.sub(r"\s+", " ", str(text or "")).strip()[:200]
+    return g if len(g) >= GRUND_MIN else None
+
+
+def _hand_felder(weg: str, datum: str, betrag_cent) -> tuple[dict | None, str]:
+    if weg not in WEGE:
+        return None, "Bitte wählen, wie bezahlt wurde."
+    try:
+        date.fromisoformat(str(datum or "")[:10])
+    except ValueError:
+        return None, "Bitte ein gültiges Datum angeben."
+    try:
+        betrag = int(betrag_cent)
+    except (TypeError, ValueError):
+        betrag = 0
+    if betrag <= 0 or betrag > 10_000_000:
+        return None, "Bitte einen Betrag über 0 € angeben."
+    return {"weg": weg, "datum": str(datum)[:10], "betrag_cent": betrag}, ""
+
+
+def hand_vermerken(store: OfcStore, spiel: str, *, weg: str, datum: str, betrag_cent, notiz: str, von: str = "") -> dict:
+    """E1: eigene Zahlung an Eventim/HSV von Hand vermerken -- immer mit Text (mind. 3 Zeichen). Ausgelegt (privat/bar) zaehlt
+    nicht in der Kasse, bleibt als offene Auslage stehen; „vom Fanclub-Konto“ ist ein Abgang wie eine PayPal-Zahlung."""
+    st = store.stand()
+    s = st["spiele"].get(spiel)
+    if not s or s.get("verworfen"):
+        return {"ok": False, "hinweis": "Spiel nicht gefunden."}
+    text = _grund(notiz)
+    if not text:
+        return {"ok": False, "hinweis": "Bitte einen Text angeben (mindestens 3 Zeichen)."}
+    f, fehler = _hand_felder(weg, datum, betrag_cent)
+    if not f:
+        return {"ok": False, "hinweis": fehler}
+    zid = "h-" + secrets.token_hex(5)
+    store.erfassen("ofc_zahlung", {"id": zid, "spiel": spiel, "art": "gesendet", "hand": True, "haendler": "Eventim/HSV",
+                                   "zuordnung": "manuell", "notiz": text, **f, "hand_aktion": "vermerkt", "grund": text}, von=von)
+    return {"ok": True, "id": zid, **f, "auslage": f["weg"] in AUSLAGE}
+
+
+def hand_aendern(store: OfcStore, zid: str, *, grund: str, weg: str | None = None, datum: str | None = None,
+                 betrag_cent=None, notiz: str | None = None, zuruecknehmen: bool = False, von: str = "") -> dict:
+    """E1: Hand-Zahlung aendern oder zuruecknehmen -- nur mit Grund; nichts wird geloescht (Verlauf bleibt)."""
+    z = store.stand()["zahlungen"].get(zid)
+    if not z or not z.get("hand"):
+        return {"ok": False, "hinweis": "Nur von Hand vermerkte Zahlungen lassen sich hier ändern."}
+    g = _grund(grund)
+    if not g:
+        return {"ok": False, "hinweis": "Bitte einen Grund angeben (mindestens 3 Zeichen)."}
+    if zuruecknehmen:
+        if z.get("storniert"):
+            return {"ok": False, "hinweis": "Schon zurückgenommen."}
+        store.erfassen("ofc_zahlung", {"id": zid, "storniert": True, "hand_aktion": "zurückgenommen", "grund": g}, von=von)
+        return {"ok": True, "id": zid, "storniert": True}
+    if z.get("storniert"):
+        return {"ok": False, "hinweis": "Zurückgenommene Zahlung – bitte neu vermerken."}
+    f, fehler = _hand_felder(weg if weg is not None else z["weg"], datum if datum is not None else z["datum"],
+                             betrag_cent if betrag_cent is not None else z["betrag_cent"])
+    if not f:
+        return {"ok": False, "hinweis": fehler}
+    if notiz is not None:
+        t = _grund(notiz)
+        if not t:
+            return {"ok": False, "hinweis": "Bitte einen Text angeben (mindestens 3 Zeichen)."}
+        f["notiz"] = t
+    neu = {k: v for k, v in f.items() if z.get(k) != v}
+    if not neu:
+        return {"ok": True, "id": zid, "geaendert": 0}
+    if z.get("erstattet") and ("weg" in neu or "betrag_cent" in neu):
+        return {"ok": False, "hinweis": "Schon erstattet – bitte zuerst die Erstattung lösen."}
+    store.erfassen("ofc_zahlung", {"id": zid, **neu, "hand_aktion": "geändert", "grund": g}, von=von)
+    return {"ok": True, "id": zid, "geaendert": len(neu)}
+
+
+# -- E2: Auslagen (privat/bar bezahlt) und ihre Erstattung aus der Fanclub-Kasse -----------------------------------------
+def auslagen(st: dict) -> list[dict]:
+    """Alle von Hand vermerkten Auslagen (nicht zurueckgenommen) mit Status offen/erstattet."""
+    from .ofc_kasse import buchungen
+    je_b = {b["id"]: b for b in buchungen(st)}
+    out = []
+    for z in st.get("zahlungen", {}).values():
+        if not ist_auslage(z) or z.get("storniert"):
+            continue
+        b = je_b.get(z.get("erstattet") or "")
+        if b and b["status"] == "storniert":
+            b = None
+        s = st["spiele"].get(z.get("spiel") or "") or {}
+        out.append({"id": z["id"], "spiel_id": z.get("spiel", ""), "spiel": s.get("spiel") or z.get("spiel", ""),
+                    "datum": z.get("datum", ""), "betrag_cent": z["betrag_cent"], "weg": z["weg"], "notiz": z.get("notiz", ""),
+                    "erstattet": bool(b), "erstattung": {k: b[k] for k in ("id", "datum", "betrag_cent", "text")} if b else None})
+    return sorted(out, key=lambda a: (a["erstattet"], a["datum"]))
+
+
+def auslagen_offen_cent(st: dict) -> int:
+    return sum(a["betrag_cent"] for a in auslagen(st) if not a["erstattet"])
+
+
+def erstattung_kandidaten(st: dict, zid: str) -> dict:
+    """Abgaenge der Kasse, die die Erstattung dieser Auslage sein koennen (gleicher Betrag zuerst, nie doppelt verwendet)."""
+    from .ofc_kasse import buchungen
+    z = st.get("zahlungen", {}).get(zid)
+    if not z or not ist_auslage(z) or z.get("storniert"):
+        return {"ok": False, "hinweis": "Auslage nicht gefunden."}
+    belegt = {x.get("erstattet") for i, x in st["zahlungen"].items() if i != zid and ist_auslage(x) and not x.get("storniert")}
+    ks = [b for b in buchungen(st) if b["betrag_cent"] < 0 and b["status"] == "gebucht" and b["id"] not in belegt
+          and b["quelle"] != "zahlung"]                                # Zahlungen an Eventim/HSV sind keine Erstattung
+    ks.sort(key=lambda b: (b["betrag_cent"] != -z["betrag_cent"], b["datum"] < (z.get("datum") or ""),
+                           abs((date.fromisoformat(b["datum"]) - date.fromisoformat(z["datum"])).days) if b.get("datum") else 9999))
+    return {"ok": True, "id": zid, "betrag_cent": z["betrag_cent"], "aktuell": z.get("erstattet") or "",
+            "kandidaten": [{k: b[k] for k in ("id", "datum", "betrag_cent", "text", "herkunft")}
+                           | {"passt": b["betrag_cent"] == -z["betrag_cent"]} for b in ks]}
+
+
+def erstattung_setzen(store: OfcStore, zid: str, buchung: str, *, grund: str = "", von: str = "") -> dict:
+    """E2: Auslage mit einer Kassenbuchung (Abgang) als erstattet verbinden; loesen (buchung leer) nur mit Grund."""
+    st = store.stand()
+    z = st["zahlungen"].get(zid)
+    if not z or not ist_auslage(z) or z.get("storniert"):
+        return {"ok": False, "hinweis": "Auslage nicht gefunden."}
+    if not buchung:
+        g = _grund(grund)
+        if not g:
+            return {"ok": False, "hinweis": "Bitte einen Grund angeben (mindestens 3 Zeichen)."}
+        if not z.get("erstattet"):
+            return {"ok": True, "id": zid, "geaendert": 0}
+        store.erfassen("ofc_zahlung", {"id": zid, "erstattet": "", "hand_aktion": "Erstattung gelöst", "grund": g}, von=von)
+        return {"ok": True, "id": zid, "erstattet": ""}
+    k = erstattung_kandidaten(st, zid)
+    if buchung not in {b["id"] for b in k["kandidaten"]}:
+        return {"ok": False, "hinweis": "Diese Buchung passt nicht (kein Abgang oder schon verwendet)."}
+    store.erfassen("ofc_zahlung", {"id": zid, "erstattet": buchung, "hand_aktion": "erstattet",
+                                   "grund": _grund(grund) or ""}, von=von)
+    from .ofc_kasse import buchungen
+    b = next((x for x in buchungen(store.stand()) if x["id"] == buchung), None)
+    if b and b["kategorie"] in ("offen", "sonstiges", "auslagen"):     # Erstattung einer Ticket-Auslage = Ausgabe Tickets
+        store.erfassen("ofc_kasse_kat", {"quelle": buchung, "kategorie": "tickets"}, von=von)
+    return {"ok": True, "id": zid, "erstattet": buchung}

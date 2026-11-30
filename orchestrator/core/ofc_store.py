@@ -73,7 +73,11 @@ class OfcStore:
             elif t == "ofc_import":
                 letzter_import = e["ts"]
             elif t == "ofc_zahlung":
-                zahlungen.setdefault(d["id"], {"id": d["id"]}).update({k: v for k, v in d.items() if k != "id"})
+                z = zahlungen.setdefault(d["id"], {"id": d["id"]})
+                z.update({k: v for k, v in d.items() if k not in ("id", "hand_aktion", "grund")})
+                if d.get("hand_aktion"):                            # E1/E2: Verlauf der Hand-Aenderungen (nichts geloescht)
+                    z.setdefault("verlauf", []).append({"aktion": d["hand_aktion"], "grund": d.get("grund", ""),
+                                                        "ts": e["ts"], "von": e.get("von", "")})
             elif t == "ofc_eingang":
                 eingaenge.setdefault(d["id"], {"id": d["id"]}).update({k: v for k, v in d.items() if k != "id"})
             elif t == "ofc_alias":
@@ -303,8 +307,17 @@ def spiel_detail(store: OfcStore, sid: str) -> dict | None:
                 ("ts", "von", "bezahlt", "nicht_bezahlt", "art", "datum", "notiz")}}
                for t in tks for h in t.get("hand_verlauf") or []]
     verlauf = [x for _, x in sorted(enumerate(verlauf), key=lambda p: (p[1]["ts"], p[0]), reverse=True)]   # neueste oben
+    from .ofc_zahlung import WEGE, auslagen
+    ausl = {a["id"]: a for a in auslagen(st) if a["spiel_id"] == sid}
+    for z in zahl:                                                       # E1/E2: Hand-Zahlung mit Weg und Erstattung
+        if z.get("hand"):
+            z["weg_text"] = WEGE.get(z.get("weg"), "")
+            z["auslage"] = ausl.get(z["id"])
+    zv = [{"zahlung": z["id"], "betrag_cent": z.get("betrag_cent", 0), **v} for z in st["zahlungen"].values()
+          if z.get("hand") and z.get("spiel") == sid for v in z.get("verlauf") or []]
+    zv = [x for _, x in sorted(enumerate(zv), key=lambda p: (p[1]["ts"], p[0]), reverse=True)]
     return {"spiel": s | {"kennung": _kennung(s)}, "tickets": tks, "zahlungen": zahl, "bezahlt_cent": _bezahlt(zahl),
-            "hinweise": _hinweise(s, tks, zahl), "hand_verlauf": verlauf}
+            "hinweise": _hinweise(s, tks, zahl), "hand_verlauf": verlauf, "zahlung_verlauf": zv}
 
 
 def _kennung(s: dict) -> dict:
