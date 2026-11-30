@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-11-30 17:34] — Claude Code
+- **Was:** Branch `ai/ofc-mp1-uebertragen` (OFC_PORTAL MP1 Ticket uebertragen) per `--no-ff` in `main` gemergt, gepusht, Branch lokal und remote geloescht; Deploy nur `luna-os` (Code-Sync + Neustart durch den CEO).
+- **Warum:** CEO 2026-11-30: „Push gemacht, Go für Merge, Push und Deploy“.
+- **Betroffen:** `main`, `projekt_changelog.md`
+
 ## [2026-11-30 17:31] — Claude Code
 - **Was:** OFC_PORTAL MP1 „Ticket uebertragen“ umgesetzt: neues Modul `core/ofc_uebertragen.py` (Vorschau, Uebertragung, Verlauf), Ereignis `ofc_uebertragung`; Endpunkte `GET /api/ofc/ticket/<nr>/uebertragen/vorschau` und `POST /api/ofc/ticket/<nr>/uebertragen` (Bestaetigung, Pflicht-Grund, Teilzahlung nur mit Rueckfrage, auch neue externe Person); bezahlt bleibt bezahlt (Kasse/Zahlungen unberuehrt), unbezahlt wird fuer die neue Person offen; Ticket-Datei wird umbenannt (nie geloescht), Begleitkarte aufgehoben; Ticketmails und Zahlungsbitten vor der Uebertragung zaehlen fuer die neue Person nicht (Reihenfolge im Protokoll), Automatik (TV8) sendet nach Uebertragung einer bezahlten Karte an die neue Person; Name-„Rueckgaengig“ nach Uebertragung gesperrt. Oberflaeche (app-v2.js v197): Dialog „🔁 Uebertragen“ aus „✏️ Person“, „↩︎ Zurueck an …“, Verlauf in Ganzseite und Seitenfenster, Karte zeigt „🔁 von …“. Tests `test_ofc_uebertragen.py` (10, Gegenproben rot geprueft); Baseline 1999. Roadmap, ROADMAP.md, Entscheidungsregister (E7/E8, E8 = nur unser System) nachgetragen.
 - **Warum:** CEO 2026-11-30: „E7 und E8 wie empfohlen … Umschreiben passiert nicht bei Eventim oder dem HSV sondern gilt für unser System. Go für MP1“.

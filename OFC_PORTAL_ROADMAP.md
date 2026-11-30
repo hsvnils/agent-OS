@@ -4,7 +4,7 @@
 - Stand: 2026-11-30
 - Arbeitsbranch: `ai/ofc-portal-roadmap`
 - Basiscommit: `f6e7961`
-- Naechster Schritt: MP1 umgesetzt 2026-11-30 (Branch `ai/ofc-mp1-uebertragen`, wartet auf Push/Merge/Deploy und Sichtabnahme). MP1a live seit 2026-11-30 (Sichtabnahme offen). Danach MP0 (E9-E11) bzw. MP2; offene Entscheidungen E9-E13, E15.
+- Naechster Schritt: MP1 umgesetzt und gemergt 2026-11-30 (Deploy durch den CEO, Sichtabnahme offen). MP1a live seit 2026-11-30 (Sichtabnahme offen). Danach MP0 (E9-E11) bzw. MP2; offene Entscheidungen E9-E13, E15.
 - Hinweis: Diese Roadmap ist ein geplanter Ablauf und wird nur durch einen ausdruecklichen CEO-Auftrag zur
   aktuellen Arbeit. Sie aktiviert keine Umsetzung automatisch. Go pro Etappe (`governance/roadmap-workflow.md`).
 
