@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-11-30 11:34] — Claude Code
+- **Was:** Branch `ai/ofc-eigene-zahlung-hand` (E1/E2/E2b: eigene Zahlung von Hand, Auslagen als Schuld des OFC im Kassenbuch) per `--no-ff` in `main` gemergt, gepusht, Branch lokal und remote geloescht; Deploy nur `luna-os` durch den CEO.
+- **Warum:** CEO: „Push gemacht, Go fuer Merge, Push und Deploy“.
+- **Betroffen:** `main`, `orchestrator/core/ofc_zahlung.py`, `orchestrator/core/ofc_kasse.py`, `orchestrator/channels/web/static/app-v2.js` (v193)
+
 ## [2026-11-30 11:02] — Claude Code
 - **Was:** OFC E2b: offene Auslagen stehen im Kassenbuch als Schuld des OFC an den CEO (Kachel „Auslagen – der OFC schuldet dir“, je Auslage offen/erstattet, „Kassenstand nach Auslagen“) und im Kassenbericht (PDF und Ansicht) bei den offenen Posten. Kassenstand bleibt das PayPal-Guthaben; die als Erstattung zugeordnete Buchung wird Kategorie „Tickets“, damit die Ausgabe einmal zaehlt. UI v193, 1 Test mehr (Suite 1958), Sichtpruefung Rechner/iPhone.
 - **Warum:** CEO 2026-11-30: „Wenn ich privat bezahlt habe, schuldet der OFC mir die Summe -- das sollte im Kassenbuch drin sein.“
