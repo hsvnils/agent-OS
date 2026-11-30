@@ -320,8 +320,10 @@ def _domain_erlaubt(von: str, domains) -> bool:
 class HsvInsideMail(AllInklMail):
     """Fanclub-Postfach (OFC). Auflagen CISO (E1, 2026-11-24): **nur lesen** (`select readonly`, `BODY.PEEK`), Server-Suche
     nur nach Absendern der erlaubten Domains (PayPal, Eventim, HSV; erweiterbar per `HSVINSIDE_ABSENDER`), Absender-Kopf
-    wird nachgeprueft, erst dann der Inhalt geladen -- alle anderen Mails werden nie heruntergeladen; kein Senden, nichts
-    verschieben/loeschen/markieren. Host darf ein anderer All-Inkl-Server sein (`HSVINSIDE_IMAP_HOST`)."""
+    wird nachgeprueft, erst dann der Inhalt geladen -- alle anderen Mails werden nie heruntergeladen; nichts loeschen.
+    Senden nur nach TV3-Auflagen. Ablage (CEO 2026-11-30, revidiert E1 teilweise): nur `ablegen()` aus `core/ofc_ablage.py`
+    darf vollstaendig verarbeitete Mails im Posteingang als gelesen markieren und in `LUNA/...` verschieben -- nie loeschen,
+    nie EXPUNGE, abschaltbar (`OFC_MAIL_ABLAGE`). Host darf ein anderer All-Inkl-Server sein (`HSVINSIDE_IMAP_HOST`)."""
 
     kanal = "hsvinside"
 
@@ -415,8 +417,10 @@ class HsvInsideMail(AllInklMail):
             teile = ["OR", "FROM", d] + teile
         return teile
 
-    def posteingang(self, *, tage: int = 90, max_mails: int = 500, nur: tuple | None = None) -> list[dict]:
-        """`nur`: Teilmenge der erlaubten Domains (z. B. nur `hsv.de` fuer O3) -- nie mehr als erlaubt."""
+    def posteingang(self, *, tage: int = 90, max_mails: int = 500, nur: tuple | None = None,
+                    nur_ordner: tuple | None = None) -> list[dict]:
+        """`nur`: Teilmenge der erlaubten Domains (z. B. nur `hsv.de` fuer O3) -- nie mehr als erlaubt.
+        `nur_ordner`: nur diese Ordner lesen (Ablage: nur INBOX)."""
         from datetime import date, timedelta
         if not self.verfuegbar():
             return []
@@ -431,6 +435,8 @@ class HsvInsideMail(AllInklMail):
         try:
             i.login(self.user, self._pw)
             for ordner in self._ordner(i):              # CEO 2026-11-26: alle Ordner (ohne Papierkorb/Spam/Gesendet/Entwuerfe)
+                if nur_ordner and ordner not in nur_ordner:
+                    continue
                 typ, _ = i.select(ordner if ordner == "INBOX" else _imap_name(ordner), readonly=True)
                 if typ != "OK":
                     continue
@@ -460,3 +466,72 @@ class HsvInsideMail(AllInklMail):
             except Exception:
                 pass
         return out
+
+    def ablegen(self, eintraege: list[dict], *, ofc_freigabe: bool = False) -> dict:
+        """Ablage (CEO 2026-11-30): je {message_id, ziel: [Teile]} die Mail im **Posteingang** per Message-ID suchen, als
+        gelesen markieren (`\\Seen`) und per `UID MOVE` in den Zielordner verschieben (wird bei Bedarf angelegt).
+        Nie loeschen, nie EXPUNGE; ohne MOVE-Faehigkeit des Servers nur als gelesen markieren. Nur aus `core/ofc_ablage.py`
+        (`ofc_freigabe=True`). -> {ok, abgelegt: [{message_id, ordner, verschoben}], fehler}"""
+        if not ofc_freigabe:
+            return {"ok": False, "hinweis": "Ablegen nur aus der OFC-Ablage."}
+        if not self.verfuegbar() or not eintraege:
+            return {"ok": True, "abgelegt": [], "fehler": 0}
+        out, fehler = [], 0
+        i = self._imap()
+        try:
+            i.login(self.user, self._pw)
+            trenner = "/"
+            try:
+                typ, zeilen = i.list()
+                for z in zeilen or []:
+                    m = re.match(rb'^\([^)]*\)\s+"([^"]+)"', z.strip()) if isinstance(z, bytes) else None
+                    if m:
+                        trenner = m.group(1).decode("ascii", "replace") or "/"
+                        break
+            except Exception:
+                pass
+            try:
+                faehig = " ".join(str(c) for c in (i.capabilities or ())).upper()
+            except Exception:
+                faehig = ""
+            move = "MOVE" in faehig
+            typ, _ = i.select("INBOX")                          # schreibend: nur fuer Flag + MOVE
+            if typ != "OK":
+                return {"ok": False, "hinweis": "Posteingang nicht erreichbar.", "abgelegt": [], "fehler": len(eintraege)}
+            angelegt: set = set()
+            for e in eintraege:
+                mid = str(e.get("message_id") or "").strip()
+                teile = [re.sub(r"[^A-Za-z0-9 _-]", "", str(x)).strip() for x in e.get("ziel") or []]
+                if not mid or not teile or not all(teile) or not re.fullmatch(r"<[^<>\s\"]+>", mid):
+                    fehler += 1
+                    continue
+                ordner = trenner.join(teile)
+                try:
+                    typ, daten = i.uid("SEARCH", None, "HEADER", "Message-ID", f'"{mid}"')
+                    uids = daten[0].split() if typ == "OK" and daten and daten[0] else []
+                    if not uids:
+                        continue                                 # nicht (mehr) im Posteingang -> nichts zu tun
+                    verschoben = False
+                    for uid in uids:
+                        i.uid("STORE", uid, "+FLAGS", "(\\Seen)")
+                    if move:
+                        if ordner not in angelegt:
+                            for k in range(1, len(teile) + 1):  # Zwischenordner anlegen (existiert er schon: egal)
+                                try:
+                                    i.create(_imap_name(trenner.join(teile[:k])))
+                                except Exception:
+                                    pass
+                            angelegt.add(ordner)
+                        ok = all(i.uid("MOVE", uid, _imap_name(ordner))[0] == "OK" for uid in uids)
+                        verschoben = ok
+                        if not ok:
+                            fehler += 1
+                    out.append({"message_id": mid, "ordner": ordner if verschoben else "", "verschoben": verschoben})
+                except Exception:
+                    fehler += 1
+        finally:
+            try:
+                i.logout()
+            except Exception:
+                pass
+        return {"ok": True, "abgelegt": out, "fehler": fehler, "move": move}

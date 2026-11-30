@@ -17,6 +17,16 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-11-30 14:25] — Claude Code
+- **Was:** Branches `ai/ofc-spiel-ganzseite` und `ai/ofc-mail-ablage` nach main gemergt (Konflikte in Changelog/Register/Baseline zusammengefuehrt, Baseline 1979); Branches lokal und remote geloescht. Ein Deploy fuer TV8 (`OFC_AUTO_TICKETVERSAND=1`), Ganzseite und Mail-Ablage (Schalter `OFC_MAIL_ABLAGE` bleibt aus bis nach der Zaehlung).
+- **Warum:** CEO-Go fuer Merge, Push und Deploy.
+- **Betroffen:** `projekt_changelog.md`, `docs/entscheidungs-register.md`, `docs/bekannte-fehler.md`
+
+## [2026-11-30 14:21] — Claude Code
+- **Was:** OFC Mail-Ablage: vollstaendig verarbeitete Mails im Posteingang von moin@ werden als gelesen markiert und nach `LUNA/PayPal/<Jahr>` bzw. `LUNA/HSV-Tickets/<Jahr>` verschoben (`core/ofc_ablage.py`, `HsvInsideMail.ablegen`, im 15-Minuten-Lauf zuletzt). Erledigt = HSV: Rechnung/Ticket-PDFs/Wallet-Links gespeichert; PayPal: zugeordnet, ignoriert oder Info. Offene und unbekannte Mails bleiben ungelesen liegen; nie loeschen/EXPUNGE/COPY, ohne MOVE nur gelesen; Message-ID und Zielordner geprueft; Protokoll `ofc_mail_abgelegt` ohne Mailtext; Zaehlung `GET /api/ofc/mail_ablage/vorschau`; Schalter `OFC_MAIL_ABLAGE` (Standard aus, an nach Zaehlung). Tests `test_ofc_mail_ablage.py` (9) mit 4 Gegenproben. Doku: Zugriffs-Policy, Entscheidungs-Register (revidiert E1 teilweise), Datenfluesse, Baseline 1977.
+- **Warum:** CEO: verarbeitete Mails sollen gelesen und weggeraeumt sein; „Go wie empfohlen“ (Ordner je Art und Jahr, markieren + verschieben, alte mit aufraeumen).
+- **Betroffen:** `orchestrator/core/ofc_ablage.py`, `orchestrator/governance/allinkl_mail.py`, `orchestrator/core/ofc_store.py`, `orchestrator/channels/web/app.py`, `orchestrator/tests/test_ofc_mail_ablage.py`, `governance/zugriffs-policy.md`, `docs/entscheidungs-register.md`, `docs/datenfluesse.md`, `docs/bekannte-fehler.md`
+
 ## [2026-11-30 14:13] — Claude Code
 - **Was:** OFC-Spiel als ganze Seite am Rechner (ab 1100 px): Kopf mit Spieltag/Aktionen, vier Kennzahlen mit Balken, Personen-Tabelle (Zahlungsbitte + Ticketversand zusammen, Filter Alle/Offen/Bereit), Karten-Tabelle, rechts Rechnung, eigene Zahlung mit Verlauf, Hand-Verlauf und Mail-Protokoll. Gleich hohe Zeilen, einzeilige Abzeichen, Knoepfe in festen Plaetzen; iPad/iPhone unveraendert. `spiel_detail` liefert das Mail-Protokoll des Spiels ohne Adresse/Text. Test `test_ofc_spiel_ganzseite.py` mit Gegenprobe; Sichtpruefung 1600/1280/820/402 px mit erfundenen Daten. Cache app-v2.js v195, style-v2.css v103. Baseline 1970.
 - **Warum:** CEO: Entwurf 2 „sehr gut“, ohne Sammel-Download, auf Symmetrie achten, „Go fuer den Einbau“.
