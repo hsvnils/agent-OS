@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-11-30 14:57] — Claude Code
+- **Was:** Roadmap `OFC_PORTAL_ROADMAP.md` erstellt (Mitgliederbereich `mitglieder.hsvinside.de`: Mitgliedschaftsanfrage, Mein Bereich mit Tickets nach Zahlung, Zahlungen, Daten, Mail-Aenderung mit Bestaetigung, Kuendigungsanfrage; dazu Ticket uebertragen in LUNA-OS). Etappen MP0-MP6, getrennter Container `ofc-portal` ohne Schluessel mit Auszug und Warteschlange; Entscheidungen E1-E6 des CEO eingetragen, E7-E13 offen. Im Roadmap-Verzeichnis und im Entscheidungs-Register eingetragen. Nur Plan, keine Umsetzung.
+- **Warum:** CEO-Auftrag „Erstelle die Roadmap“.
+- **Betroffen:** `OFC_PORTAL_ROADMAP.md`, `ROADMAP.md`, `docs/entscheidungs-register.md`
+
 ## [2026-11-30 14:55] — Claude Code
 - **Was:** Branch `ai/ofc-mail-ablage-move` (BF-102) nach main gemergt; Branch lokal und remote geloescht. Deploy nur Code + Neustart `luna-os`.
 - **Warum:** CEO-Go fuer Merge, Push und Deploy.
