@@ -5430,7 +5430,7 @@ async function ofcZb(sid) {
         <small>${[`${g.tickets.length} Karte(n)`, cent2eur(g.betrag_cent), g.verwendungszweck ? "Zweck " + g.verwendungszweck : "", g.adresse_maskiert, g.gebeten_am ? "gebeten " + zeit(g.gebeten_am) : "", g.hinweis].filter(Boolean).map(esc).join(" · ")}</small></div>
       <div class="v2-ofc-knoepfe"><span class="v2-badge ${OFC_ZB_STATUS[g.status][0]}">${OFC_ZB_STATUS[g.status][1]}</span>
         ${g.status !== "gesperrt" ? `<button class="v2-btn sm" data-act="ofc-zb-vs" data-id="${esc(sid)}" data-val="${esc(g.nummer)}">👁 Mail</button>` : ""}
-        <button class="v2-btn sm" data-act="ofc-bez" data-id="${esc(g.tickets.map(x => x.ticketnr).join(","))}" title="Alle offenen Karten dieser Person als bezahlt markieren">💶 alle bezahlt</button></div></div>`).join("")
+        <button class="v2-btn sm" data-act="ofc-bez" data-id="${esc(g.tickets.map(x => x.ticketnr).join(","))}" title="Offene Karten dieser Person in diesem Spiel als bezahlt markieren">💶 ${g.tickets.length === 1 ? "Ticket" : "Tickets"} bezahlt</button></div></div>`).join("")
       || emptyRow("Keine offenen Karten mit Mitglied."))
     + (p.ohne_mitglied ? `<div class="v2-sub" style="margin-top:6px">${p.ohne_mitglied} offene Karte(n) ohne Person – bei ✏️ ein Mitglied wählen oder eine Person mit E-Mail eintragen.</div>` : "");
 }
