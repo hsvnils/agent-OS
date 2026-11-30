@@ -4,7 +4,7 @@
 - Stand: 2026-11-30
 - Arbeitsbranch: `ai/ofc-portal-roadmap`
 - Basiscommit: `f6e7961`
-- Naechster Schritt: MP1 umgesetzt und gemergt 2026-11-30 (Deploy durch den CEO, Sichtabnahme offen). MP1a live seit 2026-11-30 (Sichtabnahme offen). MP0a live 2026-11-30 (Satzung importiert, Freigabe F2 durch den CEO offen, To-do A-79c82f10); MP0: Mailtexte frei und Sicherheitskonzept bestaetigt 2026-11-30, Impressum/Datenschutz warten auf Anschrift und Fachperson; MP3 umgesetzt 2026-11-30 (wartet auf Push/Merge/Deploy, Start `ofc-portal`, Sichtabnahme); E9-E11, E16 entschieden; offen E12, E13, E15.
+- Naechster Schritt: MP1 umgesetzt und gemergt 2026-11-30 (Deploy durch den CEO, Sichtabnahme offen). MP1a live seit 2026-11-30 (Sichtabnahme offen). MP0a live 2026-11-30 (Satzung importiert, Freigabe F2 durch den CEO offen, To-do A-79c82f10); MP0: Mailtexte frei und Sicherheitskonzept bestaetigt 2026-11-30, Impressum/Datenschutz warten auf Anschrift und Fachperson; MP3 umgesetzt und gemergt 2026-11-30 (Deploy und Start `ofc-portal` durch den CEO, danach Sichtabnahme); E9-E11, E16 entschieden; offen E12, E13, E15.
 - Hinweis: Diese Roadmap ist ein geplanter Ablauf und wird nur durch einen ausdruecklichen CEO-Auftrag zur
   aktuellen Arbeit. Sie aktiviert keine Umsetzung automatisch. Go pro Etappe (`governance/roadmap-workflow.md`).
 

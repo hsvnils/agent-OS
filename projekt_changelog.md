@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-11-30 20:14] — Claude Code
+- **Was:** Branch `ai/ofc-mp3-anfrage` (MP3 Mitgliedsantrag inkl. Loeschfrist) per `--no-ff` in `main` gemergt, gepusht, Branch lokal und remote geloescht. Deploy: Code-Sync, `.env`-Zeilen `OFC_PORTAL_AN=1` und `OFC_PORTAL_URL`, `luna-os` neu erstellen und neuer Container `ofc-portal` (durch den CEO).
+- **Warum:** CEO 2026-11-30: „Push gemacht, Go für Merge, Push und Deploy“.
+- **Betroffen:** `main`, `projekt_changelog.md`, `OFC_PORTAL_ROADMAP.md`
+
 ## [2026-11-30 20:13] — Claude Code
 - **Was:** OFC_PORTAL MP3 ergaenzt: Loeschung nach 30 Tagen (`ofc_antrag.aufraeumen`, hoechstens stuendlich im Formular-Lauf) fuer nicht bestaetigte Antraege in `ofc_portal_daten/offen/` und Transportkopien in `queue/erledigt` und `queue/ergebnis`; bestaetigte Antraege, Verzeichnis und Fanclub-Protokoll bleiben. Test mit Gegenprobe (bestaetigte duerfen nicht geloescht werden). Datenschutz-Entwurf und Sicherheitskonzept auf 30 Tage angepasst; offene Punkte A22 erledigt (Satzung F2 vom CEO freigegeben, auf der NAS bestaetigt: gueltig, Ausgabestand 30.11.2026). Baseline 2030.
 - **Warum:** CEO 2026-11-30: „1 ist freigegeben, 2 erst nach 30 Tagen löschen“ (Loeschen von Daten = CEO-Tor, hiermit freigegeben).
