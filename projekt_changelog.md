@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-11-30 13:21] — Claude Code
+- **Was:** Branch `ai/ofc-knopf-ticket-bezahlt` nach main gemergt (Knopf „Ticket(s) bezahlt“, Cache v194); Branch lokal und remote geloescht.
+- **Warum:** CEO-Go fuer Merge, Push und Deploy.
+- **Betroffen:** `orchestrator/channels/web/static/app-v2.js`, `orchestrator/channels/web/static/index-v2.html`, `projekt_changelog.md`
+
 ## [2026-11-30 13:19] — Claude Code
 - **Was:** Knopf in den Zahlungsbitten heisst jetzt „Ticket bezahlt“ bzw. „Tickets bezahlt“ (statt „alle bezahlt“); Hinweistext nennt „in diesem Spiel“. Cache app-v2.js v194. Sichtpruefung Desktop + iPhone mit erfundenen Daten.
 - **Warum:** CEO-Wunsch; „alle bezahlt“ klang nach allen Karten des Mitglieds ueber alle Spiele, der Knopf wirkt aber nur auf die offenen Karten im geoeffneten Spiel.
