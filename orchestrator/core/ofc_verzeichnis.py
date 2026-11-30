@@ -174,6 +174,8 @@ def _pruefen(st: dict, pid: str, d: dict) -> str:
         return f"Nummer {nr} ist schon vergeben."
     if (d.get("mitgliedschaft") or "") not in ("", *MITGLIEDSCHAFTEN):
         return "Mitgliedschaft: Gold, Standard oder Förder."
+    if str(d.get("hsv_mitglied") or "").strip().lower() not in ("", "ja", "nein"):
+        return "HSV-Mitglied: Ja oder Nein."
     return ""
 
 
@@ -186,6 +188,8 @@ def speichern(store, pid: str, daten: dict, *, von: str = "") -> dict:
     neu = {k: daten[k] for k in BEARBEITBAR if k in daten}
     for k, v in list(neu.items()):
         neu[k] = bool(v) if k == "vorstand" else str(v if v is not None else "").strip()[:500]
+        if k == "hsv_mitglied":                                    # E9d: Auswahl Ja/Nein
+            neu[k] = neu[k].lower()
     voll = (alt or {}) | neu
     if not alt:
         voll.setdefault("status", "mitglied")

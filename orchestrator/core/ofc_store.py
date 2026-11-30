@@ -64,6 +64,7 @@ class OfcStore:
         personen: dict = {}                                         # TV3b: externe Personen G<Nr> (Name, E-Mail)
         verzeichnis: dict = {}                                      # OFC_MITGLIEDER MV1: Mitglieder in LUNA (id -> Datensatz)
         abgelegt: dict = {}                                         # Mail-Ablage: Message-ID -> {art, ordner, ts}
+        satzung: dict = {}                                          # OFC_PORTAL MP0a: Satzungsfassungen (id -> Fassung)
         letzter_import = ""
         for i, e in enumerate(self.eintraege()):
             d, t = e["daten"], e["typ"]
@@ -112,6 +113,11 @@ class OfcStore:
                 tk = tickets.setdefault(d["ticketnr"], {"ticketnr": d["ticketnr"]})
                 tk["hand_bezahlt"] = d | {"ts": e["ts"], "von": e.get("von", "")}
                 tk.setdefault("hand_verlauf", []).append(tk["hand_bezahlt"])
+            elif t == "ofc_satzung":                                # MP0a: Fassung anlegen/Entwurf aendern
+                satzung.setdefault(d["id"], {"id": d["id"], "ts": e["ts"]}).update({k: v for k, v in d.items() if k != "id"})
+            elif t == "ofc_satzung_freigabe":                       # MP0a: CEO-Freigabe (Vorstandsbeschluss)
+                f = satzung.setdefault(d["id"], {"id": d["id"]})
+                f.update(freigegeben_am=d.get("datum", ""), freigegeben_ts=e["ts"], freigabe_seq=i)
             elif t == "ofc_mail_abgelegt":                          # Mail-Ablage (CEO 2026-11-30): nur Message-ID, Art, Ordner
                 abgelegt[d["message_id"]] = d | {"ts": e["ts"]}
             elif t == "ofc_mail":                                   # TV3: Versandprotokoll (ohne Mailtext)
@@ -133,7 +139,7 @@ class OfcStore:
         return {"spiele": spiele, "tickets": tickets, "zahlungen": zahlungen, "eingaenge": eingaenge, "aliase": aliase,
                 "beitrag_status": beitrag_status, "beitrag_aliase": beitrag_aliase, "kasse": kasse, "kasse_start": kasse_start,
                 "kasse_kat": kasse_kat, "kasse_importe": kasse_importe, "einstellungen": einstellungen, "mails": mails, "personen": personen, "verzeichnis": verzeichnis,
-                "abgelegt": abgelegt, "letzter_import": letzter_import}
+                "abgelegt": abgelegt, "satzung": satzung, "letzter_import": letzter_import}
 
 
 # -- Import -------------------------------------------------------------------------------------------------------------
