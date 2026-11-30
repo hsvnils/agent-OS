@@ -4,7 +4,7 @@
 - Stand: 2026-11-30
 - Arbeitsbranch: `ai/ofc-portal-roadmap`
 - Basiscommit: `f6e7961`
-- Naechster Schritt: CEO prueft die Roadmap und beantwortet die offenen Entscheidungen E7-E13; danach Go fuer Etappe MP0 (Recht und Konzept, nur Entwuerfe) oder zuerst MP1 (Ticket uebertragen in LUNA-OS, braucht keinen Mitgliederbereich).
+- Naechster Schritt: CEO prueft die Roadmap und beantwortet die offenen Entscheidungen E7-E15; danach Go fuer MP1a (Besteller/Inhaber, Begleitkarten) und MP1 (Ticket uebertragen) in LUNA-OS -- beide brauchen keinen Mitgliederbereich; MP0 (Recht, nur Entwuerfe) parallel.
 - Hinweis: Diese Roadmap ist ein geplanter Ablauf und wird nur durch einen ausdruecklichen CEO-Auftrag zur
   aktuellen Arbeit. Sie aktiviert keine Umsetzung automatisch. Go pro Etappe (`governance/roadmap-workflow.md`).
 
@@ -18,6 +18,9 @@
    Ticket bezahlt ist**; die Ticketmails bleiben trotzdem. Dazu **„Ticket uebertragen“**: Kann ein Mitglied nicht, geht
    das Ticket an eine andere Person; hat die erste Person schon an den OFC bezahlt, zahlt die neue Person **direkt an die
    erste** (nicht ueber den OFC). Das Ticket verschwindet danach aus dem Bereich der ersten Person.
+5. Ergaenzt (CEO 2026-11-30): Ein Mitglied bestellt oft **mehrere Karten ueber eine Mail-Adresse** (z. B. auch fuer die
+   Partnerin). Das soll sich eintragen lassen, und es soll trotzdem **nur eine** Zahlungsbitte, eine Ticketmail usw.
+   rausgehen.
 
 ## Getroffene Entscheidungen (CEO 2026-11-30)
 
@@ -40,6 +43,8 @@
 | E10 | Kuendigungsfrist und Form | **Nach Satzung** (Text bitte bereitstellen); die Anfrage zeigt Frist und fruehestes Enddatum. |
 | E11 | Datenschutzerklaerung und Impressum | Entwurf durch LUNA (CLO), **Pruefung und Freigabe durch eine Fachperson** (Anwalt/Datenschutz), Veroeffentlichung erst danach (`AGENTS.md` 4). |
 | E12 | Was sieht ein Mitglied unter „Zahlungen“? | Eigene Ticketzahlungen (Spiel, Betrag, bezahlt am, Zahlart) und eigene Beitraege (Jahr, Soll, bezahlt); **keine** Kassen- oder Fremddaten. |
+| E14 | Begleitkarten: Was ist, wenn die Begleitperson **selbst Mitglied** ist (eigene Nummer, aber Bestellung ueber den Partner)? | Am Ticket trotzdem den Partner als **Besteller** waehlen und die Begleitperson als **Inhaberin** (aus der Liste); im Verzeichnis optional „bestellt meist ueber Nr. …“, damit LUNA das beim naechsten Mal vorschlaegt. |
+| E15 | Wer sieht eine Begleitkarte im Mitgliederbereich? | **Nur der Besteller** (er hat bezahlt und bekommt die Mail); ist die Inhaberin selbst Mitglied, sieht sie die Karte zusaetzlich nur zur Info, **ohne** Download. |
 | E13 | Gekuendigte und Archiv | Anmeldung bis zum Ende der Mitgliedschaft, danach gesperrt; Daten bleiben im LUNA-Verzeichnis (nie loeschen ohne CEO-Tor). |
 
 ## Bestand (read-only geprueft, 2026-11-30)
@@ -47,7 +52,11 @@
 - LUNA-Verzeichnis (`core/ofc_verzeichnis.py`): Status `anfrage`, `mitglied`, `archiv`; Felder u. a. Name, E-Mail,
   Handy, Adresse, Geburtstag, Mitgliedschaft, Beitrag, `anfrage_am`; Aufnehmen/Kuendigen/Wieder aufnehmen mit Verlauf
   gibt es schon (MV2). **NAS-Zaehlung:** 122 Mitglieder (alle mit Mail-Adresse), 11 offene Anfragen.
-- Tickets: Person je Ticket (`ofc_mitglied`), PDF im Fanclub-Ordner, Wallet-Link, Bezahlt-Stand aus PayPal-Zuordnung
+- Tickets: **genau eine** Person je Ticket (`ofc_mitglied`); waehlt man ein Mitglied, wird dessen Name zwingend der
+  Ticketname (Dialog „✏️ Person“, Felder schreibgeschuetzt). Eine Karte fuer die Partnerin ueber die Adresse des
+  Mitglieds geht heute nur als eigene externe Person (G-Nummer) -- dann gehen **zwei** Mails an dieselbe Adresse. Die
+  Buendelung von Zahlungsbitte und Ticketmail laeuft heute schon je Person/Nummer (`ofc_versand.plan`, `tickets_plan`).
+  PDF im Fanclub-Ordner, Wallet-Link, Bezahlt-Stand aus PayPal-Zuordnung
   oder von Hand (`bezahlt_stand`), Ticketversand je Person (TV4/TV7/TV8).
 - Postfach moin@: Senden nur aus `core/ofc_versand.py` unter Auflagen; Mail-Ablage seit 2026-11-30.
 - LUNA-OS ist nur fuer den CEO; es gibt **keinen** Zugang fuer Mitglieder. Netz: Synology-Reverse-Proxy auf 443 mit
@@ -87,6 +96,7 @@ Internet ── mitglieder.hsvinside.de ── Synology-Reverse-Proxy (443, Let'
 
 ## Scope
 
+- Besteller und Ticketinhaber trennen, Begleitkarten (MP1a).
 - Ticket uebertragen in LUNA-OS (MP1).
 - Mitgliederbereich mit Anmeldung, Spiele/Tickets (nach Zahlung, Download), Zahlungen/Beitraege, eigene Daten,
   Mail-Aenderung mit Bestaetigung, Kuendigungsanfrage (MP2-MP5).
@@ -110,6 +120,29 @@ Internet ── mitglieder.hsvinside.de ── Synology-Reverse-Proxy (443, Let'
 - Gate: Entwuerfe liegen vor; CEO gibt sie an die Fachperson (E11); CISO-Konzept vom CEO bestaetigt.
 - Verifikation: Dateien unter `strategie/` (nicht im Git) bzw. Konzept in dieser Roadmap; keine Veroeffentlichung.
 - Risiko: keins (nur Texte). Aufwand: klein.
+
+### Etappe MP1a: Besteller und Ticketinhaber (Begleitkarten)
+
+- Ziel: Jedes Ticket hat zwei Rollen:
+  - **Besteller** (zahlt, bekommt Zahlungsbitte und Ticketmail, Verwendungszweck mit seiner Nummer) = bisheriges Feld
+    `mitglied`, keine Aenderung an Zahlung/Versand/Kasse.
+  - **Inhaber** (Name auf dem Ticket, wer ins Stadion geht): neu; standardmaessig = Besteller. Frei eingetragener Name
+    oder Person aus der Liste (Mitglied oder extern).
+- Dialog „✏️ Person“: erst Besteller waehlen, dann „Karte ist fuer jemand anderen“ -> Name der Begleitperson; die
+  Ticket-Datei auf der NAS traegt den Inhabernamen (Umbenennen wie O2, nie loeschen).
+- Wirkung: **eine** Zahlungsbitte und **eine** Ticketmail je Besteller und Spiel, mit allen seinen Karten; die Mail
+  nennt je Karte den Inhaber („Karte 2 – Anna Beispiel“). Ganzseite: Personen-Tabelle nach Besteller, Karten-Tabelle
+  zeigt Inhaber und darunter klein „bestellt von …“.
+- Schnellweg: In der Personen-Tabelle „＋ Begleitkarte“ -> freie Karte des Spiels waehlen, Name eintragen.
+- Bestand: bisherige Tickets bleiben gueltig (Inhaber = bisheriger Ticketname); externe Personen, die nur als
+  Partnerin angelegt wurden, lassen sich per Knopf auf „Begleitkarte von Nr. …“ umstellen.
+- Gate: Tests mit Gegenproben (zwei Karten, ein Besteller -> genau eine Zahlungsbitte mit Summe und eine Ticketmail mit
+  beiden PDFs; Inhabername in Mail und Datei; Besteller-Wechsel verschiebt die Karte in die andere Gruppe; ohne
+  Begleitperson unveraendert wie heute); Sichtabnahme Rechner/iPad/iPhone.
+- Verifikation: Testspiel, Besteller 1004 mit Karte fuer sich und Begleitkarte „Anna Beispiel“ -> `ofc_versand.plan`
+  liefert eine Gruppe 1004 mit 2 Karten, Vorschau der Ticketmail nennt beide Inhaber.
+- Risiko: gering (additives Feld). Aufwand: klein bis mittel.
+- Bezug: MP1 (Uebertragen) aendert Besteller und/oder Inhaber; MP2 zeigt Begleitkarten beim Besteller (E15).
 
 ### Etappe MP1: Ticket uebertragen (LUNA-OS, ohne Mitgliederbereich)
 
@@ -171,7 +204,8 @@ Internet ── mitglieder.hsvinside.de ── Synology-Reverse-Proxy (443, Let'
 
 ## Reihenfolge, Aufwand, Deploy
 
-MP0 und MP1 sind unabhaengig (MP1 kann sofort nach Go gebaut werden). MP2 -> MP3/MP4/MP5 (in beliebiger Reihenfolge) ->
+MP0, MP1a und MP1 sind unabhaengig vom Mitgliederbereich (MP1a und MP1 koennen sofort nach Go gebaut werden;
+Empfehlung: MP1a vor MP1, weil die Uebertragung beide Rollen kennen muss). MP2 -> MP3/MP4/MP5 (in beliebiger Reihenfolge) ->
 MP6. Gesamt grob 5-7 Arbeitstage. Deploys: MP1 nur `luna-os`; ab MP2 zusaetzlich neuer Container `ofc-portal`
 (Compose-Aenderung, CEO startet); Freischaltung nach aussen erst in MP6.
 

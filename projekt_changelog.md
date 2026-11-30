@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-11-30 15:03] — Claude Code
+- **Was:** `OFC_PORTAL_ROADMAP.md` ergaenzt: Etappe MP1a „Besteller und Ticketinhaber (Begleitkarten)“ -- mehrere Karten ueber eine Mail-Adresse, eine Zahlungsbitte und eine Ticketmail je Besteller, Inhabername auf Ticket/Datei/Mail; offene Entscheidungen E14/E15; Bestand (heute genau eine Person je Ticket) belegt.
+- **Warum:** CEO: Mitglieder bestellen oft auch fuer ihre Partnerinnen mit, nur eine Zahlungsmail.
+- **Betroffen:** `OFC_PORTAL_ROADMAP.md`
+
 ## [2026-11-30 14:57] — Claude Code
 - **Was:** Roadmap `OFC_PORTAL_ROADMAP.md` erstellt (Mitgliederbereich `mitglieder.hsvinside.de`: Mitgliedschaftsanfrage, Mein Bereich mit Tickets nach Zahlung, Zahlungen, Daten, Mail-Aenderung mit Bestaetigung, Kuendigungsanfrage; dazu Ticket uebertragen in LUNA-OS). Etappen MP0-MP6, getrennter Container `ofc-portal` ohne Schluessel mit Auszug und Warteschlange; Entscheidungen E1-E6 des CEO eingetragen, E7-E13 offen. Im Roadmap-Verzeichnis und im Entscheidungs-Register eingetragen. Nur Plan, keine Umsetzung.
 - **Warum:** CEO-Auftrag „Erstelle die Roadmap“.
