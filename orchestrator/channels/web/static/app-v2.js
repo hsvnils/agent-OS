@@ -5214,10 +5214,14 @@ async function ofcBHinweis() {
   const h = await jget("/api/ofc/beitraege/hinweis"), el = $("#ofc-b-hinweis");
   if (el && h && h.ok && h.ueberfaellig) el.innerHTML = ` · <a href="#" data-act="ofc-beitraege">🎫 ${h.ueberfaellig} Beitrag/Beiträge ${h.jahr} seit über 4 Wochen offen (${esc(cent2eur(h.offen_cent))})</a>`;
 }
+/* Ganzseite am Rechner (CEO 2026-11-30): ab 1100 px Breite das Spiel als ganze Seite, sonst das Seitenfenster */
+const ofcSpielBreit = () => window.matchMedia("(min-width: 1100px)").matches;
 async function ofcSpiel(sid) {
-  openModal("⚽ Spiel", `<div class="v2-empty">Lade…</div>`);
-  const d = await jget("/api/ofc/spiel/" + encodeURIComponent(sid)); if (!d) return openModal("⚽ Spiel", emptyRow("Spiel nicht gefunden."));
+  const breit = ofcSpielBreit();
+  openModal("⚽ Spiel", `<div class="v2-empty">Lade…</div>`, breit);
+  const d = await jget("/api/ofc/spiel/" + encodeURIComponent(sid)); if (!d) return openModal("⚽ Spiel", emptyRow("Spiel nicht gefunden."), breit);
   OFC_SP = d;
+  if (breit) return ofcSpielSeite(sid, d);
   const s = d.spiel, datei = (n) => `/api/ofc/spiel/${encodeURIComponent(sid)}/datei?name=${encodeURIComponent(n)}`;
   const rg = (s.rechnungen || []).map(r => `<div class="v2-kv"><span>Rechnung ${esc(r.rechnungsnr)}</span><b>${esc(cent2eur(r.summe_cent || 0))} · ${r.anzahl} Karte(n)</b></div>
       <div class="v2-kv"><span>Auftrag / Kunde</span><b>${esc(r.auftragsnr || "–")} / ${esc(r.kundennr || "–")}</b></div>
@@ -5251,6 +5255,100 @@ async function ofcSpiel(sid) {
       : `<button class="v2-btn sm pri" data-act="ofc-abschluss" data-id="${esc(sid)}" data-val="">✅ Abschließen</button>`}
       <button class="v2-btn sm" data-act="ofc-verwerfen" data-id="${esc(sid)}">🗑 Spiel im Reiter verwerfen</button></div>`);
   ofcZb(sid); ofcTv(sid);
+}
+/* Ganzseite: Kopf, Kennzahlen, Personen (Zahlungsbitte + Ticketversand zusammen), Karten; rechts Rechnung, Zahlung, Verlauf, Mails.
+   Gleich hohe Zeilen, einzeilige Abzeichen, Knoepfe in festen Plaetzen (CEO 2026-11-30). Daten und Pruefungen wie im Seitenfenster. */
+let OFC_SP_FILTER = "alle";
+const ofcTag = (ts) => ts ? datumDe(String(ts).slice(0, 10)).replace(/\d{4}$/, "") : "";
+const ofcSpVz = (oben, links, rechts) => `<div class="v2-sp-vz"><small>${oben}</small><div><span>${links}</span><b>${rechts}</b></div></div>`;
+async function ofcSpielSeite(sid, d) {
+  const [zb, tv] = await Promise.all([jget(`/api/ofc/spiel/${encodeURIComponent(sid)}/zahlungsbitten`), jget(`/api/ofc/spiel/${encodeURIComponent(sid)}/ticketversand`)]);
+  if (OFC_SP !== d) return;                                        // inzwischen anderes Spiel geoeffnet
+  const s = d.spiel, kn = s.kennung || {}, datei = (n) => `/api/ofc/spiel/${encodeURIComponent(sid)}/datei?name=${encodeURIComponent(n)}`;
+  const tks = d.tickets, alle = tks.length, vergeben = tks.filter(t => t.mitglied).length, bez = tks.filter(t => t.bezahlt).length;
+  const gesTk = new Set(), tvG = (tv && tv.ok ? tv.gruppen : []), zbG = {};
+  tvG.forEach(g => g.tickets.forEach(x => { if (x.gesendet_am) gesTk.add(x.ticketnr); }));
+  ((zb && zb.ok ? zb.gruppen : []) || []).forEach(g => { zbG[g.nummer] = g; });
+  const gebeten = {};
+  (d.mails || []).forEach(m => { if (m.art === "zahlungsbitte" && !m.test && m.status === "gesendet" && !gebeten[m.nummer]) gebeten[m.nummer] = m.ts; });
+  const offenCent = tks.reduce((a, t) => a + (t.bezahlt ? 0 : Math.max(0, (t.preis_cent || 0) - (t.bezahlt_cent || 0))), 0);
+  const summe = tks.reduce((a, t) => a + (t.preis_cent || 0), 0);
+  const pct = (a, b) => b ? Math.round(100 * a / b) : 0;
+  const kpi = (titel, wert, p, farbe = "") => `<div class="v2-sp-kpi"><small>${titel}</small><b>${wert}</b><div class="v2-sp-bar"><i style="width:${p}%${farbe ? ";background:" + farbe : ""}"></i></div></div>`;
+  const badge = (cls, txt, tip = "") => `<span class="v2-badge ${cls}"${tip ? ` title="${esc(tip)}"` : ""}>${esc(txt)}</span>`;
+  const leer = `<span class="v2-sp-slot"></span>`;
+  const platz = (t) => [t.block ? "Block " + t.block : "", t.reihe && t.reihe !== "-" ? "Reihe " + t.reihe : "", t.sitz && t.sitz !== "-" ? "Sitz " + t.sitz : ""].filter(Boolean).join(" · ");
+  const pz = tvG.map(g => {
+    const kt = tks.filter(t => t.mitglied === g.nummer), unbez = kt.filter(t => !t.bezahlt), z = zbG[g.nummer];
+    const arten = [...new Set(kt.filter(t => t.bezahlt).map(t => (t.hand && t.hand.bezahlt) ? (OFC_BEZ_ART[t.hand.art] || "von Hand") : "PayPal"))];
+    const zahlung = !unbez.length ? badge("ok", "bezahlt" + (arten.length === 1 ? " · " + arten[0] : ""))
+      : unbez.length < kt.length ? badge("warn", `teils ${kt.length - unbez.length}/${kt.length}`) : badge("warn", "offen");
+    const bitte = gebeten[g.nummer] ? badge("ok", "gebeten " + ofcTag(gebeten[g.nummer]))
+      : !z ? `<span class="v2-sub">–</span>` : z.status === "gesperrt" ? badge("neutral", "fehlt etwas", z.hinweis) : badge("warn", "bereit");
+    const ticket = g.status === "gesendet" ? badge("ok", "gesendet " + ofcTag(g.gesendet_am)) : g.status === "gesperrt" ? badge("neutral", "fehlt etwas", g.hinweis)
+      : g.vor_zahlung ? badge("neutral", "vor Zahlung") : badge("warn", "bereit", g.hinweis);
+    const filt = unbez.length ? "offen" : (g.status === "bereit" ? "bereit" : "");
+    const s1 = unbez.length && z && z.status !== "gesperrt" ? `<button class="v2-btn sm v2-sp-slot" data-act="ofc-zb-vs" data-id="${esc(sid)}" data-val="${esc(g.nummer)}" title="Zahlungsbitte ansehen und senden">✉️ Bitte</button>` : leer;
+    const s2 = g.status !== "gesperrt" ? `<button class="v2-btn sm v2-sp-slot" data-act="ofc-tv-vs" data-id="${esc(sid)}" data-val="${esc(g.nummer)}" title="${g.vor_zahlung ? "Tickets vor der Zahlung senden (mit Kommentar)" : g.status === "gesendet" ? "Ticketmail ansehen oder erneut senden" : "Tickets senden"}">🎟 ${g.status === "gesendet" ? "Mail" : "Senden"}</button>` : leer;
+    const s3 = unbez.length ? `<button class="v2-btn sm v2-sp-slot" data-act="ofc-bez" data-id="${esc(unbez.map(t => t.ticketnr).join(","))}" title="Offene Karten dieser Person in diesem Spiel als bezahlt markieren">💶 Bezahlt</button>` : leer;
+    return `<tr data-filter="${filt}"><td><div class="v2-sp-zwei"><b title="${esc(g.name || "")}">${esc(g.name || "Person")}</b><small>${g.extern ? "extern " + esc(g.nummer) : "Nr. " + esc(g.nummer)}${g.adresse_maskiert ? " · " + esc(g.adresse_maskiert) : ""}</small></div></td>
+      <td class="r">${kt.length}</td><td class="r">${esc(cent2eur(kt.reduce((a, t) => a + (t.preis_cent || 0), 0)))}</td><td>${g.verwendungszweck ? `<code>${esc(g.verwendungszweck)}</code>` : "–"}</td>
+      <td>${zahlung}</td><td>${bitte}</td><td>${ticket}</td><td><div class="v2-sp-slots p">${s1}${s2}${s3}</div></td></tr>`;
+  }).join("");
+  const kz = tks.map(t => `<tr><td><span class="v2-badge neutral v2-sp-nr">${esc(t.ticketnr.split("-")[1] || "")}</span></td>
+      <td><div class="v2-sp-zwei">${t.name ? `<b title="${esc(t.name)}">${esc(t.name)}</b>` : `<b class="v2-sub">ohne Namen</b>`}<small>${t.mitglied ? (t.mitglied.startsWith("G") ? "extern " + esc(t.mitglied) : "Nr. " + esc(t.mitglied)) : "keine Person"}</small></div></td>
+      <td class="nw" title="${esc(platz(t))}">${esc(platz(t) || "–")}</td>
+      <td class="r">${t.preis_cent ? esc(cent2eur(t.preis_cent)) : "–"}</td><td>${ofcBezKnopf(t)}</td>
+      <td>${gesTk.has(t.ticketnr) ? badge("ok", "gesendet") : `<span class="v2-sub">–</span>`}</td>
+      <td><div class="v2-sp-slots k"><button class="v2-btn sm v2-sp-slot${t.mitglied ? "" : " pri"}" data-act="ofc-name" data-id="${esc(t.ticketnr)}" title="Name und Person ändern">✏️ Person</button>${t.datei ? `<a class="v2-btn sm v2-sp-slot" href="${datei(t.datei)}" target="_blank" rel="noopener" title="PDF-Ticket öffnen">📄 PDF</a>` : `<span class="v2-sp-slot">${badge("warn", "fehlt")}</span>`}${t.wallet ? `<a class="v2-btn sm v2-sp-slot" href="${esc(t.wallet)}" target="_blank" rel="noopener noreferrer" title="Wallet-Ticket öffnen">📱 Wallet</a><button class="v2-btn sm v2-sp-slot" data-act="ofc-wallet-kopie" data-id="${esc(t.ticketnr)}" title="Wallet-Link kopieren" aria-label="Wallet-Link kopieren">📋</button>`
+          : `<button class="v2-btn sm v2-sp-slot" data-act="ofc-wallet-hand" data-id="${esc(t.ticketnr)}" title="Wallet fehlt – Link eintragen">📱＋ Wallet</button>${leer}`}</div></td></tr>`).join("");
+  const rg = (s.rechnungen || []).map(r => ofcSpVz(`${r.datum ? esc(datumDe(r.datum)) : "–"} · ${esc(r.zahlart || "–")}`, `Rechnung ${esc(r.rechnungsnr)}`, `${esc(cent2eur(r.summe_cent || 0))}`)
+      + ofcSpVz("Auftrag / Kunde", `${esc(r.auftragsnr || "–")} / ${esc(r.kundennr || "–")}`, `${r.anzahl} Karte(n)`)
+      + (r.datei ? `<div class="v2-card-actions"><a class="v2-btn sm" href="${datei(r.datei)}" target="_blank" rel="noopener">📄 ${esc(r.datei)}</a></div>` : "")).join("") || emptyRow("Keine Rechnung im Ordner.");
+  const zahl = (d.zahlungen || []).map(z => z.hand ? ofcZhZeile(z)
+      : ofcSpVz(`${esc(datumDe(z.datum))}${z.transaktionscode ? " · " + esc(z.transaktionscode) : ""}`, esc(OFC_ZART[z.art] || z.art), `${z.art === "erstattung" ? "−" : ""}${esc(cent2eur(z.betrag_cent))}`)).join("")
+    || emptyRow("Noch keine Zahlung zugeordnet – z. B. privat bezahlt? Dann von Hand vermerken.");
+  const namen = {}; tvG.forEach(g => { namen[g.nummer] = g.name; });
+  const mails = (d.mails || []).filter(m => !m.test).slice(0, 12).map(m => ofcSpVz(esc(zeit(m.ts)), esc(namen[m.nummer] || m.nummer || ""),
+      `${m.art === "tickets" ? "Tickets" + (m.auto ? " (automatisch)" : m.vor_zahlung ? " (vor Zahlung)" : "") : "Zahlungsbitte"}${m.status !== "gesendet" ? " " + badge("err", "Fehler") : ""}`)).join("");
+  const hv = (d.hand_verlauf || []).map(h => ofcSpVz(`${esc(zeit(h.ts))}${h.name ? " · " + esc(h.name) : ""}`, `Karte ${esc(h.ticketnr.split("-")[1] || h.ticketnr)}`,
+      `${h.bezahlt ? "bezahlt (" + esc(OFC_BEZ_ART[h.art] || h.art) + ")" : h.nicht_bezahlt ? "nicht bezahlt" : "zurückgenommen"}${h.notiz ? " – " + esc(h.notiz) : ""}`)).join("");
+  const zv = (d.zahlung_verlauf || []).map(v => ofcSpVz(esc(zeit(v.ts)), esc(cent2eur(v.betrag_cent)), `${esc(v.aktion)}${v.grund ? " – " + esc(v.grund) : ""}`)).join("");
+  const spt = kn.kennung ? (kn.kennung.startsWith("P") ? "Pokal " + kn.kennung.slice(1) + ". Runde" : kn.kennung.startsWith("S") ? "Sonstiges Spiel " + kn.kennung.slice(1) : kn.kennung + ". Spieltag") : "";
+  openModal(`⚽ ${s.spiel}`, `<div class="v2-sp">
+    <div class="v2-sp-kopf"><div class="v2-sp-titel"><h2>${esc(s.spiel)}</h2>
+      <div class="v2-sub">${[s.spieltag ? datumDe(s.spieltag) + (s.uhrzeit ? ", " + s.uhrzeit : "") : "", s.ort, s.wettbewerb, s.heimspiel === true ? "Heimspiel" : s.heimspiel === false ? "Auswärtsspiel" : ""].filter(Boolean).map(esc).join(" · ")}
+        · ${spt ? `<b>${esc(spt)}</b> (Verwendungszweck ${esc(kn.kennung)}-&lt;Nr&gt;, ${kn.quelle === "hand" ? "von dir" : "aus dem Spielplan"})` : `<span class="v2-badge warn">Spieltag fehlt</span>`}
+        <button class="v2-btn sm" data-act="ofc-spieltag" data-id="${esc(sid)}" data-val="${esc(kn.quelle === "hand" ? kn.kennung : "")}" aria-label="Spieltag ändern" title="Spieltag ändern">✏️</button>
+        · Ordner „${esc(s.pfad)}“</div></div>
+      <div class="v2-sp-aktionen">${zb && zb.ok && zb.bereit ? `<button class="v2-btn sm pri" data-act="ofc-zb-alle" data-id="${esc(sid)}">✉️ Zahlungsbitten an alle bereiten (${zb.bereit})</button>` : ""}
+        ${s.abgeschlossen ? `<button class="v2-btn sm" data-act="ofc-abschluss" data-id="${esc(sid)}" data-val="1">↩︎ Wieder öffnen</button>` : `<button class="v2-btn sm" data-act="ofc-abschluss" data-id="${esc(sid)}" data-val="">✅ Abschließen</button>`}
+        <button class="v2-btn sm" data-act="ofc-verwerfen" data-id="${esc(sid)}">🗑 Verwerfen</button></div></div>
+    <div class="v2-sp-kpis">${kpi("Karten vergeben", `${vergeben} von ${alle}`, pct(vergeben, alle))}${kpi("Bezahlt", `${bez} von ${alle}`, pct(bez, alle))}${kpi("Tickets gesendet", `${gesTk.size} von ${alle}`, pct(gesTk.size, alle))}${kpi("Noch offen", esc(cent2eur(offenCent)), pct(offenCent, summe), "var(--v2-amber)")}</div>
+    <div class="v2-sp-hinweise">${d.hinweise.map(h => badge("warn", h)).join("")}${tv && tv.ok ? (tv.auto ? badge("ok", "⚡ Automatik an – sendet nach Zahlung") : badge("neutral", "Automatik aus – Tickets per Knopf")) : ""}</div>
+    <div class="v2-sp-raster"><div class="v2-sp-haupt">
+      <div class="v2-card"><h3>👥 Personen <small class="v2-sub">Zahlungsbitte und Ticketversand zusammen</small>
+        <span class="v2-sp-filter">${[["alle", "Alle"], ["offen", "Offen"], ["bereit", "Bereit"]].map(([k, l]) => `<button class="v2-btn sm${OFC_SP_FILTER === k ? " an" : ""}" data-act="ofc-sp-filter" data-val="${k}">${l}</button>`).join("")}</span></h3>
+        ${pz ? `<table class="v2-table v2-sp-tab"><colgroup><col><col style="width:56px"><col style="width:84px"><col style="width:84px"><col style="width:128px"><col style="width:120px"><col style="width:128px"><col style="width:292px"></colgroup>
+          <thead><tr><th>Person</th><th class="r">Karten</th><th class="r">Betrag</th><th>Zweck</th><th>Zahlung</th><th>Zahlungsbitte</th><th>Ticket</th><th></th></tr></thead><tbody id="v2-sp-personen">${pz}</tbody></table>`
+          : emptyRow("Noch keine Karten mit Person – bei ✏️ Person ein Mitglied wählen.")}</div>
+      <div class="v2-card"><h3>🎟 Karten (${alle})</h3>
+        <table class="v2-table v2-sp-tab"><colgroup><col style="width:52px"><col><col style="width:196px"><col style="width:84px"><col style="width:156px"><col style="width:100px"><col style="width:316px"></colgroup>
+          <thead><tr><th>Nr</th><th>Person</th><th>Platz</th><th class="r">Preis</th><th>Zahlung</th><th>Ticket</th><th></th></tr></thead><tbody>${kz}</tbody></table></div>
+    </div><div class="v2-sp-seite">
+      <div class="v2-card"><h3>🧾 Rechnung</h3>${rg}</div>
+      <div class="v2-card"><h3>💳 Eigene Zahlung <button class="v2-btn sm" data-act="ofc-zh-neu" data-id="${esc(sid)}">✏️ Von Hand</button></h3>${zahl}
+        ${(d.zahlungen || []).length ? `<div class="v2-kv"><span>Bezahlt / Rechnung</span><b>${esc(cent2eur(d.bezahlt_cent))} / ${esc(cent2eur((s.rechnungen || []).reduce((a, r) => a + (r.summe_cent || 0), 0)))}</b></div>` : ""}
+        ${zv ? `<div class="v2-sp-unter">Verlauf</div>${zv}` : ""}</div>
+      ${hv ? `<div class="v2-card"><h3>🖐 Von Hand geändert</h3>${hv}</div>` : ""}
+      <div class="v2-card"><h3>📜 Mails</h3>${mails || emptyRow("Noch keine Mails zu diesem Spiel.")}</div>
+    </div></div></div>`, true);
+  ofcSpFilter(OFC_SP_FILTER);
+}
+function ofcSpFilter(k) {
+  OFC_SP_FILTER = k;
+  document.querySelectorAll("#v2-sp-personen tr").forEach(tr => { tr.hidden = k !== "alle" && tr.dataset.filter !== k; });
+  document.querySelectorAll('[data-act="ofc-sp-filter"]').forEach(b => b.classList.toggle("an", b.dataset.val === k));
 }
 /* OFC_TICKETVERSAND TV4: Tickets nach Zahlung senden (PDF-Anhang + Wallet-Links), automatisch nur eindeutige Fälle */
 const OFC_TV_STATUS = { bereit: ["warn", "bereit"], gesendet: ["ok", "gesendet"], gesperrt: ["neutral", "fehlt etwas"] };
@@ -6819,6 +6917,7 @@ async function handleAct(act, el) {
     case "ak-live-abgleich": return akLiveAbgleich();
     case "ak-live-abgleich-los": return akLiveAbgleichLos();
     case "ofc-spiel": return ofcSpiel(id);
+    case "ofc-sp-filter": return ofcSpFilter(val);
     case "ofc-wallet-kopie": return ofcWalletKopie(id, el);
     case "ofc-zb-vs": return ofcZbVorschau(id, val);
     case "ofc-bez": return ofcBez(id);
