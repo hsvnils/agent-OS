@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-11-30 13:35] — Claude Code
+- **Was:** OFC_TICKETVERSAND TV8: Die Ticket-Automatik sendet jetzt auch nach einer Zuordnung von Hand (neues Feld `zugeordnet_am`) und nach „bezahlt“ von Hand (Ausloeser = Zeitpunkt der Hand-Aktion, 14 Tage); alle uebrigen Bedingungen unveraendert (alle Karten der Person bezahlt, Adresse, PDF + Wallet, nie doppelt, nie bei „nicht bezahlt“/vor Zahlung, 30/h). Tests `test_ofc_tv8.py` (10) mit Gegenproben; Vorab-Zaehlung auf der NAS: Einschalten loest keine Mail aus (3 von 4 Hand-Markierungen schon gesendet, 1 ohne Person). Doku: Roadmap TV8, ROADMAP.md, Entscheidungs-Register, Datenfluesse, Baseline 1968.
+- **Warum:** CEO-Auftrag: Automatik schon vor TV5 einschalten, Versand auch bei Hand-Zuordnung und Hand-bezahlt.
+- **Betroffen:** `orchestrator/core/ofc_versand.py`, `orchestrator/core/ofc_eingang.py`, `orchestrator/tests/test_ofc_tv8.py`, `OFC_TICKETVERSAND_ROADMAP.md`, `ROADMAP.md`, `docs/entscheidungs-register.md`, `docs/datenfluesse.md`, `docs/bekannte-fehler.md`
+
 ## [2026-11-30 13:21] — Claude Code
 - **Was:** Branch `ai/ofc-knopf-ticket-bezahlt` nach main gemergt (Knopf „Ticket(s) bezahlt“, Cache v194); Branch lokal und remote geloescht.
 - **Warum:** CEO-Go fuer Merge, Push und Deploy.
