@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-11-30 16:12] — Claude Code
+- **Was:** Branch `ai/ofc-mp1a-begleitkarten` (inkl. Roadmap `OFC_PORTAL_ROADMAP.md` aus `ai/ofc-portal-roadmap`) nach main gemergt; beide Branches lokal und remote geloescht. Deploy nur Code + Neustart `luna-os`.
+- **Warum:** CEO-Go fuer Merge, Push und Deploy.
+- **Betroffen:** `projekt_changelog.md`, MP1a-Dateien (siehe Eintrag davor)
+
 ## [2026-11-30 16:07] — Claude Code
 - **Was:** OFC_PORTAL MP1a Begleitkarten: Ticket mit Besteller (zahlt, bekommt die Mails) und Inhaber (Name auf Ticket/Datei/Mail). Ereignis `ofc_inhaber`, `inhaber_setzen`, `bestellt_ueber`; Endpunkt `.../name` mit `inhaber`; Dialog „✏️ Person“ mit Haken „Begleitkarte“, Begleitperson aus der Liste, Vorschlaege (bestellt meist ueber, gleiche Mail); Ganzseite „＋🎟“ je Person und Anzeige „Begleitkarte · ueber …“. Eine Zahlungsbitte und eine Ticketmail je Besteller. Tests `test_ofc_begleitkarten.py` (6) mit Gegenproben; Sichtpruefung 1600/820/402 px mit erfundenen Daten; Cache app-v2.js v196, style-v2.css v104; Baseline 1986.
 - **Warum:** CEO: „Go fuer MP1a wie empfohlen“ (Mitglieder bestellen fuer Partnerinnen mit, nur eine Zahlungsmail).
