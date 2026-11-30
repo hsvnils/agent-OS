@@ -73,7 +73,41 @@ services:
       - 1.1.1.1
       - 9.9.9.9
 
+  # OFC_PORTAL MP3: oeffentliches Formular „Mitglied werden“ (Sicherheitskonzept 04). Sieht NUR seinen Code (lesend), den
+  # Auszug (Satzung, Logo; lesend) und die Warteschlange. Keine .env, keine Schluessel, keine LUNA-Daten, kein Mailversand.
+  # MP3: nur im Heimnetz (Port 8770 an der NAS, keine Portfreigabe); nach aussen erst in MP6 ueber den Reverse-Proxy.
+  ofc-portal:
+    image: luna-telegram:latest
+    container_name: ofc-portal
+    working_dir: /app
+    command: ["python", "-m", "ofc_portal"]
+    environment:
+      - PYTHONUNBUFFERED=1
+      - PYTHONDONTWRITEBYTECODE=1
+      - PORTAL_DATEN=/daten
+      - PORTAL_PORT=8770
+    ports:
+      - "8770:8770"
+    volumes:
+      - /volume1/docker/ki-unternehmen/ofc_portal:/app/ofc_portal:ro
+      - /volume1/docker/ki-unternehmen/ofc_portal_daten/auszug:/daten/auszug:ro
+      - /volume1/docker/ki-unternehmen/ofc_portal_daten/queue:/daten/queue
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 128m
+    restart: unless-stopped
+    networks:
+      - ofc_portal
+
 networks:
+  ofc_portal:                        # OFC_PORTAL: eigenes Netz, nicht im Netz von luna-os/luna-telegram/luna-netz
+    name: ofc-portal
+    driver: bridge
   netz_isoliert:                     # Q4: Sperre ins Heimnetz per deploy/netz_sperre.sh (iptables, Quellnetz unten)
     name: luna-netz-isoliert
     driver: bridge

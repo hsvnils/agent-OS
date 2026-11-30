@@ -179,12 +179,35 @@ def _name_passt_mitglied(p: dict, zahler: set[str]) -> bool:
     return len(w) >= 2 and w <= zahler
 
 
+ZWECK_BEITRAG = re.compile(r"(?<![\d])(20\d{2})\s*[-–/]\s*(\d{3,5})(?![\d])")
+
+
+def zweck_beitrag(z: dict, ms: list[dict], offen_b: dict[str, int]) -> dict | None:
+    """E9e (CEO 2026-11-30): Verwendungszweck „<Jahr>-<Mitgliedsnummer>“ (z. B. 2027-0001). Passt der Betrag genau zum
+    offenen Beitrag dieses Jahres -> automatisch; sonst nur Vorschlag. Ohne offenen Beitrag fuer das Jahr -> None."""
+    for m in ZWECK_BEITRAG.finditer(z.get("mitteilung") or ""):
+        jahr, nr = int(m.group(1)), m.group(2).lstrip("0")
+        p = next((x for x in ms if str(x.get("nummer") or "").lstrip("0") == nr and nr), None)
+        offen = offen_b.get(f"{p['nummer']}|{jahr}") if p else None
+        if not offen:
+            continue
+        item = [{"nummer": p["nummer"], "name": p.get("name", ""), "jahr": jahr, "cent": min(offen, z["betrag_cent"])}]
+        genau = offen == z["betrag_cent"]
+        return {"auto": item if genau else None, "wort": True, "zweck": f"{jahr}-{p['nummer']}",
+                "vorschlaege": [{"art": "beitrag", "beitrag": item, "summe": item[0]["cent"],
+                                 "gruende": [f"Verwendungszweck {m.group(0)}"] + (["Betrag passt"] if genau else [])}]}
+    return None
+
+
 def beitrag_vorschlag(z: dict, st: dict, daten: dict | None, offen_b: dict[str, int]) -> dict | None:
     """Eingang -> {auto: [{nummer, name, jahr, cent}] | None, vorschlaege: [...]} oder None (kein Mitglied erkennbar)."""
     from .ofc_eingang import _falten, _norm, _woerter
     ms = _mitglieder(daten)
     if not ms or z.get("betrag_cent", 0) <= 0:
         return None
+    zw = zweck_beitrag(z, ms, offen_b)                          # OFC_PORTAL E9e: Verwendungszweck „Jahr-Nummer“ zuerst
+    if zw:
+        return zw
     zahler = _woerter(_falten(z.get("name") or ""))
     alias = set((st.get("beitrag_aliase") or {}).get(_norm(z.get("name") or ""), []))
     kand = [p for p in ms if p.get("nummer") and (_name_passt_mitglied(p, zahler) or p["nummer"] in alias)]

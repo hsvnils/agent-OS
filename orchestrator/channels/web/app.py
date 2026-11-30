@@ -4354,9 +4354,16 @@ def handlungsbedarf(request: Request):
             app_st = _ak.stoerung(_app_archiv())
         except Exception:
             app_st = None
+    ofc_an = 0
+    if u.get("role") == "owner":                   # OFC_PORTAL MP3: neue Mitgliedsantraege aus dem Formular (nur CEO)
+        try:
+            from ...core.ofc_antrag import offene_formular_anfragen
+            ofc_an = offene_formular_anfragen(_ofc_store().stand())
+        except Exception:
+            ofc_an = 0
     return zusammenstellen(_todos_fuer(u), antraege=antraege.list(status="eingereicht") if admin else None,
                            investment=inv, betrieb=betrieb_status() if admin else None,
-                           heute=_date.fromisoformat(jetzt_iso()[:10]), app_stoerung=app_st)
+                           heute=_date.fromisoformat(jetzt_iso()[:10]), app_stoerung=app_st, ofc_anfragen=ofc_an)
 
 
 @app.post("/api/finanzen/hinweis-quittieren")
@@ -6330,6 +6337,32 @@ def _ofc_post_starten():
 app.router.on_startup.append(_ofc_post_starten)
 
 
+def _ofc_portal_ordner():
+    return ROOT / "ofc_portal_daten"
+
+
+def _ofc_portal_starten():
+    """OFC_PORTAL MP3: Auftraege des Formular-Containers alle 3 Sekunden abarbeiten (nur mit `OFC_PORTAL_AN=1`)."""
+    from ...core import ofc_antrag
+    if not ofc_antrag.an():
+        return
+
+    def schleife():
+        import time as _t
+        while True:
+            try:
+                ofc_antrag.lauf(_ofc_store(), _ofc_postfach(), _ofc_portal_ordner(), logo=_ofc_satzung_ordner() / "logo.png")
+            except Exception:
+                pass
+            _t.sleep(3)
+
+    import threading
+    threading.Thread(target=schleife, name="ofc-portal", daemon=True).start()
+
+
+app.router.on_startup.append(_ofc_portal_starten)
+
+
 @app.get("/api/ofc/post/vorschau")
 def ofc_post_vorschau(request: Request):
     """O3 Dry-Run: welche Bestellungen/Dateien aus den HSV-Mails angelegt wuerden -- schreibt nichts."""
@@ -7238,6 +7271,22 @@ async def ofc_verzeichnis_speichern(request: Request):
     return speichern(_ofc_store(), str(body.get("id") or ""), felder, von=_von(request))
 
 
+@app.get("/api/ofc/verzeichnis/{pid}/willkommen")
+def ofc_verzeichnis_willkommen(request: Request, pid: str, nummer: str = ""):
+    """OFC_PORTAL MP3: Vorschau der Willkommensmail M3 (mit anteiligem erstem Beitrag) -- sendet nichts."""
+    _nur_ceo(request)
+    from datetime import date as _d
+    from ...core.ofc_antrag import m3
+    from ...core.ofc_verzeichnis import eintraege, naechste_nummer
+    st = _ofc_store().stand()
+    p = (st.get("verzeichnis") or {}).get(pid)
+    if not p:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Eintrag nicht gefunden")
+    nr = nummer.strip()[:20] or naechste_nummer([x.get("nummer") for x in eintraege(st)])
+    betreff, text = m3(p, nr, _d.today())
+    return {"ok": True, "an": p.get("email", ""), "betreff": betreff, "text": text}
+
+
 @app.post("/api/ofc/verzeichnis/{pid}/{aktion}")
 async def ofc_verzeichnis_aktion(request: Request, pid: str, aktion: str):
     """MV2: `aufnehmen` (Anfrage -> Mitglied), `kuendigen` (ins Archiv, keine Nachrichten mehr), `wieder` (aus dem Archiv)."""
@@ -7248,7 +7297,19 @@ async def ofc_verzeichnis_aktion(request: Request, pid: str, aktion: str):
     from ...core import ofc_verzeichnis as vz
     st, von = _ofc_store(), _von(request)
     if aktion == "aufnehmen":
-        return vz.aufnehmen(st, pid, nummer=str(body.get("nummer") or ""), mitgliedschaft=str(body.get("mitgliedschaft") or ""), von=von)
+        r = vz.aufnehmen(st, pid, nummer=str(body.get("nummer") or ""), mitgliedschaft=str(body.get("mitgliedschaft") or ""), von=von)
+        if r.get("ok") and body.get("mail") is True:            # OFC_PORTAL MP3: Willkommensmail M3 (CEO-Klick)
+            from ...core.ofc_antrag import willkommen_senden
+            m = willkommen_senden(st, _ofc_postfach(), pid, _ofc_satzung_ordner() / "logo.png")
+            r |= {"mail": m.get("ok"), "mail_hinweis": m.get("hinweis", "")}
+        return r
+    if aktion == "ablehnen":                                    # OFC_PORTAL MP3: ohne Begruendung, Mail M4 optional
+        r = vz.ablehnen(st, pid, von=von)
+        if r.get("ok") and body.get("mail") is True:
+            from ...core.ofc_antrag import ablehnung_senden
+            m = ablehnung_senden(st, _ofc_postfach(), pid)
+            r |= {"mail": m.get("ok"), "mail_hinweis": m.get("hinweis", "")}
+        return r
     if aktion == "kuendigen":
         return vz.kuendigen(st, pid, datum=str(body.get("datum") or ""), notiz=str(body.get("notiz") or ""), von=von)
     if aktion == "wieder":

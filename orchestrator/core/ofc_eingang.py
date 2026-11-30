@@ -447,7 +447,7 @@ def eingang_plan(store: OfcStore, mails: list[dict], mitglieder: dict | None = N
         wort = bool(ob.BEITRAG_WORT.search(z.get("mitteilung") or ""))
         if bv:
             e["beitrag_vorschlaege"] = bv["vorschlaege"]
-            if bv["auto"] and (wort or e["zuordnung"] != "auto"):
+            if bv["auto"] and (wort or bv.get("zweck") or e["zuordnung"] != "auto"):   # E9e: Zweck „Jahr-Nummer“ zaehlt wie „Beitrag“
                 e.update(zuordnung="auto", tickets=[], art="beitrag", beitrag=bv["auto"], grund=ob.beitrag_text(bv["auto"]))
                 for b in bv["auto"]:
                     offen_b.pop(f"{b['nummer']}|{b['jahr']}", None)

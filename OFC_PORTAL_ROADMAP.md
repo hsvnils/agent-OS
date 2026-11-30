@@ -4,7 +4,7 @@
 - Stand: 2026-11-30
 - Arbeitsbranch: `ai/ofc-portal-roadmap`
 - Basiscommit: `f6e7961`
-- Naechster Schritt: MP1 umgesetzt und gemergt 2026-11-30 (Deploy durch den CEO, Sichtabnahme offen). MP1a live seit 2026-11-30 (Sichtabnahme offen). MP0a live 2026-11-30 (Satzung importiert, Freigabe F2 durch den CEO offen, To-do A-79c82f10); MP0: Mailtexte frei und Sicherheitskonzept bestaetigt 2026-11-30, Impressum/Datenschutz warten auf Anschrift und Fachperson; E9-E11, E16 entschieden; offen E12, E13, E15.
+- Naechster Schritt: MP1 umgesetzt und gemergt 2026-11-30 (Deploy durch den CEO, Sichtabnahme offen). MP1a live seit 2026-11-30 (Sichtabnahme offen). MP0a live 2026-11-30 (Satzung importiert, Freigabe F2 durch den CEO offen, To-do A-79c82f10); MP0: Mailtexte frei und Sicherheitskonzept bestaetigt 2026-11-30, Impressum/Datenschutz warten auf Anschrift und Fachperson; MP3 umgesetzt 2026-11-30 (wartet auf Push/Merge/Deploy, Start `ofc-portal`, Sichtabnahme); E9-E11, E16 entschieden; offen E12, E13, E15.
 - Hinweis: Diese Roadmap ist ein geplanter Ablauf und wird nur durch einen ausdruecklichen CEO-Auftrag zur
   aktuellen Arbeit. Sie aktiviert keine Umsetzung automatisch. Go pro Etappe (`governance/roadmap-workflow.md`).
 
@@ -201,6 +201,8 @@ Internet ── mitglieder.hsvinside.de ── Synology-Reverse-Proxy (443, Let'
   Aufwand: mittel bis gross.
 
 ### Etappe MP3: Mitgliedschaftsanfrage (oeffentliches Formular)
+
+- Status: umgesetzt 2026-11-30 (CEO-Go „Go fuer MP3“), Branch `ai/ofc-mp3-anfrage`. Umsetzung: Container `ofc-portal` (`ofc_portal/server.py`, nur Standardbibliothek, ohne Schluessel; Formular mit allen Feldern nach E9/E9a/E9c, Satzung lesbar + PDF, Pflicht-Haken Satzung/Datenschutz, Fallenfeld, Mindestzeit, Grenzen je IP, Bestaetigung nur per Knopf); LUNA-Seite `core/ofc_antrag.py` (Pruefung, offene Antraege in `ofc_portal_daten/offen/` mit gehashtem Token, M1/M2 automatisch mit Grenzen, Anfrage im Verzeichnis mit Quelle `formular` und bestaetigter Satzungsfassung, Hinweis „gleiche E-Mail wie Nr. …“, Glocke); Anfrage-Reiter: „Als Mitglied aufnehmen“ mit Nummer, Willkommensmail M3 (Vorschau, anteiliger Beitrag, Verwendungszweck `Jahr-Nummer`) und „Ablehnen“ (Status `abgelehnt`, bleibt erhalten, M4 optional); Beitragseingang per Verwendungszweck `Jahr-Nummer` automatisch (`ofc_beitraege.zweck_beitrag`). Schalter `OFC_PORTAL_AN`, Link-Adresse `OFC_PORTAL_URL`. Nur im Heimnetz (Port 8770). Tests `test_ofc_antrag.py` (14) und `ofc_portal/tests` (9), Gegenproben rot geprueft. Offen: Loeschfrist fuer unbestaetigte/abgelaufene Antraege (CEO-Tor, Datenschutz-Entwurf sagt 7 Tage) -- bis dahin bleiben sie markiert liegen.
 
 - Dazu (E9e): Beitragseingaenge per Verwendungszweck `Jahr-Nummer` automatisch zuordnen (wie bei Tickets `Spieltag-Nummer`).
 - Ziel: Formular mit Feldern nach E9/E9a, Satzung im Formular lesbar und als PDF herunterladbar, Pflicht-Haken

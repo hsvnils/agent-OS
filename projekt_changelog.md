@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-11-30 20:07] — Claude Code
+- **Was:** OFC_PORTAL MP3 umgesetzt: neuer Container `ofc-portal` (`ofc_portal/`, Formular „Mitglied werden“, nur Standardbibliothek, ohne Schluessel, Port 8770 nur Heimnetz) und LUNA-Seite `core/ofc_antrag.py` (Pruefung, Double-Opt-in mit gehashtem Token, M1/M2 automatisch mit Grenzen, Anfrage im Verzeichnis mit Satzungsfassung, Glocke, Willkommensmail M3 mit anteiligem Beitrag, Absage M4); Aufnehmen-/Ablehnen-Dialog in LUNA-OS (app-v2.js v199, style-v2.css v106), Status `abgelehnt` (`ofc_verzeichnis.ablehnen`); Beitragszuordnung per Verwendungszweck `Jahr-Nummer` (`ofc_beitraege.zweck_beitrag`); Compose-Dienst `ofc-portal`, Code-Sync-Ausnahme und Backup (`ofc_portal_daten/offen`, Logo); Tests `test_ofc_antrag.py` (14) + `ofc_portal/tests` (9), Gegenproben rot; Baseline 2029. Doku: Roadmap, ROADMAP.md, Register, Datenfluesse, Zugriffs-Policy, AGENTS.md-Dateiuebersicht, offene Punkte A22. Befund: Satzung F2 ist auf der NAS nicht freigegeben (keine Freigabe im Protokoll; Knopf im Test funktioniert).
+- **Warum:** CEO 2026-11-30: „F2 freigegeben, Go für MP3“.
+- **Betroffen:** `ofc_portal/*`, `orchestrator/core/ofc_antrag.py`, `orchestrator/core/ofc_verzeichnis.py`, `orchestrator/core/ofc_beitraege.py`, `orchestrator/core/ofc_eingang.py`, `orchestrator/core/handlungsbedarf.py`, `orchestrator/channels/web/app.py`, `orchestrator/channels/web/static/app-v2.js`, `orchestrator/channels/web/static/style-v2.css`, `orchestrator/channels/web/static/index-v2.html`, `orchestrator/tests/test_ofc_antrag.py`, `deploy/docker-compose.yml`, `deploy/sync-to-nas.sh`, `deploy/backup-from-nas.sh`, `.gitignore`, `OFC_PORTAL_ROADMAP.md`, `ROADMAP.md`, `AGENTS.md`, `governance/zugriffs-policy.md`, `docs/entscheidungs-register.md`, `docs/datenfluesse.md`, `docs/bekannte-fehler.md`, `projekt_changelog.md`
+
 ## [2026-11-30 19:53] — Claude Code
 - **Was:** Satzungsentwurf F2 (live in LUNA-OS) § 5 weiter angepasst: d) Verweis auf die Zahlungsmethode korrigiert („§ 3“ -> „§ 5 (2)“); g) „der OFC erinnert per Mail, eine Rechnung im steuerlichen Sinn stellt er nicht aus“ statt „Rechnungsstellung nicht vorgesehen“. Nur Daten auf der NAS, kein Code, kein Deploy.
 - **Warum:** CEO 2026-11-30: „d gern korrigieren. g wie empfohlen“.
