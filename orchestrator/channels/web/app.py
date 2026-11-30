@@ -6320,8 +6320,9 @@ def _ofc_post_starten():
         from ...core.ofc_post import starten
         from ...core.ofc_eingang import lauf as eingang_lauf
         from ...core.ofc_zahlung import lauf as zahl_lauf
+        from ...core.ofc_ablage import lauf as ablage_lauf             # zuletzt: erst verarbeiten, dann ablegen
         starten(_ofc_store, _ofc_postfach, weitere=(zahl_lauf, lambda st, pf: eingang_lauf(st, pf, mitglieder=_ofc_mitglieder_daten()),
-                                                    _ofc_ticket_auto))
+                                                    _ofc_ticket_auto, ablage_lauf))
     except Exception:
         pass
 
@@ -6359,6 +6360,17 @@ def ofc_post_status(request: Request):
     _nur_ceo(request)
     from ...core.ofc_post import letzter_lauf
     return letzter_lauf()
+
+
+@app.get("/api/ofc/mail_ablage/vorschau")
+def ofc_mail_ablage_vorschau(request: Request):
+    """Mail-Ablage (CEO 2026-11-30): nur Zaehlungen -- wie viele Mails im Posteingang erledigt/offen/unbekannt sind."""
+    _nur_ceo(request)
+    from ...core.ofc_ablage import vorschau
+    try:
+        return vorschau(_ofc_store(), _ofc_postfach())
+    except Exception as exc:
+        return {"ok": False, "hinweis": f"Postfach-Abruf fehlgeschlagen ({exc.__class__.__name__})."}
 
 
 @app.post("/api/ofc/spiel/{sid}/verwerfen")

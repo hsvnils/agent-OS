@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-11-30 14:21] — Claude Code
+- **Was:** OFC Mail-Ablage: vollstaendig verarbeitete Mails im Posteingang von moin@ werden als gelesen markiert und nach `LUNA/PayPal/<Jahr>` bzw. `LUNA/HSV-Tickets/<Jahr>` verschoben (`core/ofc_ablage.py`, `HsvInsideMail.ablegen`, im 15-Minuten-Lauf zuletzt). Erledigt = HSV: Rechnung/Ticket-PDFs/Wallet-Links gespeichert; PayPal: zugeordnet, ignoriert oder Info. Offene und unbekannte Mails bleiben ungelesen liegen; nie loeschen/EXPUNGE/COPY, ohne MOVE nur gelesen; Message-ID und Zielordner geprueft; Protokoll `ofc_mail_abgelegt` ohne Mailtext; Zaehlung `GET /api/ofc/mail_ablage/vorschau`; Schalter `OFC_MAIL_ABLAGE` (Standard aus, an nach Zaehlung). Tests `test_ofc_mail_ablage.py` (9) mit 4 Gegenproben. Doku: Zugriffs-Policy, Entscheidungs-Register (revidiert E1 teilweise), Datenfluesse, Baseline 1977.
+- **Warum:** CEO: verarbeitete Mails sollen gelesen und weggeraeumt sein; „Go wie empfohlen“ (Ordner je Art und Jahr, markieren + verschieben, alte mit aufraeumen).
+- **Betroffen:** `orchestrator/core/ofc_ablage.py`, `orchestrator/governance/allinkl_mail.py`, `orchestrator/core/ofc_store.py`, `orchestrator/channels/web/app.py`, `orchestrator/tests/test_ofc_mail_ablage.py`, `governance/zugriffs-policy.md`, `docs/entscheidungs-register.md`, `docs/datenfluesse.md`, `docs/bekannte-fehler.md`
+
 ## [2026-11-30 13:55] — Claude Code
 - **Was:** Branch `ai/ofc-tv8-automatik-hand` nach main gemergt (TV8); Branch lokal und remote geloescht. Deploy mit `OFC_AUTO_TICKETVERSAND=1` in der NAS-`.env` und Neuerstellung `luna-os` an den CEO gegeben.
 - **Warum:** CEO-Go fuer Merge, Push und Deploy; Automatik soll eingeschaltet werden.
