@@ -5241,6 +5241,7 @@ async function ofcSpiel(sid) {
     ${d.hinweise.length ? `<div class="v2-ofc-hinweise" style="margin-top:8px">${d.hinweise.map(h => `<span class="v2-badge warn">${esc(h)}</span>`).join("")}</div>` : ""}
     <h3>🎟 Tickets (${d.tickets.length})</h3>${tk}
     ${(d.hand_verlauf || []).length ? `<h3>🖐 Von Hand geändert</h3>${d.hand_verlauf.map(h => `<div class="v2-kv v2-ofc-feld"><span>${esc(zeit(h.ts))} · Karte ${esc(h.ticketnr.split("-")[1] || h.ticketnr)}${h.name ? " · " + esc(h.name) : ""}</span><b class="v2-umbruch">${h.bezahlt ? "bezahlt (" + esc(OFC_BEZ_ART[h.art] || h.art) + ")" : h.nicht_bezahlt ? "nicht bezahlt" : "zurückgenommen"}${h.notiz ? " – " + esc(h.notiz) : ""}</b></div>`).join("")}` : ""}
+    ${(d.uebertragungen || []).length ? `<h3>🔁 Übertragen</h3>${d.uebertragungen.map(u => `<div class="v2-kv v2-ofc-feld"><span>${esc(zeit(u.ts))} · Karte ${esc(u.ticketnr.split("-")[1] || u.ticketnr)}</span><b class="v2-umbruch">${esc(u.von_name || u.von_nummer)} → ${esc(u.an_name || u.an_nummer)}${u.bezahlt ? " (bezahlt, privat)" : ""}${u.grund ? " – " + esc(u.grund) : ""}</b></div>`).join("")}` : ""}
     <h3>✉️ Zahlungsbitten</h3><div id="ofc-zb"><div class="v2-empty">Lade…</div></div>
     <h3>🎟 Ticketversand</h3><div id="ofc-tv"><div class="v2-empty">Lade…</div></div>
     <h3>🧾 Rechnung</h3>${rg}
@@ -5250,7 +5251,7 @@ async function ofcSpiel(sid) {
     ${(d.zahlungen || []).length ? `<div class="v2-kv"><span>Bezahlt / Rechnung</span><b>${esc(cent2eur(d.bezahlt_cent))} / ${esc(cent2eur((s.rechnungen || []).reduce((a, r) => a + (r.summe_cent || 0), 0)))}</b></div>` : ""}
     <div class="v2-card-actions"><button class="v2-btn sm" data-act="ofc-zh-neu" data-id="${esc(sid)}">✏️ Von Hand vermerken</button></div>
     ${(d.zahlung_verlauf || []).length ? `<h3>🖐 Eigene Zahlung – Verlauf</h3>${d.zahlung_verlauf.map(v => `<div class="v2-kv v2-ofc-feld"><span>${esc(zeit(v.ts))} · ${esc(cent2eur(v.betrag_cent))}</span><b class="v2-umbruch">${esc(v.aktion)}${v.grund ? " – " + esc(v.grund) : ""}</b></div>`).join("")}` : ""}
-    <div class="v2-sub" style="margin-top:10px">✏️ Person: Mitglied aus der Liste oder externe Person (Name, E-Mail) – die Ticket-Datei auf der NAS wird passend umbenannt, nie gelöscht. 📄 PDF-Ticket · 📱 Wallet-Ticket · 📋 Wallet-Link kopieren.</div>
+    <div class="v2-sub" style="margin-top:10px">✏️ Person: Mitglied aus der Liste oder externe Person (Name, E-Mail) – die Ticket-Datei auf der NAS wird passend umbenannt, nie gelöscht. 🔁 Übertragen (im Dialog ✏️ Person): Karte an eine andere Person, mit Grund und Verlauf. 📄 PDF-Ticket · 📱 Wallet-Ticket · 📋 Wallet-Link kopieren.</div>
     <div class="v2-card-actions">${s.abgeschlossen ? `<button class="v2-btn sm" data-act="ofc-abschluss" data-id="${esc(sid)}" data-val="1">↩︎ Wieder öffnen</button>`
       : `<button class="v2-btn sm pri" data-act="ofc-abschluss" data-id="${esc(sid)}" data-val="">✅ Abschließen</button>`}
       <button class="v2-btn sm" data-act="ofc-verwerfen" data-id="${esc(sid)}">🗑 Spiel im Reiter verwerfen</button></div>`);
@@ -5300,7 +5301,7 @@ async function ofcSpielSeite(sid, d) {
       <td>${zahlung}</td><td>${bitte}</td><td>${ticket}</td><td><div class="v2-sp-slots p">${s1}${s2}${s3}${s4}</div></td></tr>`;
   }).join("");
   const kz = tks.map(t => `<tr><td><span class="v2-badge neutral v2-sp-nr">${esc(t.ticketnr.split("-")[1] || "")}</span></td>
-      <td><div class="v2-sp-zwei">${t.name ? `<b title="${esc(t.name)}">${esc(t.name)}</b>` : `<b class="v2-sub">ohne Namen</b>`}<small>${t.begleit ? `🎟 Begleitkarte · über ${esc(namen[t.mitglied] || t.mitglied)}` : t.mitglied ? (t.mitglied.startsWith("G") ? "extern " + esc(t.mitglied) : "Nr. " + esc(t.mitglied)) : "keine Person"}</small></div></td>
+      <td><div class="v2-sp-zwei">${t.name ? `<b title="${esc(t.name)}">${esc(t.name)}</b>` : `<b class="v2-sub">ohne Namen</b>`}<small>${t.begleit ? `🎟 Begleitkarte · über ${esc(namen[t.mitglied] || t.mitglied)}` : t.mitglied ? (t.mitglied.startsWith("G") ? "extern " + esc(t.mitglied) : "Nr. " + esc(t.mitglied)) : "keine Person"}${(t.uebertragungen || []).length ? ` · 🔁 von ${esc(t.uebertragungen[t.uebertragungen.length - 1].von_name || t.uebertragungen[t.uebertragungen.length - 1].von_nummer)}` : ""}</small></div></td>
       <td class="nw" title="${esc(platz(t))}">${esc(platz(t) || "–")}</td>
       <td class="r">${t.preis_cent ? esc(cent2eur(t.preis_cent)) : "–"}</td><td>${ofcBezKnopf(t)}</td>
       <td>${gesTk.has(t.ticketnr) ? badge("ok", "gesendet") : `<span class="v2-sub">–</span>`}</td>
@@ -5316,6 +5317,8 @@ async function ofcSpielSeite(sid, d) {
       `${m.art === "tickets" ? "Tickets" + (m.auto ? " (automatisch)" : m.vor_zahlung ? " (vor Zahlung)" : "") : "Zahlungsbitte"}${m.status !== "gesendet" ? " " + badge("err", "Fehler") : ""}`)).join("");
   const hv = (d.hand_verlauf || []).map(h => ofcSpVz(`${esc(zeit(h.ts))}${h.name ? " · " + esc(h.name) : ""}`, `Karte ${esc(h.ticketnr.split("-")[1] || h.ticketnr)}`,
       `${h.bezahlt ? "bezahlt (" + esc(OFC_BEZ_ART[h.art] || h.art) + ")" : h.nicht_bezahlt ? "nicht bezahlt" : "zurückgenommen"}${h.notiz ? " – " + esc(h.notiz) : ""}`)).join("");
+  const uev = (d.uebertragungen || []).map(u => ofcSpVz(esc(zeit(u.ts)), `Karte ${esc(u.ticketnr.split("-")[1] || u.ticketnr)}`,
+      `${esc(u.von_name || u.von_nummer)} → ${esc(u.an_name || u.an_nummer)}${u.bezahlt ? " (bezahlt, privat)" : ""}${u.grund ? " – " + esc(u.grund) : ""}`)).join("");
   const zv = (d.zahlung_verlauf || []).map(v => ofcSpVz(esc(zeit(v.ts)), esc(cent2eur(v.betrag_cent)), `${esc(v.aktion)}${v.grund ? " – " + esc(v.grund) : ""}`)).join("");
   const spt = kn.kennung ? (kn.kennung.startsWith("P") ? "Pokal " + kn.kennung.slice(1) + ". Runde" : kn.kennung.startsWith("S") ? "Sonstiges Spiel " + kn.kennung.slice(1) : kn.kennung + ". Spieltag") : "";
   openModal(`⚽ ${s.spiel}`, `<div class="v2-sp">
@@ -5344,6 +5347,7 @@ async function ofcSpielSeite(sid, d) {
         ${(d.zahlungen || []).length ? `<div class="v2-kv"><span>Bezahlt / Rechnung</span><b>${esc(cent2eur(d.bezahlt_cent))} / ${esc(cent2eur((s.rechnungen || []).reduce((a, r) => a + (r.summe_cent || 0), 0)))}</b></div>` : ""}
         ${zv ? `<div class="v2-sp-unter">Verlauf</div>${zv}` : ""}</div>
       ${hv ? `<div class="v2-card"><h3>🖐 Von Hand geändert</h3>${hv}</div>` : ""}
+      ${uev ? `<div class="v2-card"><h3>🔁 Übertragen</h3>${uev}</div>` : ""}
       <div class="v2-card"><h3>📜 Mails</h3>${mails || emptyRow("Noch keine Mails zu diesem Spiel.")}</div>
     </div></div></div>`, true);
   ofcSpFilter(OFC_SP_FILTER);
@@ -5373,6 +5377,87 @@ async function ofcBegleitOk(el) {
   el.disabled = false;
   if (!r || r.ok === false) { m.className = "v2-msg err"; m.textContent = (r && r.hinweis) || "Fehler."; return; }
   OFC_NAMEN = null; await ofcSpiel(OFC_SP.spiel.id);
+}
+/* OFC_PORTAL MP1: Ticket an eine andere Person uebertragen (nur in unserem System, E8). Bezahlt bleibt bezahlt (privat neu -> alt),
+   unbezahlt wird fuer die neue Person offen (E7), Teilzahlung nur nach Rueckfrage; Pflicht-Grund, Vorschau vor dem Speichern. */
+let OFC_UE = null, _ofcUeTimer = null;
+async function ofcUe(nr, zurueck) {
+  const tk = OFC_SP && OFC_SP.tickets.find(x => x.ticketnr === nr); if (!tk) return;
+  if (!OFC_NAMEN) { const r = await jget("/api/ofc/namen"); OFC_NAMEN = (r && r.namen) || []; OFC_PERSONEN = (r && r.personen) || []; OFC_EXTERN = (r && r.extern) || []; OFC_UEBER = (r && r.bestellt_ueber) || {}; }
+  const ue = tk.uebertragungen || [], letzte = ue[ue.length - 1];
+  OFC_UE = zurueck && letzte ? letzte.von_nummer : null;
+  const opt = [...OFC_PERSONEN.map(ofcPersonText), ...OFC_EXTERN.map(ofcExternText)];
+  const bisher = ofcPersonName(tk.mitglied) || tk.name || "";
+  openModal(`🔁 Ticket ${tk.ticketnr} übertragen`, `<div class="v2-sub">${esc(OFC_SP.spiel.spiel)}${tk.block ? " · Block " + esc(tk.block) : ""}${tk.reihe && tk.reihe !== "-" ? " · Reihe " + esc(tk.reihe) : ""}${tk.sitz && tk.sitz !== "-" ? " · Sitz " + esc(tk.sitz) : ""}</div>
+    <div class="v2-kv v2-ofc-feld" style="margin-top:8px"><span>Bisher</span><b class="v2-umbruch">${esc(bisher || "–")} (${tk.mitglied.startsWith("G") ? esc(tk.mitglied) + ", extern" : "Nr. " + esc(tk.mitglied)})${tk.begleit ? " · Begleitkarte" : ""}</b></div>
+    <label class="v2-feld" style="margin-top:8px"><small>Neue Person: Mitglied oder bekannte Person suchen</small>
+      <input id="ofc-ue-such" class="v2-inp" style="width:100%;box-sizing:border-box" list="ofc-ue-dl" autocomplete="off" placeholder="Name oder Nummer tippen und auswählen"></label>
+    <datalist id="ofc-ue-dl">${opt.map(n => `<option value="${esc(n)}">`).join("")}</datalist>
+    <div id="ofc-ue-wahl" style="margin:6px 0"></div>
+    <details id="ofc-ue-neu"><summary class="v2-sub">Neue externe Person (nicht in der Liste)</summary>
+      <div class="v2-ofc-person">
+        <label class="v2-feld"><small>Vorname</small><input id="ofc-ue-vn" class="v2-inp" autocomplete="off"></label>
+        <label class="v2-feld"><small>Nachname</small><input id="ofc-ue-nn" class="v2-inp" autocomplete="off"></label>
+        <label class="v2-feld ofc-voll"><small>E-Mail (für Zahlungsbitte und Tickets)</small><input id="ofc-ue-mail" class="v2-inp" type="email" autocomplete="off"></label></div></details>
+    <label class="v2-feld" style="margin-top:8px"><small>Grund (Pflicht)</small><input id="ofc-ue-grund" class="v2-inp" style="width:100%;box-sizing:border-box" autocomplete="off" maxlength="200" placeholder="z. B. kann nicht, Karte geht an …"${zurueck ? ` value="Zurück – falsche Person"` : ""}></label>
+    <div id="ofc-ue-vs" class="v2-ofc-vorschau"></div>
+    <label class="v2-ofc-check" id="ofc-ue-teil-zeile" hidden><input type="checkbox" id="ofc-ue-teil"><span>Teilzahlung ist bekannt – trotzdem übertragen (der bezahlte Teil bleibt am Ticket, die neue Person zahlt den Rest).</span></label>
+    <div class="v2-card-actions"><button class="v2-btn pri" id="ofc-ue-ok" data-act="ofc-ue-ok" data-id="${esc(nr)}" disabled>🔁 Übertragen</button>
+      <button class="v2-btn" data-act="ofc-name" data-id="${esc(nr)}">← Zurück</button></div>
+    <div class="v2-sub">Umgeschrieben wird nur bei uns (Name, Ticket-Datei, Zahlungsbitte, Ticketversand) – nicht bei Eventim oder dem HSV. Es geht keine Mail raus; die Tickets an die neue Person gehen per Knopf oder bei bezahlten Karten automatisch.</div>
+    ${ue.length ? `<div class="v2-sp-unter" style="margin-top:10px">Bisherige Übertragungen</div>${ue.slice().reverse().map(u => `<div class="v2-kv v2-ofc-feld"><span>${esc(zeit(u.ts))}</span><b class="v2-umbruch">${esc(u.von_name || u.von_nummer)} → ${esc(u.an_name || u.an_nummer)} – ${esc(u.grund || "")}</b></div>`).join("")}` : ""}
+    <div class="v2-msg" id="ofc-ue-msg"></div>`);
+  const neu = () => { clearTimeout(_ofcUeTimer); _ofcUeTimer = setTimeout(() => ofcUeVorschau(nr), 250); };
+  $("#ofc-ue-such").addEventListener("input", (ev) => {
+    const w = ev.target.value.trim();
+    const m = OFC_PERSONEN.find(p => ofcPersonText(p) === w), e = OFC_EXTERN.find(p => ofcExternText(p) === w);
+    if (!m && !e) return;
+    OFC_UE = m ? m.nummer : e.id; ev.target.value = ""; $("#ofc-ue-neu").open = false; neu();
+  });
+  ["#ofc-ue-vn", "#ofc-ue-nn", "#ofc-ue-mail"].forEach(x => $(x).addEventListener("input", () => { if (($(x).value || "").trim()) OFC_UE = null; neu(); }));
+  $("#ofc-ue-grund").addEventListener("input", neu); $("#ofc-ue-teil").addEventListener("change", neu);
+  ofcUeVorschau(nr);
+}
+function ofcUeExtern() {
+  const vn = ($("#ofc-ue-vn").value || "").trim(), nn = ($("#ofc-ue-nn").value || "").trim(), email = ($("#ofc-ue-mail").value || "").trim();
+  return !OFC_UE && (vn || nn) ? { vorname: vn, nachname: nn, email } : null;
+}
+async function ofcUeVorschau(nr) {
+  const el = $("#ofc-ue-vs"), ok = $("#ofc-ue-ok"); if (!el) return;
+  const tk = OFC_SP.tickets.find(x => x.ticketnr === nr), ex = ofcUeExtern(), grund = ($("#ofc-ue-grund").value || "").trim();
+  const wahl = $("#ofc-ue-wahl");
+  wahl.innerHTML = OFC_UE ? `<span class="v2-badge ok">👤 ${esc(ofcPersonName(OFC_UE) || OFC_UE)} (${OFC_UE.startsWith("G") ? esc(OFC_UE) + ", extern" : "Nr. " + esc(OFC_UE)})</span> <button class="v2-btn sm" data-act="ofc-ue-weg" data-id="${esc(nr)}" aria-label="Auswahl lösen">✕</button>`
+    : ex ? `<span class="v2-badge neutral">👤 neue externe Person: ${esc(`${ex.vorname} ${ex.nachname}`.trim())}</span>` : `<span class="v2-sub">Noch keine neue Person gewählt.</span>`;
+  let v = null;
+  if (OFC_UE) v = await jget(`/api/ofc/ticket/${encodeURIComponent(nr)}/uebertragen/vorschau?an=${encodeURIComponent(OFC_UE)}`);
+  else if (ex) { const n = `${ex.vorname} ${ex.nachname}`.trim(), teil = !tk.bezahlt && (tk.bezahlt_cent || 0) > 0;
+    v = { ok: true, an_name: n, name_alt: tk.name || "", name_neu: n, teil_cent: teil ? tk.bezahlt_cent : 0, bezahlt: !!tk.bezahlt,
+          folge: tk.bezahlt ? `Bleibt bezahlt – ${n} zahlt privat an ${ofcPersonName(tk.mitglied) || tk.name || "die bisherige Person"}. Kasse und PayPal unverändert.`
+            : teil ? `Teilzahlung (${cent2eur(tk.bezahlt_cent)}) vorhanden – sie bleibt am Ticket, ${n} soll den Rest zahlen. Nur nach Rückfrage.`
+            : `Nicht bezahlt – das Ticket ist dann für ${n} offen (neue Nummer „G…“).` }; }
+  if (!$("#ofc-ue-vs")) return;
+  if (!v) { el.innerHTML = ""; ok.disabled = true; return; }
+  if (!v.ok) { el.innerHTML = `<div class="v2-msg err">${esc(v.hinweis || "Fehler.")}</div>`; ok.disabled = true; $("#ofc-ue-teil-zeile").hidden = true; return; }
+  const zeile = (l, a, b) => `<div class="v2-kv v2-ofc-feld"><span>${l}</span><b class="v2-umbruch">${a === b ? esc(a || "–") : `<s class="v2-sub">${esc(a || "–")}</s><br>→ ${esc(b || "–")}`}</b></div>`;
+  el.innerHTML = zeile("Name auf dem Ticket", v.name_alt || "ohne Namen", v.name_neu) + (v.datei_alt ? zeile("Datei auf der NAS", v.datei_alt, v.datei_neu) : "")
+    + (v.begleit_aufheben ? `<div class="v2-sub">Die Begleitkarte wird aufgehoben – die neue Person bekommt Zahlungsbitte und Tickets selbst.</div>` : "")
+    + `<div class="v2-msg ${v.bezahlt ? "ok" : ""}">${v.bezahlt ? "✅ " : "💶 "}${esc(v.folge)}</div>`;
+  $("#ofc-ue-teil-zeile").hidden = !v.teil_cent;
+  ok.disabled = grund.length < 3 || (v.teil_cent && !$("#ofc-ue-teil").checked);
+  ok.title = grund.length < 3 ? "Bitte einen Grund angeben (mindestens 3 Zeichen)." : "";
+}
+async function ofcUeOk(el) {
+  const nr = el.dataset.id, m = $("#ofc-ue-msg"), ex = ofcUeExtern();
+  if (!OFC_UE && !ex) return;
+  const wer = OFC_UE ? (ofcPersonName(OFC_UE) || OFC_UE) : `${ex.vorname} ${ex.nachname}`.trim();
+  if (!confirm(`Ticket ${nr} an ${wer} übertragen?`)) return;
+  el.disabled = true; m.className = "v2-msg"; m.textContent = "Übertrage …";
+  const body = { bestaetigt: true, grund: ($("#ofc-ue-grund").value || "").trim(), teil_ok: !!$("#ofc-ue-teil").checked, ...(OFC_UE ? { an: OFC_UE } : { extern: ex }) };
+  const r = await jpost(`/api/ofc/ticket/${encodeURIComponent(nr)}/uebertragen`, body);
+  el.disabled = false;
+  if (!r || r.ok === false) { m.className = "v2-msg err"; m.textContent = (r && r.hinweis) || "Fehler."; if (r && r.rueckfrage === "teilzahlung") $("#ofc-ue-teil-zeile").hidden = false; return; }
+  OFC_NAMEN = null; await ofcSpiel(OFC_SP.spiel.id);
+  if (AKTIV === "ofc" && !OFC_M_AKTIV) renderOfc();
 }
 function ofcSpFilter(k) {
   OFC_SP_FILTER = k;
@@ -5876,7 +5961,8 @@ async function ofcName(nr) {
   if (tk.name && `${vn} ${nn}`.trim() !== tk.name.trim()) { const t = tk.name.trim().split(/\s+/); vn = t[0] || ""; nn = t.slice(1).join(" "); }
   if (!vn && !nn) { const t = (tk.name || "").trim().split(/\s+/); vn = t[0] || ""; nn = t.slice(1).join(" "); }
   const opt = [...OFC_PERSONEN.map(ofcPersonText), ...OFC_EXTERN.map(ofcExternText)];
-  const la = tk.letzte_aenderung;
+  const ueL = (tk.uebertragungen || []).slice(-1)[0];
+  const la = tk.letzte_aenderung && !(ueL && (tk.letzte_aenderung.seq || 0) < (ueL.seq || 0)) ? tk.letzte_aenderung : null;   // MP1: nach Uebertragung nur „Zurück an …“
   openModal(`✏️ Ticket ${tk.ticketnr}`, `<div class="v2-sub">${esc(OFC_SP.spiel.spiel)}${tk.block ? " · Block " + esc(tk.block) : ""}${tk.reihe && tk.reihe !== "-" ? " · Reihe " + esc(tk.reihe) : ""}${tk.sitz && tk.sitz !== "-" ? " · Sitz " + esc(tk.sitz) : ""}</div>
     <label class="v2-feld" style="margin-top:10px"><small>Mitglied oder bekannte Person suchen</small>
       <input id="ofc-such" class="v2-inp" style="width:100%;box-sizing:border-box" list="ofc-namen-dl" autocomplete="off" placeholder="Name oder Nummer tippen und auswählen"></label>
@@ -5896,7 +5982,9 @@ async function ofcName(nr) {
     <div class="v2-sub" id="ofc-person-hinweis">Ohne Mitglied: Vorname, Nachname und E-Mail eintragen – LUNA merkt sich die Person (Nummer „G…“) für das nächste Mal. Nur ein Name (z. B. „Frei“) geht auch, dann gibt es keine Zahlungsbitte.</div>
     <div id="ofc-name-vs" class="v2-ofc-vorschau"></div>
     <div class="v2-card-actions"><button class="v2-btn pri" id="ofc-name-ok" data-act="ofc-name-ok" data-id="${esc(nr)}" disabled>Speichern</button>
-      ${la ? `<button class="v2-btn" data-act="ofc-name-rueck" data-id="${esc(nr)}">↩︎ Rückgängig</button>` : ""}</div>
+      ${la ? `<button class="v2-btn" data-act="ofc-name-rueck" data-id="${esc(nr)}">↩︎ Rückgängig</button>` : ""}
+      ${tk.mitglied ? `<button class="v2-btn" data-act="ofc-ue" data-id="${esc(nr)}" title="Ticket an eine andere Person übertragen (mit Grund und Verlauf)">🔁 Übertragen</button>` : ""}
+      ${(tk.uebertragungen || []).length ? `<button class="v2-btn" data-act="ofc-ue" data-id="${esc(nr)}" data-val="zurueck" title="Letzte Übertragung zurück an die vorige Person">↩︎ Zurück an ${esc(tk.uebertragungen[tk.uebertragungen.length - 1].von_name || tk.uebertragungen[tk.uebertragungen.length - 1].von_nummer)}</button>` : ""}</div>
     ${la ? `<div class="v2-sub">Letzte Änderung ${esc(zeit(la.ts))}: „${esc(la.name_alt || "ohne Namen")}“ → „${esc(la.name_neu || "ohne Namen")}“</div>` : ""}
     <div class="v2-msg" id="ofc-name-msg"></div>`);
   const neu = () => { clearTimeout(_ofcNameTimer); _ofcNameTimer = setTimeout(() => ofcNameVorschau(nr), 250); };
@@ -7094,6 +7182,9 @@ async function handleAct(act, el) {
     case "ofc-m-ansicht": OFC_M.ansicht = id; return renderOfcMitglieder(false);
     case "ofc-person": return ofcPerson(id);
     case "ofc-name": return ofcName(id);
+    case "ofc-ue": return ofcUe(id, el.dataset.val === "zurueck");
+    case "ofc-ue-ok": return ofcUeOk(el);
+    case "ofc-ue-weg": OFC_UE = null; return ofcUeVorschau(id);
     case "ofc-name-ok": return ofcNameOk(el, false);
     case "ofc-name-rueck": return ofcNameOk(el, true);
     case "ofc-import-ok": return ofcImportOk(el);

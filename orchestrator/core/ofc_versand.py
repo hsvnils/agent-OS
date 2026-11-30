@@ -93,7 +93,7 @@ def plan(st: dict, sid: str, mitglieder: list[dict] | None) -> dict:
         g["verwendungszweck"] = f"{kn}-{nr}" if kn else ""
         nrn = {x["ticketnr"] for x in g["tickets"]}
         alt = [x for x in frueher if x.get("art") == "zahlungsbitte" and x.get("spiel") == sid and x.get("nummer") == nr
-               and not x.get("test") and set(x.get("tickets") or []) >= nrn]
+               and not x.get("test") and set(x.get("tickets") or []) >= nrn and all(_nach_uebertragung(st, x, n) for n in nrn)]
         g["gebeten_am"] = max((x.get("ts", "") for x in alt), default="")
         g["extern"] = bool(m and m.get("extern"))
         if nr in gek:                                                   # OFC_MITGLIEDER E4: Gekuendigte nie anschreiben
@@ -191,13 +191,19 @@ def auto_an(env=None) -> bool:
     return ((env if env is not None else os.environ).get("OFC_AUTO_TICKETVERSAND") or "0").strip().lower() in ("1", "ja", "an", "true")
 
 
+def _nach_uebertragung(st: dict, m: dict, nr: str) -> bool:
+    """MP1: Mails vor der letzten Uebertragung eines Tickets gingen an die alte Person -- sie zaehlen nicht mehr."""
+    return m.get("seq", 0) > (st["tickets"].get(nr) or {}).get("uebertragen_seq", -1)   # Reihenfolge im Protokoll
+
+
 def _ticket_gesendet(st: dict) -> dict:
-    """ticketnr -> Zeitpunkt der letzten echten Ticketmail."""
+    """ticketnr -> Zeitpunkt der letzten echten Ticketmail (an die aktuelle Person, MP1)."""
     out: dict = {}
     for m in _gesendet(st):
         if m.get("art") == "tickets" and not m.get("test"):
             for nr in m.get("tickets") or []:
-                out[nr] = max(out.get(nr, ""), m.get("ts", ""))
+                if _nach_uebertragung(st, m, nr):
+                    out[nr] = max(out.get(nr, ""), m.get("ts", ""))
     return out
 
 
@@ -373,6 +379,10 @@ def auto_lauf(store, postfach, mitglieder: list[dict] | None, *, env=None, heute
         h = t.get("hand_bezahlt") or {}
         if h.get("bezahlt") and not h.get("nicht_bezahlt") and (h.get("ts") or "")[:10] >= grenze and t.get("mitglied") \
                 and t.get("spiel"):
+            ziele.add((t["spiel"], t["mitglied"]))
+    for t in st["tickets"].values():                              # MP1: bezahltes Ticket an eine neue Person uebertragen
+        u = (t.get("uebertragungen") or [{}])[-1]
+        if u.get("bezahlt") and (u.get("ts") or "")[:10] >= grenze and t.get("mitglied") and t.get("spiel"):
             ziele.add((t["spiel"], t["mitglied"]))
     gesendet, fehler = 0, []
     for sid, nummer in sorted(ziele):

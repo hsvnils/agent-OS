@@ -65,7 +65,7 @@ class OfcStore:
         verzeichnis: dict = {}                                      # OFC_MITGLIEDER MV1: Mitglieder in LUNA (id -> Datensatz)
         abgelegt: dict = {}                                         # Mail-Ablage: Message-ID -> {art, ordner, ts}
         letzter_import = ""
-        for e in self.eintraege():
+        for i, e in enumerate(self.eintraege()):
             d, t = e["daten"], e["typ"]
             if t == "ofc_spiel":
                 spiele.setdefault(d["id"], {"id": d["id"]}).update({k: v for k, v in d.items() if k != "id"})
@@ -115,16 +115,20 @@ class OfcStore:
             elif t == "ofc_mail_abgelegt":                          # Mail-Ablage (CEO 2026-11-30): nur Message-ID, Art, Ordner
                 abgelegt[d["message_id"]] = d | {"ts": e["ts"]}
             elif t == "ofc_mail":                                   # TV3: Versandprotokoll (ohne Mailtext)
-                mails[d["id"]] = d | {"ts": e["ts"]}
+                mails[d["id"]] = d | {"ts": e["ts"], "seq": i}
             elif t == "ofc_inhaber":                                # OFC_PORTAL MP1a: Begleitkarte (Inhaber != Besteller)
                 tk = tickets.setdefault(d["ticketnr"], {"ticketnr": d["ticketnr"]})
                 tk.update(begleit=bool(d.get("begleit")), inhaber=d.get("inhaber", "") if d.get("begleit") else "")
+            elif t == "ofc_uebertragung":                           # OFC_PORTAL MP1: Ticket an andere Person uebertragen
+                tk = tickets.setdefault(d["ticketnr"], {"ticketnr": d["ticketnr"]})
+                tk.setdefault("uebertragungen", []).append(d | {"ts": e["ts"], "von": e.get("von", ""), "seq": i})
+                tk["uebertragen_ts"], tk["uebertragen_seq"] = e["ts"], i
             elif t == "ofc_mitglied":                               # TV2: Mitgliedsnummer je Ticket (leer = Gast)
                 tickets.setdefault(d["ticketnr"], {"ticketnr": d["ticketnr"]})["mitglied"] = d.get("nummer", "")
             elif t == "ofc_name":
                 tk = tickets.setdefault(d["ticketnr"], {"ticketnr": d["ticketnr"]})
                 tk.update(name=d["name_neu"], datei=d["datei_neu"])
-                tk["letzte_aenderung"] = {"ts": e["ts"], "name_alt": d["name_alt"], "datei_alt": d["datei_alt"],
+                tk["letzte_aenderung"] = {"ts": e["ts"], "seq": i, "name_alt": d["name_alt"], "datei_alt": d["datei_alt"],
                                           "name_neu": d["name_neu"], "datei_neu": d["datei_neu"]}
         return {"spiele": spiele, "tickets": tickets, "zahlungen": zahlungen, "eingaenge": eingaenge, "aliase": aliase,
                 "beitrag_status": beitrag_status, "beitrag_aliase": beitrag_aliase, "kasse": kasse, "kasse_start": kasse_start,
@@ -326,8 +330,10 @@ def spiel_detail(store: OfcStore, sid: str) -> dict | None:
              | {"karten": len(m.get("tickets") or [])}
              for m in (st.get("mails") or {}).values() if m.get("spiel") == sid]   # Ganzseite: Mail-Protokoll ohne Adresse/Text
     mails = [x for _, x in sorted(enumerate(mails), key=lambda p: (p[1]["ts"] or "", p[0]), reverse=True)]   # neueste oben
+    from .ofc_uebertragen import verlauf as _ue_verlauf
     return {"spiel": s | {"kennung": _kennung(s)}, "tickets": tks, "zahlungen": zahl, "bezahlt_cent": _bezahlt(zahl),
-            "hinweise": _hinweise(s, tks, zahl), "hand_verlauf": verlauf, "zahlung_verlauf": zv, "mails": mails[:30]}
+            "hinweise": _hinweise(s, tks, zahl), "hand_verlauf": verlauf, "zahlung_verlauf": zv, "mails": mails[:30],
+            "uebertragungen": _ue_verlauf(st, sid)}
 
 
 def _kennung(s: dict) -> dict:
@@ -585,6 +591,8 @@ def rueckgaengig_plan(store: OfcStore, ticketnr: str, saison: Path | None = None
     la = tk.get("letzte_aenderung")
     if not la:
         return {"ok": False, "hinweis": "Keine Änderung zum Rückgängigmachen."}
+    if la.get("seq", 0) < tk.get("uebertragen_seq", -1):                       # MP1: Name kam aus einer Uebertragung
+        return {"ok": False, "hinweis": "Der Name kam aus einer Übertragung – bitte „Zurück an …“ nutzen."}
     return namen_plan(store, ticketnr, la["name_alt"], saison, name_roh=True,
                       datei_ziel=la["datei_alt"] if tk.get("datei") and la.get("datei_alt") else None)
 
