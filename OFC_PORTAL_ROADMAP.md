@@ -4,7 +4,7 @@
 - Stand: 2026-11-30
 - Arbeitsbranch: `ai/ofc-portal-roadmap`
 - Basiscommit: `f6e7961`
-- Naechster Schritt: MP1 umgesetzt und gemergt 2026-11-30 (Deploy durch den CEO, Sichtabnahme offen). MP1a live seit 2026-11-30 (Sichtabnahme offen). MP0a umgesetzt und gemergt 2026-11-30 (Deploy durch den CEO, danach Erst-Import, Sichtabnahme und Freigabe der korrigierten Fassung durch den CEO); E9-E11, E16 entschieden; offen E12, E13, E15.
+- Naechster Schritt: MP1 umgesetzt und gemergt 2026-11-30 (Deploy durch den CEO, Sichtabnahme offen). MP1a live seit 2026-11-30 (Sichtabnahme offen). MP0a live 2026-11-30 (Satzung importiert, Freigabe F2 durch den CEO offen, To-do A-79c82f10); MP0-Entwuerfe erstellt 2026-11-30 (Gate: CEO/Fachperson); E9-E11, E16 entschieden; offen E12, E13, E15.
 - Hinweis: Diese Roadmap ist ein geplanter Ablauf und wird nur durch einen ausdruecklichen CEO-Auftrag zur
   aktuellen Arbeit. Sie aktiviert keine Umsetzung automatisch. Go pro Etappe (`governance/roadmap-workflow.md`).
 
@@ -134,6 +134,8 @@ Internet ── mitglieder.hsvinside.de ── Synology-Reverse-Proxy (443, Let'
 - Risiko: gering. Aufwand: klein bis mittel.
 
 ### Etappe MP0: Recht und Konzept (nur Entwuerfe)
+
+- Status: Entwuerfe erstellt 2026-11-30 (CEO-Go „Go fuer MP0“), Gate offen. Ablage `strategie/ofc-portal/` (nicht im Git): `01-impressum-entwurf.txt`, `02-datenschutz-entwurf.txt` (je mit Fragen an die Fachperson), `03-mailtexte-entwurf.txt` (M1-M9: Mail bestaetigen, Eingang, Willkommen mit anteiligem Beitrag nach E9c, Ablehnung, Anmelde-Link, Mail-Aenderung neu/alt, Kuendigung Eingang/Bestaetigung), `04-sicherheitskonzept.md` (CISO: Grundsatz eigener Container ohne Schluessel, Lese-Auszug + Warteschlange; Bedrohungen B1-B17; Pruefliste MP6). Wartet auf: Anschrift fuer Impressum, Wahl der Fachperson, CEO-Bestaetigung Sicherheitskonzept und Mailtexte; zwei Rueckfragen (voller Beitrag ab 01.01. bei Beitritt im Dezember, unbezahlte Karten bei Kuendigung). Offene Punkte A21/B8 in `strategie/offene-punkte-ceo.md`.
 
 - Ziel: Datenschutzerklaerung und Impressum fuer den Mitgliederbereich (Entwurf), Text der Mails (Anmelde-Link,
   Bestaetigungen), Kuendigungsregeln aus der Satzung, Sicherheitskonzept (CISO) mit Bedrohungsliste.

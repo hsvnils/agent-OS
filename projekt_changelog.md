@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-11-30 18:55] — Claude Code
+- **Was:** OFC_PORTAL MP0 (nur Entwuerfe): Impressum, Datenschutzerklaerung (je mit Fragen an die Fachperson), Mailtexte M1-M9 (inkl. Rechenregel anteiliger erster Beitrag) und Sicherheitskonzept (CISO, Bedrohungen B1-B17, Pruefliste MP6) unter `strategie/ofc-portal/` (nicht im Git) erstellt; offene Punkte A21/B8 in `strategie/offene-punkte-ceo.md`; Roadmap-Status MP0 nachgetragen. Vorher: MP0a nach dem Deploy eingerichtet (Satzung F1 gueltig + Entwurf F2 importiert, Logo abgelegt, To-do A-79c82f10).
+- **Warum:** CEO 2026-11-30: „Go für MP0“ (davor „Deploy gemacht“ fuer MP0a).
+- **Betroffen:** `strategie/ofc-portal/*` (nicht im Git), `strategie/offene-punkte-ceo.md` (nicht im Git), `OFC_PORTAL_ROADMAP.md`, `ROADMAP.md`, `projekt_changelog.md`
+
 ## [2026-11-30 18:20] — Claude Code
 - **Was:** Branch `ai/ofc-mp0a-satzung` (MP0a Satzung in LUNA, HSV-Mitglied Ja/Nein; enthaelt den Plan-Branch `ai/ofc-portal-mp0-plan` mit E9-E11/E16) per `--no-ff` in `main` gemergt, gepusht, beide Branches lokal und remote geloescht; Deploy nur `luna-os` (Code-Sync + Neustart durch den CEO), danach Erst-Import der Satzung und des Logos.
 - **Warum:** CEO 2026-11-30: „Push gemacht, Go für Merge, Push und Deploy“.
