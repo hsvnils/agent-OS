@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-11-30 18:20] — Claude Code
+- **Was:** Branch `ai/ofc-mp0a-satzung` (MP0a Satzung in LUNA, HSV-Mitglied Ja/Nein; enthaelt den Plan-Branch `ai/ofc-portal-mp0-plan` mit E9-E11/E16) per `--no-ff` in `main` gemergt, gepusht, beide Branches lokal und remote geloescht; Deploy nur `luna-os` (Code-Sync + Neustart durch den CEO), danach Erst-Import der Satzung und des Logos.
+- **Warum:** CEO 2026-11-30: „Push gemacht, Go für Merge, Push und Deploy“.
+- **Betroffen:** `main`, `projekt_changelog.md`, `OFC_PORTAL_ROADMAP.md`
+
 ## [2026-11-30 18:12] — Claude Code
 - **Was:** OFC_PORTAL MP0a umgesetzt: Satzung in LUNA (`core/ofc_satzung.py`): Import aus dem PDF-Text, Fassungen (freigegebene unveraenderlich, ein Entwurf), Korrekturen E16 im Entwurf (Online-Formular statt „GoogleForms“, Ausgabestand = Freigabedatum), CEO-Freigabe, PDF im HSVInside-Layout mit Logo (Ablage `fanclub/satzung/` auf der NAS, nicht im Git, altes Logo wird umbenannt, nie geloescht); Endpunkte unter `/api/ofc/satzung`; Oberflaeche „📜 Satzung“ (app-v2.js v198, style-v2.css v105). HSV-Mitglied im Verzeichnis als Auswahl Ja/Nein (Server prueft). E9c ergaenzt (Foerder anteilig, Pflicht-Eurobetrag). Tests `test_ofc_satzung.py` (7, Gegenproben rot geprueft); Baseline 2006.
 - **Warum:** CEO 2026-11-30: „Logo liegt auf dem Desktop (IMG_7801), Förder ja und sie müssen einen Eurobetrag angeben, Go für MP0a“.
