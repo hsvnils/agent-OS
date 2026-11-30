@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-11-30 19:17] — Claude Code
+- **Was:** OFC_PORTAL MP0: Mailtexte M1-M9 als freigegeben markiert und nach CEO-Vorgabe geaendert (M3: Verwendungszweck Beitrag `Jahr-Mitgliedsnummer`, Dauerauftrag-Hinweis entfernt, „immer genau den Verwendungszweck aus der Zahlungsaufforderung“; M9: unbezahlte Karten gehen an den Fanclub zurueck); Entscheidungen E9e, E9f, E10a in Roadmap und Register; MP3 um Beitragszuordnung per Zweck ergaenzt; offene Punkte A21 fortgeschrieben.
+- **Warum:** CEO 2026-11-30: „Mailtexte frei, Konzept bestätigt, 3 und 4 wie vorgeschlagen“ plus Aenderung Verwendungszweck/Dauerauftrag/Zahlungshinweis.
+- **Betroffen:** `strategie/ofc-portal/03-mailtexte-entwurf.txt` und `strategie/offene-punkte-ceo.md` (nicht im Git), `OFC_PORTAL_ROADMAP.md`, `docs/entscheidungs-register.md`, `projekt_changelog.md`
+
 ## [2026-11-30 19:09] — Claude Code
 - **Was:** Branch `ai/ofc-mp0-entwuerfe` (MP0, nur Roadmap/Changelog; Entwuerfe liegen in `strategie/`, nicht im Git) per `--no-ff` in `main` gemergt, gepusht, Branch lokal und remote geloescht. Kein Code geaendert -> kein Deploy noetig.
 - **Warum:** CEO 2026-11-30: „Push gemacht, Go für Merge, Push und Deploy“.
