@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-11-30 14:55] — Claude Code
+- **Was:** Branch `ai/ofc-mail-ablage-move` (BF-102) nach main gemergt; Branch lokal und remote geloescht. Deploy nur Code + Neustart `luna-os`.
+- **Warum:** CEO-Go fuer Merge, Push und Deploy.
+- **Betroffen:** `orchestrator/governance/allinkl_mail.py`, `orchestrator/core/ofc_ablage.py`, `projekt_changelog.md`
+
 ## [2026-11-30 14:43] — Claude Code
 - **Was:** BF-102 behoben: Mail-Ablage fragt die IMAP-Faehigkeiten nach dem Login neu ab (Dovecot nennt MOVE erst dann) und protokolliert nur Aenderungen (kein erneutes `ofc_mail_abgelegt` fuer schon gelesene Mails). Erster Lauf 14:39 hatte 65 Mails nur als gelesen markiert, nicht verschoben. Test mit Gegenprobe; Baseline 1980.
 - **Warum:** Live-Pruefung nach dem Einschalten (`OFC_MAIL_ABLAGE=1`): 65 x verschoben=False.
