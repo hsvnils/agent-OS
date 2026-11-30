@@ -5228,7 +5228,7 @@ async function ofcSpiel(sid) {
       <div class="v2-kv"><span>Datum · Zahlart</span><b>${r.datum ? esc(datumDe(r.datum)) : "–"} · ${esc(r.zahlart || "–")}</b></div>
       ${r.datei ? `<div class="v2-card-actions"><a class="v2-btn sm" href="${datei(r.datei)}" target="_blank" rel="noopener">📄 ${esc(r.datei)}</a></div>` : ""}`).join("") || emptyRow("Keine Rechnung im Ordner.");
   const tk = d.tickets.map(t => `<div class="v2-list-row"><span class="v2-badge neutral">${esc(t.ticketnr.split("-")[1] || "")}</span>
-      <div class="grow"><b>${t.name ? esc(t.name) : `<span class="v2-sub">ohne Namen</span>`}</b> ${t.mitglied ? `<span class="v2-badge neutral">${t.mitglied.startsWith("G") ? "extern " + esc(t.mitglied) : "Nr. " + esc(t.mitglied)}</span>` : ""} ${ofcBezKnopf(t)}
+      <div class="grow"><b>${t.name ? esc(t.name) : `<span class="v2-sub">ohne Namen</span>`}</b> ${t.mitglied ? `<span class="v2-badge neutral">${t.begleit ? "🎟 Begleitkarte über " : ""}${t.mitglied.startsWith("G") ? "extern " + esc(t.mitglied) : "Nr. " + esc(t.mitglied)}</span>` : ""} ${ofcBezKnopf(t)}
         <small>${[t.block ? "Block " + esc(t.block) : "", t.reihe && t.reihe !== "-" ? "Reihe " + esc(t.reihe) : "", t.sitz && t.sitz !== "-" ? "Sitz " + esc(t.sitz) : "",
           t.preis_cent ? esc(cent2eur(t.preis_cent)) : "", t.ohne_rechnung ? "Bestellung " + esc(t.rechnungsnr) + " (keine Rechnung)" : ""].filter(Boolean).join(" · ")}</small></div>
       <div class="v2-ofc-knoepfe"><button class="v2-btn sm" data-act="ofc-name" data-id="${esc(t.ticketnr)}" aria-label="Name und Person ändern" title="Name und Person ändern">✏️<span class="v2-knopf-txt"> Person</span></button>
@@ -5277,6 +5277,8 @@ async function ofcSpielSeite(sid, d) {
   const kpi = (titel, wert, p, farbe = "") => `<div class="v2-sp-kpi"><small>${titel}</small><b>${wert}</b><div class="v2-sp-bar"><i style="width:${p}%${farbe ? ";background:" + farbe : ""}"></i></div></div>`;
   const badge = (cls, txt, tip = "") => `<span class="v2-badge ${cls}"${tip ? ` title="${esc(tip)}"` : ""}>${esc(txt)}</span>`;
   const leer = `<span class="v2-sp-slot"></span>`;
+  const namen = {}; tvG.forEach(g => { namen[g.nummer] = g.name; }); d._namen = namen;
+  const frei = tks.filter(t => !t.mitglied).length;
   const platz = (t) => [t.block ? "Block " + t.block : "", t.reihe && t.reihe !== "-" ? "Reihe " + t.reihe : "", t.sitz && t.sitz !== "-" ? "Sitz " + t.sitz : ""].filter(Boolean).join(" · ");
   const pz = tvG.map(g => {
     const kt = tks.filter(t => t.mitglied === g.nummer), unbez = kt.filter(t => !t.bezahlt), z = zbG[g.nummer];
@@ -5291,12 +5293,14 @@ async function ofcSpielSeite(sid, d) {
     const s1 = unbez.length && z && z.status !== "gesperrt" ? `<button class="v2-btn sm v2-sp-slot" data-act="ofc-zb-vs" data-id="${esc(sid)}" data-val="${esc(g.nummer)}" title="Zahlungsbitte ansehen und senden">✉️ Bitte</button>` : leer;
     const s2 = g.status !== "gesperrt" ? `<button class="v2-btn sm v2-sp-slot" data-act="ofc-tv-vs" data-id="${esc(sid)}" data-val="${esc(g.nummer)}" title="${g.vor_zahlung ? "Tickets vor der Zahlung senden (mit Kommentar)" : g.status === "gesendet" ? "Ticketmail ansehen oder erneut senden" : "Tickets senden"}">🎟 ${g.status === "gesendet" ? "Mail" : "Senden"}</button>` : leer;
     const s3 = unbez.length ? `<button class="v2-btn sm v2-sp-slot" data-act="ofc-bez" data-id="${esc(unbez.map(t => t.ticketnr).join(","))}" title="Offene Karten dieser Person in diesem Spiel als bezahlt markieren">💶 Bezahlt</button>` : leer;
-    return `<tr data-filter="${filt}"><td><div class="v2-sp-zwei"><b title="${esc(g.name || "")}">${esc(g.name || "Person")}</b><small>${g.extern ? "extern " + esc(g.nummer) : "Nr. " + esc(g.nummer)}${g.adresse_maskiert ? " · " + esc(g.adresse_maskiert) : ""}</small></div></td>
+    const s4 = frei ? `<button class="v2-btn sm v2-sp-slot" data-act="ofc-begleit-neu" data-id="${esc(g.nummer)}" title="Begleitkarte hinzufügen: freie Karte dieses Spiels für eine andere Person, bezahlt und zugestellt über ${esc(g.name || g.nummer)}" aria-label="Begleitkarte hinzufügen">＋🎟</button>` : leer;
+    const nb = kt.filter(t => t.begleit).length;
+    return `<tr data-filter="${filt}"><td><div class="v2-sp-zwei"><b title="${esc(g.name || "")}">${esc(g.name || "Person")}</b><small>${g.extern ? "extern " + esc(g.nummer) : "Nr. " + esc(g.nummer)}${nb ? ` · ${nb} Begleitkarte${nb > 1 ? "n" : ""}` : ""}${g.adresse_maskiert ? " · " + esc(g.adresse_maskiert) : ""}</small></div></td>
       <td class="r">${kt.length}</td><td class="r">${esc(cent2eur(kt.reduce((a, t) => a + (t.preis_cent || 0), 0)))}</td><td>${g.verwendungszweck ? `<code>${esc(g.verwendungszweck)}</code>` : "–"}</td>
-      <td>${zahlung}</td><td>${bitte}</td><td>${ticket}</td><td><div class="v2-sp-slots p">${s1}${s2}${s3}</div></td></tr>`;
+      <td>${zahlung}</td><td>${bitte}</td><td>${ticket}</td><td><div class="v2-sp-slots p">${s1}${s2}${s3}${s4}</div></td></tr>`;
   }).join("");
   const kz = tks.map(t => `<tr><td><span class="v2-badge neutral v2-sp-nr">${esc(t.ticketnr.split("-")[1] || "")}</span></td>
-      <td><div class="v2-sp-zwei">${t.name ? `<b title="${esc(t.name)}">${esc(t.name)}</b>` : `<b class="v2-sub">ohne Namen</b>`}<small>${t.mitglied ? (t.mitglied.startsWith("G") ? "extern " + esc(t.mitglied) : "Nr. " + esc(t.mitglied)) : "keine Person"}</small></div></td>
+      <td><div class="v2-sp-zwei">${t.name ? `<b title="${esc(t.name)}">${esc(t.name)}</b>` : `<b class="v2-sub">ohne Namen</b>`}<small>${t.begleit ? `🎟 Begleitkarte · über ${esc(namen[t.mitglied] || t.mitglied)}` : t.mitglied ? (t.mitglied.startsWith("G") ? "extern " + esc(t.mitglied) : "Nr. " + esc(t.mitglied)) : "keine Person"}</small></div></td>
       <td class="nw" title="${esc(platz(t))}">${esc(platz(t) || "–")}</td>
       <td class="r">${t.preis_cent ? esc(cent2eur(t.preis_cent)) : "–"}</td><td>${ofcBezKnopf(t)}</td>
       <td>${gesTk.has(t.ticketnr) ? badge("ok", "gesendet") : `<span class="v2-sub">–</span>`}</td>
@@ -5308,7 +5312,6 @@ async function ofcSpielSeite(sid, d) {
   const zahl = (d.zahlungen || []).map(z => z.hand ? ofcZhZeile(z)
       : ofcSpVz(`${esc(datumDe(z.datum))}${z.transaktionscode ? " · " + esc(z.transaktionscode) : ""}`, esc(OFC_ZART[z.art] || z.art), `${z.art === "erstattung" ? "−" : ""}${esc(cent2eur(z.betrag_cent))}`)).join("")
     || emptyRow("Noch keine Zahlung zugeordnet – z. B. privat bezahlt? Dann von Hand vermerken.");
-  const namen = {}; tvG.forEach(g => { namen[g.nummer] = g.name; });
   const mails = (d.mails || []).filter(m => !m.test).slice(0, 12).map(m => ofcSpVz(esc(zeit(m.ts)), esc(namen[m.nummer] || m.nummer || ""),
       `${m.art === "tickets" ? "Tickets" + (m.auto ? " (automatisch)" : m.vor_zahlung ? " (vor Zahlung)" : "") : "Zahlungsbitte"}${m.status !== "gesendet" ? " " + badge("err", "Fehler") : ""}`)).join("");
   const hv = (d.hand_verlauf || []).map(h => ofcSpVz(`${esc(zeit(h.ts))}${h.name ? " · " + esc(h.name) : ""}`, `Karte ${esc(h.ticketnr.split("-")[1] || h.ticketnr)}`,
@@ -5329,7 +5332,7 @@ async function ofcSpielSeite(sid, d) {
     <div class="v2-sp-raster"><div class="v2-sp-haupt">
       <div class="v2-card"><h3>👥 Personen <small class="v2-sub">Zahlungsbitte und Ticketversand zusammen</small>
         <span class="v2-sp-filter">${[["alle", "Alle"], ["offen", "Offen"], ["bereit", "Bereit"]].map(([k, l]) => `<button class="v2-btn sm${OFC_SP_FILTER === k ? " an" : ""}" data-act="ofc-sp-filter" data-val="${k}">${l}</button>`).join("")}</span></h3>
-        ${pz ? `<table class="v2-table v2-sp-tab"><colgroup><col><col style="width:56px"><col style="width:84px"><col style="width:84px"><col style="width:128px"><col style="width:120px"><col style="width:128px"><col style="width:292px"></colgroup>
+        ${pz ? `<table class="v2-table v2-sp-tab"><colgroup><col><col style="width:56px"><col style="width:84px"><col style="width:84px"><col style="width:128px"><col style="width:120px"><col style="width:128px"><col style="width:336px"></colgroup>
           <thead><tr><th>Person</th><th class="r">Karten</th><th class="r">Betrag</th><th>Zweck</th><th>Zahlung</th><th>Zahlungsbitte</th><th>Ticket</th><th></th></tr></thead><tbody id="v2-sp-personen">${pz}</tbody></table>`
           : emptyRow("Noch keine Karten mit Person – bei ✏️ Person ein Mitglied wählen.")}</div>
       <div class="v2-card"><h3>🎟 Karten (${alle})</h3>
@@ -5344,6 +5347,32 @@ async function ofcSpielSeite(sid, d) {
       <div class="v2-card"><h3>📜 Mails</h3>${mails || emptyRow("Noch keine Mails zu diesem Spiel.")}</div>
     </div></div></div>`, true);
   ofcSpFilter(OFC_SP_FILTER);
+}
+/* OFC_PORTAL MP1a: Schnellweg „＋ Begleitkarte“ -- freie Karte des Spiels fuer eine andere Person ueber diesen Besteller */
+function ofcBegleitNeu(nummer) {
+  if (!OFC_SP) return;
+  const frei = OFC_SP.tickets.filter(t => !t.mitglied), sid = OFC_SP.spiel.id;
+  const name = (((OFC_SP._namen || {})[nummer]) || "");
+  openModal("🎟 Begleitkarte", `<div class="v2-sub">${esc(OFC_SP.spiel.spiel)} · bestellt, bezahlt und zugestellt über ${nummer.startsWith("G") ? "Person " : "Nr. "}${esc(nummer)}${name ? " – " + esc(name) : ""}. Eine Zahlungsbitte und eine Ticketmail für alle Karten.</div>
+    <div class="v2-sp-unter">Freie Karte</div>
+    <div class="v2-ofc-wahl-liste">${frei.map((t, i) => `<label class="v2-ofc-check"><input type="radio" name="ofc-bg-karte" value="${esc(t.ticketnr)}"${i === 0 ? " checked" : ""}>
+      <span>Karte ${esc(t.ticketnr.split("-")[1] || t.ticketnr)}${[t.block ? " · Block " + t.block : "", t.reihe && t.reihe !== "-" ? " · Reihe " + t.reihe : "", t.sitz && t.sitz !== "-" ? " · Sitz " + t.sitz : ""].map(esc).join("")}${t.name ? " · jetzt „" + esc(t.name) + "“" : ""}</span></label>`).join("") || emptyRow("Keine freie Karte in diesem Spiel.")}</div>
+    <div class="v2-ofc-person">
+      <label class="v2-feld"><small>Vorname der Begleitperson</small><input id="ofc-bg-vn" class="v2-inp" autocomplete="off"></label>
+      <label class="v2-feld"><small>Nachname</small><input id="ofc-bg-nn" class="v2-inp" autocomplete="off"></label></div>
+    <div class="v2-card-actions">${frei.length ? `<button class="v2-btn pri" data-act="ofc-begleit-ok" data-id="${esc(nummer)}">Speichern</button>` : ""}
+      <button class="v2-btn" data-act="ofc-spiel" data-id="${esc(sid)}">← Zurück</button></div><div class="v2-msg" id="ofc-bg-msg"></div>`);
+}
+async function ofcBegleitOk(el) {
+  const m = $("#ofc-bg-msg"), nr = (document.querySelector('input[name="ofc-bg-karte"]:checked') || {}).value || "";
+  const name = `${($("#ofc-bg-vn").value || "").trim()} ${($("#ofc-bg-nn").value || "").trim()}`.trim();
+  if (!nr) { m.className = "v2-msg err"; m.textContent = "Bitte eine Karte wählen."; return; }
+  if (!name) { m.className = "v2-msg err"; m.textContent = "Bitte den Namen der Begleitperson eintragen."; return; }
+  el.disabled = true; m.className = "v2-msg"; m.textContent = "Speichere …";
+  const r = await jpost(`/api/ofc/ticket/${encodeURIComponent(nr)}/name`, { bestaetigt: true, name, mitglied: el.dataset.id, inhaber: { begleit: true, ref: "" } });
+  el.disabled = false;
+  if (!r || r.ok === false) { m.className = "v2-msg err"; m.textContent = (r && r.hinweis) || "Fehler."; return; }
+  OFC_NAMEN = null; await ofcSpiel(OFC_SP.spiel.id);
 }
 function ofcSpFilter(k) {
   OFC_SP_FILTER = k;
@@ -5834,8 +5863,8 @@ const ofcPersonText = (p) => `${p.name} (Nr. ${p.nummer})`;
 const ofcExternText = (p) => `${`${p.vorname || ""} ${p.nachname || ""}`.trim()} (${p.id}, extern)`;
 async function ofcName(nr) {
   const tk = OFC_SP && OFC_SP.tickets.find(x => x.ticketnr === nr); if (!tk) return;
-  if (!OFC_NAMEN) { const r = await jget("/api/ofc/namen"); OFC_NAMEN = (r && r.namen) || []; OFC_PERSONEN = (r && r.personen) || []; OFC_EXTERN = (r && r.extern) || []; }
-  OFC_WAHL = null;
+  if (!OFC_NAMEN) { const r = await jget("/api/ofc/namen"); OFC_NAMEN = (r && r.namen) || []; OFC_PERSONEN = (r && r.personen) || []; OFC_EXTERN = (r && r.extern) || []; OFC_UEBER = (r && r.bestellt_ueber) || {}; }
+  OFC_WAHL = null; OFC_INH = tk.begleit ? (tk.inhaber || "") : "";
   let vn = "", nn = "", mail = "";
   const z = (tk.mitglied || "").trim();
   if (z) {
@@ -5853,12 +5882,18 @@ async function ofcName(nr) {
       <input id="ofc-such" class="v2-inp" style="width:100%;box-sizing:border-box" list="ofc-namen-dl" autocomplete="off" placeholder="Name oder Nummer tippen und auswählen"></label>
     <datalist id="ofc-namen-dl">${opt.map(n => `<option value="${esc(n)}">`).join("")}</datalist>
     <div id="ofc-wahl" style="margin:6px 0"></div>
+    <div id="ofc-vorschlag"></div>
+    <label class="v2-ofc-check" id="ofc-begleit-zeile"><input type="checkbox" id="ofc-begleit"${tk.begleit ? " checked" : ""}>
+      <span>🎟 <b>Begleitkarte</b> – die Karte ist für jemand anderen. Zahlungsbitte und Tickets gehen an die gewählte Person.</span></label>
+    <div id="ofc-begleit-box" hidden><label class="v2-feld"><small>Begleitperson aus der Liste (optional, sonst nur Namen eintragen)</small>
+      <input id="ofc-inh-such" class="v2-inp" style="width:100%;box-sizing:border-box" list="ofc-namen-dl" autocomplete="off" placeholder="Name oder Nummer tippen und auswählen"></label>
+      <div id="ofc-inh" style="margin:6px 0"></div></div>
     <div class="v2-ofc-person">
       <label class="v2-feld"><small>Vorname</small><input id="ofc-vn" class="v2-inp" autocomplete="off" value="${esc(vn)}"></label>
       <label class="v2-feld"><small>Nachname</small><input id="ofc-nn" class="v2-inp" autocomplete="off" value="${esc(nn)}"></label>
       <label class="v2-feld ofc-voll"><small>E-Mail (für Zahlungsbitte und Tickets)</small><input id="ofc-mail" class="v2-inp" type="email" autocomplete="off" value="${esc(mail)}"></label>
     </div>
-    <div class="v2-sub">Ohne Mitglied: Vorname, Nachname und E-Mail eintragen – LUNA merkt sich die Person (Nummer „G…“) für das nächste Mal. Nur ein Name (z. B. „Frei“) geht auch, dann gibt es keine Zahlungsbitte.</div>
+    <div class="v2-sub" id="ofc-person-hinweis">Ohne Mitglied: Vorname, Nachname und E-Mail eintragen – LUNA merkt sich die Person (Nummer „G…“) für das nächste Mal. Nur ein Name (z. B. „Frei“) geht auch, dann gibt es keine Zahlungsbitte.</div>
     <div id="ofc-name-vs" class="v2-ofc-vorschau"></div>
     <div class="v2-card-actions"><button class="v2-btn pri" id="ofc-name-ok" data-act="ofc-name-ok" data-id="${esc(nr)}" disabled>Speichern</button>
       ${la ? `<button class="v2-btn" data-act="ofc-name-rueck" data-id="${esc(nr)}">↩︎ Rückgängig</button>` : ""}</div>
@@ -5870,22 +5905,72 @@ async function ofcName(nr) {
     const m = OFC_PERSONEN.find(p => ofcPersonText(p) === w), e = OFC_EXTERN.find(p => ofcExternText(p) === w);
     if (!m && !e) return;
     OFC_WAHL = m ? { typ: "mitglied", id: m.nummer } : { typ: "extern", id: e.id };
-    const p = m || e; $("#ofc-vn").value = p.vorname || (m ? m.name.split(" ")[0] : ""); $("#ofc-nn").value = p.nachname || (m ? m.name.split(" ").slice(1).join(" ") : "");
+    const p = m || e;
+    if (!ofcBegleit()) { $("#ofc-vn").value = p.vorname || (m ? m.name.split(" ")[0] : ""); $("#ofc-nn").value = p.nachname || (m ? m.name.split(" ").slice(1).join(" ") : ""); }
     $("#ofc-mail").value = p.email || ""; ev.target.value = ""; ofcWahlZeigen(); neu();
+  });
+  $("#ofc-inh-such").addEventListener("input", (ev) => {
+    const w = ev.target.value.trim();
+    const m = OFC_PERSONEN.find(p => ofcPersonText(p) === w), e = OFC_EXTERN.find(p => ofcExternText(p) === w);
+    if (!m && !e) return;
+    OFC_INH = m ? m.nummer : e.id;
+    $("#ofc-vn").value = m ? (m.vorname || m.name.split(" ")[0]) : (e.vorname || ""); $("#ofc-nn").value = m ? (m.nachname || m.name.split(" ").slice(1).join(" ")) : (e.nachname || "");
+    ev.target.value = ""; ofcWahlZeigen(); neu();
+  });
+  $("#ofc-begleit").addEventListener("change", (ev) => {
+    if (ev.target.checked && !tk.begleit) { $("#ofc-vn").value = ""; $("#ofc-nn").value = ""; }
+    if (!ev.target.checked) { OFC_INH = ""; const p = ofcWahlPerson(); if (p) { $("#ofc-vn").value = p.vorname || ""; $("#ofc-nn").value = p.nachname || ""; } }
+    ofcWahlZeigen(); neu();
   });
   ["#ofc-vn", "#ofc-nn", "#ofc-mail"].forEach(s => $(s).addEventListener("input", neu));
   ofcWahlZeigen(); ofcNameVorschau(nr);
 }
+/* OFC_PORTAL MP1a: Begleitkarte -- Besteller (zahlt, bekommt die Mails) und Inhaber (Name auf dem Ticket) getrennt */
+let OFC_INH = "", OFC_UEBER = {};
+const ofcBegleit = () => !!($("#ofc-begleit") && $("#ofc-begleit").checked && OFC_WAHL);
+function ofcWahlPerson() {
+  if (!OFC_WAHL) return null;
+  const p = OFC_WAHL.typ === "mitglied" ? OFC_PERSONEN.find(x => x.nummer === OFC_WAHL.id) : OFC_EXTERN.find(x => x.id === OFC_WAHL.id);
+  return p ? { vorname: p.vorname || (p.name || "").split(" ")[0], nachname: p.nachname || (p.name || "").split(" ").slice(1).join(" "), email: p.email || "" } : null;
+}
+const ofcPersonName = (id) => { const m = OFC_PERSONEN.find(x => x.nummer === id), e = OFC_EXTERN.find(x => x.id === id);
+  return m ? m.name : e ? `${e.vorname || ""} ${e.nachname || ""}`.trim() : ""; };
+function ofcVorschlagZeigen() {
+  const el = $("#ofc-vorschlag"); if (!el) return;
+  let v = null;
+  if (OFC_WAHL && !ofcBegleit()) {
+    const ueber = OFC_UEBER[OFC_WAHL.id];                          // E14: bestellt meist ueber ...
+    const ex = OFC_WAHL.typ === "extern" && OFC_EXTERN.find(x => x.id === OFC_WAHL.id);
+    const gleich = ex && ex.email && OFC_PERSONEN.find(p => (p.email || "").toLowerCase() === ex.email.toLowerCase());
+    if (ueber && ueber !== OFC_WAHL.id) v = { besteller: ueber, text: `Bestellt meist über Nr. ${ueber} (${ofcPersonName(ueber)}).` };
+    else if (gleich) v = { besteller: gleich.nummer, text: `Gleiche E-Mail wie Nr. ${gleich.nummer} (${gleich.name}).` };
+  }
+  el.innerHTML = v ? `<div class="v2-msg">${esc(v.text)} <button class="v2-btn sm" data-act="ofc-begleit-vorschlag" data-id="${esc(v.besteller)}">🎟 Als Begleitkarte von Nr. ${esc(v.besteller)}</button></div>` : "";
+}
+function ofcBegleitVorschlag(besteller) {
+  const inh = OFC_WAHL ? OFC_WAHL.id : "";
+  OFC_WAHL = { typ: besteller.startsWith("G") ? "extern" : "mitglied", id: besteller }; OFC_INH = inh;
+  $("#ofc-begleit").checked = true; const p = ofcWahlPerson(); $("#ofc-mail").value = p ? p.email : "";
+  ofcWahlZeigen(); const b = $("#ofc-name-ok"); if (b) ofcNameVorschau(b.dataset.id);
+}
 function ofcWahlZeigen() {
   const el = $("#ofc-wahl"); if (!el) return;
-  const mg = OFC_WAHL && OFC_WAHL.typ === "mitglied";
-  ["#ofc-vn", "#ofc-nn", "#ofc-mail"].forEach(s => { const i = $(s); if (i) i.readOnly = mg; });
-  el.innerHTML = OFC_WAHL ? `<span class="v2-badge ${mg ? "ok" : "neutral"}">${mg ? "👤 Mitglied Nr. " + esc(OFC_WAHL.id) + " – Daten aus der Mitgliederliste" : "👤 Person " + esc(OFC_WAHL.id) + " (extern)"}</span>
+  const mg = OFC_WAHL && OFC_WAHL.typ === "mitglied", bg = ofcBegleit();
+  ["#ofc-vn", "#ofc-nn"].forEach(s => { const i = $(s); if (i) i.readOnly = mg && !bg; });
+  const mi = $("#ofc-mail"); if (mi) { mi.readOnly = mg || bg; mi.closest("label").hidden = bg; }
+  const bz = $("#ofc-begleit-zeile"); if (bz) bz.hidden = !OFC_WAHL;
+  const bb = $("#ofc-begleit-box"); if (bb) bb.hidden = !bg;
+  const ph = $("#ofc-person-hinweis"); if (ph) ph.hidden = bg;
+  const ih = $("#ofc-inh"); if (ih) ih.innerHTML = bg && OFC_INH ? `<span class="v2-badge neutral">👤 Begleitperson ${esc(OFC_INH.startsWith("G") ? OFC_INH + " (extern)" : "Nr. " + OFC_INH)}${ofcPersonName(OFC_INH) ? " – " + esc(ofcPersonName(OFC_INH)) : ""}</span>
+      <button class="v2-btn sm" data-act="ofc-inh-weg" aria-label="Begleitperson lösen">✕</button>` : "";
+  ofcVorschlagZeigen();
+  el.innerHTML = OFC_WAHL ? `<span class="v2-badge ${mg ? "ok" : "neutral"}">${bg ? "💳 Besteller " : "👤 "}${mg ? (bg ? "" : "Mitglied ") + "Nr. " + esc(OFC_WAHL.id) + (bg ? " – " + esc(ofcPersonName(OFC_WAHL.id)) : " – Daten aus der Mitgliederliste") : "Person " + esc(OFC_WAHL.id) + " (extern)"}</span>
       <button class="v2-btn sm" data-act="ofc-wahl-weg" aria-label="Zuordnung lösen">✕ lösen</button>` : `<span class="v2-sub">Kein Mitglied gewählt.</span>`;
 }
 function ofcNameDaten() {
   const vn = ($("#ofc-vn") || {}).value || "", nn = ($("#ofc-nn") || {}).value || "", mail = (($("#ofc-mail") || {}).value || "").trim();
   const name = `${vn.trim()} ${nn.trim()}`.trim();
+  if (ofcBegleit()) return { name, mitglied: OFC_WAHL.id, inhaber: { begleit: true, ref: OFC_INH } };
   if (OFC_WAHL && OFC_WAHL.typ === "mitglied") return { name, mitglied: OFC_WAHL.id };
   if (OFC_WAHL || mail) return { name, extern: { id: OFC_WAHL ? OFC_WAHL.id : "", vorname: vn.trim(), nachname: nn.trim(), email: mail } };
   return { name, mitglied: "" };
@@ -5903,8 +5988,9 @@ async function ofcNameVorschau(nr) {
   if (!$("#ofc-name-vs")) return;
   $("#ofc-name-vs").innerHTML = ofcVsHtml(v);
   const ex = d.extern && OFC_EXTERN.find(p => p.id === d.extern.id);
-  const personNeu = tk && (d.extern ? (!ex || ex.vorname !== d.extern.vorname || ex.nachname !== d.extern.nachname || (ex.email || "") !== d.extern.email || tk.mitglied !== ex.id)
-    : (tk.mitglied || "") !== d.mitglied);
+  const bg = !!(d.inhaber && d.inhaber.begleit);
+  const personNeu = tk && ((!!tk.begleit !== bg) || (bg && (tk.inhaber || "") !== (d.inhaber.ref || "")) || (d.extern ? (!ex || ex.vorname !== d.extern.vorname || ex.nachname !== d.extern.nachname || (ex.email || "") !== d.extern.email || tk.mitglied !== ex.id)
+    : (tk.mitglied || "") !== d.mitglied));
   $("#ofc-name-ok").disabled = !(v && v.ok && (v.umbenennen || v.name_neu !== v.name_alt || personNeu));
   $("#ofc-name-ok").textContent = v && v.umbenennen ? "Speichern und umbenennen" : "Speichern";
 }
@@ -6943,6 +7029,10 @@ async function handleAct(act, el) {
     case "ofc-zh-erst": return ofcZhErst(id);
     case "ofc-zh-erst-ok": return ofcZhErstOk(el);
     case "ofc-bez-status-ok": { const z = (document.querySelector('input[name="ofc-bez-ziel"]:checked') || {}).value; return ofcBezSenden(id, z === "bezahlt", z === "nicht"); }
+    case "ofc-begleit-vorschlag": return ofcBegleitVorschlag(id);
+    case "ofc-inh-weg": { OFC_INH = ""; ofcWahlZeigen(); const b = $("#ofc-name-ok"); return b && ofcNameVorschau(b.dataset.id); }
+    case "ofc-begleit-neu": return ofcBegleitNeu(id);
+    case "ofc-begleit-ok": return ofcBegleitOk(el);
     case "ofc-wahl-weg": { const mg = OFC_WAHL && OFC_WAHL.typ === "mitglied"; OFC_WAHL = null; if (mg && $("#ofc-mail")) $("#ofc-mail").value = ""; ofcWahlZeigen(); const b = $("#ofc-name-ok"); return b && ofcNameVorschau(b.dataset.id); }
     case "ofc-zb-senden": return ofcZbSenden(el, false);
     case "ofc-zb-test": return ofcZbSenden(el, true);
