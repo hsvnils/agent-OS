@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-11-30 19:53] — Claude Code
+- **Was:** Satzungsentwurf F2 (live in LUNA-OS) § 5 weiter angepasst: d) Verweis auf die Zahlungsmethode korrigiert („§ 3“ -> „§ 5 (2)“); g) „der OFC erinnert per Mail, eine Rechnung im steuerlichen Sinn stellt er nicht aus“ statt „Rechnungsstellung nicht vorgesehen“. Nur Daten auf der NAS, kein Code, kein Deploy.
+- **Warum:** CEO 2026-11-30: „d gern korrigieren. g wie empfohlen“.
+- **Betroffen:** Fanclub-Protokoll auf der NAS (Ereignis `ofc_satzung` F2), `projekt_changelog.md`
+
 ## [2026-11-30 19:32] — Claude Code
 - **Was:** Satzungsentwurf F2 (live in LUNA-OS) § 5 angepasst: f) Beitraege spaetestens bis 14.01. mit Verwendungszweck „Jahr-Mitgliedsnummer“ (z. B. 2027-0001) wie in der Zahlungsaufforderung, ohne Dauerauftrag/„Vor- und Zuname“; (2) PayPal, Verwendungszweck genau wie in der Zahlungsaufforderung. Entwurf zeigt jetzt § 4 und § 5 als geaendert. Danach Branch `ai/ofc-mp0-freigabe` (nur Doku) per `--no-ff` in `main` gemergt, gepusht, Branch geloescht; kein Deploy noetig.
 - **Warum:** CEO 2026-11-30: „ja übernehmen mit 14.01., Go für Merge“.
