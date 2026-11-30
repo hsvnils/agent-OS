@@ -148,7 +148,11 @@ def lauf(store, postfach, *, env=None, von: str = "auto") -> dict:
         return {"ok": True, "abgelegt": 0, "fehler": 0}
     art = {x["message_id"]: x["art"] for x in p["ablegen"]}
     r = postfach.ablegen([{"message_id": x["message_id"], "ziel": x["ziel"]} for x in p["ablegen"]], ofc_freigabe=True)
+    frueher = store.stand().get("abgelegt") or {}
     for a in r.get("abgelegt") or []:
+        alt = frueher.get(a["message_id"][:200]) or {}
+        if alt and bool(alt.get("verschoben")) == bool(a.get("verschoben")):
+            continue                                        # nur gelesen wie beim letzten Lauf -> nicht erneut protokollieren
         store.erfassen("ofc_mail_abgelegt", {"message_id": a["message_id"][:200], "art": art.get(a["message_id"], ""),
                                               "ordner": a.get("ordner", ""), "verschoben": bool(a.get("verschoben"))}, von=von)
     return {"ok": bool(r.get("ok")), "abgelegt": len(r.get("abgelegt") or []), "fehler": r.get("fehler", 0)}

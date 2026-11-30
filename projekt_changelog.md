@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-11-30 14:43] — Claude Code
+- **Was:** BF-102 behoben: Mail-Ablage fragt die IMAP-Faehigkeiten nach dem Login neu ab (Dovecot nennt MOVE erst dann) und protokolliert nur Aenderungen (kein erneutes `ofc_mail_abgelegt` fuer schon gelesene Mails). Erster Lauf 14:39 hatte 65 Mails nur als gelesen markiert, nicht verschoben. Test mit Gegenprobe; Baseline 1980.
+- **Warum:** Live-Pruefung nach dem Einschalten (`OFC_MAIL_ABLAGE=1`): 65 x verschoben=False.
+- **Betroffen:** `orchestrator/governance/allinkl_mail.py`, `orchestrator/core/ofc_ablage.py`, `orchestrator/tests/test_ofc_mail_ablage.py`, `docs/bekannte-fehler.md`
+
 ## [2026-11-30 14:25] — Claude Code
 - **Was:** Branches `ai/ofc-spiel-ganzseite` und `ai/ofc-mail-ablage` nach main gemergt (Konflikte in Changelog/Register/Baseline zusammengefuehrt, Baseline 1979); Branches lokal und remote geloescht. Ein Deploy fuer TV8 (`OFC_AUTO_TICKETVERSAND=1`), Ganzseite und Mail-Ablage (Schalter `OFC_MAIL_ABLAGE` bleibt aus bis nach der Zaehlung).
 - **Warum:** CEO-Go fuer Merge, Push und Deploy.

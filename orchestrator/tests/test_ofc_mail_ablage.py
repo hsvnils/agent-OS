@@ -101,7 +101,11 @@ class TestBewerten(_Basis):
 class FakeImap:
     def __init__(self, p, inbox, move=True):
         self.p, self.inbox = p, inbox
-        self.capabilities = ("IMAP4REV1", "MOVE") if move else ("IMAP4REV1",)
+        self.capabilities = ("IMAP4REV1", "AUTH=PLAIN")                 # wie Dovecot: vor dem Login ohne MOVE
+        self.move = move
+
+    def capability(self):
+        return "OK", [b"IMAP4rev1 LITERAL+ UIDPLUS" + (b" MOVE" if self.move else b"")]
 
     def login(self, *a):
         pass
@@ -204,7 +208,29 @@ class FakePf:
                                          for e in eintraege], "fehler": 0}
 
 
+class FakePfNurGelesen(FakePf):
+    def __init__(self, mails):
+        super().__init__(mails)
+        self.verschieben = False
+
+    def ablegen(self, eintraege, *, ofc_freigabe=False):
+        return {"ok": True, "fehler": 0, "abgelegt": [{"message_id": e["message_id"], "ordner": "/".join(e["ziel"]) if self.verschieben else "",
+                                                       "verschoben": self.verschieben} for e in eintraege]}
+
+
 class TestLauf(_Basis):
+    def test_nicht_doppelt_protokollieren(self):
+        ofc_post.post_anwenden(self.st, self.hsv_mails(), self.s)
+        pf = FakePfNurGelesen(self.hsv_mails())
+        ofc_ablage.lauf(self.st, pf, env=AN)
+        ofc_ablage.lauf(self.st, pf, env=AN)
+        zahl = lambda: sum(1 for e in self.st.eintraege() if e["typ"] == "ofc_mail_abgelegt")
+        self.assertEqual(zahl(), 2)                                                          # zweiter Lauf: nichts Neues
+        pf.verschieben = True
+        ofc_ablage.lauf(self.st, pf, env=AN)
+        self.assertEqual(zahl(), 4)                                                          # jetzt verschoben -> protokolliert
+        self.assertTrue(all(x["verschoben"] for x in self.st.stand()["abgelegt"].values()))
+
     def test_nur_erledigte_nur_inbox_nur_mit_schalter(self):
         ofc_post.post_anwenden(self.st, self.hsv_mails(), self.s)
         andere = _hsv([("262236181415-1.pdf", "Ticketnummer: 262236181415-1")], "<alt@hsv.de>") | {"ordner": "LUNA/HSV-Tickets/2026"}

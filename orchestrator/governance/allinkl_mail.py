@@ -490,11 +490,19 @@ class HsvInsideMail(AllInklMail):
                         break
             except Exception:
                 pass
-            try:
-                faehig = " ".join(str(c) for c in (i.capabilities or ())).upper()
+            faehig = ""
+            try:                                                 # nach dem Login neu fragen: vorher nennt der Server MOVE oft nicht
+                typ, dat = i.capability()
+                if typ == "OK" and dat and dat[0]:
+                    faehig = (dat[0].decode("ascii", "replace") if isinstance(dat[0], bytes) else str(dat[0])).upper()
             except Exception:
-                faehig = ""
-            move = "MOVE" in faehig
+                pass
+            if not faehig:
+                try:
+                    faehig = " ".join(str(c) for c in (i.capabilities or ())).upper()
+                except Exception:
+                    faehig = ""
+            move = "MOVE" in faehig.split()
             typ, _ = i.select("INBOX")                          # schreibend: nur fuer Flag + MOVE
             if typ != "OK":
                 return {"ok": False, "hinweis": "Posteingang nicht erreichbar.", "abgelegt": [], "fehler": len(eintraege)}
