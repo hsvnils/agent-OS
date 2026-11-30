@@ -6858,10 +6858,16 @@ async def ofc_name_setzen(request: Request, nr: str):
     body = await _json(request)
     if body.get("bestaetigt") is not True:
         return {"ok": False, "hinweis": "Ändern braucht die Bestätigung."}
-    from ...core.ofc_store import mitglied_setzen, name_sauber, namen_setzen, person_speichern, rueckgaengig
+    from ...core.ofc_store import inhaber_setzen, mitglied_setzen, name_sauber, namen_setzen, person_speichern, rueckgaengig
     if body.get("rueckgaengig"):
         return rueckgaengig(_ofc_store(), nr, von=_von(request))
     st = _ofc_store()
+    ib = body.get("inhaber") if isinstance(body.get("inhaber"), dict) else None
+    if ib and ib.get("begleit"):                               # OFC_PORTAL MP1a: Begleitkarte braucht Besteller + Namen
+        if not str(body.get("mitglied") or "").strip() or isinstance(body.get("extern"), dict):
+            return {"ok": False, "hinweis": "Für eine Begleitkarte zuerst den Besteller (Mitglied oder bekannte Person) wählen."}
+        if not name_sauber(str(body.get("name") or "")):
+            return {"ok": False, "hinweis": "Bitte den Namen der Begleitperson eintragen."}
     if isinstance(body.get("extern"), dict):                   # TV3b: externe Person (Name + E-Mail) statt Mitglied
         e = body["extern"]
         pr = person_speichern(st, str(e.get("vorname") or ""), str(e.get("nachname") or ""), str(e.get("email") or ""),
@@ -6873,6 +6879,10 @@ async def ofc_name_setzen(request: Request, nr: str):
         m = mitglied_setzen(st, nr, str(body.get("mitglied") or ""), von=_von(request))
         if not m["ok"]:
             return m
+        i = inhaber_setzen(st, nr, bool(ib and ib.get("begleit")), str((ib or {}).get("ref") or ""), von=_von(request))
+        if not i["ok"]:
+            return i
+        m["geaendert"] = m["geaendert"] or i["geaendert"]
         tk = st.stand()["tickets"].get(nr) or {}
         if name_sauber(str(body.get("name") or "")) == (tk.get("name") or ""):
             return {"ok": True, "hinweis": "Mitglied gespeichert." if m["geaendert"] else "Keine Änderung."}
@@ -6883,7 +6893,7 @@ async def ofc_name_setzen(request: Request, nr: str):
 def ofc_namen(request: Request):
     """O2: Namensvorschlaege -- Mitglieder aus der Liste (OM, falls lesbar), dann bisher vergebene Namen."""
     _nur_ceo(request)
-    from ...core.ofc_store import namen_vorschlaege
+    from ...core.ofc_store import bestellt_ueber, namen_vorschlaege
     m = _ofc_mitglieder_daten() or {}                          # OFC_MITGLIEDER MV3: aus der gewaehlten Quelle
     from ...core.ofc_verzeichnis import gekuendigte_nummern
     _gek = gekuendigte_nummern(_ofc_store().stand())
@@ -6892,6 +6902,7 @@ def ofc_namen(request: Request):
                           "email": p.get("email", "")} for p in (m.get("mitglieder") or []) if m.get("ok") and p["name"]
                          and str(p["nummer"]) not in _gek],                    # OFC_MITGLIEDER E4: Gekuendigte nicht vorschlagen
             "extern": sorted(_ofc_store().stand()["personen"].values(), key=lambda x: (x.get("nachname", ""), x.get("vorname", ""))),
+            "bestellt_ueber": bestellt_ueber(_ofc_store().stand()),
             "mitglieder_ok": bool(m.get("ok"))}
 
 

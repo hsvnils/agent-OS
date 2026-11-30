@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-11-30 16:07] — Claude Code
+- **Was:** OFC_PORTAL MP1a Begleitkarten: Ticket mit Besteller (zahlt, bekommt die Mails) und Inhaber (Name auf Ticket/Datei/Mail). Ereignis `ofc_inhaber`, `inhaber_setzen`, `bestellt_ueber`; Endpunkt `.../name` mit `inhaber`; Dialog „✏️ Person“ mit Haken „Begleitkarte“, Begleitperson aus der Liste, Vorschlaege (bestellt meist ueber, gleiche Mail); Ganzseite „＋🎟“ je Person und Anzeige „Begleitkarte · ueber …“. Eine Zahlungsbitte und eine Ticketmail je Besteller. Tests `test_ofc_begleitkarten.py` (6) mit Gegenproben; Sichtpruefung 1600/820/402 px mit erfundenen Daten; Cache app-v2.js v196, style-v2.css v104; Baseline 1986.
+- **Warum:** CEO: „Go fuer MP1a wie empfohlen“ (Mitglieder bestellen fuer Partnerinnen mit, nur eine Zahlungsmail).
+- **Betroffen:** `orchestrator/core/ofc_store.py`, `orchestrator/channels/web/app.py`, `orchestrator/channels/web/static/app-v2.js`, `orchestrator/channels/web/static/style-v2.css`, `orchestrator/channels/web/static/index-v2.html`, `orchestrator/tests/test_ofc_begleitkarten.py`, `OFC_PORTAL_ROADMAP.md`, `docs/entscheidungs-register.md`, `docs/datenfluesse.md`, `docs/bekannte-fehler.md`
+
 ## [2026-11-30 15:03] — Claude Code
 - **Was:** `OFC_PORTAL_ROADMAP.md` ergaenzt: Etappe MP1a „Besteller und Ticketinhaber (Begleitkarten)“ -- mehrere Karten ueber eine Mail-Adresse, eine Zahlungsbitte und eine Ticketmail je Besteller, Inhabername auf Ticket/Datei/Mail; offene Entscheidungen E14/E15; Bestand (heute genau eine Person je Ticket) belegt.
 - **Warum:** CEO: Mitglieder bestellen oft auch fuer ihre Partnerinnen mit, nur eine Zahlungsmail.

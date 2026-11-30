@@ -1433,7 +1433,7 @@ i.v2-ak-fdash { background: transparent !important; border: 2px dashed var(--v2-
 .v2-sp-tab code { font-family: var(--v2-mono); font-size: 12px; background: var(--v2-line-soft); padding: 2px 6px; border-radius: 6px; white-space: nowrap; }
 .v2-sp-zwei { display: flex; flex-direction: column; gap: 2px; min-width: 0; } .v2-sp-zwei b, .v2-sp-zwei small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .v2-sp-zwei small { color: var(--v2-muted); font-size: 12px; }
-.v2-sp-slots { display: grid; gap: 6px; justify-content: end; } .v2-sp-slots.p { grid-template-columns: 88px 88px 92px; } .v2-sp-slots.k { grid-template-columns: 90px 70px 96px 36px; }
+.v2-sp-slots { display: grid; gap: 6px; justify-content: end; } .v2-sp-slots.p { grid-template-columns: 88px 88px 92px 40px; } .v2-sp-slots.k { grid-template-columns: 90px 70px 96px 36px; }
 .v2-sp-slot { width: 100%; justify-content: center; white-space: nowrap; padding: 5px 6px; font-size: 12px; text-align: center; } span.v2-sp-slot { display: block; padding: 0; }
 .v2-sp-vz { padding: 8px 0; border-bottom: 1px solid var(--v2-line-soft); } .v2-sp-vz:last-child { border-bottom: none; } .v2-sp-vz small { color: var(--v2-muted); font-size: 12px; }
 .v2-sp-vz div { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; font-size: 14px; }
@@ -1441,3 +1441,7 @@ i.v2-ak-fdash { background: transparent !important; border: 2px dashed var(--v2-
 .v2-sp, .v2-sp-raster > div { min-width: 0; } .v2-sp-vz div b { flex: 0 0 auto; max-width: 70%; overflow-wrap: break-word; } .v2-sp-vz div b { text-align: right; }
 .v2-sp-unter { font-size: 12px; color: var(--v2-muted); margin-top: 12px; text-transform: uppercase; letter-spacing: .4px; }
 @media (max-width: 1499px) { .v2-sp-raster { grid-template-columns: minmax(0, 1fr); } .v2-sp-seite { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 16px; } }
+/* OFC_PORTAL MP1a: Begleitkarte (Haken, Auswahl freier Karten) */
+.v2-ofc-check { display: flex; align-items: flex-start; gap: 8px; margin: 8px 0; font-size: 14px; line-height: 1.4; cursor: pointer; }
+.v2-ofc-check input { flex-shrink: 0; width: 18px; height: 18px; margin: 1px 0 0; }
+.v2-ofc-wahl-liste { max-height: 240px; overflow-y: auto; margin-bottom: 8px; }

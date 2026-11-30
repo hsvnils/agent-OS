@@ -116,6 +116,9 @@ class OfcStore:
                 abgelegt[d["message_id"]] = d | {"ts": e["ts"]}
             elif t == "ofc_mail":                                   # TV3: Versandprotokoll (ohne Mailtext)
                 mails[d["id"]] = d | {"ts": e["ts"]}
+            elif t == "ofc_inhaber":                                # OFC_PORTAL MP1a: Begleitkarte (Inhaber != Besteller)
+                tk = tickets.setdefault(d["ticketnr"], {"ticketnr": d["ticketnr"]})
+                tk.update(begleit=bool(d.get("begleit")), inhaber=d.get("inhaber", "") if d.get("begleit") else "")
             elif t == "ofc_mitglied":                               # TV2: Mitgliedsnummer je Ticket (leer = Gast)
                 tickets.setdefault(d["ticketnr"], {"ticketnr": d["ticketnr"]})["mitglied"] = d.get("nummer", "")
             elif t == "ofc_name":
@@ -342,6 +345,34 @@ def mitglied_setzen(store: OfcStore, ticketnr: str, nummer: str, *, von: str = "
         return {"ok": True, "geaendert": False}
     store.erfassen("ofc_mitglied", {"ticketnr": ticketnr, "nummer": nummer}, von=von)
     return {"ok": True, "geaendert": True}
+
+
+def inhaber_setzen(store: OfcStore, ticketnr: str, begleit: bool, inhaber: str = "", *, von: str = "") -> dict:
+    """OFC_PORTAL MP1a: Begleitkarte -- das Ticket gehoert einer anderen Person (Name auf dem Ticket), bestellt, bezahlt
+    und zugestellt wird ueber den Besteller (`mitglied`). `inhaber` = optional Nummer/Person-ID der Begleitperson.
+    Zahlung, Kasse, Zahlungsbitte und Ticketmail laufen unveraendert ueber den Besteller (eine Mail je Besteller)."""
+    tk = store.stand()["tickets"].get(ticketnr)
+    if not tk:
+        return {"ok": False, "hinweis": "Ticket nicht gefunden."}
+    begleit = bool(begleit)
+    inhaber = re.sub(r"[^0-9A-Za-z-]", "", str(inhaber or ""))[:20] if begleit else ""
+    if begleit and not (tk.get("mitglied") or "").strip():
+        return {"ok": False, "hinweis": "Für eine Begleitkarte zuerst den Besteller wählen."}
+    if begleit and inhaber and inhaber == tk.get("mitglied"):
+        return {"ok": False, "hinweis": "Begleitperson und Besteller sind dieselbe Person."}
+    if bool(tk.get("begleit")) == begleit and (tk.get("inhaber") or "") == inhaber:
+        return {"ok": True, "geaendert": False}
+    store.erfassen("ofc_inhaber", {"ticketnr": ticketnr, "begleit": begleit, "inhaber": inhaber}, von=von)
+    return {"ok": True, "geaendert": True}
+
+
+def bestellt_ueber(st: dict) -> dict:
+    """MP1a/E14: Begleitperson (Nummer/ID) -> Besteller ihrer letzten Begleitkarte -- fuer den Vorschlag im Dialog."""
+    out: dict = {}
+    for t in st["tickets"].values():
+        if t.get("begleit") and t.get("inhaber") and t.get("mitglied"):
+            out[t["inhaber"]] = t["mitglied"]
+    return out
 
 
 _RE_MAIL = re.compile(r"[^@\s,;<>]+@[^@\s,;<>]+\.[^@\s,;<>]+")

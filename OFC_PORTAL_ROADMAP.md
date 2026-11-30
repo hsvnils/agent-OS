@@ -1,10 +1,10 @@
 # Roadmap: OFC Mitgliederbereich -- mitglieder.hsvinside.de (Anfrage, Mein Bereich, Ticket uebertragen, Kuendigung)
 
-- Status: geplant
+- Status: in Umsetzung
 - Stand: 2026-11-30
 - Arbeitsbranch: `ai/ofc-portal-roadmap`
 - Basiscommit: `f6e7961`
-- Naechster Schritt: CEO prueft die Roadmap und beantwortet die offenen Entscheidungen E7-E15; danach Go fuer MP1a (Besteller/Inhaber, Begleitkarten) und MP1 (Ticket uebertragen) in LUNA-OS -- beide brauchen keinen Mitgliederbereich; MP0 (Recht, nur Entwuerfe) parallel.
+- Naechster Schritt: MP1a umgesetzt 2026-11-30 (Branch `ai/ofc-mp1a-begleitkarten`, wartet auf Push/Merge/Deploy und Sichtabnahme). Danach Go fuer MP1 (Ticket uebertragen); offene Entscheidungen E7-E13, E15.
 - Hinweis: Diese Roadmap ist ein geplanter Ablauf und wird nur durch einen ausdruecklichen CEO-Auftrag zur
   aktuellen Arbeit. Sie aktiviert keine Umsetzung automatisch. Go pro Etappe (`governance/roadmap-workflow.md`).
 
@@ -43,7 +43,7 @@
 | E10 | Kuendigungsfrist und Form | **Nach Satzung** (Text bitte bereitstellen); die Anfrage zeigt Frist und fruehestes Enddatum. |
 | E11 | Datenschutzerklaerung und Impressum | Entwurf durch LUNA (CLO), **Pruefung und Freigabe durch eine Fachperson** (Anwalt/Datenschutz), Veroeffentlichung erst danach (`AGENTS.md` 4). |
 | E12 | Was sieht ein Mitglied unter „Zahlungen“? | Eigene Ticketzahlungen (Spiel, Betrag, bezahlt am, Zahlart) und eigene Beitraege (Jahr, Soll, bezahlt); **keine** Kassen- oder Fremddaten. |
-| E14 | Begleitkarten: Was ist, wenn die Begleitperson **selbst Mitglied** ist (eigene Nummer, aber Bestellung ueber den Partner)? | Am Ticket trotzdem den Partner als **Besteller** waehlen und die Begleitperson als **Inhaberin** (aus der Liste); im Verzeichnis optional „bestellt meist ueber Nr. …“, damit LUNA das beim naechsten Mal vorschlaegt. |
+| E14 (CEO 2026-11-30: wie empfohlen) | Begleitkarten: Was ist, wenn die Begleitperson **selbst Mitglied** ist (eigene Nummer, aber Bestellung ueber den Partner)? | Am Ticket trotzdem den Partner als **Besteller** waehlen und die Begleitperson als **Inhaberin** (aus der Liste); im Verzeichnis optional „bestellt meist ueber Nr. …“, damit LUNA das beim naechsten Mal vorschlaegt. |
 | E15 | Wer sieht eine Begleitkarte im Mitgliederbereich? | **Nur der Besteller** (er hat bezahlt und bekommt die Mail); ist die Inhaberin selbst Mitglied, sieht sie die Karte zusaetzlich nur zur Info, **ohne** Download. |
 | E13 | Gekuendigte und Archiv | Anmeldung bis zum Ende der Mitgliedschaft, danach gesperrt; Daten bleiben im LUNA-Verzeichnis (nie loeschen ohne CEO-Tor). |
 
@@ -123,6 +123,7 @@ Internet ── mitglieder.hsvinside.de ── Synology-Reverse-Proxy (443, Let'
 
 ### Etappe MP1a: Besteller und Ticketinhaber (Begleitkarten)
 
+- Status: umgesetzt 2026-11-30 (CEO-Go „wie empfohlen“). Umsetzung: Ereignis `ofc_inhaber` (`begleit`, `inhaber`) und `inhaber_setzen`/`bestellt_ueber` in `core/ofc_store.py`; `POST /api/ofc/ticket/<nr>/name` mit `inhaber: {begleit, ref}` (ohne Besteller oder Namen abgelehnt; normale Zuordnung hebt die Begleitkarte auf); `GET /api/ofc/namen` liefert `bestellt_ueber`; Dialog „✏️ Person“ mit Haken „Begleitkarte“, optionaler Begleitperson aus der Liste und Vorschlaegen (bestellt meist ueber …, gleiche Mail wie Nr. …); Ganzseite: „＋🎟“ je Person (freie Karte + Name), Karten zeigen „Begleitkarte · ueber …“, Personen „n Begleitkarte(n)“. Zahlungsbitte und Ticketmail unveraendert je Besteller (eine Mail, alle Karten mit Inhabername). Tests `test_ofc_begleitkarten.py` mit Gegenproben.
 - Ziel: Jedes Ticket hat zwei Rollen:
   - **Besteller** (zahlt, bekommt Zahlungsbitte und Ticketmail, Verwendungszweck mit seiner Nummer) = bisheriges Feld
     `mitglied`, keine Aenderung an Zahlung/Versand/Kasse.
