@@ -5942,6 +5942,12 @@ async function renderOfcKasse(meldung) {
       ${tile("Einnahmen" + (OFC_K.jahr ? " " + OFC_K.jahr : ""), `<div class="v2-kpi">${esc(cent2eur(d.einnahmen_cent))}</div><div class="v2-sub">gebucht</div>`, "v2-ofc-kpi")}
       ${tile("Ausgaben" + (OFC_K.jahr ? " " + OFC_K.jahr : ""), `<div class="v2-kpi">${esc(cent2eur(Math.abs(d.ausgaben_cent)))}</div><div class="v2-sub">gebucht</div>`, "v2-ofc-kpi")}
       ${tile("Vorgemerkt", `<div class="v2-kpi">${esc(cent2eur(Math.abs(d.vorgemerkt_cent)))}</div><div class="v2-sub">„Später bezahlen“ noch nicht abgebucht</div>`, "v2-ofc-kpi")}
+      ${(d.auslagen || []).length ? `<div class="v2-tile w12"><div class="v2-tile-h"><span class="t">Auslagen – der OFC schuldet dir ${esc(cent2eur(d.auslagen_offen_cent))}</span></div>
+        ${d.verfuegbar_cent === null || d.verfuegbar_cent === undefined ? "" : `<div class="v2-kv"><span>Kassenstand nach Auslagen</span><b>${esc(cent2eur(d.verfuegbar_cent))}</b></div>`}
+        <div class="v2-sub">Privat oder bar bezahlt – kein Abgang vom PayPal-Konto. Zahlst du dir das Geld aus der Kasse zurück, ordne die Buchung im Spiel unter „Eigene Zahlung“ zu; sie zählt dann als Ausgabe Tickets.</div>
+        ${d.auslagen.map(x => `<div class="v2-list-row v2-ofc-zeile"><div class="v2-ofc-datum"><b>${esc(datumDe(x.datum))}</b><small>${esc(cent2eur(x.betrag_cent))}</small></div>
+          <div class="grow"><b class="v2-umbruch"><a href="#" data-act="ofc-spiel" data-id="${esc(x.spiel_id)}">${esc(x.spiel)}</a></b><small class="v2-umbruch">${esc(OFC_WEGE[x.weg] || "")}${x.notiz ? " – " + esc(x.notiz) : ""}${x.erstattet ? " · erstattet am " + esc(datumDe(x.erstattung.datum)) : ""}</small></div>
+          <span class="v2-badge ${x.erstattet ? "ok" : "warn"}">${x.erstattet ? "erstattet" : "offen"}</span></div>`).join("")}</div>` : ""}
       <div class="v2-tile w12"><div class="v2-tile-h"><span class="t">Nach Kategorie</span></div>
         ${d.je_kategorie.map(k => `<div class="v2-kv"><span><a href="#" data-act="ofc-k-filter" data-val="${k.kategorie}">${esc(k.text)}</a></span><b>${k.einnahmen_cent ? "+" + esc(cent2eur(k.einnahmen_cent)) : ""}${k.einnahmen_cent && k.ausgaben_cent ? " · " : ""}${k.ausgaben_cent ? "−" + esc(cent2eur(Math.abs(k.ausgaben_cent))) : ""}</b></div>`).join("") || emptyRow("Noch keine Buchungen.")}
         ${d.nicht_zugeordnet ? `<div class="v2-sub" style="margin-top:6px"><a href="#" data-act="ofc-eingaenge">💶 ${d.nicht_zugeordnet} Eingang/Eingänge noch nicht zugeordnet</a></div>` : ""}</div>
@@ -6052,6 +6058,7 @@ async function ofcKB(jahr) {
       <div class="v2-kv"><span>Einnahmen / Ausgaben</span><b>+${esc(cent2eur(b.einnahmen_cent))} · −${esc(cent2eur(Math.abs(b.ausgaben_cent)))}</b></div>
       <div class="v2-kv"><span><b>Endbestand ${esc(datumDe(b.bis))}</b></span><b>${esc(e(b.endbestand_cent))}</b></div>
       <div class="v2-kv"><span>Offene Tickets</span><b>${esc(cent2eur(b.tickets_offen_cent))}</b></div>
+      ${b.auslagen_offen_cent ? `<div class="v2-kv"><span>Offene Auslagen (schuldet der OFC)</span><b>${esc(cent2eur(b.auslagen_offen_cent))}</b></div>` : ""}
       ${b.beitraege ? `<div class="v2-kv"><span>Beiträge ${jahr} offen · Quote</span><b>${esc(cent2eur(b.beitraege.offen_cent))} · ${b.beitraege.quote} %</b></div>` : ""}
       ${b.vorgemerkt_cent ? `<div class="v2-kv"><span>„Später bezahlen“ noch nicht abgebucht</span><b>${esc(cent2eur(Math.abs(b.vorgemerkt_cent)))}</b></div>` : ""}
       ${b.nicht_zugeordnet ? `<div class="v2-sub">${b.nicht_zugeordnet} Eingang/Eingänge noch nicht zugeordnet – <a href="#" data-act="ofc-eingaenge">💶 Eingänge</a></div>` : ""}

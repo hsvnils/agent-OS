@@ -210,8 +210,14 @@ Fanclub-Postfach kommt deshalb keine PayPal-Mail an; LUNA zeigt „Eigene Zahlun
   CEO einer Kassenbuchung (Abgang, z. B. aus dem CSV-Import oder einer Handbuchung) zu; jede Buchung erstattet hoechstens
   eine Auslage; Zahlungen an Eventim/HSV kommen dafuer nicht in Frage; Loesen nur mit Grund; eine stornierte Buchung zaehlt
   nicht. „Vom Fanclub-Konto“ ist ein Abgang wie eine PayPal-Zahlung (der CSV-Abgleich findet ihn ohne Transaktionscode).
-- Gebaut auf `ai/ofc-eigene-zahlung-hand`, Tests `orchestrator/tests/test_ofc_eigene_zahlung_hand.py` (9, mit
-  Gegenproben), UI v192. Sichtabnahme durch den CEO nach dem Deploy.
+- **E2b Kassenbuch (CEO 2026-11-30: „der OFC schuldet mir die Summe, das gehoert ins Kassenbuch“):** Das Kassenbuch zeigt
+  die Auslagen als Schuld des OFC („Auslagen – der OFC schuldet dir X“, je Auslage offen/erstattet) und den „Kassenstand
+  nach Auslagen“; der Kassenbericht fuehrt „Offene Auslagen (schuldet der OFC)“ bei den offenen Posten. Der Kassenstand
+  bleibt das PayPal-Guthaben (Abgleich mit dem PayPal-Auszug geht weiter auf). Als Ausgabe zaehlt die Auslage einmal, und
+  zwar mit der Erstattung: die zugeordnete Buchung wird automatisch Kategorie „Tickets“ (wenn sie noch „offen“,
+  „Sonstiges“ oder „Auslagen“ war).
+- Gebaut auf `ai/ofc-eigene-zahlung-hand`, Tests `orchestrator/tests/test_ofc_eigene_zahlung_hand.py` (10, mit
+  Gegenproben), UI v193. Sichtabnahme durch den CEO nach dem Deploy.
 
 ## Folgethemen (CEO 2026-11-24, eigene Roadmap)
 

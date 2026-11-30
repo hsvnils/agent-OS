@@ -437,4 +437,8 @@ def erstattung_setzen(store: OfcStore, zid: str, buchung: str, *, grund: str = "
         return {"ok": False, "hinweis": "Diese Buchung passt nicht (kein Abgang oder schon verwendet)."}
     store.erfassen("ofc_zahlung", {"id": zid, "erstattet": buchung, "hand_aktion": "erstattet",
                                    "grund": _grund(grund) or ""}, von=von)
+    from .ofc_kasse import buchungen
+    b = next((x for x in buchungen(store.stand()) if x["id"] == buchung), None)
+    if b and b["kategorie"] in ("offen", "sonstiges", "auslagen"):     # Erstattung einer Ticket-Auslage = Ausgabe Tickets
+        store.erfassen("ofc_kasse_kat", {"quelle": buchung, "kategorie": "tickets"}, von=von)
     return {"ok": True, "id": zid, "erstattet": buchung}

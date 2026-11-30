@@ -111,6 +111,23 @@ class TestErstattung(_Hand):
         self.assertTrue(oz.erstattung_setzen(self.st, a1, "", grund="falsche Buchung")["ok"])
         self.assertEqual(oz.auslagen_offen_cent(self.st.stand()), 8000)
 
+    def test_kassenbuch_zeigt_schuld_und_bericht_bleibt_stimmig(self):
+        from orchestrator.core.ofc_kasse import anfangsbestand_setzen, kassenbericht, kassenbuch
+        anfangsbestand_setzen(self.st, "2026-01-01", 20000)
+        a1 = self.vermerken()["id"]
+        kb = kassenbuch(self.st.stand())
+        self.assertEqual((kb["kassenstand_cent"], kb["auslagen_offen_cent"], kb["verfuegbar_cent"]), (20000, 5000, 15000))
+        self.assertEqual([a["id"] for a in kb["auslagen"]], [a1])
+        jahr = int(HEUTE[:4])
+        self.assertEqual(kassenbericht(self.st.stand(), jahr)["auslagen_offen_cent"], 5000)
+        bid = self.rueckzahlung()                                                                # Kategorie Auslagen
+        oz.erstattung_setzen(self.st, a1, bid)
+        kb = kassenbuch(self.st.stand())
+        self.assertEqual((kb["kassenstand_cent"], kb["auslagen_offen_cent"], kb["verfuegbar_cent"]), (15000, 0, 15000))
+        self.assertEqual([b for b in kb["buchungen"] if b["id"] == bid][0]["kategorie"], "tickets")   # einmal Ausgabe Tickets
+        kb_ = kassenbericht(self.st.stand(), jahr)
+        self.assertEqual((kb_["endbestand_cent"], kb_["ausgaben_cent"], kb_["auslagen_offen_cent"]), (15000, -5000, 0))
+
     def test_stornierte_buchung_zaehlt_nicht_als_erstattung(self):
         a1 = self.vermerken()["id"]
         bid = self.rueckzahlung()

@@ -130,7 +130,11 @@ def kassenbuch(st: dict, *, jahr: int | None = None, heute: date | None = None) 
         k["einnahmen_cent" if b["betrag_cent"] > 0 else "ausgaben_cent"] += b["betrag_cent"]
     for b in liste:
         b["vor_stichtag"] = bool(start and b["datum"] < start["datum"])
+    from .ofc_zahlung import auslagen as _auslagen
+    ausl = _auslagen(st)                                                  # E2: Schulden des OFC aus privaten Auslagen
+    offen_a = sum(a["betrag_cent"] for a in ausl if not a["erstattet"])
     return {"ok": True, "jahr": jahr, "buchungen": liste, "anfangsbestand": start, "kassenstand_cent": stand,
+            "auslagen": ausl, "auslagen_offen_cent": offen_a, "verfuegbar_cent": None if stand is None else stand - offen_a,
             "einnahmen_cent": sum(k["einnahmen_cent"] for k in je_kat.values()),
             "ausgaben_cent": sum(k["ausgaben_cent"] for k in je_kat.values()),
             "je_kategorie": sorted(je_kat.values(), key=lambda k: list(KATEGORIEN).index(k["kategorie"]) if k["kategorie"] in KATEGORIEN else 99),
@@ -225,6 +229,7 @@ def kassenbericht(st: dict, jahr: int, *, beitraege: dict | None = None, heute: 
     """Anfangsbestand, Einnahmen/Ausgaben je Kategorie, Endbestand, Beitragsquote, offene Posten.
     Liegt der Anfangsbestand mitten im Jahr, beginnt der Bericht am Stichtag (damit die Summen aufgehen)."""
     from .ofc_saison import offene_posten
+    from .ofc_zahlung import auslagen_offen_cent
     heute = heute or date.today()
     alle = [b for b in buchungen(st, heute) if b["status"] == "gebucht"]
     start = anfangsbestand(st)
@@ -251,7 +256,7 @@ def kassenbericht(st: dict, jahr: int, *, beitraege: dict | None = None, heute: 
             "je_kategorie": sorted(je_kat.values(), key=lambda k: list(KATEGORIEN).index(k["kategorie"]) if k["kategorie"] in KATEGORIEN else 99),
             "buchungen": len(im_jahr), "nicht_zugeordnet": sum(1 for b in im_jahr if b["kategorie"] == "offen"),
             "vorgemerkt_cent": sum(b["betrag_cent"] for b in buchungen(st, heute) if b["status"] == "vorgemerkt" and b["datum"][:4] == str(jahr)),
-            "tickets_offen_cent": tickets_offen, "beitraege": bt}
+            "tickets_offen_cent": tickets_offen, "beitraege": bt, "auslagen_offen_cent": auslagen_offen_cent(st)}
 
 
 def bericht_csv(st: dict, b: dict) -> bytes:
@@ -277,7 +282,8 @@ def bericht_pdf(b: dict) -> bytes:
                    [[f"Anfangsbestand am {_tag(b['ab'])}", eur(b["anfangsbestand_cent"])], ["+ Einnahmen", _eur(b["einnahmen_cent"])],
                     ["− Ausgaben", _eur(abs(b["ausgaben_cent"]))], [f"Endbestand am {_tag(b['bis'])}", eur(b["endbestand_cent"])]]),
                   ("Offene Posten", [("Posten", 0), ("Betrag", 40)],
-                   [["Tickets (noch nicht bezahlt)", _eur(b["tickets_offen_cent"])]]
+                   [["Tickets (noch nicht bezahlt)", _eur(b["tickets_offen_cent"])],
+                    ["Offene Auslagen (schuldet der OFC)", _eur(b.get("auslagen_offen_cent") or 0)]]
                    + ([[f"Beiträge {b['jahr']} offen ({b['beitraege']['offen'] + b['beitraege']['teilweise']} Mitglieder)",
                         _eur(b["beitraege"]["offen_cent"])]] if b.get("beitraege") else [])
                    + ([["„Später bezahlen“ noch nicht abgebucht", _eur(abs(b["vorgemerkt_cent"]))]] if b["vorgemerkt_cent"] else []))]

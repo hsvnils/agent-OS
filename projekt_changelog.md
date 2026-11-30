@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-11-30 11:02] — Claude Code
+- **Was:** OFC E2b: offene Auslagen stehen im Kassenbuch als Schuld des OFC an den CEO (Kachel „Auslagen – der OFC schuldet dir“, je Auslage offen/erstattet, „Kassenstand nach Auslagen“) und im Kassenbericht (PDF und Ansicht) bei den offenen Posten. Kassenstand bleibt das PayPal-Guthaben; die als Erstattung zugeordnete Buchung wird Kategorie „Tickets“, damit die Ausgabe einmal zaehlt. UI v193, 1 Test mehr (Suite 1958), Sichtpruefung Rechner/iPhone.
+- **Warum:** CEO 2026-11-30: „Wenn ich privat bezahlt habe, schuldet der OFC mir die Summe -- das sollte im Kassenbuch drin sein.“
+- **Betroffen:** `orchestrator/core/ofc_kasse.py`, `orchestrator/core/ofc_zahlung.py`, `orchestrator/channels/web/static/app-v2.js`, `orchestrator/channels/web/static/index-v2.html`, `orchestrator/tests/test_ofc_eigene_zahlung_hand.py`, `OFC_ROADMAP.md`, `docs/entscheidungs-register.md`, `docs/bekannte-fehler.md`, `docs/datenfluesse.md`
+
 ## [2026-11-30 10:58] — Claude Code
 - **Was:** OFC E1/E2 „Eigene Zahlung von Hand“ gebaut: im Spiel Knopf „Von Hand vermerken“ (Weg privat/bar ausgelegt oder vom Fanclub-Konto, Datum, Betrag, Pflichttext), Aendern/Zuruecknehmen nur mit Grund mit Verlauf; ausgelegt = kein Abgang in der Fanclub-Kasse, offene Auslage in der Saisonuebersicht bis zur Zuordnung einer Kassenbuchung als Erstattung (je Buchung hoechstens eine Auslage, keine Eventim-Zahlung, Loesen nur mit Grund); vom Fanclub-Konto = Abgang wie PayPal. Neue Endpunkte `/api/ofc/spiel/<id>/eigene_zahlung`, `/api/ofc/zahlung/<id>/hand`, `/api/ofc/zahlung/<id>/erstattung`, `/api/ofc/auslagen`; UI v192. 9 Tests mit Gegenproben, Suite 1957 gruen; Sichtpruefung Rechner/iPad/iPhone mit Testdaten. TV5 laeuft jetzt mit dem Spiel gegen Augsburg statt Leverkusen.
 - **Warum:** CEO 2026-11-30: Augsburg-Tickets privat per PayPal (Comdirect) bezahlt, keine Mail im Fanclub-Postfach -> Text zur eigenen Zahlung hinterlegen; „Go fuer E1 und E2“.
