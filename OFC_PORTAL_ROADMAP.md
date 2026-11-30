@@ -4,7 +4,7 @@
 - Stand: 2026-11-30
 - Arbeitsbranch: `ai/ofc-portal-roadmap`
 - Basiscommit: `f6e7961`
-- Naechster Schritt: MP1 umgesetzt und gemergt 2026-11-30 (Deploy durch den CEO, Sichtabnahme offen). MP1a live seit 2026-11-30 (Sichtabnahme offen). Danach MP0 (E9-E11) bzw. MP2; offene Entscheidungen E9-E13, E15.
+- Naechster Schritt: MP1 umgesetzt und gemergt 2026-11-30 (Deploy durch den CEO, Sichtabnahme offen). MP1a live seit 2026-11-30 (Sichtabnahme offen). Plan MP0a (Satzung in LUNA, HSV-Mitglied Ja/Nein) wartet auf Go; E9-E11, E16 entschieden; offen E12, E13, E15.
 - Hinweis: Diese Roadmap ist ein geplanter Ablauf und wird nur durch einen ausdruecklichen CEO-Auftrag zur
   aktuellen Arbeit. Sie aktiviert keine Umsetzung automatisch. Go pro Etappe (`governance/roadmap-workflow.md`).
 
@@ -34,14 +34,19 @@
 | E6 | Ticket uebertragen | in LUNA-OS durch den CEO; war das Ticket bezahlt, bleibt es fuer den OFC bezahlt (neue Person zahlt privat an die alte); das Ticket verschwindet aus dem Bereich der alten Person |
 | E7 (CEO 2026-11-30: wie empfohlen) | Ticket uebertragen, wenn die erste Person noch nicht bezahlt hat | Ticket wird fuer die **neue** Person offen (Zahlungsbitte mit ihrer Nummer); eine offene Zahlungsbitte der alten Person gilt nicht mehr. Bei **Teilzahlung** fragt LUNA nach (kein Automatismus); der bezahlte Teil bleibt am Ticket, die neue Person zahlt den Rest. |
 | E8 (CEO 2026-11-30) | Umschreiben bei Eventim/HSV? | **Nein** -- umgeschrieben wird **nur in unserem System** (Name, Ticket-Datei, Zahlungsbitte, Ticketversand). Kein Pflicht-Haken; die neue Person bekommt die Tickets wie jede andere (per Knopf, bei bezahlten Karten automatisch nach TV8). |
+| E9 (CEO 2026-11-30) | Wer darf anfragen, welche Felder? | **Oeffentliches Formular** (Link fuer alle). Jede natuerliche Person (Satzung § 4). Pflicht: Anrede, Vorname, Nachname, E-Mail, Handy (§ 9), Adresse, Geburtstag, gewuenschte Mitgliedschaft (Standard / Gold 40 € / Foerder ab 40,01 €), HSV-Mitglied **Ja/Nein** (+ HSV-Nummer); freiwillig: anderer Fanclub, Kommentar. Pflicht-Haken: **Satzung gelesen und anerkannt** (§ 4 Abs. 3; Satzung im Formular lesbar und als PDF herunterladbar) und Datenschutz inkl. jaehrlicher Weitergabe an den HSV e.V. (§ 21). Gespeichert wird, welche Satzungsfassung bestaetigt wurde. |
+| E9a (CEO 2026-11-30) | Minderjaehrige | Unter 18 (aus dem Geburtsdatum): Name und E-Mail eines Erziehungsberechtigten werden Pflicht, dazu Haken „Zustimmung der Erziehungsberechtigten liegt vor“ (§ 4 Abs. 1). |
+| E9b (CEO 2026-11-30) | Aufnahme | Anfrage-Reiter in LUNA-OS; **Bestaetigung durch den CEO reicht** (§ 4 Abs. 2). Beim Bestaetigen: naechste freie Mitgliedsnummer, Uebernahme in die Mitgliederliste, **Bestaetigungsmail** (Nummer, Mitgliedschaft; bei Gold/Foerder erster Beitrag, PayPal, Verwendungszweck „Vor- und Nachname + Nummer“, Frist 14 Tage nach § 5 d). |
+| E9c (CEO 2026-11-30) | Erster Beitrag Gold | **Anteilig pro angefangenem Monat** bis zum 31.12. (§ 11), z. B. Beitritt im November = 2/12 von 40 €. |
+| E9d (CEO 2026-11-30) | HSV-Mitglied im System | Feld „HSV-Mitglied“ auch im LUNA-Verzeichnis als **Auswahl Ja/Nein** (Bestand NAS: 94 ja, 36 nein, 3 leer -- keine Umrechnung noetig). |
+| E10 (Satzung § 6) | Kuendigungsfrist und Form | **Keine Frist**: Kuendigung schriftlich/per Mail, gueltig sofort mit Bestaetigung durch den Vorstand per Mail. MP5: Anfrage -> CEO bestaetigt -> Mail (mit Hinweis § 6 Abs. 3: geleistete Beitraege werden nicht erstattet). |
+| E11 (CEO 2026-11-30) | Datenschutzerklaerung und Impressum | Angaben **wie in der Satzung** (Sitz Tangstedt, Vorstand als Verantwortlicher, Kontakt moin@hsvinside.de). Entwurf durch LUNA (CLO); Veroeffentlichung erst nach Pruefung durch eine Fachperson und CEO-Freigabe (`AGENTS.md` 4). |
+| E16 (CEO 2026-11-30) | Satzung in LUNA | Satzung als Text in LUNA (Fassungen mit Verlauf, auf der NAS, nicht im Git); naechste Fassung mit den Korrekturen „Google-Formular“ -> Online-Formular des Fanclubs (§ 4) und einheitlichem Ausgabestand (§ 22); **PDF im HSVInside-Layout** zum Herunterladen. Gueltig wird eine Fassung erst mit CEO-Freigabe (Vorstandsbeschluss § 20). |
 
 ## Offene Entscheidungen (CEO)
 
 | Nr | Frage | Empfehlung |
 |---|---|---|
-| E9 | Wer darf eine Mitgliedschaft anfragen? | Jede Person mit Mail-Adresse, Pflichtfelder wie im alten Google-Formular; Mindestalter nach Satzung (Angabe Geburtstag). |
-| E10 | Kuendigungsfrist und Form | **Nach Satzung** (Text bitte bereitstellen); die Anfrage zeigt Frist und fruehestes Enddatum. |
-| E11 | Datenschutzerklaerung und Impressum | Entwurf durch LUNA (CLO), **Pruefung und Freigabe durch eine Fachperson** (Anwalt/Datenschutz), Veroeffentlichung erst danach (`AGENTS.md` 4). |
 | E12 | Was sieht ein Mitglied unter „Zahlungen“? | Eigene Ticketzahlungen (Spiel, Betrag, bezahlt am, Zahlart) und eigene Beitraege (Jahr, Soll, bezahlt); **keine** Kassen- oder Fremddaten. |
 | E14 (CEO 2026-11-30: wie empfohlen) | Begleitkarten: Was ist, wenn die Begleitperson **selbst Mitglied** ist (eigene Nummer, aber Bestellung ueber den Partner)? | Am Ticket trotzdem den Partner als **Besteller** waehlen und die Begleitperson als **Inhaberin** (aus der Liste); im Verzeichnis optional „bestellt meist ueber Nr. …“, damit LUNA das beim naechsten Mal vorschlaegt. |
 | E15 | Wer sieht eine Begleitkarte im Mitgliederbereich? | **Nur der Besteller** (er hat bezahlt und bekommt die Mail); ist die Inhaberin selbst Mitglied, sieht sie die Karte zusaetzlich nur zur Info, **ohne** Download. |
@@ -113,6 +118,19 @@ Internet ── mitglieder.hsvinside.de ── Synology-Reverse-Proxy (443, Let'
 
 ## Etappen
 
+### Etappe MP0a: Satzung in LUNA und HSV-Mitglied Ja/Nein (E16, E9d)
+
+- Ziel: Satzung als gegliederter Text (Paragrafen) in LUNA-OS (OFC -> Mitglieder -> „📜 Satzung“): lesen, Fassungen
+  mit Verlauf (alte Fassungen bleiben), Entwurf der naechsten Fassung mit den Korrekturen aus E16, CEO-Freigabe einer
+  Fassung (ab dann gilt sie, Datum = Ausgabestand). **PDF im HSVInside-Layout** (A4 hochkant) zum Herunterladen.
+  Ablage `fanclub/satzung/` auf der NAS (nicht im Git, Backup). Keine KI am Text, keine Veroeffentlichung (das Formular
+  zeigt sie erst ab MP3/MP6).
+- Dazu: Feld „HSV-Mitglied“ im Verzeichnis als Auswahl Ja/Nein (Anzeige, Bearbeiten, Export unveraendert „ja/nein“).
+- Gate: Tests (Fassungen nie ueberschrieben, nur eine gueltige Fassung, PDF erzeugt, Ja/Nein-Feld nimmt nur ja/nein/leer);
+  Sichtabnahme Rechner/iPad/iPhone; CEO prueft den Satzungstext gegen das Original und gibt die Fassung frei.
+- Offen: HSVInside-Logo/Farben fuer das Layout (Datei vom CEO).
+- Risiko: gering. Aufwand: klein bis mittel.
+
 ### Etappe MP0: Recht und Konzept (nur Entwuerfe)
 
 - Ziel: Datenschutzerklaerung und Impressum fuer den Mitgliederbereich (Entwurf), Text der Mails (Anmelde-Link,
@@ -177,8 +195,11 @@ Internet ── mitglieder.hsvinside.de ── Synology-Reverse-Proxy (443, Let'
 
 ### Etappe MP3: Mitgliedschaftsanfrage (oeffentliches Formular)
 
-- Ziel: Formular mit Feldern nach E9, Bestaetigung der Mail-Adresse per Link, danach Anfrage im LUNA-Verzeichnis
-  (Status `anfrage`, erscheint wie die bisherigen 11); Hinweis an den CEO in LUNA-OS (kein Telegram).
+- Ziel: Formular mit Feldern nach E9/E9a, Satzung im Formular lesbar und als PDF herunterladbar, Pflicht-Haken
+  (Satzung, Datenschutz); Bestaetigung der Mail-Adresse per Link, danach Anfrage im LUNA-Verzeichnis (Status `anfrage`,
+  mit bestaetigter Satzungsfassung); Hinweis an den CEO in LUNA-OS (kein Telegram). Anfrage-Reiter: Bestaetigen nach
+  E9b (Nummer, Mitgliederliste, Bestaetigungsmail mit anteiligem Beitrag nach E9c) oder Ablehnen (ohne Begruendung
+  nach § 4 Abs. 2, Mail optional).
 - Gate: Tests (ohne Bestaetigung keine Anfrage, Spamschutz greift, Doppel-Anfragen erkannt); Sichtabnahme.
 - Risiko: Spam -> Begrenzung + Bestaetigung. Aufwand: klein bis mittel.
 
@@ -207,7 +228,7 @@ Internet ── mitglieder.hsvinside.de ── Synology-Reverse-Proxy (443, Let'
 
 ## Reihenfolge, Aufwand, Deploy
 
-MP0, MP1a und MP1 sind unabhaengig vom Mitgliederbereich (MP1a und MP1 koennen sofort nach Go gebaut werden;
+MP0a (Satzung in LUNA) kommt vor MP3, weil das Formular die freigegebene Satzungsfassung zeigt. MP0, MP1a und MP1 sind unabhaengig vom Mitgliederbereich (MP1a und MP1 koennen sofort nach Go gebaut werden;
 Empfehlung: MP1a vor MP1, weil die Uebertragung beide Rollen kennen muss). MP2 -> MP3/MP4/MP5 (in beliebiger Reihenfolge) ->
 MP6. Gesamt grob 5-7 Arbeitstage. Deploys: MP1 nur `luna-os`; ab MP2 zusaetzlich neuer Container `ofc-portal`
 (Compose-Aenderung, CEO startet); Freischaltung nach aussen erst in MP6.

@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-11-30 17:58] — Claude Code
+- **Was:** OFC_PORTAL-Roadmap fortgeschrieben: Entscheidungen E9 (oeffentliches Formular, Felder, HSV-Mitglied Ja/Nein, Satzung lesen/herunterladen/bestaetigen), E9a (Minderjaehrige), E9b (Aufnahme durch CEO-Bestaetigung mit Nummer, Liste, Mail), E9c (Gold anteilig pro angefangenem Monat), E9d (HSV-Mitglied Ja/Nein im Verzeichnis), E10 (Kuendigung nach Satzung § 6, keine Frist), E11 (Impressum/Datenschutz wie Satzung), E16 (Satzung in LUNA mit Fassungen und PDF im HSVInside-Layout); neue Etappe MP0a geplant, MP3 ergaenzt. Satzung nur lokal gelesen (nicht im Git, an keinen Dienst).
+- **Warum:** CEO-Antworten 2026-11-30 zu E9-E11 und Auftrag „Satzung in LUNA einbauen … herunterladbar … bei Anfrage durchlesbar, herunterladbar und bestaetigt“.
+- **Betroffen:** `OFC_PORTAL_ROADMAP.md`, `ROADMAP.md`, `docs/entscheidungs-register.md`, `projekt_changelog.md`
+
 ## [2026-11-30 17:34] — Claude Code
 - **Was:** Branch `ai/ofc-mp1-uebertragen` (OFC_PORTAL MP1 Ticket uebertragen) per `--no-ff` in `main` gemergt, gepusht, Branch lokal und remote geloescht; Deploy nur `luna-os` (Code-Sync + Neustart durch den CEO).
 - **Warum:** CEO 2026-11-30: „Push gemacht, Go für Merge, Push und Deploy“.
