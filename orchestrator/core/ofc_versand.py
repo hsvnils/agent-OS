@@ -344,7 +344,9 @@ def tickets_senden(store, postfach, sid: str, nummer: str, mitglieder: list[dict
 def auto_lauf(store, postfach, mitglieder: list[dict] | None, *, env=None, heute=None) -> dict:
     """Im 15-Minuten-Lauf: Tickets automatisch senden, wenn eine PayPal-Zahlung per Verwendungszweck zugeordnet wurde
     (Code + genauer Betrag), die Person eine Adresse hat, PDF und Wallet fuer alle Karten da sind und noch nichts
-    gesendet wurde. Nur mit `OFC_AUTO_TICKETVERSAND=1`."""
+    gesendet wurde. TV8 (CEO 2026-11-30): ebenso nach einer Zuordnung von Hand und nach „bezahlt“ von Hand -- ausloesend
+    ist der Zeitpunkt der Hand-Aktion (letzte 14 Tage). Alle Karten der Person im Spiel muessen bezahlt sein.
+    Nur mit `OFC_AUTO_TICKETVERSAND=1`."""
     from datetime import date, timedelta as _td
     if not auto_an(env):
         return {"ok": True, "aus": True, "gesendet": 0}
@@ -353,12 +355,25 @@ def auto_lauf(store, postfach, mitglieder: list[dict] | None, *, env=None, heute
     st = store.stand()
     ziele = set()
     for e in (st.get("eingaenge") or {}).values():
-        if e.get("zuordnung") != "auto" or not e.get("zweck") or e.get("ersetzt") or (e.get("datum") or "") < grenze:
+        if e.get("ersetzt"):
+            continue
+        if e.get("zuordnung") == "auto":
+            if not e.get("zweck") or (e.get("datum") or "") < grenze:
+                continue
+        elif e.get("zuordnung") == "manuell":                     # TV8: Zuordnung von Hand (Datum des Klicks)
+            if (e.get("zugeordnet_am") or "")[:10] < grenze:
+                continue
+        else:
             continue
         for nr in e.get("tickets") or []:
             t = st["tickets"].get(nr) or {}
             if t.get("mitglied"):
                 ziele.add((t["spiel"], t["mitglied"]))
+    for t in st["tickets"].values():                              # TV8: von Hand als bezahlt markiert (Datum der Markierung)
+        h = t.get("hand_bezahlt") or {}
+        if h.get("bezahlt") and not h.get("nicht_bezahlt") and (h.get("ts") or "")[:10] >= grenze and t.get("mitglied") \
+                and t.get("spiel"):
+            ziele.add((t["spiel"], t["mitglied"]))
     gesendet, fehler = 0, []
     for sid, nummer in sorted(ziele):
         p = tickets_plan(store.stand(), sid, mitglieder)

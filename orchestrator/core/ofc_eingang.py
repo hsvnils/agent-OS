@@ -16,6 +16,7 @@ import email
 import hashlib
 import re
 import unicodedata
+from datetime import date
 from email import policy
 from email.utils import parseaddr, parsedate_to_datetime
 from itertools import combinations
@@ -516,7 +517,8 @@ def eingang_zuordnen(store: OfcStore, eid: str, tickets: list[str], *, ignoriere
         return {"ok": False, "hinweis": f"Ticket nicht gefunden: {fremd[0]}"}
     zu = "ignoriert" if ignorieren else ("manuell" if tickets else "offen")
     store.erfassen("ofc_eingang", {"id": eid, "tickets": [] if ignorieren else list(tickets), "zuordnung": zu, "von_hand": True,
-                                   "art": "sonstiges" if ignorieren else ("ticket" if tickets else None), "beitrag": []},
+                                   "art": "sonstiges" if ignorieren else ("ticket" if tickets else None), "beitrag": [],
+                                   "zugeordnet_am": date.today().isoformat()},          # TV8: Ausloeser der Automatik
                    von=von)                                            # Klick des CEO -> wird nie automatisch neu bewertet
     neu_alias = []
     if zu == "manuell":

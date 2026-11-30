@@ -1,10 +1,10 @@
 # Roadmap: OFC Ticketversand -- Wallet + PDF, Zahlungsbitte per Mail, Tickets nach Zahlung
 
 - Status: in Umsetzung
-- Stand: 2026-11-28
+- Stand: 2026-11-30
 - Arbeitsbranch: `ai/ofc-ticketversand`
 - Basiscommit: `81ee7f0`
-- Naechster Schritt: TV6+TV7 live und vom CEO getestet (2026-11-28, „Test ok“; Status-Knopf nachgebessert, v191). Weiter mit TV5: Test mit dem Spiel gegen Augsburg (Tickets am 2026-11-30 bestellt und eingelesen; statt Leverkusen, CEO 2026-11-30), dann `OFC_AUTO_TICKETVERSAND=1` in der NAS-`.env` + Neuerstellung `luna-os`.
+- Naechster Schritt: TV8 (Automatik auch nach Hand-Zuordnung und „bezahlt“ von Hand) gebaut 2026-11-30; nach dem Deploy `OFC_AUTO_TICKETVERSAND=1` in der NAS-`.env` + Neuerstellung `luna-os` (CEO 2026-11-30: Automatik schon vor TV5 an). Weiter mit TV5 am Spiel gegen Augsburg.
 - Hinweis: Diese Roadmap ist ein geplanter Ablauf und wird nur durch einen ausdruecklichen CEO-Auftrag zur
   aktuellen Arbeit. Sie aktiviert keine Umsetzung automatisch.
 
@@ -298,6 +298,22 @@ Testmail an moin@; hoechstens 30 Mails je Stunde; die Automatik (TV4) sendet nie
 - Gate: Testmail an moin@ fuer eine unbezahlte Karte, danach Sichtabnahme auf Rechner, iPad, iPhone.
 
 Reihenfolge: TV6 -> TV7, nach Go am Stueck gebaut, ein Deploy (nur `luna-os`). Danach weiter mit TV5.
+
+### Etappe TV8: Automatik auch nach Hand-Zuordnung und „bezahlt“ von Hand
+
+- Status: umgesetzt 2026-11-30 (CEO-Auftrag: „Automatik schon mal an, sodass Tickets versendet werden, wenn die Zahlung
+  zugeordnet oder das Ticket als bezahlt markiert wurde“). Revidiert E5 und die TV4-Regel „von Hand bezahlte oder ueber
+  den Namen zugeordnete Karten nur per Knopf“.
+- Inhalt:
+  - `auto_lauf` nimmt zusaetzlich Zahlungseingaenge mit Zuordnung von Hand (`zugeordnet_am`, neu beim Klick gespeichert)
+    und Karten mit „bezahlt“ von Hand (Zeitpunkt der Markierung). Ausloeser zaehlen 14 Tage.
+  - Unveraendert: alle Karten der Person im Spiel bezahlt, Adresse, PDF und Wallet fuer alle Karten, nie doppelt, nie bei
+    „nicht bezahlt“, nie vor der Zahlung, hoechstens 30 Mails je Stunde, Schalter `OFC_AUTO_TICKETVERSAND`.
+  - Aeltere Hand-Zuordnungen ohne Datum loesen nichts aus.
+- Tests `test_ofc_tv8.py` mit Gegenproben (Ausloeser entfernt -> 5 rot; Zeitgrenze entfernt -> 1 rot).
+- Vorab-Zaehlung auf der NAS (2026-11-30): 4 Hand-Markierungen „bezahlt“ der letzten 14 Tage, 3 davon schon gesendet,
+  1 ohne Person -> Einschalten loest keine Mail aus.
+- Verzoegerung: Versand im naechsten 15-Minuten-Lauf (oder sofort mit „📬 Postfach“).
 
 ## Reihenfolge, Aufwand, Deploy
 
