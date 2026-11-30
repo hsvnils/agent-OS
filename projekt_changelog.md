@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-11-30 14:13] — Claude Code
+- **Was:** OFC-Spiel als ganze Seite am Rechner (ab 1100 px): Kopf mit Spieltag/Aktionen, vier Kennzahlen mit Balken, Personen-Tabelle (Zahlungsbitte + Ticketversand zusammen, Filter Alle/Offen/Bereit), Karten-Tabelle, rechts Rechnung, eigene Zahlung mit Verlauf, Hand-Verlauf und Mail-Protokoll. Gleich hohe Zeilen, einzeilige Abzeichen, Knoepfe in festen Plaetzen; iPad/iPhone unveraendert. `spiel_detail` liefert das Mail-Protokoll des Spiels ohne Adresse/Text. Test `test_ofc_spiel_ganzseite.py` mit Gegenprobe; Sichtpruefung 1600/1280/820/402 px mit erfundenen Daten. Cache app-v2.js v195, style-v2.css v103. Baseline 1970.
+- **Warum:** CEO: Entwurf 2 „sehr gut“, ohne Sammel-Download, auf Symmetrie achten, „Go fuer den Einbau“.
+- **Betroffen:** `orchestrator/channels/web/static/app-v2.js`, `orchestrator/channels/web/static/style-v2.css`, `orchestrator/channels/web/static/index-v2.html`, `orchestrator/core/ofc_store.py`, `orchestrator/tests/test_ofc_spiel_ganzseite.py`, `docs/entscheidungs-register.md`, `docs/bekannte-fehler.md`
+
 ## [2026-11-30 13:55] — Claude Code
 - **Was:** Branch `ai/ofc-tv8-automatik-hand` nach main gemergt (TV8); Branch lokal und remote geloescht. Deploy mit `OFC_AUTO_TICKETVERSAND=1` in der NAS-`.env` und Neuerstellung `luna-os` an den CEO gegeben.
 - **Warum:** CEO-Go fuer Merge, Push und Deploy; Automatik soll eingeschaltet werden.

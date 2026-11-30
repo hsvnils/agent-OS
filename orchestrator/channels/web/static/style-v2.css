@@ -1414,3 +1414,30 @@ i.v2-ak-f0 { background: var(--v2-ak-0); } i.v2-ak-f1 { background: var(--v2-ak-
 i.v2-ak-fdash { background: transparent !important; border: 2px dashed var(--v2-ak-1); width: 7px; height: 7px; }
 .v2-ak-veraltet .v2-kpi, .v2-ak-veraltet .v2-sub { color: var(--v2-faint); }
 .v2-ak-veraltet .v2-ak-ziel i { background: var(--v2-faint); }
+/* OFC: Spiel als ganze Seite am Rechner (CEO 2026-11-30) -- gleich hohe Zeilen, einzeilige Abzeichen, Knoepfe in festen Plaetzen */
+.v2-sp-kopf { display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: flex-start; justify-content: space-between; margin-bottom: 14px; }
+.v2-sp-titel { min-width: 0; flex: 1 1 520px; } .v2-sp-titel h2 { margin: 0 0 4px; font-size: 24px; } .v2-sp-titel .v2-sub { font-size: 13px; line-height: 1.8; }
+.v2-sp-aktionen { display: flex; flex-wrap: wrap; gap: 6px; }
+.v2-sp-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 12px; }
+.v2-sp-kpi { background: var(--v2-card-solid); border: 1px solid var(--v2-line-soft); border-radius: 14px; padding: 12px 14px; }
+.v2-sp-kpi small { color: var(--v2-muted); font-size: 12px; } .v2-sp-kpi b { display: block; font-size: 24px; margin-top: 2px; white-space: nowrap; }
+.v2-sp-bar { height: 6px; border-radius: 3px; background: var(--v2-line); margin-top: 8px; overflow: hidden; } .v2-sp-bar i { display: block; height: 100%; background: var(--v2-green); }
+.v2-sp-hinweise { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+.v2-sp-raster { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 16px; align-items: start; }
+.v2-sp .v2-card { background: var(--v2-card-solid); margin-bottom: 16px; min-width: 0; }
+.v2-sp h3 { margin: 0 0 10px; font-size: 15px; display: flex; align-items: center; gap: 8px; min-height: 30px; } .v2-sp h3 > .v2-btn { margin-left: auto; }
+.v2-sp-filter { display: flex; gap: 6px; margin-left: auto; } .v2-sp-filter .v2-btn.an { background: var(--v2-accent-soft); border-color: var(--v2-accent); color: var(--v2-accent); }
+.v2-sp-tab { table-layout: fixed; } .v2-sp-tab td { vertical-align: middle; padding: 0 8px; height: 52px; } .v2-sp-tab th { padding: 6px 8px; white-space: nowrap; }
+.v2-sp-tab td.r, .v2-sp-tab th.r { text-align: right; white-space: nowrap; } .v2-sp-tab td.nw { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.v2-sp-tab .v2-badge { white-space: nowrap; max-width: 100%; overflow: hidden; text-overflow: ellipsis; } .v2-sp-nr { min-width: 30px; justify-content: center; }
+.v2-sp-tab code { font-family: var(--v2-mono); font-size: 12px; background: var(--v2-line-soft); padding: 2px 6px; border-radius: 6px; white-space: nowrap; }
+.v2-sp-zwei { display: flex; flex-direction: column; gap: 2px; min-width: 0; } .v2-sp-zwei b, .v2-sp-zwei small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.v2-sp-zwei small { color: var(--v2-muted); font-size: 12px; }
+.v2-sp-slots { display: grid; gap: 6px; justify-content: end; } .v2-sp-slots.p { grid-template-columns: 88px 88px 92px; } .v2-sp-slots.k { grid-template-columns: 90px 70px 96px 36px; }
+.v2-sp-slot { width: 100%; justify-content: center; white-space: nowrap; padding: 5px 6px; font-size: 12px; text-align: center; } span.v2-sp-slot { display: block; padding: 0; }
+.v2-sp-vz { padding: 8px 0; border-bottom: 1px solid var(--v2-line-soft); } .v2-sp-vz:last-child { border-bottom: none; } .v2-sp-vz small { color: var(--v2-muted); font-size: 12px; }
+.v2-sp-vz div { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; font-size: 14px; }
+.v2-sp-vz div > span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 48px; flex: 0 1 auto; }
+.v2-sp, .v2-sp-raster > div { min-width: 0; } .v2-sp-vz div b { flex: 0 0 auto; max-width: 70%; overflow-wrap: break-word; } .v2-sp-vz div b { text-align: right; }
+.v2-sp-unter { font-size: 12px; color: var(--v2-muted); margin-top: 12px; text-transform: uppercase; letter-spacing: .4px; }
+@media (max-width: 1499px) { .v2-sp-raster { grid-template-columns: minmax(0, 1fr); } .v2-sp-seite { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 16px; } }

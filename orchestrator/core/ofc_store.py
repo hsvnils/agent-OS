@@ -316,8 +316,12 @@ def spiel_detail(store: OfcStore, sid: str) -> dict | None:
     zv = [{"zahlung": z["id"], "betrag_cent": z.get("betrag_cent", 0), **v} for z in st["zahlungen"].values()
           if z.get("hand") and z.get("spiel") == sid for v in z.get("verlauf") or []]
     zv = [x for _, x in sorted(enumerate(zv), key=lambda p: (p[1]["ts"], p[0]), reverse=True)]
+    mails = [{k: m.get(k) for k in ("ts", "art", "nummer", "test", "status", "auto", "vor_zahlung")}
+             | {"karten": len(m.get("tickets") or [])}
+             for m in (st.get("mails") or {}).values() if m.get("spiel") == sid]   # Ganzseite: Mail-Protokoll ohne Adresse/Text
+    mails = [x for _, x in sorted(enumerate(mails), key=lambda p: (p[1]["ts"] or "", p[0]), reverse=True)]   # neueste oben
     return {"spiel": s | {"kennung": _kennung(s)}, "tickets": tks, "zahlungen": zahl, "bezahlt_cent": _bezahlt(zahl),
-            "hinweise": _hinweise(s, tks, zahl), "hand_verlauf": verlauf, "zahlung_verlauf": zv}
+            "hinweise": _hinweise(s, tks, zahl), "hand_verlauf": verlauf, "zahlung_verlauf": zv, "mails": mails[:30]}
 
 
 def _kennung(s: dict) -> dict:
