@@ -6889,6 +6889,39 @@ async def ofc_name_setzen(request: Request, nr: str):
     return namen_setzen(st, nr, str(body.get("name") or ""), von=_von(request))
 
 
+@app.get("/api/ofc/ticket/{nr}/uebertragen/vorschau")
+def ofc_uebertragen_vorschau(request: Request, nr: str, an: str = ""):
+    """OFC_PORTAL MP1: Dry-Run der Uebertragung (neue Person, Bezahlt-Folge, Datei) -- aendert nichts."""
+    _nur_ceo(request)
+    from ...core.ofc_uebertragen import plan
+    m = _ofc_mitglieder_daten() or {}
+    return plan(_ofc_store(), nr, an, m.get("mitglieder") if m.get("ok") else None)
+
+
+@app.post("/api/ofc/ticket/{nr}/uebertragen")
+async def ofc_uebertragen(request: Request, nr: str):
+    """OFC_PORTAL MP1: Ticket an eine andere Person uebertragen -- nur CEO, mit Bestaetigung und Grund; Teilzahlung nur mit
+    `teil_ok`. Kasse und Zahlungen bleiben unberuehrt; keine Mail (Versand per Knopf bzw. Automatik bei bezahlt)."""
+    _nur_ceo(request)
+    body = await _json(request)
+    if body.get("bestaetigt") is not True:
+        return {"ok": False, "hinweis": "Übertragen braucht die Bestätigung."}
+    from ...core.ofc_store import GRUND_MIN, person_speichern
+    from ...core.ofc_uebertragen import uebertragen
+    if len(str(body.get("grund") or "").strip()) < GRUND_MIN:
+        return {"ok": False, "hinweis": "Bitte einen Grund angeben (mindestens 3 Zeichen)."}
+    if isinstance(body.get("extern"), dict):                   # neue/bekannte externe Person (Name + E-Mail, TV3b)
+        e = body["extern"]
+        pr = person_speichern(_ofc_store(), str(e.get("vorname") or ""), str(e.get("nachname") or ""),
+                              str(e.get("email") or ""), von=_von(request))
+        if not pr["ok"]:
+            return pr
+        body["an"] = pr["id"]
+    m = _ofc_mitglieder_daten() or {}
+    return uebertragen(_ofc_store(), nr, str(body.get("an") or ""), str(body.get("grund") or ""),
+                       m.get("mitglieder") if m.get("ok") else None, teil_ok=body.get("teil_ok") is True, von=_von(request))
+
+
 @app.get("/api/ofc/namen")
 def ofc_namen(request: Request):
     """O2: Namensvorschlaege -- Mitglieder aus der Liste (OM, falls lesbar), dann bisher vergebene Namen."""

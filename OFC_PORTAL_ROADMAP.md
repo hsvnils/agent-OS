@@ -4,7 +4,7 @@
 - Stand: 2026-11-30
 - Arbeitsbranch: `ai/ofc-portal-roadmap`
 - Basiscommit: `f6e7961`
-- Naechster Schritt: MP1a umgesetzt 2026-11-30 (Branch `ai/ofc-mp1a-begleitkarten`, wartet auf Push/Merge/Deploy und Sichtabnahme). Danach Go fuer MP1 (Ticket uebertragen); offene Entscheidungen E7-E13, E15.
+- Naechster Schritt: MP1 umgesetzt 2026-11-30 (Branch `ai/ofc-mp1-uebertragen`, wartet auf Push/Merge/Deploy und Sichtabnahme). MP1a live seit 2026-11-30 (Sichtabnahme offen). Danach MP0 (E9-E11) bzw. MP2; offene Entscheidungen E9-E13, E15.
 - Hinweis: Diese Roadmap ist ein geplanter Ablauf und wird nur durch einen ausdruecklichen CEO-Auftrag zur
   aktuellen Arbeit. Sie aktiviert keine Umsetzung automatisch. Go pro Etappe (`governance/roadmap-workflow.md`).
 
@@ -32,13 +32,13 @@
 | E4 | Datenaenderungen | **direkt uebernehmen** mit Verlauf; Mail-Adresse erst nach Klick auf den Bestaetigungslink an die neue Adresse, Hinweis an die alte (Vorschlag angenommen) |
 | E5 | Kuendigung | **Anfrage**, der CEO bestaetigt in LUNA-OS, danach Bestaetigungsmail |
 | E6 | Ticket uebertragen | in LUNA-OS durch den CEO; war das Ticket bezahlt, bleibt es fuer den OFC bezahlt (neue Person zahlt privat an die alte); das Ticket verschwindet aus dem Bereich der alten Person |
+| E7 (CEO 2026-11-30: wie empfohlen) | Ticket uebertragen, wenn die erste Person noch nicht bezahlt hat | Ticket wird fuer die **neue** Person offen (Zahlungsbitte mit ihrer Nummer); eine offene Zahlungsbitte der alten Person gilt nicht mehr. Bei **Teilzahlung** fragt LUNA nach (kein Automatismus); der bezahlte Teil bleibt am Ticket, die neue Person zahlt den Rest. |
+| E8 (CEO 2026-11-30) | Umschreiben bei Eventim/HSV? | **Nein** -- umgeschrieben wird **nur in unserem System** (Name, Ticket-Datei, Zahlungsbitte, Ticketversand). Kein Pflicht-Haken; die neue Person bekommt die Tickets wie jede andere (per Knopf, bei bezahlten Karten automatisch nach TV8). |
 
 ## Offene Entscheidungen (CEO)
 
 | Nr | Frage | Empfehlung |
 |---|---|---|
-| E7 | Ticket uebertragen, wenn die erste Person **noch nicht** bezahlt hat | Ticket wird fuer die **neue** Person offen (Zahlungsbitte an sie, Verwendungszweck mit ihrer Nummer); eine offene Zahlungsbitte der alten Person gilt nicht mehr. Bei **Teilzahlung** fragt LUNA nach (kein Automatismus). |
-| E8 | Hat die alte Person das Ticket schon per Mail (PDF/Wallet) bekommen, kann sie es technisch weiter nutzen. Muss das Ticket bei Eventim/HSV umpersonalisiert werden? | **Klaeren, wie HSV-Tickets personalisiert sind.** LUNA kann bei Eventim nichts aendern. Vorschlag: In der Uebertragung ein Pflicht-Haken „bei Eventim/HSV umgeschrieben“ bzw. „nicht noetig“, und die neue Person bekommt die Tickets erst danach. |
 | E9 | Wer darf eine Mitgliedschaft anfragen? | Jede Person mit Mail-Adresse, Pflichtfelder wie im alten Google-Formular; Mindestalter nach Satzung (Angabe Geburtstag). |
 | E10 | Kuendigungsfrist und Form | **Nach Satzung** (Text bitte bereitstellen); die Anfrage zeigt Frist und fruehestes Enddatum. |
 | E11 | Datenschutzerklaerung und Impressum | Entwurf durch LUNA (CLO), **Pruefung und Freigabe durch eine Fachperson** (Anwalt/Datenschutz), Veroeffentlichung erst danach (`AGENTS.md` 4). |
@@ -107,7 +107,7 @@ Internet ── mitglieder.hsvinside.de ── Synology-Reverse-Proxy (443, Let'
 
 - Zahlungen ueber den Mitgliederbereich (kein PayPal-Knopf mit Geld-Fluss durch LUNA; Hinweis mit Verwendungszweck reicht).
 - Ticketboerse zwischen Mitgliedern (Uebertragung macht nur der CEO).
-- Aenderungen bei Eventim/HSV (LUNA kann dort nichts umschreiben, E8).
+- Aenderungen bei Eventim/HSV (E8: umgeschrieben wird nur in unserem System).
 - Loeschen von Mitgliedsdaten (CEO-Tor), Telegram, KI-Auswertung von Mitgliedsdaten.
 - `.env`, DNS, Reverse-Proxy, Fritz!Box: richtet der CEO ein (Anleitung in MP6), keine Aenderung durch Claude Code.
 
@@ -147,13 +147,15 @@ Internet ── mitglieder.hsvinside.de ── Synology-Reverse-Proxy (443, Let'
 
 ### Etappe MP1: Ticket uebertragen (LUNA-OS, ohne Mitgliederbereich)
 
+- Status: umgesetzt 2026-11-30 (CEO-Go „Go fuer MP1“, E7/E8). Umsetzung: `core/ofc_uebertragen.py` (`plan`, `uebertragen`, `verlauf`), Ereignis `ofc_uebertragung` (von/an, Grund, bezahlt, Teilzahlung) im Fanclub-Protokoll; erst Datei umbenennen (O2), dann Verlauf, Person (`ofc_mitglied`) und ggf. Begleitkarte aufheben. `GET /api/ofc/ticket/<nr>/uebertragen/vorschau`, `POST /api/ofc/ticket/<nr>/uebertragen` (Bestaetigung, Pflicht-Grund, `teil_ok`, auch neue externe Person). Ticketmails vor der Uebertragung zaehlen nicht mehr (Reihenfolge im Protokoll); Automatik (TV8) sendet nach Uebertragung einer bezahlten Karte an die neue Person. Name-„Rueckgaengig“ nach einer Uebertragung gesperrt -> „Zurueck an …“. Oberflaeche: Dialog „✏️ Person“ -> „🔁 Uebertragen“ / „↩︎ Zurueck an …“, Vorschau mit Folge (bezahlt/offen/Teilzahlung), Verlauf „🔁 Uebertragen“ in Ganzseite und Seitenfenster, Karte zeigt „🔁 von …“. Tests `test_ofc_uebertragen.py` (10) mit Gegenproben.
+
 - Ziel: Am Ticket (Ganzseite und Seitenfenster) „🔁 Uebertragen“: neue Person waehlen (Mitglied oder externe Person),
   Pflicht-Grund, Datum; Vorschau, was passiert.
 - Regeln:
   - **bezahlt:** bleibt bezahlt; Hinweis „Zahlung privat von <neu> an <alt>“; Kasse und PayPal-Zuordnung unveraendert.
   - **nicht bezahlt:** nach E7 (offen fuer die neue Person).
   - Ticket-Datei wird wie bei O2 umbenannt (nie loeschen); Verlauf je Ticket („uebertragen von … an …“).
-  - Ticketversand an die neue Person per Knopf (bzw. Automatik nach TV8 bei bezahlt); bei E8 erst nach dem Haken.
+  - Ticketversand an die neue Person per Knopf (bzw. Automatik nach TV8 bei bezahlt); kein Haken (E8: nur unser System).
   - Kennzahlen, Zahlungsbitten und die Mitgliederansicht zeigen das Ticket nur noch bei der neuen Person.
 - Gate: Tests mit Gegenproben (bezahlt bleibt bezahlt, Kasse unveraendert, alte Person sieht das Ticket nicht mehr,
   ohne Grund abgelehnt, Zurueck-Uebertragen moeglich); Sichtabnahme Rechner/iPad/iPhone.
