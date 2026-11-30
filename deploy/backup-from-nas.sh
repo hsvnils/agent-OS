@@ -57,6 +57,7 @@ FILES=(
   reichweite/log.jsonl
   # OFC_ROADMAP O1: Fanclub HSVInside -- Spiele/Tickets/Zahlungen (append-only, getrennt von der Buchhaltung)
   fanclub/log.jsonl
+  fanclub/satzung/logo.png       # OFC_PORTAL MP0a: Logo fuer Satzungs-PDF und Formular (kein JSONL)
   # APP_KENNZAHLEN: Archiv der App-Kennzahlen (append-only, nur Tagessummen)
   app_kennzahlen/log.jsonl
   # JARVIS J7: feste Regeln des CEO fuer LUNA (append-only)
@@ -102,6 +103,9 @@ ssh -n -o BatchMode=yes "$NAS_SSH" "cd ${NAS_PATH} && [ -d einwilligungen/pdf ] 
   | tar xzf - -C "$DEST" 2>/dev/null || true
 # SKILL_WERKSTATT: freigegebene eigene Skills samt Versionen (nur NAS)
 ssh -n -o BatchMode=yes "$NAS_SSH" "cd ${NAS_PATH} && [ -d skills_eigen ] && tar czf - skills_eigen 2>/dev/null" \
+  | tar xzf - -C "$DEST" 2>/dev/null || true
+# OFC_PORTAL MP3: offene (noch unbestaetigte/abgelaufene) Mitgliedsantraege -- kleine JSON-Dateien, nichts wird geloescht
+ssh -n -o BatchMode=yes "$NAS_SSH" "cd ${NAS_PATH} && [ -d ofc_portal_daten/offen ] && tar czf - ofc_portal_daten/offen 2>/dev/null" \
   | tar xzf - -C "$DEST" 2>/dev/null || true
 # KUNDENORDNER F1: Dateien fuer Kunden (auch grosse Videos) -- NICHT in jeden Zeitstempel-Stand (30 Kopien), sondern als
 # fortlaufender Spiegel `$DEST_BASE/kundenordner/`: nur fehlende Dateien werden geholt (Namen tragen den Hash -> neue

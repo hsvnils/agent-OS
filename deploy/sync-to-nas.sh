@@ -61,6 +61,7 @@ TAR_EXCLUDES=(
   --exclude='./wochenplan'            # JARVIS J9: Wochenplanung (nur NAS + Backup)
   --exclude='./mail_auftraege'        # Auftrag per weitergeleiteter Mail (nur NAS + Backup)
   --exclude='./netz_queue'            # NETZ_AGENT Q1: Warteschlange des Netz-Agenten (nur NAS)
+  --exclude='./ofc_portal_daten'      # OFC_PORTAL MP3: Formular-Auftraege, offene Antraege, Auszug (nur NAS + Backup)
   --exclude='./sprache'               # JARVIS J2b: Sprachauftraege + MP3 der lokalen LUNA-Stimme (nur NAS)
   --exclude='./netz_agent/.env'       # NETZ_AGENT Q1: eigener Brave-Schluessel des Netz-Agenten (nur NAS)
   --exclude='./ig_inbox'

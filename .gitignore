@@ -121,3 +121,6 @@ mail_auftraege/                     # Auftrag per weitergeleiteter Mail (nur NAS
 
 # Strategie- und Geschaeftsplaene mit echten Zahlen (oeffentliches Repo) -- nur lokal und NAS
 strategie/
+
+# OFC_PORTAL MP3: Formular-Auftraege, offene Antraege, Auszug (NAS, nicht im Git)
+ofc_portal_daten/

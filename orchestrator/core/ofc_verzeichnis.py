@@ -139,7 +139,7 @@ def abgleich(daten: dict | None, st: dict) -> dict:
 # -- MV2: Bearbeiten in LUNA-OS (CEO-Go 2026-11-26) ---------------------------------------------------------------------
 _RE_MAIL = re.compile(r"[^@\s,;<>]+@[^@\s,;<>]+\.[^@\s,;<>]+")
 BEARBEITBAR = tuple(f for f in FELDER if f != "anfrage_am")
-STATUS = {"mitglied": "Mitglied", "anfrage": "Anfrage", "archiv": "Gekündigt (Archiv)"}
+STATUS = {"mitglied": "Mitglied", "anfrage": "Anfrage", "archiv": "Gekündigt (Archiv)", "abgelehnt": "Abgelehnt"}
 
 
 def eintraege(st: dict) -> list[dict]:
@@ -156,6 +156,7 @@ def uebersicht(st: dict) -> dict:
     mg = [p for p in ps if p.get("status") == "mitglied"]
     return {"ok": True, "importiert": bool(ps), "mitglieder": len(mg), "anfragen": sum(1 for p in ps if p.get("status") == "anfrage"),
             "archiv": sum(1 for p in ps if p.get("status") == "archiv"),
+            "abgelehnt": sum(1 for p in ps if p.get("status") == "abgelehnt"),
             "je_art": {MITGLIEDSCHAFTEN.get(k, "unklar"): sum(1 for p in mg if (p.get("mitgliedschaft") or "") == k) for k in (*MITGLIEDSCHAFTEN, "")},
             "vorstand": sum(1 for p in mg if p.get("vorstand")),
             "naechste_nummer": naechste_nummer([p.get("nummer") for p in ps]),
@@ -226,6 +227,16 @@ def aufnehmen(store, pid: str, *, nummer: str = "", mitgliedschaft: str = "", se
     store.erfassen("ofc_verzeichnis", {"id": pid, "status": "mitglied", "nummer": nr, "mitgliedschaft": d["mitgliedschaft"],
                                        "seit": seit or date.today().strftime("%d.%m.%Y")}, von=von)
     return {"ok": True, "nummer": nr}
+
+
+def ablehnen(store, pid: str, *, von: str = "") -> dict:
+    """OFC_PORTAL MP3: Anfrage ablehnen (Satzung § 4 Abs. 2, ohne Begruendung) -- bleibt als „abgelehnt“ erhalten."""
+    from datetime import date
+    p = (store.stand().get("verzeichnis") or {}).get(pid)
+    if not p or p.get("status") != "anfrage":
+        return {"ok": False, "hinweis": "Keine offene Anfrage."}
+    store.erfassen("ofc_verzeichnis", {"id": pid, "status": "abgelehnt", "abgelehnt_am": date.today().isoformat()}, von=von)
+    return {"ok": True}
 
 
 def kuendigen(store, pid: str, *, datum: str = "", notiz: str = "", von: str = "") -> dict:

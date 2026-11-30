@@ -33,7 +33,7 @@ def _stufe(p: dict, woche_bis: str) -> str:
 
 
 def zusammenstellen(todos: list[dict], *, antraege: list[dict] | None = None, investment: list[dict] | None = None,
-                    betrieb: dict | None = None, heute: date, app_stoerung: str | None = None) -> dict:
+                    betrieb: dict | None = None, heute: date, app_stoerung: str | None = None, ofc_anfragen: int = 0) -> dict:
     punkte = [dict(t) for t in todos]
     if antraege:
         aeltester = min((a.get("verlauf") or [{}])[0].get("ts", "") for a in antraege)[:10]
@@ -70,6 +70,11 @@ def zusammenstellen(todos: list[dict], *, antraege: list[dict] | None = None, in
         punkte.append({"id": "app-kennzahlen", "bereich": "App", "icon": "📱", "titel": app_stoerung,
                        "detail": "Bereich App öffnen; dort „Jetzt abrufen“", "act": "go:appkennzahlen", "act_id": "",
                        "faellig": heute.isoformat(), "dringend": True, "erledigen": None})
+    if ofc_anfragen:                               # OFC_PORTAL MP3: Antraege aus dem Formular (nur CEO, ohne Namen)
+        punkte.append({"id": "ofc-anfragen", "bereich": "OFC", "icon": "⚽",
+                       "titel": f"{ofc_anfragen} neue Mitgliedsanfrage{'n' if ofc_anfragen > 1 else ''} aus dem Formular",
+                       "detail": "OFC → Mitglieder → Anfragen", "act": "go:ofc:anfragen", "act_id": "",
+                       "faellig": heute.isoformat(), "dringend": False, "erledigen": None})
     woche_bis = (heute + timedelta(days=7)).isoformat()
     for p in punkte:
         p["stufe"] = _stufe(p, woche_bis)
