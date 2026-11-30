@@ -5240,9 +5240,12 @@ async function ofcSpiel(sid) {
     <h3>✉️ Zahlungsbitten</h3><div id="ofc-zb"><div class="v2-empty">Lade…</div></div>
     <h3>🎟 Ticketversand</h3><div id="ofc-tv"><div class="v2-empty">Lade…</div></div>
     <h3>🧾 Rechnung</h3>${rg}
-    <h3>💳 Eigene Zahlung</h3>${(d.zahlungen || []).map(z => `<div class="v2-kv"><span>${esc(datumDe(z.datum))} · ${esc(OFC_ZART[z.art] || z.art)}${z.transaktionscode ? " · " + esc(z.transaktionscode) : ""}</span><b>${z.art === "erstattung" ? "−" : ""}${esc(cent2eur(z.betrag_cent))}</b></div>`).join("")
-      || emptyRow("Noch keine PayPal-Zahlung zugeordnet.")}
+    <h3>💳 Eigene Zahlung</h3>${(d.zahlungen || []).map(z => z.hand ? ofcZhZeile(z)
+        : `<div class="v2-kv"><span>${esc(datumDe(z.datum))} · ${esc(OFC_ZART[z.art] || z.art)}${z.transaktionscode ? " · " + esc(z.transaktionscode) : ""}</span><b>${z.art === "erstattung" ? "−" : ""}${esc(cent2eur(z.betrag_cent))}</b></div>`).join("")
+      || emptyRow("Noch keine Zahlung zugeordnet – z. B. privat bezahlt? Dann von Hand vermerken.")}
     ${(d.zahlungen || []).length ? `<div class="v2-kv"><span>Bezahlt / Rechnung</span><b>${esc(cent2eur(d.bezahlt_cent))} / ${esc(cent2eur((s.rechnungen || []).reduce((a, r) => a + (r.summe_cent || 0), 0)))}</b></div>` : ""}
+    <div class="v2-card-actions"><button class="v2-btn sm" data-act="ofc-zh-neu" data-id="${esc(sid)}">✏️ Von Hand vermerken</button></div>
+    ${(d.zahlung_verlauf || []).length ? `<h3>🖐 Eigene Zahlung – Verlauf</h3>${d.zahlung_verlauf.map(v => `<div class="v2-kv v2-ofc-feld"><span>${esc(zeit(v.ts))} · ${esc(cent2eur(v.betrag_cent))}</span><b class="v2-umbruch">${esc(v.aktion)}${v.grund ? " – " + esc(v.grund) : ""}</b></div>`).join("")}` : ""}
     <div class="v2-sub" style="margin-top:10px">✏️ Person: Mitglied aus der Liste oder externe Person (Name, E-Mail) – die Ticket-Datei auf der NAS wird passend umbenannt, nie gelöscht. 📄 PDF-Ticket · 📱 Wallet-Ticket · 📋 Wallet-Link kopieren.</div>
     <div class="v2-card-actions">${s.abgeschlossen ? `<button class="v2-btn sm" data-act="ofc-abschluss" data-id="${esc(sid)}" data-val="1">↩︎ Wieder öffnen</button>`
       : `<button class="v2-btn sm pri" data-act="ofc-abschluss" data-id="${esc(sid)}" data-val="">✅ Abschließen</button>`}
@@ -5343,6 +5346,80 @@ async function ofcBezSenden(ids, bezahlt, nicht) {
   await ofcSpiel(OFC_SP.spiel.id);
   if (AKTIV === "ofc" && !OFC_M_AKTIV) renderOfc();
 }
+/* E1/E2: eigene Zahlung von Hand (privat/bar ausgelegt oder vom Fanclub-Konto) und Erstattung der Auslage */
+const OFC_WEGE = { privat: "Privat ausgelegt (Konto/PayPal)", bar: "Bar ausgelegt", fanclub: "Vom Fanclub-Konto" };
+function ofcZhZeile(z) {
+  const a = z.auslage;
+  const badge = a ? (a.erstattet ? `<span class="v2-badge ok">erstattet</span>` : `<span class="v2-badge warn">Auslage offen</span>`) : "";
+  return `<div class="v2-kv v2-ofc-feld"><span class="v2-umbruch">🖐 ${esc(datumDe(z.datum))} · ${esc(z.weg_text || "")}${z.notiz ? " – " + esc(z.notiz) : ""} ${badge}</span>
+    <b>${esc(cent2eur(z.betrag_cent))} <button class="v2-btn sm" data-act="ofc-zh-edit" data-id="${esc(z.id)}" aria-label="Eigene Zahlung ändern">✏️</button></b></div>`;
+}
+function ofcZhDialog(sid, zid) {
+  const z = zid ? ((OFC_SP && OFC_SP.zahlungen) || []).find(x => x.id === zid) : null; if (zid && !z) return;
+  const sp = OFC_SP.spiel, rg = (sp.rechnungen || []).reduce((a, r) => a + (r.summe_cent || 0), 0);
+  const w = z ? z.weg : "privat", dat = z ? z.datum : new Date().toISOString().slice(0, 10);
+  const betr = z ? z.betrag_cent : Math.max(rg - (OFC_SP.bezahlt_cent || 0), 0);
+  const a = z && z.auslage;
+  openModal(z ? "Eigene Zahlung ändern" : "Eigene Zahlung von Hand", `<div class="v2-sub">${esc(sp.spiel)}${rg ? " · Rechnung " + esc(cent2eur(rg)) : ""}</div>
+    ${z ? `<div style="margin:10px 0"><label class="v2-feld" style="flex-direction:row;align-items:center;gap:8px"><input type="radio" name="ofc-zh-ziel" value="aendern" checked> <span>✏️ Ändern</span></label>
+      <label class="v2-feld" style="flex-direction:row;align-items:center;gap:8px"><input type="radio" name="ofc-zh-ziel" value="zurueck"> <span>↩︎ Zurücknehmen (bleibt im Verlauf)</span></label></div>` : ""}
+    <div id="ofc-zh-felder"><label class="v2-feld"><small>Wie bezahlt</small><select id="ofc-zh-weg" class="v2-inp">${Object.entries(OFC_WEGE).map(([k, l]) => `<option value="${k}" ${k === w ? "selected" : ""}>${esc(l)}</option>`).join("")}</select></label>
+      <label class="v2-feld"><small>Datum</small><input id="ofc-zh-datum" class="v2-inp" type="date" value="${esc(dat)}"></label>
+      <label class="v2-feld"><small>Betrag (€)</small><input id="ofc-zh-betrag" class="v2-inp" inputmode="decimal" autocomplete="off" value="${betr ? esc((betr / 100).toFixed(2).replace(".", ",")) : ""}"></label>
+      <label class="v2-feld"><small>Text (Pflicht)</small><input id="ofc-zh-notiz" class="v2-inp" autocomplete="off" maxlength="200" placeholder="z. B. privat per PayPal, Abbuchung Comdirect" value="${esc(z ? z.notiz || "" : "")}"></label></div>
+    ${z ? `<label class="v2-feld"><small>Grund der Änderung (Pflicht)</small><input id="ofc-zh-grund" class="v2-inp" autocomplete="off" maxlength="200"></label>` : ""}
+    <div class="v2-sub" id="ofc-zh-hinweis"></div>
+    ${a ? `<div class="v2-kv v2-ofc-feld"><span>Erstattung an dich</span><b class="v2-umbruch">${a.erstattet ? "erstattet am " + esc(datumDe(a.erstattung.datum)) + " · " + esc(cent2eur(-a.erstattung.betrag_cent)) : "noch offen"}
+      <button class="v2-btn sm" data-act="ofc-zh-erst" data-id="${esc(z.id)}">💶 ${a.erstattet ? "Ändern" : "Erstattung zuordnen"}</button></b></div>` : ""}
+    <div class="v2-card-actions"><button class="v2-btn pri" data-act="ofc-zh-ok" data-id="${esc(z ? z.id : sid)}" data-val="${z ? "edit" : "neu"}">Speichern</button>
+      <button class="v2-btn" data-act="ofc-spiel" data-id="${esc(sp.id)}">← Zurück</button></div><div class="v2-msg" id="ofc-zh-msg"></div>`);
+  const HINW = { privat: "Kommt nicht in die Fanclub-Kasse (das Geld kam nicht vom Fanclub-Konto). Bleibt als offene Auslage stehen, bis du die Erstattung aus der Kasse zuordnest.",
+    bar: "Kommt nicht in die Fanclub-Kasse. Bleibt als offene Auslage stehen, bis du die Erstattung aus der Kasse zuordnest.",
+    fanclub: "Zählt als Abgang in der Fanclub-Kasse, wie eine PayPal-Zahlung an Eventim/HSV." };
+  const anpassen = () => { const zu = ((document.querySelector('input[name="ofc-zh-ziel"]:checked') || {}).value) === "zurueck";
+    $("#ofc-zh-felder").style.display = zu ? "none" : ""; $("#ofc-zh-hinweis").textContent = zu ? "Die Zahlung zählt dann nicht mehr; der Eintrag bleibt im Verlauf." : HINW[$("#ofc-zh-weg").value]; };
+  $("#ofc-zh-weg").addEventListener("change", anpassen);
+  document.querySelectorAll('input[name="ofc-zh-ziel"]').forEach(r => r.addEventListener("change", anpassen)); anpassen();
+}
+async function ofcZhOk(el) {
+  const msg = $("#ofc-zh-msg"), fehler = (t) => { msg.className = "v2-msg err"; msg.textContent = t; };
+  const edit = el.dataset.val === "edit", zurueck = ((document.querySelector('input[name="ofc-zh-ziel"]:checked') || {}).value) === "zurueck";
+  const notiz = $("#ofc-zh-notiz").value.trim(), grund = edit ? $("#ofc-zh-grund").value.trim() : "", betrag = eurZuCent($("#ofc-zh-betrag").value);
+  if (edit && grund.length < 3) return fehler("Bitte einen Grund angeben (mindestens 3 Zeichen).");
+  if (!zurueck) { if (notiz.length < 3) return fehler("Bitte einen Text angeben (mindestens 3 Zeichen).");
+    if (!betrag || betrag <= 0) return fehler("Bitte einen Betrag eingeben."); }
+  const felder = { weg: $("#ofc-zh-weg").value, datum: $("#ofc-zh-datum").value, betrag_cent: betrag, notiz };
+  el.disabled = true;
+  const r = edit ? await jpost(`/api/ofc/zahlung/${encodeURIComponent(el.dataset.id)}/hand`, zurueck ? { bestaetigt: true, zuruecknehmen: true, grund } : { bestaetigt: true, grund, ...felder })
+    : await jpost(`/api/ofc/spiel/${encodeURIComponent(el.dataset.id)}/eigene_zahlung`, { bestaetigt: true, ...felder });
+  el.disabled = false;
+  if (!r || r.ok === false) return fehler((r && r.hinweis) || "Fehler.");
+  await ofcSpiel(OFC_SP.spiel.id);
+  if (AKTIV === "ofc" && !OFC_M_AKTIV) renderOfc();
+}
+async function ofcZhErst(zid) {
+  const k = await jget(`/api/ofc/zahlung/${encodeURIComponent(zid)}/erstattung`);
+  if (!k || !k.ok) return openModal("Erstattung", `<div class="v2-msg err">${esc((k && k.hinweis) || "Nicht erreichbar.")}</div>`);
+  openModal("Erstattung der Auslage", `<div class="v2-sub">Ausgelegt: ${esc(cent2eur(k.betrag_cent))} · ${esc(OFC_SP.spiel.spiel)}. Wähle die Buchung in der Fanclub-Kasse, mit der du dir das Geld zurückgezahlt hast (z. B. aus dem CSV-Import oder eine Handbuchung).</div>
+    <div style="margin:10px 0">${k.kandidaten.map(b => `<label class="v2-feld" style="flex-direction:row;align-items:flex-start;gap:8px"><input type="radio" style="flex-shrink:0;margin-top:3px" name="ofc-zh-b" value="${esc(b.id)}" ${b.id === k.aktuell ? "checked" : ""}>
+      <span class="v2-umbruch">${esc(datumDe(b.datum))} · ${esc(cent2eur(b.betrag_cent))} · ${esc(b.text)} <small class="v2-sub">${esc(b.herkunft)}</small>${b.passt ? ` <span class="v2-badge ok">Betrag passt</span>` : ""}</span></label>`).join("")
+      || emptyRow("Keine Abgänge in der Kasse – zuerst die Rückzahlung buchen oder den PayPal-Auszug importieren.")}</div>
+    ${k.aktuell ? `<label class="v2-feld"><small>Grund (Pflicht nur zum Lösen)</small><input id="ofc-zh-egrund" class="v2-inp" autocomplete="off" maxlength="200"></label>` : ""}
+    <div class="v2-card-actions">${k.kandidaten.length ? `<button class="v2-btn pri" data-act="ofc-zh-erst-ok" data-id="${esc(zid)}" data-val="">Zuordnen</button>` : ""}
+      ${k.aktuell ? `<button class="v2-btn" data-act="ofc-zh-erst-ok" data-id="${esc(zid)}" data-val="loesen">Erstattung lösen</button>` : ""}
+      <button class="v2-btn" data-act="ofc-zh-edit" data-id="${esc(zid)}">← Zurück</button></div><div class="v2-msg" id="ofc-zh-emsg"></div>`);
+}
+async function ofcZhErstOk(el) {
+  const msg = $("#ofc-zh-emsg"), loesen = el.dataset.val === "loesen";
+  const b = loesen ? "" : ((document.querySelector('input[name="ofc-zh-b"]:checked') || {}).value || "");
+  const grund = (($("#ofc-zh-egrund") || {}).value || "").trim();
+  if (!loesen && !b) { msg.className = "v2-msg err"; msg.textContent = "Bitte eine Buchung wählen."; return; }
+  if (loesen && grund.length < 3) { msg.className = "v2-msg err"; msg.textContent = "Bitte einen Grund angeben (mindestens 3 Zeichen)."; return; }
+  const r = await jpost(`/api/ofc/zahlung/${encodeURIComponent(el.dataset.id)}/erstattung`, { bestaetigt: true, buchung: b, grund });
+  if (!r || r.ok === false) { msg.className = "v2-msg err"; msg.textContent = (r && r.hinweis) || "Fehler."; return; }
+  await ofcSpiel(OFC_SP.spiel.id);
+  ofcZhDialog(OFC_SP.spiel.id, el.dataset.id);
+}
 /* OFC_TICKETVERSAND TV3: Zahlungsbitte je Mitglied per Mail aus moin@ (Vorschau, Bestätigung, Testmail an moin@) */
 const OFC_ZB_STATUS = { bereit: ["warn", "bereit"], gebeten: ["ok", "gebeten"], gesperrt: ["neutral", "fehlt etwas"] };
 async function ofcZb(sid) {
@@ -5420,6 +5497,7 @@ async function renderOfcSaison() {
       ${kpi("Eingenommen", cent2eur(su.eingenommen_cent), `${su.karten_bezahlt} Karten bezahlt`)}
       ${kpi("Offen", cent2eur(su.offen_cent), su.nicht_zugeordnet_cent ? `+ ${cent2eur(su.nicht_zugeordnet_cent)} nicht zugeordnet` : "bei den Mitgliedern")}
       ${kpi("Differenz", cent2eur(su.differenz_cent), `eigene Zahlungen ${cent2eur(su.eigene_zahlungen_cent)}`)}
+      ${su.ausgelegt_offen_cent ? kpi("Von dir ausgelegt", cent2eur(su.ausgelegt_offen_cent), "noch nicht aus der Kasse erstattet") : ""}
       <div class="v2-tile w12"><div class="v2-tile-h"><span class="t">Offene Posten (${d.posten.length})</span>
         <label class="v2-sub"><input type="checkbox" data-act="ofc-s-alle" ${OFC_S_ALLE ? "checked" : ""}> inkl. abgeschlossene Spiele</label></div>
         ${d.posten.map((x, i) => `<div class="v2-list-row v2-ofc-zeile"><div class="grow"><b class="v2-umbruch">${esc(x.name)}</b>
@@ -5564,8 +5642,8 @@ async function renderOfcZahlungen() {
     const spz = z.abbuchung ? ` · fällig ${datumDe(z.faellig)} · ${z.abbuchung === "abgebucht" ? "abgebucht" : z.abbuchung === "fehlgeschlagen" ? "⚠️ Abbuchung fehlgeschlagen" : "noch offen"}` : "";
     return `<div class="v2-list-row v2-ofc-zeile"><div class="v2-ofc-datum"><b>${esc(datumDe(z.datum))}</b><small>${esc(cent2eur(z.betrag_cent))}</small></div>
       <div class="grow"><b class="v2-umbruch">${esc(z.haendler || "PayPal")}</b>
-        <small>${[OFC_ZART[z.art] || z.art, z.bestellnr ? "Bestellnr. " + z.bestellnr : "", z.transaktionscode ? "Transaktion " + z.transaktionscode : ""].filter(Boolean).map(esc).join(" · ")}${esc(spz)}</small>
-        ${z.spiel ? `<small>→ ${esc((sp[z.spiel] || {}).spiel || z.spiel)} <a href="#" data-act="ofc-zahl-zu" data-id="${esc(z.id)}" data-val="">lösen</a></small>`
+        <small>${[z.hand ? "🖐 von Hand · " + (OFC_WEGE[z.weg] || "") + (z.notiz ? " – " + z.notiz : "") : OFC_ZART[z.art] || z.art, z.bestellnr ? "Bestellnr. " + z.bestellnr : "", z.transaktionscode ? "Transaktion " + z.transaktionscode : ""].filter(Boolean).map(esc).join(" · ")}${esc(spz)}</small>
+        ${z.spiel ? `<small>→ ${esc((sp[z.spiel] || {}).spiel || z.spiel)} ${z.hand ? `<a href="#" data-act="ofc-spiel" data-id="${esc(z.spiel)}">im Spiel ändern</a>` : `<a href="#" data-act="ofc-zahl-zu" data-id="${esc(z.id)}" data-val="">lösen</a>`}</small>`
           : z.zuordnung === "ignoriert" ? `<small><a href="#" data-act="ofc-zahl-zu" data-id="${esc(z.id)}" data-val="">wieder aufnehmen</a></small>`
           : `<div class="v2-ofc-zuordnen"><select class="v2-inp" id="zs-${esc(z.id)}">${opt.map(o => `<option value="${esc(o.id)}">${esc(o.l)}</option>`).join("")}</select>
              <button class="v2-btn sm pri" data-act="ofc-zahl-zu" data-id="${esc(z.id)}" data-val="?">Zuordnen</button>
@@ -6753,6 +6831,11 @@ async function handleAct(act, el) {
     case "ofc-tv-test": return ofcTvSenden(el, true);
     case "ofc-bez-ok": return ofcBezSenden(id, true);
     case "ofc-bez-status": return ofcBezStatus(id);
+    case "ofc-zh-neu": return ofcZhDialog(id, "");
+    case "ofc-zh-edit": return ofcZhDialog(OFC_SP.spiel.id, id);
+    case "ofc-zh-ok": return ofcZhOk(el);
+    case "ofc-zh-erst": return ofcZhErst(id);
+    case "ofc-zh-erst-ok": return ofcZhErstOk(el);
     case "ofc-bez-status-ok": { const z = (document.querySelector('input[name="ofc-bez-ziel"]:checked') || {}).value; return ofcBezSenden(id, z === "bezahlt", z === "nicht"); }
     case "ofc-wahl-weg": { const mg = OFC_WAHL && OFC_WAHL.typ === "mitglied"; OFC_WAHL = null; if (mg && $("#ofc-mail")) $("#ofc-mail").value = ""; ofcWahlZeigen(); const b = $("#ofc-name-ok"); return b && ofcNameVorschau(b.dataset.id); }
     case "ofc-zb-senden": return ofcZbSenden(el, false);

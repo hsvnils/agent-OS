@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-11-30 10:58] — Claude Code
+- **Was:** OFC E1/E2 „Eigene Zahlung von Hand“ gebaut: im Spiel Knopf „Von Hand vermerken“ (Weg privat/bar ausgelegt oder vom Fanclub-Konto, Datum, Betrag, Pflichttext), Aendern/Zuruecknehmen nur mit Grund mit Verlauf; ausgelegt = kein Abgang in der Fanclub-Kasse, offene Auslage in der Saisonuebersicht bis zur Zuordnung einer Kassenbuchung als Erstattung (je Buchung hoechstens eine Auslage, keine Eventim-Zahlung, Loesen nur mit Grund); vom Fanclub-Konto = Abgang wie PayPal. Neue Endpunkte `/api/ofc/spiel/<id>/eigene_zahlung`, `/api/ofc/zahlung/<id>/hand`, `/api/ofc/zahlung/<id>/erstattung`, `/api/ofc/auslagen`; UI v192. 9 Tests mit Gegenproben, Suite 1957 gruen; Sichtpruefung Rechner/iPad/iPhone mit Testdaten. TV5 laeuft jetzt mit dem Spiel gegen Augsburg statt Leverkusen.
+- **Warum:** CEO 2026-11-30: Augsburg-Tickets privat per PayPal (Comdirect) bezahlt, keine Mail im Fanclub-Postfach -> Text zur eigenen Zahlung hinterlegen; „Go fuer E1 und E2“.
+- **Betroffen:** `orchestrator/core/ofc_zahlung.py`, `orchestrator/core/ofc_store.py`, `orchestrator/core/ofc_kasse.py`, `orchestrator/core/ofc_saison.py`, `orchestrator/channels/web/app.py`, `orchestrator/channels/web/static/app-v2.js`, `orchestrator/channels/web/static/index-v2.html`, `orchestrator/tests/test_ofc_eigene_zahlung_hand.py`, `OFC_ROADMAP.md`, `OFC_TICKETVERSAND_ROADMAP.md`, `ROADMAP.md`, `docs/entscheidungs-register.md`, `docs/bekannte-fehler.md`, `docs/datenfluesse.md`
+
 ## [2026-11-28 10:44] — Claude Code
 - **Was:** Branch `ai/ofc-tv67-abnahme` (Doku: TV6/TV7 abgenommen) per `--no-ff` in `main` gemergt, gepusht, Branch geloescht. Kein Deploy noetig.
 - **Warum:** CEO-Go fuer Merge und Push.

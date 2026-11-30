@@ -65,8 +65,9 @@ def buchungen(st: dict, heute: date | None = None) -> list[dict]:
         out.append({"id": q, "quelle": "eingang", "datum": e.get("datum") or "", "betrag_cent": int(e["betrag_cent"]),
                     "kategorie": kat.get(q) or _kat_eingang(e), "text": text, "status": "gebucht",
                     "herkunft": "PayPal-Eingang", "transaktionscode": e.get("transaktionscode") or ""})
+    from .ofc_zahlung import ist_auslage
     for z in zahlungs_status(st, heute):
-        if z.get("art") not in ("gesendet", "spaeter", "erstattung"):
+        if z.get("art") not in ("gesendet", "spaeter", "erstattung") or ist_auslage(z):   # E2: ausgelegt -> nicht aus der Kasse
             continue
         q = f"zahlung:{z['id']}"
         if q in ersetzt:                                                 # laut PayPal-Auszug abgebucht -> zaehlt dort
@@ -82,6 +83,8 @@ def buchungen(st: dict, heute: date | None = None) -> list[dict]:
             + (z.get("haendler") or "Eventim/HSV") + (f" – {spiel}" if spiel else "")
         if z["art"] == "spaeter" and z.get("abbuchung") == "fehlgeschlagen":
             text += " (Abbuchung fehlgeschlagen)"
+        if z.get("hand"):
+            text += " (von Hand)"
         out.append({"id": q, "quelle": "zahlung", "datum": datum, "betrag_cent": vz * int(z.get("betrag_cent") or 0),
                     "kategorie": kat.get(q) or ("sonstiges" if z.get("zuordnung") == "ignoriert" else "tickets"),
                     "text": text, "status": status, "herkunft": "Eigene Zahlung", "art": z["art"],
@@ -93,6 +96,13 @@ def buchungen(st: dict, heute: date | None = None) -> list[dict]:
                     "text": b.get("text") or "", "status": "storniert" if b.get("storniert") else "gebucht",
                     "herkunft": "CSV-Import" if b.get("import_id") else "Handbuchung", "beleg": bool(b.get("beleg")),
                     "import_id": b.get("import_id") or "", "transaktionscode": b.get("transaktionscode") or ""})
+    erst = {z["erstattet"]: z for z in st.get("zahlungen", {}).values()
+            if z.get("erstattet") and ist_auslage(z) and not z.get("storniert")}
+    for b in out:                                                        # E2: diese Buchung erstattet eine Auslage
+        if b["id"] in erst:
+            z = erst[b["id"]]
+            b["text"] += " · Erstattung Auslage " + ((st["spiele"].get(z.get("spiel") or "") or {}).get("spiel") or "")
+            b["auslage"] = z["id"]
     return sorted(out, key=lambda x: (x["datum"], x["id"]), reverse=True)
 
 
