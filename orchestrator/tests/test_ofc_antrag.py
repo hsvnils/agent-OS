@@ -145,6 +145,25 @@ class TestAblauf(_A):
         self.assertEqual(self.lauf()["zaehler"], {"ungueltig": 1})
         self.assertEqual(len(self.pf.gesendet), 2)
 
+    def test_loeschen_nach_30_tagen_nur_unbestaetigte(self):
+        import os
+        self.auftrag({"art": "antrag", "daten": formular()}, "1-a")
+        self.auftrag({"art": "antrag", "daten": formular(email="zwei@example.org")}, "1-b")
+        self.lauf()
+        tok = self.token()                                                                  # zweiter Antrag wird bestaetigt
+        self.auftrag({"art": "bestaetigung", "token": tok}, "2-b")
+        self.lauf()
+        alt = (JETZT - timedelta(days=31)).timestamp()
+        for f in (self.o / "queue").rglob("*.json"):
+            os.utime(f, (alt, alt))
+        self.assertEqual(oa.aufraeumen(self.o, JETZT + timedelta(days=29)), {"antraege": 0, "warteschlange": 4})   # 3 Auftraege + 1 Ergebnis
+        self.assertEqual(len(oa._offen(self.o)), 2)                                        # Gegenprobe: nach 29 Tagen bleiben Antraege
+        r = oa.aufraeumen(self.o, JETZT + timedelta(days=31))
+        self.assertEqual(r["antraege"], 1)
+        rest = oa._offen(self.o)
+        self.assertEqual([a["status"] for a in rest], ["bestaetigt"])                     # bestaetigte bleiben
+        self.assertEqual(ov.uebersicht(self.st.stand())["anfragen"], 1)                     # Verzeichnis unberuehrt
+
     def test_aus_ohne_schalter(self):
         self.auftrag({"art": "antrag", "daten": formular()})
         self.assertTrue(oa.lauf(self.st, self.pf, self.o, env={}, jetzt=JETZT)["aus"])

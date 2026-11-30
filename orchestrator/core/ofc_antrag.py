@@ -9,8 +9,10 @@ Ablauf (Sicherheitskonzept 04, CEO-bestaetigt):
 3. Nach dem Klick wird daraus eine Anfrage im LUNA-Verzeichnis (Status `anfrage`, mit bestaetigter Satzungsfassung);
    Mail M2 mit der Satzung als PDF; Hinweis in der Glocke (kein Telegram).
 4. Aufnehmen/Ablehnen macht der CEO in LUNA-OS (M3 mit anteiligem erstem Beitrag nach E9c, M4 optional).
-Grenzen: je Adresse hoechstens 2 Bestaetigungsmails am Tag, insgesamt 30 pro Stunde. Keine KI. Nichts wird geloescht
-(abgelaufene Antraege bleiben markiert liegen, Loeschfrist ist ein CEO-Tor)."""
+Grenzen: je Adresse hoechstens 2 Bestaetigungsmails am Tag, insgesamt 30 pro Stunde. Keine KI.
+Loeschen (CEO-Freigabe 2026-11-30, „erst nach 30 Tagen loeschen“): **nicht bestaetigte** Antraege (offen/abgelaufen) und die
+Transportkopien der Warteschlange (`erledigt/`, `ergebnis/`) 30 Tage nach dem Eingang -- sonst nichts. Bestaetigte Antraege
+und alles im Fanclub-Protokoll bleiben."""
 from __future__ import annotations
 
 import hashlib
@@ -23,6 +25,7 @@ from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 GUELTIG_STUNDEN = 24
+LOESCHEN_TAGE = 30                                               # CEO 2026-11-30: unbestaetigte Antraege nach 30 Tagen loeschen
 MAX_JE_ADRESSE_TAG = 2
 MAX_JE_STUNDE = 30
 FOERDER_MIN_CENT = 4001
@@ -341,6 +344,30 @@ def _bestaetigung(store, postfach, ordner: Path, job: dict, jetzt: datetime, log
     return {"ok": True, "grund": "bestaetigt"}
 
 
+def aufraeumen(ordner: Path, jetzt: datetime) -> dict:
+    """CEO-Freigabe 2026-11-30: nach 30 Tagen loeschen -- nicht bestaetigte Antraege und Kopien der Warteschlange."""
+    grenze = jetzt - timedelta(days=LOESCHEN_TAGE)
+    n = {"antraege": 0, "warteschlange": 0}
+    for a in _offen(ordner):
+        if a.get("status") != "bestaetigt" and a.get("erstellt", "9") < grenze.isoformat():
+            (ordner / "offen" / f"{a['id']}.json").unlink(missing_ok=True)
+            n["antraege"] += 1
+    for teil in ("erledigt", "ergebnis"):
+        d = ordner / "queue" / teil
+        for f in d.glob("*.json") if d.is_dir() else []:
+            try:
+                alt = datetime.fromtimestamp(f.stat().st_mtime, timezone.utc) < grenze
+            except OSError:
+                alt = False
+            if alt:
+                f.unlink(missing_ok=True)
+                n["warteschlange"] += 1
+    return n
+
+
+_LETZTES_AUFRAEUMEN: dict = {}
+
+
 def lauf(store, postfach, ordner: Path, *, logo: Path | None = None, env=None, jetzt: datetime | None = None) -> dict:
     """Auftraege des Portals abarbeiten (alle paar Sekunden). Nur mit `OFC_PORTAL_AN=1`."""
     if not an(env):
@@ -350,6 +377,13 @@ def lauf(store, postfach, ordner: Path, *, logo: Path | None = None, env=None, j
         auszug_schreiben(store, ordner, logo)
     except Exception:
         pass
+    k = str(ordner)
+    if not _LETZTES_AUFRAEUMEN.get(k) or jetzt - _LETZTES_AUFRAEUMEN[k] > timedelta(hours=1):   # hoechstens stuendlich
+        _LETZTES_AUFRAEUMEN[k] = jetzt
+        try:
+            aufraeumen(ordner, jetzt)
+        except Exception:
+            pass
     ein = ordner / "queue" / "eingang"
     zaehler: dict = {}
     for datei in sorted(ein.glob("*.json")) if ein.is_dir() else []:
