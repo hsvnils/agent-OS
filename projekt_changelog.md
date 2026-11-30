@@ -17,7 +17,7 @@ Eintragsformat:
 
 ## Eintraege
 
-## [2026-11-30 18:40] — Claude Code
+## [2026-11-30 18:12] — Claude Code
 - **Was:** OFC_PORTAL MP0a umgesetzt: Satzung in LUNA (`core/ofc_satzung.py`): Import aus dem PDF-Text, Fassungen (freigegebene unveraenderlich, ein Entwurf), Korrekturen E16 im Entwurf (Online-Formular statt „GoogleForms“, Ausgabestand = Freigabedatum), CEO-Freigabe, PDF im HSVInside-Layout mit Logo (Ablage `fanclub/satzung/` auf der NAS, nicht im Git, altes Logo wird umbenannt, nie geloescht); Endpunkte unter `/api/ofc/satzung`; Oberflaeche „📜 Satzung“ (app-v2.js v198, style-v2.css v105). HSV-Mitglied im Verzeichnis als Auswahl Ja/Nein (Server prueft). E9c ergaenzt (Foerder anteilig, Pflicht-Eurobetrag). Tests `test_ofc_satzung.py` (7, Gegenproben rot geprueft); Baseline 2006.
 - **Warum:** CEO 2026-11-30: „Logo liegt auf dem Desktop (IMG_7801), Förder ja und sie müssen einen Eurobetrag angeben, Go für MP0a“.
 - **Betroffen:** `orchestrator/core/ofc_satzung.py`, `orchestrator/core/ofc_store.py`, `orchestrator/core/ofc_verzeichnis.py`, `orchestrator/channels/web/app.py`, `orchestrator/channels/web/static/app-v2.js`, `orchestrator/channels/web/static/style-v2.css`, `orchestrator/channels/web/static/index-v2.html`, `orchestrator/tests/test_ofc_satzung.py`, `OFC_PORTAL_ROADMAP.md`, `ROADMAP.md`, `docs/entscheidungs-register.md`, `docs/bekannte-fehler.md`, `projekt_changelog.md`
