@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-01 19:08] — Claude Code
+- **Was:** MP6 Teil 1 mit dem CEO: Schritt 3 (DNS-CNAME `mitglieder` -> `hanserautisch.synology.me`, Aufloesung geprueft) und Schritt 4 (SPF und DKIM vorhanden, DMARC `p=none` angelegt) erledigt. Befund: `hsvinside.de` steht im KAS bereits auf Webspace (Ordner leer -> 403, bleibt so bis zum Start). Port 80 vorab im Heimnetz geprueft: Web Station liefert ihre Begruessungsseite, dieselbe Seite ist ueber 443 schon heute oeffentlich -> Port 80 oeffnet nichts Neues; Ordner `web` enthaelt nur die Standardseite (CEO geprueft). Haertung als offener Punkt A26 (spaeter).
+- **Warum:** Schritt-fuer-Schritt-Anleitung `strategie/ofc-portal/06-anleitung-ceo.md`, Teil 1.
+- **Betroffen:** All-Inkl-DNS `hsvinside.de` (durch den CEO), `strategie/offene-punkte-ceo.md`
+
 ## [2026-12-01 18:55] — Claude Code
 - **Was:** Merge `ai/hsvinside-website-w4` in `main` (Website W4 Hochladen per FTPS); Branch lokal und remote geloescht. Kein Deploy (Skript laeuft nur auf dem MACO470).
 - **Warum:** CEO 2026-12-01: „Push gemacht, Go fuer Merge“.
