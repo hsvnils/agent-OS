@@ -196,6 +196,60 @@ def _kennung_ueber_datum(text: str) -> str:
     return ""
 
 
+_GENERISCH = {"fc", "sv", "1.", "fsv", "tsg", "vfb", "rb", "sc", "bayer", "borussia", "eintracht", "hamburger", "hsv", "von",
+               "und", "der", "die", "das", "dfb", "pokal", "runde", "1899", "04", "05", "07"}
+_SYNONYM = {"bvb": "dortmund", "gladbach": "mönchengladbach", "mainz05": "mainz", "koeln": "köln", "muenchen": "münchen",
+            "fcb": "bayern", "s04": "schalke", "sge": "frankfurt", "svw": "bremen", "werder": "bremen", "fcu": "union",
+            "tsg": "hoffenheim", "vfb": "stuttgart", "rbl": "leipzig", "b04": "leverkusen", "scp": "paderborn"}
+_IGNORIEREN = re.compile(r"meinung|umfrage|newsletter|gewinnspiel|mitgliedschaft verlängern", re.I)
+
+
+def _woerter(t: str) -> set[str]:
+    out = set()
+    for w in re.findall(r"[a-zäöüß0-9.]+", t.lower()):
+        w = _SYNONYM.get(w, w)
+        if w not in _GENERISCH and len(w) > 2 and not w.isdigit():
+            out.add(w)
+    return out
+
+
+def saison_start() -> str:
+    from .ofc_spielplan import SPIELE
+    return (date.fromisoformat(min(s[1] for s in SPIELE)) - timedelta(days=90)).isoformat()
+
+
+def kennung_aus_paarung(betreff: str) -> str:
+    """„HSV - Gegner“ (Heim) bzw. „Gegner - HSV“ (Auswaerts) im Betreff -> Spieltag dieser Saison; Pokal nur bei „Pokal“."""
+    from .ofc_spielplan import SPIELE
+    teil = betreff.split("|")[-1]
+    teil = re.sub(r"\(.*?\)|\bam\b.*$|DFB[ -]?Pokal.*$|!", " ", teil, flags=re.I)
+    m = re.match(r"\s*(.+?)\s+[-–]\s+(.+?)\s*$", teil)
+    if not m:
+        return ""
+    links, rechts = m.group(1), m.group(2)
+    hsv = lambda x: bool(re.search(r"\bHSV\b|Hamburger SV", x, re.I))
+    if hsv(links) == hsv(rechts):
+        return ""
+    heim, gegner = hsv(links), _woerter(rechts if hsv(links) else links)
+    pokal = bool(re.search(r"pokal", betreff, re.I))
+    treffer = [k for k, _d, h, g in SPIELE
+               if k.startswith("P") == pokal and (h == "Hamburger SV") == heim
+               and gegner & _woerter(g if h == "Hamburger SV" else h)]
+    return treffer[0] if len(treffer) == 1 else ""
+
+
+def kennung_aus_gegner(betreff: str, datum: str) -> str:
+    """Ohne Paarung (z. B. „Zusage OFC-Ticketbestellung FC Bayern“): naechstes Spiel gegen diesen Gegner ab dem Maildatum."""
+    from .ofc_spielplan import SPIELE
+    if not datum:
+        return ""
+    w = _woerter(betreff.split("|")[-1])
+    pokal = bool(re.search(r"pokal", betreff, re.I))
+    treffer = sorted((d, k) for k, d, h, g in SPIELE if k.startswith("P") == pokal and d >= datum
+                     and w & _woerter(g if h == "Hamburger SV" else h))
+    return treffer[0][1] if treffer else ""
+
+
 def mail_lesen(roh: bytes) -> dict | None:
     """HSV-Mail ohne Ticket-/Rechnungs-PDF -> erkannte Felder (art: bewerbung|zusage|absage|"" = unerkannt). None = keine
     passende Mail (Ticket-/Rechnungsmail oder fremder Absender)."""
@@ -210,14 +264,24 @@ def mail_lesen(roh: bytes) -> dict | None:
         return None
     betreff = re.sub(r"\s+", " ", str(m.get("Subject") or "")).strip()
     alles = f"{betreff}\n{text}"
-    if not re.search(r"\bOFC\b|fanclub|bewerbung|kontingent|vorverkaufsrecht", alles, re.I):
-        return None                                                     # Newsletter, Service ohne Bezug
+    if not re.search(r"\bOFC\b|fanclub|bewerbung|kontingent|vorverkaufsrecht", alles, re.I) or _IGNORIEREN.search(betreff):
+        return None                                                     # Newsletter, Umfrage, Service ohne Bezug
     try:
         datum = parsedate_to_datetime(str(m.get("Date") or "")).date().isoformat()
     except Exception:
         datum = ""
-    art = "zusage" if _ZUSAGE.search(alles) else "absage" if _ABSAGE.search(alles) else "bewerbung" if _BEWERBUNG.search(alles) else ""
-    k = kennung_aus_text(alles) or _kennung_ueber_datum(alles)
+    if datum and datum < saison_start():
+        return None                                                     # Vorsaison: gehoert zu keinem Spieltag dieser Saison
+    if re.search(r"ticketanfrage|kartenanfrage|bewerbung", betreff, re.I):   # Live 2026-12-01: „Eure OFC-Ticketanfrage | …“
+        art = "bewerbung"
+    elif re.search(r"zusage", betreff, re.I):
+        art = "zusage"
+    elif re.search(r"absage", betreff, re.I):
+        art = "absage"
+    else:
+        art = "zusage" if _ZUSAGE.search(alles) else "absage" if _ABSAGE.search(alles) else "bewerbung" if _BEWERBUNG.search(alles) else ""
+    k = (kennung_aus_text(alles) or _kennung_ueber_datum(betreff) or kennung_aus_paarung(betreff)
+         or kennung_aus_gegner(betreff, datum) or _kennung_ueber_datum(alles))
     a = _ANZAHL.search(text) or _ANZAHL.search(betreff)
     anzahl = int(a.group(1) or a.group(2)) if a else 0
     ab = bis = ""
@@ -240,16 +304,41 @@ def mails_vorschau(mails: list[dict]) -> dict:
             "unerkannt": sum(1 for x in out if not (x["art"] and x["kennung"]))}
 
 
+_MAILFELDER = ("art", "kennung", "anzahl", "bestell_ab", "bestell_bis")
+
+
 def mails_anwenden(store, mails: list[dict], *, von: str = "auto") -> dict:
+    """Erkanntes speichern; aendert sich die Erkennung einer schon gespeicherten Mail (bessere Regeln), wird sie neu
+    geschrieben bzw. mit leerer Art ueberschrieben (nichts geloescht, Verlauf bleibt im Protokoll)."""
     bekannt = stand_lesen(store)["mails"]
+    gesehen = {}
+    for m in mails:
+        x = mail_lesen(m.get("roh") or b"")
+        if x is None:
+            x = _mid_ohne(m.get("roh") or b"")
+        if x and x.get("message_id"):
+            gesehen[x["message_id"]] = x
     n = 0
-    for x in mails_vorschau(mails)["mails"]:
-        if not (x["art"] and x["kennung"]) or not x["message_id"] or x["message_id"] in bekannt:
-            continue
-        store.erfassen("ofc_hsv_mail", {k: v for k, v in x.items() if k != "betreff"}, von=von)
-        bekannt[x["message_id"]] = x
-        n += 1
+    for mid, x in gesehen.items():
+        ok = bool(x.get("art") and x.get("kennung"))
+        alt = bekannt.get(mid)
+        if ok and (not alt or any(alt.get(k) != x.get(k) for k in _MAILFELDER)):
+            store.erfassen("ofc_hsv_mail", {k: v for k, v in x.items() if k != "betreff"}, von=von)
+            n += 1
+        elif not ok and alt and alt.get("art"):
+            store.erfassen("ofc_hsv_mail", {"message_id": mid, "datum": alt.get("datum", ""), "art": "", "kennung": "",
+                                            "anzahl": 0, "bestell_ab": "", "bestell_bis": ""}, von=von)
+            n += 1
     return {"ok": True, "neu": n}
+
+
+def _mid_ohne(roh: bytes) -> dict | None:
+    try:
+        m = email.message_from_bytes(roh, policy=policy.default)
+    except Exception:
+        return None
+    mid = str(m.get("Message-ID") or "").strip()[:300]
+    return {"message_id": mid, "art": "", "kennung": ""} if mid else None
 
 
 def hand_setzen(store, kennung: str, d: dict, *, von: str = "") -> dict:
@@ -301,6 +390,8 @@ def uebersicht(store, heute: date | None = None) -> dict:
             bestellt[k] = bestellt.get(k, 0) + sum(1 for t in st["tickets"].values() if t.get("spiel") == sp["id"])
     je: dict = {}
     for x in sorted(s["mails"].values(), key=lambda x: x.get("datum", "")):
+        if not x.get("art") or not x.get("kennung"):
+            continue
         z = je.setdefault(x["kennung"], {})
         if x["art"] == "bewerbung":
             z["angefragt"] = {"anzahl": x.get("anzahl", 0), "datum": x.get("datum", ""), "quelle": "mail"}
@@ -330,8 +421,11 @@ def uebersicht(store, heute: date | None = None) -> dict:
         gegner = a.get("gegner") or (p[3] if p and p[2] == "Hamburger SV" else p[2] if p else "")
         heim = a.get("heim") if a else (p[2] == "Hamburger SV" if p else None)
         offen_frist = a.get("status") == "offen" and (a.get("frist") or "9999") >= heute.isoformat()
+        vorbei = bool(datum) and datum < heute.isoformat()
         if z.get("abgesagt"):
             schritt = "Absage vom HSV"
+        elif vorbei and not bestellt.get(k):
+            schritt = "Spiel vorbei"
         elif bestellt.get(k):
             schritt = "bestellt"
         elif z.get("zugesagt"):
