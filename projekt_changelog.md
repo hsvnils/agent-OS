@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-01 14:53] — Claude Code
+- **Was:** Merge `ai/ofc-mp9-mails` in `main` (BF-104, HSV-Mail-Erkennung); Branch lokal und remote geloescht.
+- **Warum:** CEO 2026-12-01: „Push gemacht, Go fuer Merge, Push und Deploy“.
+- **Betroffen:** `main`, siehe Eintrag BF-104
+
 ## [2026-12-01 14:51] — Claude Code
 - **Was:** Deploy MP9/MP8/MP7 geprueft (LUNA-OS v203/Stile v107, Auszug 123, Portal `/mein/karten` -> Anmeldung); Mailtexte M10/M11/M13 eingeschaltet (`texte_mp78`, CEO-Freigabe); erste HSV-Pruefung live (Seite 15 Spieltage, 45 HSV-Mails). Dabei BF-104 gefunden und auf `ai/ofc-mp9-mails` behoben (Ticketanfrage = Bewerbung, Spieltag ueber die Paarung im Betreff, Vorsaison/Umfragen raus, bessere Erkennung ueberschreibt alte Eintraege); 4 falsche To-dos (A-fa0102a6, A-7e242ea5, A-3ba34311, A-7fc8a119) als erledigt markiert, nicht geloescht.
 - **Warum:** CEO 2026-12-01: „Deploy gemacht“; Live-Pruefung der Mail-Erkennung.
