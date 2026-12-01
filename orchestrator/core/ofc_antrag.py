@@ -193,7 +193,7 @@ def m2(f: dict, stand: str) -> tuple[str, str]:
             f"{stand} (im Anhang als PDF).\n\n" + _GRUSS)
 
 
-def m3(p: dict, nummer: str, aufnahme: date) -> tuple[str, str]:
+def m3(p: dict, nummer: str, aufnahme: date, wa: list[dict] | None = None) -> tuple[str, str]:
     from .ofc_versand import PAYPAL
     art = p.get("mitgliedschaft") or ""
     cent, monate = beitrag_erstes_jahr(art, p.get("foerder_betrag") or p.get("beitrag") or "", aufnahme)
@@ -209,6 +209,12 @@ def m3(p: dict, nummer: str, aufnahme: date) -> tuple[str, str]:
                  f"Verwendungszweck: {aufnahme.year}-{nummer}\n"
                  f"Ab {aufnahme.year + 1} ist der Jahresbeitrag von {_euro(jahr_cent)} jeweils zum 01.01. fällig (spätestens bis "
                  f"zum 14.01.), dann mit dem Verwendungszweck {aufnahme.year + 1}-{nummer}.\n\n")
+    if wa:                                                       # E17 (CEO 2026-12-01): WhatsApp-Gruppen
+        text += "".join(f"{x['titel']}: {x['url']}\n" for x in wa) + "\n"
+    if art in ("gold", "foerder"):                               # CEO 2026-12-01: Erwartung zu HSV-Karten
+        from .ofc_bereich import GOLD_HINWEIS
+        text += ("Als " + ("Gold" if art == "gold" else "Förder") + "-Mitglied kannst du dich auf HSV-Karten bewerben. "
+                 + GOLD_HINWEIS + "\n\n")
     text += ("Bitte nutze bei Zahlungen an den Fanclub immer genau den Verwendungszweck aus der jeweiligen Zahlungsaufforderung – "
              "so können wir deine Zahlung sofort zuordnen.\nÄndern sich E-Mail-Adresse oder Handynummer, sag uns bitte Bescheid "
              "(Satzung § 9) – bald auch selbst im Mitgliederbereich.\n\nDie Satzung findest du im Anhang.\n\n" + _GRUSS)
@@ -368,7 +374,8 @@ def aufraeumen(ordner: Path, jetzt: datetime) -> dict:
 _LETZTES_AUFRAEUMEN: dict = {}
 
 
-def lauf(store, postfach, ordner: Path, *, logo: Path | None = None, env=None, jetzt: datetime | None = None) -> dict:
+def lauf(store, postfach, ordner: Path, *, logo: Path | None = None, env=None, jetzt: datetime | None = None,
+         saison: Path | None = None) -> dict:
     """Auftraege des Portals abarbeiten (alle paar Sekunden). Nur mit `OFC_PORTAL_AN=1`."""
     if not an(env):
         return {"ok": True, "aus": True}
@@ -377,6 +384,12 @@ def lauf(store, postfach, ordner: Path, *, logo: Path | None = None, env=None, j
         auszug_schreiben(store, ordner, logo)
     except Exception:
         pass
+    from . import ofc_bereich as bereich                          # MP2: Mitgliederbereich
+    if bereich.auszug_faellig(ordner, jetzt):
+        try:
+            bereich.auszug_mitglieder(store, ordner, saison=saison, jetzt=jetzt)
+        except Exception:
+            pass
     k = str(ordner)
     if not _LETZTES_AUFRAEUMEN.get(k) or jetzt - _LETZTES_AUFRAEUMEN[k] > timedelta(hours=1):   # hoechstens stuendlich
         _LETZTES_AUFRAEUMEN[k] = jetzt
@@ -398,7 +411,16 @@ def lauf(store, postfach, ordner: Path, *, logo: Path | None = None, env=None, j
             r = _bestaetigung(store, postfach, ordner, job, jetzt, logo)
             _ergebnis(ordner, jid, r)
             z = r["grund"]
-        elif art in ("antrag", "bestaetigung"):
+        elif art == "login" and postfach.verfuegbar():
+            z = bereich.link_anfordern(store, postfach, ordner, str(job.get("email") or "")[:200], jetzt, portal_url(env))
+        elif art == "login_einloesen":
+            r = bereich.link_einloesen(store, ordner, str(job.get("token") or "")[:200], str(job.get("sitzung") or ""), jetzt,
+                                       saison=saison)
+            _ergebnis(ordner, jid, r)
+            z = r["grund"]
+        elif art == "abmelden":
+            z = bereich.abmelden(ordner, str(job.get("sitzung") or ""))
+        elif art in ("antrag", "bestaetigung", "login"):
             continue                                             # Postfach fehlt -> spaeter erneut
         else:
             z = "unbekannt"
@@ -415,7 +437,8 @@ def willkommen_senden(store, postfach, pid: str, logo: Path | None) -> dict:
         return {"ok": False, "hinweis": "Kein aufgenommenes Mitglied."}
     if not _MAIL.fullmatch(p.get("email") or ""):
         return {"ok": False, "hinweis": "Keine gültige E-Mail-Adresse."}
-    betreff, text = m3(p, str(p["nummer"]), date.today())
+    from .ofc_bereich import whatsapp
+    betreff, text = m3(p, str(p["nummer"]), date.today(), whatsapp(store.stand(), p.get("mitgliedschaft") or ""))
     anh, _ = _satzung_anhang(store, logo)
     r = _senden(postfach, p["email"], betreff, text, anh)
     store.erfassen("ofc_mitglied_mail", {"pid": pid, "art": "willkommen", "status": "gesendet" if r.get("ok") else "fehler"},

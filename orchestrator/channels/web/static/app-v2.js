@@ -6396,7 +6396,7 @@ const ofcVName = (p) => `${p.vorname || ""} ${p.nachname || ""}`.trim() || "–"
 async function renderOfcVz(meldung, fehler) {
   OFC_M_AKTIV = true;
   const d = OFC_V.daten = await jget("/api/ofc/verzeichnis");
-  const kopf = secHead("👥 OFC · Mitglieder", `<button class="v2-btn" data-act="ofc-zurueck">← Spiele</button> <button class="v2-btn pri" data-act="ofc-v-form" data-id="">＋ Mitglied</button> <a class="v2-btn" href="/api/ofc/verzeichnis/export.csv?ansicht=${OFC_V.ansicht}">⬇ Export</a> <button class="v2-btn" data-act="ofc-vz">🗂 Abgleich</button> <button class="v2-btn" data-act="ofc-satzung">📜 Satzung</button>`);
+  const kopf = secHead("👥 OFC · Mitglieder", `<button class="v2-btn" data-act="ofc-zurueck">← Spiele</button> <button class="v2-btn pri" data-act="ofc-v-form" data-id="">＋ Mitglied</button> <a class="v2-btn" href="/api/ofc/verzeichnis/export.csv?ansicht=${OFC_V.ansicht}">⬇ Export</a> <button class="v2-btn" data-act="ofc-vz">🗂 Abgleich</button> <button class="v2-btn" data-act="ofc-satzung">📜 Satzung</button> <button class="v2-btn" data-act="ofc-bereich">🌐 Mitgliederbereich</button>`);
   if (!d || !d.ok) { $("#v2-app").innerHTML = kopf + emptyRow("Verzeichnis nicht erreichbar."); return; }
   const tab = (k, l, n) => `<button class="v2-btn ${OFC_V.ansicht === k ? "pri" : ""}" data-act="ofc-v-ansicht" data-id="${k}">${l} (${n})</button>`;
   const chip = (k, l) => `<button class="v2-btn sm ${OFC_V.filter === k ? "pri" : ""}" data-act="ofc-v-filter" data-id="${k}">${l}</button>`;
@@ -6412,6 +6412,30 @@ async function renderOfcVz(meldung, fehler) {
     </div><div class="v2-sub" style="margin-top:8px">Quelle: LUNA-Verzeichnis (Fanclub-Speicher auf der NAS, nur für dich, keine KI). Gekündigte stehen im Archiv und bekommen keine Nachrichten mehr.</div>`;
   const s = $("#ofc-v-suche"); s.addEventListener("input", () => { OFC_V.suche = s.value; ofcVListe(); });
   ofcVListe();
+}
+/* OFC_PORTAL MP2: Mitgliederbereich -- nur Zaehlungen + WhatsApp-Links (E17) */
+async function renderOfcBereich(meldung, fehler) {
+  OFC_M_AKTIV = true;
+  const d = await jget("/api/ofc/bereich");
+  const kopf = secHead("🌐 OFC · Mitgliederbereich", `<button class="v2-btn" data-act="ofc-v-zurueck">← Mitglieder</button>`);
+  if (!d || !d.ok) { $("#v2-app").innerHTML = kopf + emptyRow("Mitgliederbereich nicht erreichbar."); return; }
+  const feld = (id, l, v, h) => `<label class="v2-feld" style="margin-top:8px"><small>${l}</small><input id="${id}" class="v2-inp" style="width:100%;box-sizing:border-box" inputmode="url" autocomplete="off" placeholder="https://chat.whatsapp.com/…" value="${esc(v || "")}"><small class="v2-sub">${h}</small></label>`;
+  $("#v2-app").innerHTML = kopf + (meldung ? `<div class="v2-msg ${fehler ? "err" : "ok"}">${esc(meldung)}</div>` : "") + `<div class="v2-grid">
+      ${tile("Zugang", `<div class="v2-kpi">${d.zugelassen}</div><div class="v2-sub">Mitglieder können sich anmelden · ${d.auszug} im Auszug</div>`, "w3 v2-ofc-kpi")}
+      ${tile("Angemeldet", `<div class="v2-kpi">${d.sitzungen}</div><div class="v2-sub">offene Sitzungen (30 Tage)</div>`, "w3 v2-ofc-kpi")}
+      ${tile("Anmelde-Links", `<div class="v2-kpi">${d.links_24h}</div><div class="v2-sub">in 24 Stunden · ${d.links_benutzt_24h} benutzt</div>`, "w3 v2-ofc-kpi")}
+      ${tile("Tickets", `<div class="v2-kpi">${d.pdf}</div><div class="v2-sub">bezahlte Tickets zum Herunterladen</div>`, "w3 v2-ofc-kpi")}
+      <div class="v2-tile w12"><h3>WhatsApp-Links</h3><div class="v2-sub">Stehen in der Willkommensmail und im Mitgliederbereich. Gespeichert nur auf der NAS.</div>
+        ${feld("ofc-wa-g", "Fanclub-Gruppe (alle Mitglieder)", d.wa_gruppe, "Bekommen alle Mitglieder.")}
+        ${feld("ofc-wa-t", "Ticketinfos (Gold und Förder)", d.wa_tickets, "Bekommen nur Gold- und Fördermitglieder.")}
+        <div class="v2-card-actions"><button class="v2-btn pri" data-act="ofc-wa-ok">Speichern</button></div></div>
+    </div><div class="v2-sub" style="margin-top:8px">${d.an ? `Adresse für Mitglieder: ${esc(d.url || "–")}/anmelden` : "Portal ist aus (OFC_PORTAL_AN)."} · Anmeldung per Link an die hinterlegte Adresse, keine Passwörter. Mitglieder sehen nur ihre eigenen Daten und nur bezahlte Tickets. Keine KI.</div>`;
+}
+async function ofcWaOk(el) {
+  el.disabled = true;
+  const r = await jpost("/api/ofc/bereich/whatsapp", { bestaetigt: true, gruppe: $("#ofc-wa-g").value.trim(), tickets: $("#ofc-wa-t").value.trim() });
+  el.disabled = false;
+  renderOfcBereich(r && r.ok ? (r.geaendert ? "WhatsApp-Links gespeichert." : "Keine Änderung.") : (r && r.hinweis) || "Fehler.", !(r && r.ok));
 }
 /* OFC_PORTAL MP0a: Satzung in LUNA -- gueltige Fassung lesen, Entwurf bearbeiten, freigeben (Vorstandsbeschluss § 20), PDF */
 let OFC_SZ = null, OFC_SZ_SICHT = "";
@@ -7292,6 +7316,8 @@ async function handleAct(act, el) {
     case "ofc-name": return ofcName(id);
     case "ofc-ue": return ofcUe(id, el.dataset.val === "zurueck");
     case "ofc-satzung": return renderOfcSatzung();
+    case "ofc-bereich": return renderOfcBereich();
+    case "ofc-wa-ok": return ofcWaOk(el);
     case "ofc-v-zurueck": return renderOfcVz();
     case "ofc-sz-sicht": OFC_SZ_SICHT = id; return renderOfcSatzung();
     case "ofc-sz-para": return ofcSzPara(id);

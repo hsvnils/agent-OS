@@ -1,10 +1,10 @@
 # Roadmap: OFC Mitgliederbereich -- mitglieder.hsvinside.de (Anfrage, Mein Bereich, Ticket uebertragen, Kuendigung)
 
 - Status: in Umsetzung
-- Stand: 2026-11-30
+- Stand: 2026-12-01
 - Arbeitsbranch: `ai/ofc-portal-roadmap`
 - Basiscommit: `f6e7961`
-- Naechster Schritt: MP1 umgesetzt und gemergt 2026-11-30 (Deploy durch den CEO, Sichtabnahme offen). MP1a live seit 2026-11-30 (Sichtabnahme offen). MP0a live 2026-11-30 (Satzung importiert, Freigabe F2 durch den CEO offen, To-do A-79c82f10); MP0: Mailtexte frei und Sicherheitskonzept bestaetigt 2026-11-30, Impressum/Datenschutz warten auf Anschrift und Fachperson; MP3 umgesetzt und gemergt 2026-11-30 (Deploy und Start `ofc-portal` durch den CEO, danach Sichtabnahme); E9-E11, E16 entschieden; offen E12, E13, E15.
+- Naechster Schritt: MP2 umgesetzt 2026-12-01 (Branch `ai/ofc-mp2-mitgliederbereich`, nur im Heimnetz; Merge/Deploy durch den CEO, danach Sichtabnahme). MP1a, MP1, MP0a, MP3 live (Sichtabnahmen 02.12. offen); MP0: Impressum/Datenschutz warten auf Anschrift und Fachperson. Neu geplant (CEO 2026-12-01): MP7 Kartenbewerbung im Mitgliederbereich, MP8 Mitglieder verbinden, MP9 HSV-OFC-Seite und Bewerbungsstand -- offen E18-E24.
 - Hinweis: Diese Roadmap ist ein geplanter Ablauf und wird nur durch einen ausdruecklichen CEO-Auftrag zur
   aktuellen Arbeit. Sie aktiviert keine Umsetzung automatisch. Go pro Etappe (`governance/roadmap-workflow.md`).
 
@@ -44,16 +44,24 @@
 | E10a (CEO 2026-11-30) | Kuendigung mit bestellten, unbezahlten Karten | Karten gehen an den Fanclub zurueck und werden frei (MP5); bezahlte Karten fuer kommende Spiele bleiben gueltig. |
 | E10 (Satzung § 6) | Kuendigungsfrist und Form | **Keine Frist**: Kuendigung schriftlich/per Mail, gueltig sofort mit Bestaetigung durch den Vorstand per Mail. MP5: Anfrage -> CEO bestaetigt -> Mail (mit Hinweis § 6 Abs. 3: geleistete Beitraege werden nicht erstattet). |
 | E11 (CEO 2026-11-30) | Datenschutzerklaerung und Impressum | Angaben **wie in der Satzung** (Sitz Tangstedt, Vorstand als Verantwortlicher, Kontakt moin@hsvinside.de). Entwurf durch LUNA (CLO); Veroeffentlichung erst nach Pruefung durch eine Fachperson und CEO-Freigabe (`AGENTS.md` 4). |
+| E12 (CEO 2026-12-01: wie empfohlen) | Was sieht ein Mitglied unter „Zahlungen“? | Eigene Ticketzahlungen (Spiel, Betrag, bezahlt am, Zahlart) und eigene Beitraege (Jahr, Soll, bezahlt); **keine** Kassen- oder Fremddaten. |
+| E13 (CEO 2026-12-01: wie empfohlen) | Gekuendigte und Archiv | Anmeldung bis zum Ende der Mitgliedschaft, danach gesperrt; Daten bleiben im LUNA-Verzeichnis (nie loeschen ohne CEO-Tor). |
+| E15 (CEO 2026-12-01: wie empfohlen) | Wer sieht eine Begleitkarte im Mitgliederbereich? | **Nur der Besteller** (er hat bezahlt und bekommt die Mail); ist die Inhaberin selbst Mitglied, sieht sie die Karte zusaetzlich nur zur Info, **ohne** Download. |
+| E17 (CEO 2026-12-01) | WhatsApp-Gruppen | **Alle** Mitglieder bekommen den Einladungslink der Fanclub-Gruppe, **Gold und Foerder** zusaetzlich den Link der Ticketinfo-Gruppe -- in der Willkommensmail (M3) und im Mitgliederbereich. Links stehen nur auf der NAS (Einstellung in LUNA-OS, nicht im oeffentlichen Git). |
+| E17a (CEO 2026-12-01) | Erwartung Gold-Mitgliedschaft | Hinweis im Formular (Gold/Foerder), in M3 und im Mitgliederbereich: Kartenkontingent des HSV sehr begrenzt, Auswaertsspiele kaum moeglich, keine Stehplaetze. |
 | E16 (CEO 2026-11-30) | Satzung in LUNA | Satzung als Text in LUNA (Fassungen mit Verlauf, auf der NAS, nicht im Git); naechste Fassung mit den Korrekturen „Google-Formular“ -> Online-Formular des Fanclubs (§ 4) und einheitlichem Ausgabestand (§ 22); **PDF im HSVInside-Layout** zum Herunterladen. Gueltig wird eine Fassung erst mit CEO-Freigabe (Vorstandsbeschluss § 20). |
 
-## Offene Entscheidungen (CEO)
+## Offene Entscheidungen (CEO) -- fuer MP7-MP9 (Empfehlung jeweils fett)
 
 | Nr | Frage | Empfehlung |
 |---|---|---|
-| E12 | Was sieht ein Mitglied unter „Zahlungen“? | Eigene Ticketzahlungen (Spiel, Betrag, bezahlt am, Zahlart) und eigene Beitraege (Jahr, Soll, bezahlt); **keine** Kassen- oder Fremddaten. |
-| E14 (CEO 2026-11-30: wie empfohlen) | Begleitkarten: Was ist, wenn die Begleitperson **selbst Mitglied** ist (eigene Nummer, aber Bestellung ueber den Partner)? | Am Ticket trotzdem den Partner als **Besteller** waehlen und die Begleitperson als **Inhaberin** (aus der Liste); im Verzeichnis optional „bestellt meist ueber Nr. …“, damit LUNA das beim naechsten Mal vorschlaegt. |
-| E15 | Wer sieht eine Begleitkarte im Mitgliederbereich? | **Nur der Besteller** (er hat bezahlt und bekommt die Mail); ist die Inhaberin selbst Mitglied, sieht sie die Karte zusaetzlich nur zur Info, **ohne** Download. |
-| E13 | Gekuendigte und Archiv | Anmeldung bis zum Ende der Mitgliedschaft, danach gesperrt; Daten bleiben im LUNA-Verzeichnis (nie loeschen ohne CEO-Tor). |
+| E18 | Bekommen die **bisherigen** Mitglieder die WhatsApp-Links (E17) einmalig per Mail? | **Ja, eine Mail je Adresse nach CEO-Klick** (Vorschau, Text zur Freigabe; Gold/Foerder mit beiden Links, Standard mit dem Gruppenlink; zugleich Hinweis auf den Mitgliederbereich, sobald er nach aussen frei ist -- also erst mit MP6). |
+| E19 | Wer darf sich auf Karten bewerben? | **Gold und Foerder** mit **bezahltem Beitrag** des laufenden Jahres (altes Formular: „Bei nicht gezahltem Mitgliedsbeitrag werden keine Tickets bestellt“), mit eingetragener **HSV-Mitgliedsnummer** (HSV: 1 Karte je Person und HSV-Nummer). Fehlt etwas, zeigt der Bereich, was fehlt. |
+| E20 | Bewerbungsfrist im Mitgliederbereich | **HSV-Frist minus 2 Tage** (Vorschlag aus MP9, vom CEO je Spiel aenderbar); danach geschlossen, der CEO sieht die fertige Liste fuer das HSV-Formular. |
+| E21 | Was, wenn der HSV weniger Karten gibt, als Bewerbungen da sind? | **Der CEO entscheidet in LUNA-OS** (kein Automatismus); als Hilfe je Bewerbung: Datum, Karten dieser Saison bisher, Heim/Auswaerts, verbunden mit. Danach Zu-/Absage im Bereich (und per Mail, Text zur Freigabe). |
+| E22 | Mitglieder verbinden (MP8): Grenzen | **Beide aktiv und bewerbungsberechtigt (E19)**; eine Person kann nur **einem** Besteller zugeordnet sein; ein Besteller hoechstens **3** Verbundene; loesen kann jede Seite jederzeit (Hinweis-Mail an die andere). Die verbundene Person bleibt Inhaberin, der Besteller zahlt und bekommt die Mail (wie MP1a/E14/E15). |
+| E23 | Info an Gold/Foerder, wenn ein neues Spiel zur Bewerbung offen ist | **Keine Massenmail.** LUNA zeigt im Bereich „Neu“ und liefert dir einen Text zum Kopieren fuer die WhatsApp-Ticketgruppe (Veroeffentlichen bleibt bei dir). |
+| E24 | Zahlungsfrist und PayPal-Adresse | Wie im alten Formular: **7 Tage** nach Zahlungsbitte; Feld „PayPal-Adresse“ im Mitgliederbereich (darf von der Mail-Adresse abweichen), damit eingehende Zahlungen zugeordnet werden. Zahlweg unveraendert PayPal an moin@ mit Verwendungszweck `<Spieltag>-<Nr>` (statt „Freunde & Familie“-Hinweis: Text zur Freigabe). |
 
 ## Bestand (read-only geprueft, 2026-11-30)
 
@@ -110,6 +118,7 @@ Internet ── mitglieder.hsvinside.de ── Synology-Reverse-Proxy (443, Let'
   Mail-Aenderung mit Bestaetigung, Kuendigungsanfrage (MP2-MP5).
 - Oeffentliches Anfrageformular mit Mail-Bestaetigung (MP3).
 - Freischalten nach aussen mit Sicherheitspruefung (MP6).
+- Kartenbewerbung im Mitgliederbereich, Mitglieder verbinden, HSV-OFC-Seite und Bewerbungsstand (MP7-MP9, Plan CEO 2026-12-01).
 
 ## Nicht-Scope
 
@@ -190,6 +199,19 @@ Internet ── mitglieder.hsvinside.de ── Synology-Reverse-Proxy (443, Let'
 
 ### Etappe MP2: Mitgliederbereich -- Grundgeruest, Anmeldung, nur lesen (nur im Heimnetz)
 
+- Status: umgesetzt 2026-12-01 (CEO-Go „Go fuer MP2“, E12/E13/E15 wie empfohlen), Branch `ai/ofc-mp2-mitgliederbereich`.
+  Umsetzung: Portal (`ofc_portal/server.py`) mit `/anmelden` (Antwort immer gleich), `/login` (Link per Knopf einloesen),
+  `/mein` (Uebersicht, naechste Spiele, offene Beitraege, WhatsApp-Links), `/mein/tickets` (nur bezahlte Karten; PDF und
+  Wallet nur beim Besteller und nur fuer kommende Spiele; Begleitkarte bei der Inhaberin nur zur Info; Ticketverlauf),
+  `/mein/zahlungen` (E12), `/mein/daten` (nur Anzeige), Abmelden mit CSRF-Token; mehrere Mitglieder unter einer Adresse
+  sind in einer Sitzung umschaltbar. LUNA-Seite `core/ofc_bereich.py` in derselben Warteschlange: Anmelde-Link M5
+  (gehasht, 15 min, einmalig, 3 je Adresse/Stunde, 60 je Stunde), Sitzung nur als Hash (30 Tage), Auszug je Mitglied
+  `auszug/m/<nr>.json` + PDF-Kopien `auszug/t/` alle 30 s (veraltete Kopien entfernt, Originale unberuehrt), Gekuendigte
+  nach Ende ohne Auszug und Sitzung (E13). LUNA-OS: OFC -> Mitglieder -> „🌐 Mitgliederbereich“ (Zaehlungen,
+  WhatsApp-Links E17). M3 mit WhatsApp-Links und Gold-Hinweis (E17a). Tests `test_ofc_bereich.py` (8) und
+  `ofc_portal/tests` (+4), Gegenproben rot geprueft. Keine Compose-Aenderung (gleiche Mounts); Neustart `luna-os` und
+  `ofc-portal`.
+
 - Ziel: Container `ofc-portal`, Portal-Auszug und -Warteschlange, Anmelde-Link per Mail, Seiten „Meine Spiele und
   Tickets“ (nur bezahlte Tickets mit PDF/Wallet), „Meine Zahlungen“, „Meine Daten“ (nur Anzeige).
 - Gate: Tests mit Gegenproben (fremde Daten nie sichtbar, unbezahlte Tickets nie downloadbar, abgelaufener/benutzter
@@ -236,11 +258,64 @@ Internet ── mitglieder.hsvinside.de ── Synology-Reverse-Proxy (443, Let'
 - Rueckweg: Reverse-Proxy-Regel deaktivieren (Bereich sofort offline), Container stoppen.
 - Aufwand: mittel (vor allem Pruefung und Abstimmung).
 
+### Etappe MP7: Kartenbewerbung im Mitgliederbereich (ersetzt das Google-Formular)
+
+- Auftrag (CEO 2026-12-01): Spiele der Saison nicht mehr von Hand in ein Google-Formular eintragen, sondern in LUNA;
+  Gold- und Foerdermitglieder bewerben sich im Mitgliederbereich. Grundsatz: **1 Karte je Mitglied** (HSV: 1 Karte je
+  Person und HSV-Mitgliedsnummer); ueber MP8 auch fuer verbundene Mitglieder.
+- Ziel: Spielplan der Saison holt LUNA ueber den **Netz-Agenten** (Auftragsart `seiten`, feste Adresse, regelbasiert
+  ausgewertet, kein Modell; ersetzt die feste Datei `core/ofc_spielplan.py`, Terminverlegungen werden erkannt). Je Spiel
+  in LUNA-OS: Bewerbung offen/zu, Frist (E20), Hinweistext. Im Mitgliederbereich: Liste offener Spiele, „Bewerben“
+  (je Spiel fuer sich und verbundene Mitglieder), Stand je Bewerbung (offen, beim HSV angefragt, zugeteilt, abgesagt),
+  Zurueckziehen bis zur Frist. In LUNA-OS: Bewerbungen je Spiel, Liste fuer das HSV-Formular (Name, HSV-Nr.,
+  HSVInside-Nr.), Zuteilung (E21) -> uebernimmt die Personen spaeter in die Tickets des Spiels (Besteller/Inhaber).
+- Hinweistexte aus dem alten Formular (CEO 2026-12-01) werden im Bereich gezeigt: 1 Ticket je Person und HSV-Nummer;
+  keine Stehplaetze bei Heimspielen; Kontingent haengt vom HSV bzw. der Stadiongroesse ab; wir bestellen so, dass
+  moeglichst alle zusammen sitzen (Nordtribuene 28B/28C); Bewerbung ist keine Garantie, auswaerts oft nur wenige
+  Karten; ohne bezahlten Beitrag keine Karten (E19); Zahlung innerhalb von 7 Tagen nach Zahlungsbitte (E24).
+- Gate: Tests (nur Berechtigte, 1 Karte je Person, Frist greift, fremde Bewerbungen nie sichtbar); Sichtabnahme.
+- Abhaengig von: MP2 (Anmeldung); nach aussen erst mit MP6. Aufwand: mittel bis gross.
+
+### Etappe MP8: Mitglieder verbinden („fuer ein anderes Mitglied mitbestellen“)
+
+- Auftrag (CEO 2026-12-01): Beispiel Besteller mit Partnerin -- statt sich bei ihr einzuloggen, traegt er im eigenen
+  Bereich ihre **HSVInside-Mitgliedsnummer** ein; in ihrem Bereich erscheint eine Anfrage „annehmen/ablehnen“; nach dem
+  Annehmen kann er fuer beide bewerben (2 Karten).
+- Ziel: Erklaerung im Bereich; Anfrage mit Nummer (keine Namenssuche -> kein Ausforschen fremder Mitglieder; Antwort
+  gleich, ob die Nummer existiert); Annahme nur durch die angefragte Person in ihrem Bereich; Loesen jederzeit von beiden
+  Seiten (Hinweis-Mail); in LUNA-OS sichtbar, der CEO kann loesen; Vorschlag fuer Begleitkarten (E14) kommt automatisch
+  daraus. Grenzen nach E22.
+- Ideen von LUNA: gemeinsame Adresse (wie heute oft) -> Verbindung entfaellt, beide stehen schon in einer Sitzung; die
+  verbundene Person sieht im eigenen Bereich, fuer welche Spiele sie mitbeworben wurde, und kann eine einzelne
+  Bewerbung fuer sich zurueckziehen; Begrenzung der Anfragen (z. B. 5 je Tag), damit niemand Nummern durchprobiert.
+- Gate: Tests (ohne Annahme keine Verbindung, nur eigene Nummern, Loesen wirkt sofort); Sichtabnahme. Aufwand: mittel.
+
+### Etappe MP9: HSV-OFC-Seite und Bewerbungsstand (nur LUNA-OS)
+
+- Auftrag (CEO 2026-12-01): Der HSV veroeffentlicht fuer Fanclub-Vorstaende die Seite
+  `https://www.hsv.de/fans/fankultur-und-fanclubs/offizielle-fanclubs/ofc-ticketbestellungen` mit je Spieltag Status
+  („Keine OFC-Bewerbungen moeglich“, „Bewerbungsfrist abgelaufen“ oder Link zum Bewerbungsformular mit Frist).
+  LUNA soll sie **taeglich** auf neue Links pruefen. Nach dem Eintragen im HSV-Formular kommt eine Mail mit der
+  angefragten Kartenzahl, spaeter eine Mail mit der Zusage und dem Bestellzeitraum.
+- Ziel: taeglicher Abruf ueber den **Netz-Agenten** (`seiten`, feste Adresse; Auswertung regelbasiert im Netz-Agenten
+  oder in LUNA ohne Modell -- ggf. neue feste Schnittstelle mit CISO-Freigabe), Ergebnis je Spieltag: Heim/Auswaerts,
+  Zeitraum, Status, Link, Frist. Neuer Link -> Glocke in LUNA-OS + To-do mit Frist. Aus dem Postfach moin@ (nur
+  hsv.de/service.hsv.de, regelbasiert, auch **rueckwirkend**): Bewerbungsbestaetigung (Spiel, angefragte Karten) und
+  Zusage (Karten, Bestellzeitraum). Uebersicht je Spiel: offen beim HSV (Link da, noch nicht angefragt), angefragt
+  (Anzahl), zugesagt (Anzahl, Bestellfenster), bestellt (aus den Rechnungsmails, wie heute). Verbindet MP7 (Bewerbungen
+  der Mitglieder) mit dem HSV-Stand.
+- Bestand (gezaehlt 2026-12-01, nur Typen): 99 Mails von hsv.de/service.hsv.de/news.hsv.de im Postfach (365 Tage),
+  Betreffmuster deuten auf Bewerbungs- und Zusagemails; genaue Muster werden in der Etappe (Vorschau ohne Speichern)
+  geprueft.
+- Gate: Vorschau mit Zaehlungen vor dem Einschalten; Tests mit erfundenen Mails/Seiten; Sichtabnahme.
+- Abhaengig von: nichts (kann vor MP7 gebaut werden); MP7 nutzt das Ergebnis. Aufwand: mittel.
+
 ## Reihenfolge, Aufwand, Deploy
 
 MP0a (Satzung in LUNA) kommt vor MP3, weil das Formular die freigegebene Satzungsfassung zeigt. MP0, MP1a und MP1 sind unabhaengig vom Mitgliederbereich (MP1a und MP1 koennen sofort nach Go gebaut werden;
 Empfehlung: MP1a vor MP1, weil die Uebertragung beide Rollen kennen muss). MP2 -> MP3/MP4/MP5 (in beliebiger Reihenfolge) ->
-MP6. Gesamt grob 5-7 Arbeitstage. Deploys: MP1 nur `luna-os`; ab MP2 zusaetzlich neuer Container `ofc-portal`
+MP6. Neu (CEO 2026-12-01): MP9 (unabhaengig, Empfehlung als Naechstes nach MP4/MP5) -> MP8 -> MP7; alles, was Mitglieder
+von aussen nutzen, braucht MP6 (Freischalten ueber `mitglieder.hsvinside.de`). Gesamt grob 5-7 Arbeitstage + MP7-MP9. Deploys: MP1 nur `luna-os`; ab MP2 zusaetzlich neuer Container `ofc-portal`
 (Compose-Aenderung, CEO startet); Freischaltung nach aussen erst in MP6.
 
 ## Dokumentationspflichten

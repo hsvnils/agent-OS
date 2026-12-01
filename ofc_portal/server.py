@@ -6,7 +6,13 @@ Sicherheitskonzept 04 (CEO-bestaetigt 2026-11-30):
   `<daten>/queue/eingang` ab; Ergebnis einer Bestaetigung liest es aus `<daten>/queue/ergebnis`;
 - kein JavaScript, strenge Sicherheits-Header, Fallenfeld, Mindest-Ausfuellzeit (signierter Zeitstempel mit
   Prozess-Schluessel), Begrenzung je IP, Groessenlimit; der Bestaetigungslink wird erst per Knopf (POST) eingeloest,
-  damit Mail-Scanner ihn nicht ausloesen."""
+  damit Mail-Scanner ihn nicht ausloesen.
+
+OFC_PORTAL MP2 (CEO-Go 2026-12-01): Mitgliederbereich ohne Passwort. „Anmelden“ legt nur einen Auftrag ab (Antwort immer
+gleich, B2); der Link aus der Mail wird per Knopf eingeloest. Die Sitzungskennung erzeugt das Portal, LUNA-OS bekommt
+nur ihren Hash und traegt ihn in `auszug/sitzungen.json` ein. Jede Seite liest nur die Dateien der Mitgliedsnummern dieser
+Sitzung (`auszug/m/<nr>.json`), nie eine Nummer aus der Adresse ohne Pruefung (B3); Ticket-PDFs nur, wenn die Kennung im
+eigenen Datensatz steht (B4). Cookie HttpOnly, SameSite=Strict (Secure hinter HTTPS), Abmelden mit CSRF-Token (B9)."""
 from __future__ import annotations
 
 import hashlib
@@ -28,7 +34,11 @@ PORT = int(os.environ.get("PORTAL_PORT", "8770"))
 MAX_BODY = 32_000
 MIN_SEKUNDEN = 5
 _SCHLUESSEL = secrets.token_bytes(32)                            # nur im Speicher; Neustart = Formular neu laden
-_GRENZEN = {"antrag": (5, 3600), "bestaetigen": (20, 3600)}
+_GRENZEN = {"antrag": (5, 3600), "bestaetigen": (20, 3600), "anmelden": (10, 3600), "login": (20, 3600)}
+COOKIE = "hsvi"
+SITZUNG_SEKUNDEN = 30 * 86400
+GOLD_HINWEIS = ("Das Kartenkontingent des HSV für Fanclubs ist sehr begrenzt: Karten für Auswärtsspiele gibt es kaum, "
+                "Stehplätze gar nicht.")
 _ZAEHLER: dict = {}
 ANREDEN = ("Herr", "Frau", "Divers", "Keine Angabe")
 _MAIL = re.compile(r"[^@\s,;<>]+@[^@\s,;<>]+\.[^@\s,;<>]+")
@@ -60,7 +70,18 @@ button{font:inherit;font-weight:700;color:#fff;background:var(--b);border:0;bord
 a{color:var(--b)}.falle{position:absolute;left:-9999px;height:0;overflow:hidden}
 details{background:#fff;border:1px solid var(--l);border-radius:12px;padding:10px 14px}summary{cursor:pointer;font-weight:700;color:var(--b)}
 .satzung{max-height:420px;overflow:auto;margin-top:8px}.satzung h3{font-size:1rem;margin:14px 0 4px}.satzung p{margin:4px 0}
-.satzung p.ein{padding-left:16px}.fuss{color:var(--g);font-size:.85rem;margin-top:28px}"""
+.satzung p.ein{padding-left:16px}.fuss{color:var(--g);font-size:.85rem;margin-top:28px}
+nav.reiter{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 4px}nav.reiter a{padding:8px 14px;border-radius:999px;background:#fff;
+border:1px solid var(--l);text-decoration:none;font-weight:600;font-size:.92rem}nav.reiter a.an{background:var(--b);color:#fff;border-color:var(--b)}
+.zeile{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid var(--l)}.zeile:first-child{border-top:0}
+.zeile .r{text-align:right;white-space:nowrap}.knoepfe{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.knopf{display:inline-block;font-weight:700;text-decoration:none;border-radius:999px;padding:9px 16px;background:var(--b);color:#fff}
+.knopf.hell{background:#fff;color:var(--b);border:1px solid var(--b)}.marke{display:inline-block;font-size:.8rem;font-weight:700;
+padding:2px 8px;border-radius:999px;background:#e8f0fa;color:var(--b)}.marke.ok{background:#e5f5ea;color:#17703a}
+.marke.offen{background:#fdecee;color:#b00020}.leise{color:var(--g);font-size:.9rem}form.inline{display:inline}
+form.inline button{margin:0;padding:8px 16px;background:#fff;color:var(--b);border:1px solid var(--b)}
+.daten div{display:grid;grid-template-columns:150px 1fr;gap:8px;padding:6px 0;border-top:1px solid var(--l)}
+.daten div:first-child{border-top:0}@media(max-width:520px){.daten div{grid-template-columns:1fr;gap:0}}"""
 
 
 # -- Hilfen ---------------------------------------------------------------------------------------------------------
@@ -209,10 +230,11 @@ def formular(werte: dict | None = None, fehler: dict | None = None) -> bytes:
     arten = "".join(f'<label><input type="radio" name="mitgliedschaft" value="{v}" {"checked" if art == v else ""}>'
                     f'<span><b>{t}</b><br><small>{h}</small></span></label>' for v, t, h in (
                         ("standard", "Standard", "kostenfrei"),
-                        ("gold", "Gold", "40 € im Jahr – im ersten Jahr anteilig ab dem Beitrittsmonat; Gold-Mitglieder können sich auf HSV-Karten bewerben"),
-                        ("foerder", "Förder", "eigener Jahresbeitrag ab 40,01 € – bitte unten den Betrag eintragen")))
+                        ("gold", "Gold", "40 € im Jahr – im ersten Jahr anteilig ab dem Beitrittsmonat; Gold-Mitglieder können sich auf HSV-Karten bewerben. " + GOLD_HINWEIS),
+                        ("foerder", "Förder", "eigener Jahresbeitrag ab 40,01 € – bitte unten den Betrag eintragen; Förder-Mitglieder können sich wie Gold auf HSV-Karten bewerben")))
     stand = _de(s.get("ausgabestand", ""))
     inhalt = (('<div class="box-fehler">Bitte prüfe die markierten Felder.</div>' if f else "")
+              + '<p class="leise">Schon Mitglied? <a href="/anmelden">Zum Mitgliederbereich</a></p>'
               + '<p>Schön, dass du dabei sein willst! Fülle das Formular aus – danach bekommst du eine Mail, mit der du deine '
               'E-Mail-Adresse bestätigst. Erst dann geht dein Antrag an den Vorstand.</p>'
               + '<form method="post" action="/antrag" novalidate>'
@@ -253,6 +275,161 @@ def formular(werte: dict | None = None, fehler: dict | None = None) -> bytes:
     return seite("Mitglied werden", inhalt)
 
 
+# -- MP2: Mitgliederbereich -----------------------------------------------------------------------------------------
+_SID = re.compile(r"^[A-Za-z0-9_-]{43}$")
+_NR = re.compile(r"^[0-9A-Za-z-]{1,20}$")
+_PDF = re.compile(r"^[0-9a-f]{32}$")
+
+
+def _h(t: str) -> str:
+    return hashlib.sha256(t.encode()).hexdigest()
+
+
+def csrf(sid: str) -> str:
+    return _h("csrf|" + sid)[:32]
+
+
+def sitzung_nrs(sid: str, jetzt: float | None = None) -> list[str]:
+    """Mitgliedsnummern einer gueltigen Sitzung (laut LUNA-OS), sonst []."""
+    if not _SID.match(sid or ""):
+        return []
+    try:
+        s = json.loads((DATEN / "auszug" / "sitzungen.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return []
+    x = s.get(_h(sid)) if isinstance(s, dict) else None
+    if not isinstance(x, dict):
+        return []
+    from datetime import datetime, timezone
+    jetzt_iso = datetime.fromtimestamp(jetzt or time.time(), timezone.utc).isoformat(timespec="seconds")
+    if str(x.get("ablauf") or "") <= jetzt_iso:
+        return []
+    return [str(n) for n in x.get("nrs") or [] if _NR.match(str(n))]
+
+
+def mitglied(nr: str) -> dict | None:
+    if not _NR.match(nr or ""):
+        return None
+    try:
+        d = json.loads((DATEN / "auszug" / "m" / f"{nr}.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+    return d if isinstance(d, dict) and str(d.get("nr")) == nr else None
+
+
+def _euro(c) -> str:
+    c = int(c or 0)
+    return f"{c // 100:,}".replace(",", ".") + f",{c % 100:02d} €"
+
+
+def _platz(t: dict) -> str:
+    return " · ".join(x for x in (f"Block {t['block']}" if t.get("block") else "", f"Reihe {t['reihe']}" if t.get("reihe") else "",
+                                   f"Platz {t['sitz']}" if t.get("sitz") else "") if x)
+
+
+REITER = (("/mein", "Übersicht"), ("/mein/tickets", "Tickets"), ("/mein/zahlungen", "Zahlungen"), ("/mein/daten", "Meine Daten"))
+
+
+def bereich_seite(pfad: str, sid: str, nrs: list[str], nr: str, d: dict) -> bytes:
+    q = f"?nr={e(nr)}" if len(nrs) > 1 else ""
+    nav = '<nav class="reiter">' + "".join(f'<a class="{"an" if pfad == p else ""}" href="{p}{q}">{t}</a>' for p, t in REITER) + "</nav>"
+    wechsel = ""
+    if len(nrs) > 1:
+        andere = [(n, mitglied(n)) for n in nrs]
+        wechsel = '<p class="leise">Unter dieser E-Mail-Adresse: ' + " · ".join(
+            (f"<b>{e(m['vorname'])} ({e(n)})</b>" if n == nr else f'<a href="{pfad}?nr={e(n)}">{e(m["vorname"])} ({e(n)})</a>')
+            for n, m in andere if m) + "</p>"
+    abmelden = (f'<form class="inline" method="post" action="/abmelden"><input type="hidden" name="c" value="{e(csrf(sid))}">'
+                '<button type="submit">Abmelden</button></form>')
+    kopf = (f'<p>Moin {e(d.get("vorname"))}! Mitgliedsnummer <b>{e(nr)}</b> · {e(d.get("mitgliedschaft") or "Mitglied")}'
+            + (f' · <span class="marke offen">Mitgliedschaft endet am {e(_de(d["ende"]))}</span>' if d.get("ende") else "")
+            + "</p>" + wechsel + nav)
+    if pfad == "/mein":
+        spiele: dict = {}
+        for t in d.get("tickets") or []:                              # ein Eintrag je Spiel
+            x = spiele.setdefault((t["datum"], t["spiel"]), {"t": t, "n": 0, "info": True})
+            x["n"] += 1
+            x["info"] = x["info"] and t.get("rolle") == "info"
+        offen = [b for b in d.get("beitraege") or [] if b.get("offen_cent")]
+        inhalt = '<h2>Deine nächsten Spiele</h2><div class="karte">' + ("".join(
+            f'<div class="zeile"><div><b>{e(x["t"]["spiel"])}</b><br><span class="leise">{e(_de(x["t"]["datum"]))}'
+            f'{" · " + e(x["t"]["uhrzeit"]) if x["t"].get("uhrzeit") else ""} · {x["n"]} Karte{"" if x["n"] == 1 else "n"}</span></div>'
+            f'<div class="r"><span class="marke {"" if x["info"] else "ok"}">{"über " + e(x["t"].get("besteller") or "Besteller") if x["info"] else "bezahlt"}'
+            '</span></div></div>' for x in list(spiele.values())[:5])
+            or '<p class="leise">Gerade keine bezahlten Karten für kommende Spiele.</p>') + \
+            '<p><a href="/mein/tickets' + q + '">Alle Tickets</a></p></div>'
+        if offen:
+            inhalt += '<h2>Offene Beiträge</h2><div class="karte">' + "".join(
+                f'<div class="zeile"><div>Beitrag {e(b["jahr"])}<br><span class="leise">Verwendungszweck {e(b["zweck"])}</span></div>'
+                f'<div class="r"><b>{_euro(b["offen_cent"])}</b></div></div>' for b in offen) + '</div>'
+        wa = d.get("whatsapp") or []
+        if wa:
+            inhalt += '<h2>WhatsApp</h2><div class="karte"><div class="knoepfe">' + "".join(
+                f'<a class="knopf" href="{e(x["url"])}" rel="noopener noreferrer" target="_blank">{e(x["titel"])}</a>' for x in wa
+                if str(x.get("url", "")).startswith("https://chat.whatsapp.com/")) + '</div></div>'
+        if d.get("gold_hinweis"):
+            inhalt += f'<p class="leise">{e(d["gold_hinweis"])}</p>'
+    elif pfad == "/mein/tickets":
+        def karte(t, download):
+            knoepfe = ""
+            if download and t.get("pdf"):
+                knoepfe += f'<a class="knopf" href="/mein/ticket/{e(t["pdf"])}.pdf{q}">Ticket (PDF)</a>'
+            if download and str(t.get("wallet") or "").startswith("https://"):
+                knoepfe += f'<a class="knopf hell" href="{e(t["wallet"])}" rel="noopener noreferrer" target="_blank">In die Wallet</a>'
+            info = ""
+            if download and not knoepfe and t.get("rolle") != "info":
+                info = '<br><span class="leise">Ticket folgt – sobald es da ist, steht es hier und kommt per Mail.</span>'
+            if t.get("rolle") == "info":
+                info = f'<br><span class="leise">Bestellt über {e(t.get("besteller") or "ein anderes Mitglied")} – das Ticket bekommt der Besteller.</span>'
+            elif t.get("begleit"):
+                info = f'<br><span class="leise">Begleitkarte für {e(t.get("name"))}</span>'
+            return (f'<div class="zeile"><div><b>{e(t["spiel"])}</b><br><span class="leise">{e(_de(t["datum"]))}'
+                    f'{" · " + e(t["uhrzeit"]) if t.get("uhrzeit") else ""}{" · " + e(_platz(t)) if _platz(t) else ""}</span>'
+                    f'{info}{"<div class=knoepfe>" + knoepfe + "</div>" if knoepfe else ""}</div></div>')
+        tk, vl = d.get("tickets") or [], d.get("verlauf") or []
+        inhalt = ('<h2>Kommende Spiele</h2><div class="karte">' + ("".join(karte(t, True) for t in tk)
+                  or '<p class="leise">Keine bezahlten Karten für kommende Spiele.</p>') + '</div>'
+                  '<p class="leise">Hier stehen nur bezahlte Karten. Die Tickets kommen weiterhin auch per Mail.</p>')
+        if vl:
+            inhalt += '<h2>Ticketverlauf</h2><div class="karte">' + "".join(karte(t, False) for t in vl) + '</div>'
+    elif pfad == "/mein/zahlungen":
+        zl, bl = d.get("zahlungen") or [], d.get("beitraege") or []
+        st_text = {"bezahlt": ("bezahlt", "ok"), "offen": ("offen", "offen"), "teilweise": ("teilweise bezahlt", "offen"),
+                   "erlassen": ("erlassen", "")}
+        inhalt = ('<h2>Beiträge</h2><div class="karte">' + ("".join(
+            f'<div class="zeile"><div>Beitrag {e(b["jahr"])}<br><span class="leise">Verwendungszweck {e(b["zweck"])}</span></div>'
+            f'<div class="r"><b>{_euro(b["soll_cent"])}</b><br><span class="marke {st_text.get(b["status"], ("", ""))[1]}">'
+            f'{e(st_text.get(b["status"], (b["status"], ""))[0])}</span></div></div>' for b in bl)
+            or '<p class="leise">Keine Beiträge erfasst (Standard-Mitgliedschaft ist kostenfrei).</p>') + '</div>'
+            '<h2>Ticketzahlungen</h2><div class="karte">' + ("".join(
+                f'<div class="zeile"><div><b>{e(z["spiel"])}</b><br><span class="leise">{e(_de(z["datum"]))} · {e(z["karten"])} '
+                f'Karte{"" if z["karten"] == 1 else "n"} · {e(z["zahlart"])}</span></div><div class="r"><b>{_euro(z["betrag_cent"])}</b>'
+                f'{"<br><span class=leise>bezahlt am " + e(_de(z["bezahlt_am"])) + "</span>" if z.get("bezahlt_am") else ""}</div></div>'
+                for z in zl) or '<p class="leise">Noch keine bezahlten Karten.</p>') + '</div>'
+            '<p class="leise">Bitte nutze bei Zahlungen an den Fanclub immer genau den Verwendungszweck aus der jeweiligen '
+            'Zahlungsaufforderung.</p>')
+    else:
+        felder = (("Mitgliedsnummer", d.get("nr")), ("Anrede", d.get("anrede")), ("Name", f'{d.get("vorname", "")} {d.get("nachname", "")}'),
+                  ("E-Mail", d.get("email")), ("Handy", d.get("handy")), ("Adresse", d.get("adresse")),
+                  ("Geburtstag", _de(d.get("geburtstag", "")) or d.get("geburtstag")), ("Mitgliedschaft", d.get("mitgliedschaft")),
+                  ("Förderbetrag", d.get("beitrag")), ("Mitglied seit", d.get("seit")),
+                  ("HSV-Mitglied", {"ja": "Ja", "nein": "Nein"}.get(d.get("hsv_mitglied") or "", "")), ("HSV-Nummer", d.get("hsv_nr")))
+        inhalt = ('<h2>Meine Daten</h2><div class="karte daten">' + "".join(
+            f'<div><span class="leise">{e(k)}</span><span>{e(v)}</span></div>' for k, v in felder if v) + '</div>'
+            '<p class="leise">Stimmt etwas nicht oder hat sich etwas geändert? Schreib bitte an moin@hsvinside.de '
+            '(Satzung § 9) – bald kannst du deine Daten hier selbst ändern.</p>')
+    return seite("Mitgliederbereich", kopf + inhalt + f'<p style="margin-top:22px">{abmelden}</p>')
+
+
+def anmelden_seite(hinweis: str = "") -> bytes:
+    return seite("Mitgliederbereich", (f'<div class="box-fehler">{e(hinweis)}</div>' if hinweis else "")
+                 + '<div class="karte"><p>Gib die E-Mail-Adresse ein, die beim Fanclub hinterlegt ist. Du bekommst einen '
+                 'Anmelde-Link per Mail – ganz ohne Passwort.</p><form method="post" action="/anmelden">'
+                 '<label for="email">E-Mail-Adresse</label><input id="email" name="email" type="email" autocomplete="email" required>'
+                 '<button type="submit">Anmelde-Link schicken</button></form></div>'
+                 '<p class="leise">Noch kein Mitglied? <a href="/">Mitglied werden</a></p>')
+
+
 # -- HTTP -----------------------------------------------------------------------------------------------------------
 class Handler(BaseHTTPRequestHandler):
     server_version = "HSVInside"
@@ -272,6 +449,61 @@ class Handler(BaseHTTPRequestHandler):
         if self.command != "HEAD":
             self.wfile.write(body)
 
+    def _sid(self) -> str:
+        for teil in (self.headers.get("Cookie") or "").split(";"):
+            k, _, v = teil.strip().partition("=")
+            if k == COOKIE:
+                return v.strip()
+        return ""
+
+    def _nrs(self) -> list[str]:
+        return sitzung_nrs(self._sid())
+
+    def _weiter(self, ziel: str, extra: dict | None = None) -> None:
+        self._senden(303, b"", "text/plain; charset=utf-8", {"Location": ziel} | (extra or {}))
+
+    def _cookie(self, wert: str, alter: int) -> str:
+        sicher = "; Secure" if (self.headers.get("X-Forwarded-Proto") == "https" or os.environ.get("PORTAL_NUR_HTTPS") == "1") else ""
+        return f"{COOKIE}={wert}; Path=/; Max-Age={alter}; HttpOnly; SameSite=Strict{sicher}"
+
+    def _bereich(self, u) -> None:
+        sid = self._sid()
+        nrs = sitzung_nrs(sid)
+        if not nrs:
+            return self._weiter("/anmelden")
+        wahl = (parse_qs(u.query).get("nr") or [""])[0]
+        nr = wahl if wahl in nrs else nrs[0]                       # B3: nur Nummern dieser Sitzung
+        d = mitglied(nr)
+        if not d:
+            return self._weiter("/anmelden")
+        m = re.fullmatch(r"/mein/ticket/([0-9a-f]{32})\.pdf", u.path)
+        if m:
+            pid = m.group(1)
+            if not any(t.get("pdf") == pid for t in d.get("tickets") or []):   # B4: nur eigene, bezahlte Tickets
+                return self._senden(404, seite("Nicht gefunden", "<p>Dieses Ticket gibt es hier nicht.</p>"))
+            p = DATEN / "auszug" / "t" / f"{pid}.pdf"
+            if not p.is_file():
+                return self._senden(404, seite("Nicht gefunden", "<p>Das Ticket ist gerade nicht verfügbar.</p>"))
+            t = next(t for t in d["tickets"] if t.get("pdf") == pid)
+            name = re.sub(r"[^A-Za-z0-9-]+", "-", f"HSVInside-Ticket-{t.get('datum', '')}")[:60]
+            return self._senden(200, p.read_bytes(), "application/pdf",
+                                {"Content-Disposition": f'attachment; filename="{name}.pdf"'})
+        if u.path not in {p for p, _ in REITER}:
+            return self._senden(404, seite("Nicht gefunden", "<p>Diese Seite gibt es nicht.</p>"))
+        return self._senden(200, bereich_seite(u.path, sid, nrs, nr, d))
+
+    @staticmethod
+    def _warten(jid: str) -> dict | None:
+        erg = DATEN / "queue" / "ergebnis" / f"{jid}.json"
+        for _ in range(48):                                       # bis 12 Sekunden auf LUNA-OS warten
+            if erg.is_file():
+                try:
+                    return json.loads(erg.read_text(encoding="utf-8"))
+                except (OSError, ValueError):
+                    return None
+            time.sleep(0.25)
+        return None
+
     def do_HEAD(self):
         self.do_GET()
 
@@ -288,6 +520,20 @@ class Handler(BaseHTTPRequestHandler):
             typ = "image/png" if p.suffix == ".png" else "application/pdf"
             extra = {"Content-Disposition": 'attachment; filename="HSVInside-Satzung.pdf"'} if typ == "application/pdf" else {}
             return self._senden(200, p.read_bytes(), typ, extra | {"Cache-Control": "max-age=600"})
+        if u.path == "/anmelden":
+            if self._nrs():
+                return self._weiter("/mein")
+            return self._senden(200, anmelden_seite())
+        if u.path == "/login":
+            t = (parse_qs(u.query).get("t") or [""])[0]
+            if not re.fullmatch(r"[A-Za-z0-9_-]{20,100}", t):
+                return self._senden(400, seite("Link ungültig", "<p>Dieser Link ist ungültig.</p>"))
+            return self._senden(200, seite("Anmelden", '<div class="karte"><p>Mit dem Knopf meldest du dich im '
+                                           'Mitgliederbereich an.</p><form method="post" action="/login">'
+                                           f'<input type="hidden" name="t" value="{e(t)}"><button type="submit">Jetzt anmelden'
+                                           '</button></form></div>'))
+        if u.path == "/mein" or u.path.startswith("/mein/"):
+            return self._bereich(u)
         if u.path == "/bestaetigen":
             t = (parse_qs(u.query).get("t") or [""])[0]
             if not re.fullmatch(r"[A-Za-z0-9_-]{20,100}", t):
@@ -335,6 +581,40 @@ class Handler(BaseHTTPRequestHandler):
                                            'geschickt. Bitte klicke dort auf den Link, um deine E-Mail-Adresse zu bestätigen – '
                                            'erst dann geht dein Antrag an den Vorstand.</p><p class="hinweis">Keine Mail da? '
                                            'Schau bitte auch im Spam-Ordner nach. Der Link gilt 24 Stunden.</p></div>'))
+        if u.path == "/anmelden":
+            if not grenze_ok("anmelden", self._ip()):
+                return self._senden(429, seite("Zu viele Versuche", "<p>Bitte versuche es in einer Stunde noch einmal.</p>"))
+            mail = (d.get("email") or "").strip()[:200]
+            if not _MAIL.fullmatch(mail):
+                return self._senden(200, anmelden_seite("Bitte eine gültige E-Mail-Adresse."))
+            _auftrag({"art": "login", "email": mail})
+            return self._senden(200, seite("Mitgliederbereich", '<div class="karte"><p><b>Danke!</b> Wenn die Adresse bei uns '
+                                           'hinterlegt ist, kommt gleich eine Mail mit deinem Anmelde-Link. Er gilt 15 Minuten '
+                                           'und nur einmal.</p><p class="leise">Keine Mail da? Schau bitte auch im Spam-Ordner '
+                                           'nach – oder schreib an moin@hsvinside.de.</p></div>'))
+        if u.path == "/login":
+            if not grenze_ok("login", self._ip()):
+                return self._senden(429, seite("Zu viele Versuche", "<p>Bitte versuche es später noch einmal.</p>"))
+            t = d.get("t", "")
+            if not re.fullmatch(r"[A-Za-z0-9_-]{20,100}", t):
+                return self._senden(400, seite("Link ungültig", "<p>Dieser Link ist ungültig.</p>"))
+            sid = secrets.token_urlsafe(32)
+            jid = _auftrag({"art": "login_einloesen", "token": t, "sitzung": _h(sid)})
+            r = self._warten(jid)
+            if r and r.get("ok"):
+                for _ in range(20):                               # bis LUNA-OS die Sitzung eingetragen hat
+                    if sitzung_nrs(sid):
+                        break
+                    time.sleep(0.25)
+                return self._weiter("/mein", {"Set-Cookie": self._cookie(sid, SITZUNG_SEKUNDEN)})
+            grund = {"abgelaufen": "Der Link ist abgelaufen (er gilt 15 Minuten).", "benutzt": "Der Link wurde schon benutzt."}
+            text = grund.get((r or {}).get("grund"), "Der Link ist ungültig." if r else "Das hat gerade nicht geklappt.")
+            return self._senden(200, anmelden_seite(text + " Fordere einfach einen neuen an."))
+        if u.path == "/abmelden":
+            sid = self._sid()
+            if _SID.match(sid) and hmac.compare_digest(d.get("c", ""), csrf(sid)):
+                _auftrag({"art": "abmelden", "sitzung": _h(sid)})
+            return self._weiter("/anmelden", {"Set-Cookie": self._cookie("", 0)})
         if u.path == "/bestaetigen":
             if not grenze_ok("bestaetigen", self._ip()):
                 return self._senden(429, seite("Zu viele Versuche", "<p>Bitte versuche es später noch einmal.</p>"))
@@ -342,16 +622,7 @@ class Handler(BaseHTTPRequestHandler):
             if not re.fullmatch(r"[A-Za-z0-9_-]{20,100}", t):
                 return self._senden(400, seite("Link ungültig", "<p>Dieser Link ist ungültig.</p>"))
             jid = _auftrag({"art": "bestaetigung", "token": t})
-            erg = DATEN / "queue" / "ergebnis" / f"{jid}.json"
-            r = None
-            for _ in range(40):                                   # bis 10 Sekunden auf LUNA-OS warten
-                if erg.is_file():
-                    try:
-                        r = json.loads(erg.read_text(encoding="utf-8"))
-                    except (OSError, ValueError):
-                        r = None
-                    break
-                time.sleep(0.25)
+            r = self._warten(jid)
             if r and r.get("ok"):
                 return self._senden(200, seite("Antrag bestätigt", '<div class="karte"><p><b>Danke, deine E-Mail-Adresse ist '
                                                'bestätigt.</b> Dein Antrag ist beim Vorstand. Eine Eingangsbestätigung mit der '

@@ -147,5 +147,102 @@ class TestServer(unittest.TestCase):
         self.assertEqual(self.post("/antrag", gueltig())[0], 429)
 
 
+class _OhneWeiter(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, *a, **k):
+        return None
+
+
+class TestBereich(TestServer):
+    """MP2: Anmeldung und Mitgliederbereich -- nur eigene Daten (B3), nur eigene PDFs (B4), Cookie, Abmelden mit CSRF."""
+    SID = "S" * 43
+
+    def setUp(self):
+        super().setUp()
+        a = self.daten / "auszug"
+        (a / "m").mkdir()
+        (a / "t").mkdir()
+        self.pdf_eigen, self.pdf_fremd = "a" * 32, "b" * 32
+        (a / "t" / f"{self.pdf_eigen}.pdf").write_bytes(b"%PDF-eigen")
+        (a / "t" / f"{self.pdf_fremd}.pdf").write_bytes(b"%PDF-fremd")
+        t = {"spiel": "HSV – Test", "datum": "2026-12-11", "pdf": self.pdf_eigen, "wallet": "https://wallet.example/x",
+             "rolle": "besteller", "kommend": True}
+        (a / "m" / "0001.json").write_text(json.dumps({"nr": "0001", "vorname": "Gordon", "nachname": "Test", "tickets": [t],
+                                                       "whatsapp": [{"titel": "Gruppe", "url": "https://chat.whatsapp.com/X"}]}))
+        (a / "m" / "0003.json").write_text(json.dumps({"nr": "0003", "vorname": "Erika", "nachname": "Fremd",
+                                                       "tickets": [t | {"pdf": self.pdf_fremd}]}))
+        self.sitzung({sv._h(self.SID): {"nrs": ["0001"], "ablauf": "2099-01-01T00:00:00+00:00"}})
+        self.op = urllib.request.build_opener(_OhneWeiter)
+
+    def sitzung(self, s):
+        (self.daten / "auszug" / "sitzungen.json").write_text(json.dumps(s))
+
+    def hole(self, pfad, sid=None, daten=None):
+        h = {"Cookie": f"hsvi={sid}"} if sid else {}
+        body = urllib.parse.urlencode(daten).encode() if daten is not None else None
+        if body is not None:
+            h["Content-Type"] = "application/x-www-form-urlencoded"
+        try:
+            with self.op.open(urllib.request.Request(self.url + pfad, data=body, headers=h)) as r:
+                return r.status, dict(r.headers), r.read()
+        except urllib.error.HTTPError as e:
+            return e.code, dict(e.headers), e.read()
+
+    def test_ohne_sitzung_zur_anmeldung(self):
+        for sid in (None, "kaputt", "X" * 43):
+            code, h, _ = self.hole("/mein/tickets", sid)
+            self.assertEqual((code, h.get("Location")), (303, "/anmelden"))
+        self.sitzung({sv._h(self.SID): {"nrs": ["0001"], "ablauf": "2020-01-01T00:00:00+00:00"}})   # abgelaufen
+        self.assertEqual(self.hole("/mein", self.SID)[0], 303)
+
+    def test_nur_eigene_daten_und_pdfs(self):
+        code, _, body = self.hole("/mein", self.SID)
+        self.assertEqual(code, 200)
+        self.assertIn(b"Gordon", body)
+        self.assertIn(b"https://chat.whatsapp.com/X", body)
+        code, _, body = self.hole("/mein/daten?nr=0003", self.SID)                    # fremde Nummer in der Adresse
+        self.assertNotIn(b"Erika", body)
+        self.assertIn(b"Gordon", body)
+        self.assertEqual(self.hole(f"/mein/ticket/{self.pdf_eigen}.pdf", self.SID)[2], b"%PDF-eigen")
+        self.assertEqual(self.hole(f"/mein/ticket/{self.pdf_fremd}.pdf", self.SID)[0], 404)
+        self.assertEqual(self.hole(f"/mein/ticket/{self.pdf_fremd}.pdf?nr=0003", self.SID)[0], 404)
+        self.assertEqual(self.hole("/mein/ticket/../m/0003.json", self.SID)[0], 404)
+
+    def test_anmelden_immer_gleiche_antwort(self):
+        a = self.hole("/anmelden", daten={"email": "gibts@example.org"})[2]
+        b = self.hole("/anmelden", daten={"email": "gibtsnicht@example.org"})[2]
+        self.assertEqual(a, b)
+        self.assertEqual([(j["art"], j["email"]) for j in self.jobs()],
+                         [("login", "gibts@example.org"), ("login", "gibtsnicht@example.org")])
+
+    def test_login_setzt_cookie_und_abmelden_braucht_csrf(self):
+        def luna():
+            for _ in range(80):
+                j = [x for x in self.jobs() if x["art"] == "login_einloesen"]
+                if j:
+                    s = json.loads((self.daten / "auszug" / "sitzungen.json").read_text())
+                    s[j[0]["sitzung"]] = {"nrs": ["0001"], "ablauf": "2099-01-01T00:00:00+00:00"}
+                    self.sitzung(s)
+                    e = self.daten / "queue" / "ergebnis"
+                    e.mkdir(parents=True, exist_ok=True)
+                    (e / f"{j[0]['id']}.json").write_text(json.dumps({"ok": True, "grund": "angemeldet"}))
+                    return
+                time.sleep(0.05)
+        self.assertIn(b'method="post"', self.hole("/login?t=" + "A" * 43)[2])          # GET loest nichts aus
+        self.assertEqual(self.jobs(), [])
+        threading.Thread(target=luna, daemon=True).start()
+        code, h, _ = self.hole("/login", daten={"t": "A" * 43})
+        self.assertEqual((code, h["Location"]), (303, "/mein"))
+        ck = h["Set-Cookie"]
+        self.assertIn("HttpOnly", ck)
+        self.assertIn("SameSite=Strict", ck)
+        sid = ck.split(";")[0].split("=", 1)[1]
+        self.assertEqual(self.hole("/mein", sid)[0], 200)
+        self.hole("/abmelden", sid, {"c": "falsch"})                                   # ohne gueltiges CSRF-Token
+        self.assertFalse(any(j["art"] == "abmelden" for j in self.jobs()))
+        code, h, _ = self.hole("/abmelden", sid, {"c": sv.csrf(sid)})
+        self.assertIn("Max-Age=0", h["Set-Cookie"])
+        self.assertTrue(any(j["art"] == "abmelden" and j["sitzung"] == sv._h(sid) for j in self.jobs()))
+
+
 if __name__ == "__main__":
     unittest.main()
