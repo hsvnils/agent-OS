@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-01 14:58] — Claude Code
+- **Was:** OFC_PORTAL MP6 vorbereitet: Anleitung `strategie/ofc-portal/05-anleitung-mp6.md` (nicht im Git; Teil A Code nach Go, Teil B Einrichtung durch den CEO: DNS, Port 80, Zertifikat, Reverse-Proxy, `.env`, SPF/DKIM/DMARC; Teil C CISO-Pruefliste; Teil D Start; Rueckweg). Neue offene Entscheidung E27 (Port 80 fuer Let's Encrypt; laut Netzwerk-Wache ist heute nur 443 freigegeben). Nichts eingerichtet, nichts geaendert.
+- **Warum:** CEO 2026-12-01: „Bereite die Anleitung fuer MP6 schon mal vor“.
+- **Betroffen:** `OFC_PORTAL_ROADMAP.md`, `strategie/ofc-portal/05-anleitung-mp6.md`, `strategie/offene-punkte-ceo.md`
+
 ## [2026-12-01 14:55] — Claude Code
 - **Was:** BF-104 nach dem Deploy live geprueft: HSV-Mails ein Jahr rueckwirkend neu eingelesen (26 Eintraege neu/korrigiert, keine neuen To-dos); Uebersicht plausibel -- 22.-25. Spieltag angefragt (6/4/8/6 Karten am 09.11.), bestellte Spiele als „bestellt“, 18. Spieltag mit Zusage und noch ohne Bestellung, 20. Spieltag angefragt ohne Antwort.
 - **Warum:** CEO 2026-12-01: „Deploy gemacht“.
