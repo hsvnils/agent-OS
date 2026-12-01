@@ -4,8 +4,8 @@
 - Stand: 2026-12-01
 - Arbeitsbranch: `ai/hsvinside-website-roadmap`
 - Basiscommit: `5d214c0`
-- Naechster Schritt: CEO beantwortet W-E1 bis W-E8 und die Inhaltsfragen (Abschnitt „Was LUNA vom CEO braucht“);
-  danach Go fuer W1.
+- Naechster Schritt: W-E1 bis W-E8 entschieden und Inhalte beantwortet (CEO 2026-12-01); wartet auf das Go fuer W0-W2
+  (Texte, Grundgeruest, Inhalte -- nichts geht online).
 - Hinweis: Diese Roadmap ist ein geplanter Ablauf und wird nur durch einen ausdruecklichen CEO-Auftrag zur
   aktuellen Arbeit. Sie aktiviert keine Umsetzung automatisch. Go pro Etappe (`governance/roadmap-workflow.md`).
   Veroeffentlichung ist ein CEO-Tor (`AGENTS.md` 4): LUNA liefert nur Entwuerfe, online geht erst nach Freigabe.
@@ -18,7 +18,9 @@ beim CEO bei All-Inkl und soll eine eigene oeffentliche Website bekommen.
 
 ## Bestand (read-only geprueft, 2026-12-01)
 
-- Domain `hsvinside.de` bei All-Inkl (Vertrag des CEO); **keine Website** (CEO). Postfach `moin@hsvinside.de` laeuft
+- Domain `hsvinside.de` bei All-Inkl (Vertrag des CEO); **keine Website** (CEO). Im KAS (Screenshot CEO 2026-12-01):
+  Ziel derzeit **Weiterleitung 301 auf `fanclub-shop.de`**, SSL-Schutz **aus**, Status aktiv -- wird beim Start auf
+  „Webspace“ umgestellt (CEO: „das koennen wir zuruecksetzen“). Postfach `moin@hsvinside.de` laeuft
   ueber All-Inkl (`governance/allinkl_mail.py`, `HsvInsideMail`) -- DNS-Aenderungen duerfen die Mail-Eintraege (MX,
   SPF) nicht beruehren.
 - Inhalte, die es schon gibt: Satzung F2 als Text und PDF im HSVInside-Layout (`core/ofc_satzung.py`, gilt seit
@@ -48,31 +50,32 @@ mitglieder.hsvinside.de          ── NAS (ofc-portal, Reverse-Proxy, MP6)  --
 - **Ein Ort fuer Recht:** Impressum und Datenschutz liegen auf `hsvinside.de`; der Mitgliederbereich verlinkt dorthin
   (vereinfacht MP6, Teil A Punkt 3).
 
-## Entscheidungen (CEO) -- Empfehlung jeweils fett
+## Entscheidungen (CEO 2026-12-01: W-E1 bis W-E8 wie empfohlen, W-E3 geaendert)
 
-| Nr | Frage | Empfehlung |
+| Nr | Frage | Entscheidung |
 |---|---|---|
-| W-E1 | Wo liegt die Website? | **All-Inkl-Webspace** (im Vertrag enthalten, eigenes Zertifikat, kein Port zu Hause). Alternative NAS: unnoetiges Risiko im Heimnetz. |
-| W-E2 | Technik | **Statische Seiten aus dem Repo** (schnell, sicher, kostenlos). Alternative WordPress: Updates, Plugins, Angriffsflaeche, Pflegeaufwand. |
-| W-E3 | Wie kommen die Dateien zu All-Inkl? | **Am Anfang laedst du sie hoch** (ZIP ueber den Dateimanager im KAS, Anleitung von LUNA). Spaeter optional ein eigener FTP-Zugang nur fuer den Website-Ordner, damit LUNA per Knopf aktualisiert (neuer Zugang = CEO-Tor, CISO). |
-| W-E4 | Seiten | **Start, Ueber uns, Mitgliedschaft, Karten & Fahrten, Satzung, Kontakt, Impressum, Datenschutz** (Details unten). Spaeter moeglich: Termine/Spieltage, Galerie. |
-| W-E5 | Fotos von Personen | **Nur mit Einverstaendnis der abgebildeten Personen** (Recht am eigenen Bild); Gruppenfotos aus dem Stadion ohne erkennbare Einzelne gehen eher. Fotos liegen nur auf der NAS, nicht im oeffentlichen Git. |
-| W-E6 | Kontakt | **Nur per Mail an moin@hsvinside.de** (kein Kontaktformular, also kein Server-Code und keine Daten auf dem Webspace). Ob fuer das Impressum ein zweiter schneller Kontaktweg (z. B. Telefon) noetig ist, klaert die Fachperson. |
-| W-E7 | Start der Website | **Zusammen mit MP6** (ein Termin: Website + Mitgliederbereich + Mail an alle Mitglieder). Alternative: Website vorher mit „Mitglied werden per Mail“ -- dann zwei Umstellungen. |
-| W-E8 | Texte und Logo im oeffentlichen Git | **Ja** -- alles davon wird ohnehin veroeffentlicht. Nicht ins Git: Fotos von Personen, Zugangsdaten. |
+| W-E1 | Wo liegt die Website? | **All-Inkl-Webspace** (nicht auf der NAS, kein Port zu Hause). |
+| W-E2 | Technik | **Statische Seiten aus dem Repo**, kein CMS. |
+| W-E3 | Wie kommen die Dateien zu All-Inkl? | **LUNA laedt hoch** (CEO: „hochladen … machst du!“): eigener FTP-Zugang bei All-Inkl **nur fuer den Website-Ordner**, nur verschluesselt (FTPS), Zugangsdaten traegt der CEO selbst in die `.env` des MACO470 ein (nie im Chat, nie im Git); jede Veroeffentlichung erst nach Freigabe der Fassung durch den CEO (Trockenlauf zeigt, was sich aendert). Neue feste Schnittstelle -> CISO-Auflagen siehe W4. |
+| W-E4 | Seiten | **Start, Ueber uns, Mitgliedschaft, Karten & Fahrten, Satzung, Kontakt, Impressum, Datenschutz.** |
+| W-E5 | Fotos von Personen | **Keine Fotos** (CEO: Rest nicht online); spaeter nur mit Einverstaendnis. |
+| W-E6 | Kontakt | **Mail an moin@hsvinside.de** und **Instagram @hsvinside** (einfacher Link, nichts eingebettet). |
+| W-E7 | Start der Website | **Zusammen mit MP6.** |
+| W-E8 | Texte und Logo im oeffentlichen Git | **Ja**; keine Fotos, keine Zugangsdaten. |
+| W-E9 (CEO 2026-12-01) | Welche Angaben ueber den Fanclub? | **Gruendung 2014, Instagram @hsvinside.** Keine Vorstandsnamen, kein Treffpunkt/Stammtisch, keine Fotos auf den Inhaltsseiten. Ausnahme (Pflicht): Impressum und Datenschutz nennen den CEO als Vorstand mit Anschrift (§ 5 DDG, E11a). |
 
 ## Seiten (Entwurf des Aufbaus)
 
-1. **Start:** Logo, ein Satz wer wir sind („Offizieller Fanclub des Hamburger SV aus Tangstedt …“), drei Wege:
+1. **Start:** Logo, ein Satz wer wir sind („Offizieller Fanclub des Hamburger SV aus Tangstedt, seit 2014 …“), drei Wege:
    Mitglied werden · Mitgliederbereich · Kontakt; kurz die Vorteile (Gemeinschaft, Karten ueber den OFC fuer Gold/Foerder).
-2. **Ueber uns:** Geschichte (Gruendung), Vorstand, wofuer der Fanclub steht, Stammtisch/Treffpunkt (falls gewuenscht).
+2. **Ueber uns:** seit 2014, wofuer der Fanclub steht, Offizieller Fanclub des HSV (ohne Namen, ohne Treffpunkt, W-E9).
 3. **Mitgliedschaft:** Standard (kostenfrei), Gold (40 € im Jahr), Foerder (ab 40,01 €), erster Beitrag anteilig,
    Hinweis zum begrenzten HSV-Kontingent (auswaerts kaum, keine Stehplaetze), Knopf „Mitglied werden“ ->
    `https://mitglieder.hsvinside.de`.
 4. **Karten & Fahrten:** wie Kartenbewerbung ueber den Mitgliederbereich funktioniert (1 Karte je Person,
    Mitbestellen, Zahlung per PayPal mit Verwendungszweck, 7 Tage), Block 28B/28C.
 5. **Satzung:** gueltige Fassung als PDF zum Herunterladen (aus LUNA, Ausgabestand im Text).
-6. **Kontakt:** moin@hsvinside.de, Social-Media-Kanaele des Fanclubs als einfache Links (falls vorhanden).
+6. **Kontakt:** moin@hsvinside.de, Instagram @hsvinside (einfacher Link).
 7. **Impressum** und **Datenschutz** (Website + Mitgliederbereich in einem Dokument), nach Freigabe (MP0).
 - Ueberall: Fusszeile mit Impressum/Datenschutz, responsiv (Rechner, iPad, iPhone), Favicon, Vorschau-Bild fuer
   geteilte Links (Open Graph), `robots.txt`/`sitemap.xml`, Weiterleitung `www` -> ohne `www` und `http` -> `https`
@@ -125,37 +128,42 @@ mitglieder.hsvinside.de          ── NAS (ofc-portal, Reverse-Proxy, MP6)  --
 - Gate: Freigabe durch die Fachperson bzw. den CEO (MP0). Ohne Freigabe kein Start.
 - Abhaengig von: MP0.
 
-### W4: Veroeffentlichen
+### W4: Hochladen durch LUNA und Veroeffentlichen (W-E3)
 
-- Ziel: Anleitung fuer den CEO (KAS: Webspace-Ordner fuer `hsvinside.de` und `www`, Let's-Encrypt-Zertifikat im
-  KAS einschalten, ZIP hochladen und entpacken); danach Pruefung von aussen.
-- Gate: `https://hsvinside.de` zeigt die Startseite mit gueltigem Zertifikat; `http://` und `www.` leiten weiter;
-  Header gesetzt; alle Seiten erreichbar; Mail an moin@ funktioniert weiter (Testmail hin und zurueck).
-- Verifikation: Pruefskript `website/bauen.py --live` ueber den Netz-Agenten (nur lesend) + Testmail.
-- Rueckweg: Ordner im KAS leeren bzw. alte Fassung wieder hochladen; Mail bleibt unberuehrt.
+- Ziel: (1) Anleitung fuer den CEO im KAS: eigenen **FTP-Benutzer nur fuer den Website-Ordner** anlegen, Zugangsdaten
+  selbst in die `.env` des MACO470 eintragen (`HSVINSIDE_FTP_HOST`, `HSVINSIDE_FTP_USER`, `HSVINSIDE_FTP_PASSWORT`,
+  `HSVINSIDE_FTP_ORDNER`); (2) `deploy/website.sh` bzw. `website/hochladen.py` (nur Standardbibliothek, `ftplib.FTP_TLS`,
+  nur verschluesselt): Trockenlauf listet neue/geaenderte/ueberfluessige Dateien, Hochladen erst mit `--freigegeben`
+  (nach CEO-Freigabe der Fassung), nie ausserhalb des Ordners, loescht nichts ausser mit eigener Bestaetigung;
+  (3) beim Start stellt der CEO im KAS das Ziel von „Weiterleitung auf fanclub-shop.de“ auf **Webspace** (Ordner des
+  FTP-Benutzers) und schaltet **SSL (Let's Encrypt)** ein, ebenso fuer `www`.
+- CISO-Auflagen (neue feste Schnittstelle, `AGENTS.md` 5.7): nur FTPS, eigener Benutzer nur fuer den Website-Ordner,
+  Zugang nur in der `.env` des MACO470 (nicht auf der NAS, nicht im Git), jeder Upload protokolliert (Dateien, Zeit,
+  ohne Inhalte), Abschalten durch Loeschen des FTP-Benutzers im KAS; Eintrag in `docs/datenfluesse.md`,
+  `governance/zugriffs-policy.md` und in die Liste fester Schnittstellen (`orchestrator/tests/test_netz_wache.py`).
+- Gate: Trockenlauf vorab gezeigt; nach dem Hochladen `https://hsvinside.de` mit gueltigem Zertifikat, `http://` und
+  `www.` leiten weiter, Header gesetzt, alle Seiten erreichbar (Pruefung ueber den Netz-Agenten, nur lesend); Mail an
+  moin@ funktioniert weiter (Testmail hin und zurueck).
+- Rueckweg: vorige Fassung erneut hochladen; im Notfall Domain-Ziel im KAS wieder auf Weiterleitung stellen; FTP-Benutzer
+  loeschen beendet den Zugang sofort.
 - Abhaengig von: W2, W3; Termin nach W-E7 (mit MP6).
 
-### W5 (optional): Aktualisieren per Knopf
+### W5: Aktualisieren per Knopf in LUNA-OS (spaeter, optional)
 
-- Ziel: eigener FTP-Zugang bei All-Inkl nur fuer den Website-Ordner (CEO legt ihn an, Zugang nur in der `.env` des
-  MACO470, CISO-Freigabe), `deploy/website.sh` mit Trockenlauf; LUNA-OS-Knopf „Website aktualisieren“ (zeigt, was
-  sich aendert, laedt erst nach Klick hoch). Satzung aktualisiert sich dann mit einer neuen Fassung.
-- Gate: Trockenlauf zeigt nur geaenderte Dateien; Hochladen nur nach Bestaetigung; Rueckweg alte Fassung.
-- Risiko: Zugang zum Webspace -> eigener, eng begrenzter Zugang, abschaltbar. Aufwand: klein bis mittel.
+- Ziel: Knopf „Website aktualisieren“ in LUNA-OS (zeigt den Trockenlauf, laedt nach Klick); neue Satzungsfassung ->
+  Hinweis, die Website zu aktualisieren. Voraussetzung: W4 laeuft stabil. Eigene CEO-Freigabe, weil der Zugang dann
+  auch auf der NAS liegen muesste.
 
-## Was LUNA vom CEO braucht (Inhalte)
+## Antworten des CEO (2026-12-01)
 
-1. Gruendungsjahr und eine kurze Geschichte des Fanclubs (2-3 Saetze reichen, LUNA formuliert).
-2. Wer soll als Vorstand genannt werden (nur du oder weitere Personen, mit deren Einverstaendnis)?
-3. Gibt es einen Treffpunkt/Stammtisch, gemeinsame Fahrten, feste Aktionen, die genannt werden sollen?
-4. Social-Media-Kanaele des Fanclubs (Instagram, Facebook …) fuer die Kontaktseite?
-5. Fotos (falls gewuenscht) -- mit Einverstaendnis der Abgebildeten (W-E5).
-6. Ist im All-Inkl-Vertrag Webspace fuer `hsvinside.de` enthalten (im KAS unter „Domain“ sichtbar)? Kosten: im
-   bestehenden Vertrag voraussichtlich 0 €; falls nicht enthalten -> CEO-Tor mit Kostenvoranschlag.
+1. Gruendung **2014**. 2. Vorstand: **keine Namen** auf den Inhaltsseiten. 3. Treffpunkt/Aktionen: **nicht online**.
+4. Social Media: **Instagram @hsvinside**. 5. Fotos: **keine**. 6. Domain vorhanden, derzeit Weiterleitung auf
+`fanclub-shop.de`, wird beim Start auf Webspace umgestellt. Offen: Webspace im Vertrag enthalten? (sieht LUNA beim
+Anlegen des FTP-Benutzers bzw. der CEO im KAS; kostenpflichtig -> CEO-Tor).
 
 ## Reihenfolge, Aufwand, Kosten
 
-W0 -> W1 -> W2 -> W3 (wartet auf MP0) -> W4 (Start zusammen mit MP6, W-E7) -> W5 optional. W1 und W2 koennen sofort
+W0 -> W1 -> W2 -> W3 (wartet auf MP0) -> W4 (FTP-Zugang + Start zusammen mit MP6, W-E7) -> W5 optional. W1 und W2 koennen sofort
 nach W0 gebaut werden, unabhaengig von MP0. Aufwand gesamt grob 1-2 Arbeitstage (ohne W5). Kosten voraussichtlich 0 €
 (Webspace und Zertifikat im All-Inkl-Vertrag); kostenpflichtig -> CEO-Tor.
 
@@ -163,7 +171,7 @@ nach W0 gebaut werden, unabhaengig von MP0. Aufwand gesamt grob 1-2 Arbeitstage 
 
 `projekt_changelog.md`, Etappen-Status hier, `ROADMAP.md`, `docs/entscheidungs-register.md` (W-E1 bis W-E8),
 `docs/datenfluesse.md` (Hochladen zu All-Inkl, Live-Pruefung ueber den Netz-Agenten), `governance/zugriffs-policy.md`
-(nur bei W5: FTP-Zugang), `docs/bekannte-fehler.md` (Test-Baseline), `AGENTS.md` Abschnitt 7 (Ordner `website/`),
+(W4: FTP-Zugang), `docs/bekannte-fehler.md` (Test-Baseline), `AGENTS.md` Abschnitt 7 (Ordner `website/`),
 `OFC_PORTAL_ROADMAP.md` (MP6: Impressum/Datenschutz zentral auf hsvinside.de).
 
 ## Definition of Done

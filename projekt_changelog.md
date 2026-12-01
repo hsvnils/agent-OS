@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-01 16:21] — Claude Code
+- **Was:** `HSVINSIDE_WEBSITE_ROADMAP.md`: W-E1 bis W-E8 entschieden (wie empfohlen), W-E3 geaendert (LUNA laedt per eigenem FTPS-Zugang nur fuer den Website-Ordner hoch, CISO-Auflagen in W4), W-E9 Inhalte (Gruendung 2014, Instagram @hsvinside, keine Namen/Fotos/Treffpunkt); Bestand Domain (derzeit 301 auf fanclub-shop.de, SSL aus) eingetragen; W4/W5 neu geschnitten; Register-Eintrag.
+- **Warum:** CEO 2026-12-01: „W-E1 bis W-E8 wie empfohlen, aber hochladen wie in W-E3, machst du! Gruendungsjahr ist 2014, Instagram: @hsvinside. Den Rest will ich eig. nicht online haben.“
+- **Betroffen:** `HSVINSIDE_WEBSITE_ROADMAP.md`, `ROADMAP.md`, `docs/entscheidungs-register.md`
+
 ## [2026-12-01 15:51] — Claude Code
 - **Was:** Neue Roadmap `HSVINSIDE_WEBSITE_ROADMAP.md` (Plan, keine Umsetzung): statische Website `hsvinside.de` auf dem All-Inkl-Webspace, Etappen W0-W5, Entscheidungen W-E1 bis W-E8, Inhaltsfragen an den CEO; im Roadmap-Verzeichnis eingetragen.
 - **Warum:** CEO 2026-12-01: „Ja, plane die Roadmap fuer hsvinside.de, aktuell gibt es keine Seite“.
