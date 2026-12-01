@@ -4,7 +4,7 @@
 - Stand: 2026-12-01
 - Arbeitsbranch: `ai/ofc-portal-roadmap`
 - Basiscommit: `f6e7961`
-- Naechster Schritt: MP6-Anleitung vorbereitet 2026-12-01 (offen E27, wartet auf MP0). MP9, MP8 und MP7 umgesetzt 2026-12-01 (Branch `ai/ofc-mp8-mp7`, enthaelt MP9); Mailtexte M10/M11/M13 vom CEO freigegeben 2026-12-01; E18-E26 entschieden (wie empfohlen). Danach MP6; Live-Test gesammelt am Ende (CEO 2026-12-01: „zu Ende bauen und dann alles live testen“). MP4 und MP5 live 2026-12-01 (nur im Heimnetz). MP2 live 2026-12-01 (nur im Heimnetz, 123 Mitglieder im Auszug, WhatsApp-Links gesetzt; Sichtabnahme To-do A-273bd7f0 am 02.12.). MP1a, MP1, MP0a, MP3 live (Sichtabnahmen 02.12. offen); MP0: Impressum/Datenschutz warten auf Anschrift und Fachperson. Neu geplant (CEO 2026-12-01): MP7 Kartenbewerbung im Mitgliederbereich, MP8 Mitglieder verbinden, MP9 HSV-OFC-Seite und Bewerbungsstand -- offen E18-E26.
+- Naechster Schritt: MP6-Anleitung vorbereitet 2026-12-01 (E27 und Anschrift entschieden; wartet auf die Fachperson fuer Impressum/Datenschutz). MP9, MP8 und MP7 umgesetzt 2026-12-01 (Branch `ai/ofc-mp8-mp7`, enthaelt MP9); Mailtexte M10/M11/M13 vom CEO freigegeben 2026-12-01; E18-E26 entschieden (wie empfohlen). Danach MP6; Live-Test gesammelt am Ende (CEO 2026-12-01: „zu Ende bauen und dann alles live testen“). MP4 und MP5 live 2026-12-01 (nur im Heimnetz). MP2 live 2026-12-01 (nur im Heimnetz, 123 Mitglieder im Auszug, WhatsApp-Links gesetzt; Sichtabnahme To-do A-273bd7f0 am 02.12.). MP1a, MP1, MP0a, MP3 live (Sichtabnahmen 02.12. offen); MP0: Impressum/Datenschutz warten auf Anschrift und Fachperson. Neu geplant (CEO 2026-12-01): MP7 Kartenbewerbung im Mitgliederbereich, MP8 Mitglieder verbinden, MP9 HSV-OFC-Seite und Bewerbungsstand -- offen E18-E26.
 - Hinweis: Diese Roadmap ist ein geplanter Ablauf und wird nur durch einen ausdruecklichen CEO-Auftrag zur
   aktuellen Arbeit. Sie aktiviert keine Umsetzung automatisch. Go pro Etappe (`governance/roadmap-workflow.md`).
 
@@ -58,13 +58,13 @@
 | E24 (CEO 2026-12-01: wie empfohlen) | Zahlungsfrist und PayPal-Adresse | Wie im alten Formular: **7 Tage** nach Zahlungsbitte; Feld „PayPal-Adresse“ im Mitgliederbereich (darf von der Mail-Adresse abweichen), damit eingehende Zahlungen zugeordnet werden. Zahlweg unveraendert PayPal an moin@ mit Verwendungszweck `<Spieltag>-<Nr>` (statt „Freunde & Familie“-Hinweis: Text zur Freigabe). |
 | E25 (CEO 2026-12-01: wie empfohlen) | Zahlung und Ticketmail bei verbundenen Mitgliedern (CEO 2026-12-01: **eine** Zahlung je Spiel fuer alle Karten des Bestellers, beide Karten bezahlt, beide Tickets in **einer** Mail an den Besteller, darin je Person getrennt mit Hinweis, welches Ticket fuer wen ist) | **Verwendungszweck bleibt `<Spieltag>-<Nr. Besteller>`** (z. B. `13-0001`): Die verbundene Person ist Inhaberin einer Begleitkarte des Bestellers, Zahlungsbitte und Zuordnung laufen schon heute je Besteller ueber alle seine Karten (100 € fuer 2 x 50 € -> beide bezahlt, TV4). Kuerzer und weniger Tippfehler als `13-0001-0002`; die Zahlungsbitte nennt beide Karten mit Namen. **Neu in MP8:** Zahlungsbitte und Ticketmail je Person gegliedert (erst Besteller, dann jede verbundene Person mit ihrem Platz, PDF-Dateiname und Wallet-Link). |
 | E26 (CEO 2026-12-01: wie empfohlen) | Bekommt ein **gekuendigtes** Mitglied seine **bezahlten** Karten kommender Spiele noch per Ticketmail? Heute sperrt OFC_MITGLIEDER E4 jede Nachricht an Gekuendigte; M9 sagt „bezahlte Karten bleiben gueltig“. | **Ja, nur bezahlte Karten** (Ticketmail wie bisher, automatisch nach TV8); Zahlungsbitten bleiben gesperrt, unbezahlte Karten gehen bei der Kuendigung an den Fanclub zurueck (E10a). Bis zur Entscheidung: Versand von Hand (Sperre unveraendert). |
+| E27 (CEO 2026-12-01: wie empfohlen) | Zertifikat fuer `mitglieder.hsvinside.de` braucht Port 80 | **Port 80 dauerhaft auf die NAS** (DSM leitet auf HTTPS um, beantwortet nur die Let's-Encrypt-Pruefung); Netzwerk-Wache erlaubt dann 80. |
+| E11a (CEO 2026-12-01) | Anschrift fuer Impressum/Datenschutz | **Der CEO als Vorstand** mit seiner Anschrift in Tangstedt (= Sitz des Fanclubs); in den Entwuerfen 01/02 eingetragen (nicht im Git). Fachperson weiter offen. |
 | E16 (CEO 2026-11-30) | Satzung in LUNA | Satzung als Text in LUNA (Fassungen mit Verlauf, auf der NAS, nicht im Git); naechste Fassung mit den Korrekturen „Google-Formular“ -> Online-Formular des Fanclubs (§ 4) und einheitlichem Ausgabestand (§ 22); **PDF im HSVInside-Layout** zum Herunterladen. Gueltig wird eine Fassung erst mit CEO-Freigabe (Vorstandsbeschluss § 20). |
 
 ## Offene Entscheidungen (CEO)
 
-| Nr | Frage | Empfehlung |
-|---|---|---|
-| E27 | Zertifikat fuer `mitglieder.hsvinside.de` (Let's Encrypt in DSM) braucht Port 80 -- heute ist nur 443 freigegeben | **Port 80 dauerhaft auf die NAS** (DSM leitet auf HTTPS um, beantwortet nur die Let's-Encrypt-Pruefung); Netzwerk-Wache erlaubt dann 80. Alternative: alle ~60 Tage kurz oeffnen (Ausfallrisiko bei vergessener Verlaengerung). |
+Keine (Stand 2026-12-01).
 
 ## Bestand (read-only geprueft, 2026-11-30)
 
@@ -275,7 +275,7 @@ Internet ── mitglieder.hsvinside.de ── Synology-Reverse-Proxy (443, Let'
   127.0.0.1, Cookie immer Secure + HSTS, echte Absender-IP fuer die Grenzen ueber `X-Forwarded-For` nur vom Proxy,
   Impressum/Datenschutz-Seiten, Pruefskript, E18-Mail), Teil B CEO (DNS-CNAME bei All-Inkl, ggf. Port 80, Zertifikat,
   Reverse-Proxy-Regel, `OFC_PORTAL_URL`, SPF/DKIM/DMARC), Teil C CISO-Pruefliste, Teil D Start mit Testmitgliedern,
-  Rueckweg. Wartet auf MP0 (Anschrift, Fachperson) und E27.
+  Rueckweg. Anschrift (E11a) und E27 entschieden 2026-12-01; wartet auf die Fachperson (MP0).
 
 - Ziel: Anleitung fuer den CEO: DNS-Eintrag `mitglieder.hsvinside.de` bei All-Inkl (CNAME auf die NAS-Adresse),
   Reverse-Proxy-Regel und Zertifikat in DSM. Danach gezielte Pruefung von aussen (Header, Begrenzung, fremde Daten,

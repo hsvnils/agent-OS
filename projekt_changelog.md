@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-01 15:31] — Claude Code
+- **Was:** OFC_PORTAL: E27 (Port 80 dauerhaft fuer das Zertifikat) und E11a (Anschrift Impressum/Datenschutz = CEO als Vorstand, Sitz Tangstedt) als entschieden eingetragen; Anschrift in die Entwuerfe 01/02 uebernommen (nicht im Git). Nichts eingerichtet.
+- **Warum:** CEO 2026-12-01: „MP0 bitte mich nehmen bzw den Standort des Fanclubs. E27 wie empfohlen“.
+- **Betroffen:** `OFC_PORTAL_ROADMAP.md`, `docs/entscheidungs-register.md`, `strategie/ofc-portal/01-impressum-entwurf.txt`, `strategie/ofc-portal/02-datenschutz-entwurf.txt`, `strategie/offene-punkte-ceo.md`
+
 ## [2026-12-01 14:58] — Claude Code
 - **Was:** OFC_PORTAL MP6 vorbereitet: Anleitung `strategie/ofc-portal/05-anleitung-mp6.md` (nicht im Git; Teil A Code nach Go, Teil B Einrichtung durch den CEO: DNS, Port 80, Zertifikat, Reverse-Proxy, `.env`, SPF/DKIM/DMARC; Teil C CISO-Pruefliste; Teil D Start; Rueckweg). Neue offene Entscheidung E27 (Port 80 fuer Let's Encrypt; laut Netzwerk-Wache ist heute nur 443 freigegeben). Nichts eingerichtet, nichts geaendert.
 - **Warum:** CEO 2026-12-01: „Bereite die Anleitung fuer MP6 schon mal vor“.
