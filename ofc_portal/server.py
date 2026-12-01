@@ -81,7 +81,13 @@ padding:2px 8px;border-radius:999px;background:#e8f0fa;color:var(--b)}.marke.ok{
 .marke.offen{background:#fdecee;color:#b00020}.leise{color:var(--g);font-size:.9rem}form.inline{display:inline}
 form.inline button{margin:0;padding:8px 16px;background:#fff;color:var(--b);border:1px solid var(--b)}
 .daten div{display:grid;grid-template-columns:150px 1fr;gap:8px;padding:6px 0;border-top:1px solid var(--l)}
-.daten div:first-child{border-top:0}@media(max-width:520px){.daten div{grid-template-columns:1fr;gap:0}}"""
+.daten div:first-child{border-top:0}@media(max-width:520px){.daten div{grid-template-columns:1fr;gap:0}}
+.daten .leise{font-size:.85rem}.box-ok{background:#e5f5ea;border:1px solid #b6dfc3;border-radius:10px;padding:10px 12px;margin:10px 0}
+.zweck{font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:700;background:#eef3f9;border-radius:6px;padding:1px 6px}
+.gefahr{color:#b00020}button.rot{background:#b00020}"""
+
+
+CSS_V = hashlib.sha256(CSS.encode()).hexdigest()[:10]      # neue Stile -> neue Adresse (kein alter Browser-Zwischenspeicher)
 
 
 # -- Hilfen ---------------------------------------------------------------------------------------------------------
@@ -192,7 +198,7 @@ def seite(titel: str, inhalt: str) -> bytes:
     logo = '<img src="/logo.png" alt="HSVInside-Logo">' if (DATEN / "auszug" / "logo.png").is_file() else ""
     return (f'<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,'
             f'initial-scale=1"><meta name="robots" content="noindex"><title>{e(titel)} · HSVInside</title>'
-            f'<link rel="stylesheet" href="/style.css"></head><body><div class="band"></div><main>'
+            f'<link rel="stylesheet" href="/style.css?v={CSS_V}"></head><body><div class="band"></div><main>'
             f'<div class="kopf">{logo}<div><h1>{e(titel)}</h1><div class="hinweis">HSVInside · Offizieller Fanclub des Hamburger SV'
             f'</div></div></div>{inhalt}<div class="fuss">Fragen? moin@hsvinside.de</div></main></body></html>').encode()
 
@@ -330,7 +336,9 @@ def _platz(t: dict) -> str:
 REITER = (("/mein", "Übersicht"), ("/mein/tickets", "Tickets"), ("/mein/zahlungen", "Zahlungen"), ("/mein/daten", "Meine Daten"))
 
 
-def bereich_seite(pfad: str, sid: str, nrs: list[str], nr: str, d: dict) -> bytes:
+def bereich_seite(pfad: str, sid: str, nrs: list[str], nr: str, d: dict, meldung: str = "", fehler: dict | None = None,
+                  werte: dict | None = None) -> bytes:
+    fehler, werte = fehler or {}, werte or {}
     q = f"?nr={e(nr)}" if len(nrs) > 1 else ""
     nav = '<nav class="reiter">' + "".join(f'<a class="{"an" if pfad == p else ""}" href="{p}{q}">{t}</a>' for p, t in REITER) + "</nav>"
     wechsel = ""
@@ -343,7 +351,11 @@ def bereich_seite(pfad: str, sid: str, nrs: list[str], nr: str, d: dict) -> byte
                 '<button type="submit">Abmelden</button></form>')
     kopf = (f'<p>Moin {e(d.get("vorname"))}! Mitgliedsnummer <b>{e(nr)}</b> · {e(d.get("mitgliedschaft") or "Mitglied")}'
             + (f' · <span class="marke offen">Mitgliedschaft endet am {e(_de(d["ende"]))}</span>' if d.get("ende") else "")
-            + "</p>" + wechsel + nav)
+            + "</p>" + wechsel + nav
+            + (f'<div class="box-ok">{e(meldung)}</div>' if meldung else "")
+            + (f'<div class="box-fehler">{e(fehler["_"])}</div>' if fehler.get("_") else "")
+            + (f'<div class="box-ok">Deine Kündigung vom {e(_de(d["kuendigung_angefragt"]))} liegt beim Vorstand. Sie wird mit '
+               'seiner Bestätigung per Mail wirksam.</div>' if d.get("kuendigung_angefragt") else ""))
     if pfad == "/mein":
         spiele: dict = {}
         for t in d.get("tickets") or []:                              # ein Eintrag je Spiel
@@ -360,8 +372,8 @@ def bereich_seite(pfad: str, sid: str, nrs: list[str], nr: str, d: dict) -> byte
             '<p><a href="/mein/tickets' + q + '">Alle Tickets</a></p></div>'
         if offen:
             inhalt += '<h2>Offene Beiträge</h2><div class="karte">' + "".join(
-                f'<div class="zeile"><div>Beitrag {e(b["jahr"])}<br><span class="leise">Verwendungszweck {e(b["zweck"])}</span></div>'
-                f'<div class="r"><b>{_euro(b["offen_cent"])}</b></div></div>' for b in offen) + '</div>'
+                f'<div class="zeile"><div>Beitrag {e(b["jahr"])}<br><span class="leise">Verwendungszweck </span><span class="zweck">{e(b["zweck"])}</span></div>'
+                f'<div class="r"><b>{_euro(b["offen_cent"])}</b><br><span class="marke offen">offen</span></div></div>' for b in offen) + '</div>'
         wa = d.get("whatsapp") or []
         if wa:
             inhalt += '<h2>WhatsApp</h2><div class="karte"><div class="knoepfe">' + "".join(
@@ -397,27 +409,70 @@ def bereich_seite(pfad: str, sid: str, nrs: list[str], nr: str, d: dict) -> byte
         st_text = {"bezahlt": ("bezahlt", "ok"), "offen": ("offen", "offen"), "teilweise": ("teilweise bezahlt", "offen"),
                    "erlassen": ("erlassen", "")}
         inhalt = ('<h2>Beiträge</h2><div class="karte">' + ("".join(
-            f'<div class="zeile"><div>Beitrag {e(b["jahr"])}<br><span class="leise">Verwendungszweck {e(b["zweck"])}</span></div>'
+            f'<div class="zeile"><div>Beitrag {e(b["jahr"])}<br><span class="leise">Verwendungszweck </span><span class="zweck">{e(b["zweck"])}</span></div>'
             f'<div class="r"><b>{_euro(b["soll_cent"])}</b><br><span class="marke {st_text.get(b["status"], ("", ""))[1]}">'
             f'{e(st_text.get(b["status"], (b["status"], ""))[0])}</span></div></div>' for b in bl)
             or '<p class="leise">Keine Beiträge erfasst (Standard-Mitgliedschaft ist kostenfrei).</p>') + '</div>'
             '<h2>Ticketzahlungen</h2><div class="karte">' + ("".join(
                 f'<div class="zeile"><div><b>{e(z["spiel"])}</b><br><span class="leise">{e(_de(z["datum"]))} · {e(z["karten"])} '
-                f'Karte{"" if z["karten"] == 1 else "n"} · {e(z["zahlart"])}</span></div><div class="r"><b>{_euro(z["betrag_cent"])}</b>'
-                f'{"<br><span class=leise>bezahlt am " + e(_de(z["bezahlt_am"])) + "</span>" if z.get("bezahlt_am") else ""}</div></div>'
+                f'Karte{"" if z["karten"] == 1 else "n"} · {e(z["zahlart"])}</span>'
+                f'{"<br><span class=leise>Verwendungszweck </span><span class=zweck>" + e(z["zweck"]) + "</span>" if z.get("zweck") else ""}</div>'
+                f'<div class="r"><b>{_euro(z["betrag_cent"])}</b><br><span class="marke ok">bezahlt</span>'
+                f'{"<br><span class=leise>am " + e(_de(z["bezahlt_am"])) + "</span>" if z.get("bezahlt_am") else ""}</div></div>'
                 for z in zl) or '<p class="leise">Noch keine bezahlten Karten.</p>') + '</div>'
             '<p class="leise">Bitte nutze bei Zahlungen an den Fanclub immer genau den Verwendungszweck aus der jeweiligen '
             'Zahlungsaufforderung.</p>')
+    elif pfad == "/mein/kuendigen":
+        if d.get("kuendigung_angefragt"):
+            inhalt = '<p class="leise">Deine Kündigung ist schon beim Vorstand.</p>'
+        elif d.get("ende"):
+            inhalt = '<p class="leise">Deine Mitgliedschaft ist bereits gekündigt.</p>'
+        else:
+            inhalt = ('<h2>Mitgliedschaft kündigen</h2><div class="karte"><p>Schade, dass du gehen möchtest. So läuft es '
+                      '(Satzung § 6):</p><ul><li>Deine Kündigung geht an den Vorstand. Wirksam wird sie mit seiner Bestätigung '
+                      'per Mail – ohne Frist, zum Tag der Bestätigung.</li><li>Bereits gezahlte Beiträge werden nicht erstattet.</li>'
+                      '<li>Bezahlte Karten für kommende Spiele bleiben gültig. Bestellte, noch nicht bezahlte Karten gehen an den '
+                      'Fanclub zurück.</li></ul>'
+                      f'<form method="post" action="/mein/kuendigen"><input type="hidden" name="c" value="{e(csrf(sid))}">'
+                      f'<input type="hidden" name="nr" value="{e(nr)}">'
+                      '<label for="nachricht">Möchtest du uns noch etwas sagen? <small>(freiwillig)</small></label>'
+                      '<textarea id="nachricht" name="nachricht" maxlength="500"></textarea>'
+                      '<label class="haken"><input type="checkbox" name="ok" value="1"><span>Ich möchte meine Mitgliedschaft '
+                      f'(Nummer {e(nr)}) kündigen.</span></label>'
+                      + (f'<div class="fehler">{e(fehler["ok"])}</div>' if "ok" in fehler else "")
+                      + '<button class="rot" type="submit">Kündigung absenden</button></form></div>')
     else:
-        felder = (("Mitgliedsnummer", d.get("nr")), ("Anrede", d.get("anrede")), ("Name", f'{d.get("vorname", "")} {d.get("nachname", "")}'),
-                  ("E-Mail", d.get("email")), ("Handy", d.get("handy")), ("Adresse", d.get("adresse")),
-                  ("Geburtstag", _de(d.get("geburtstag", "")) or d.get("geburtstag")), ("Mitgliedschaft", d.get("mitgliedschaft")),
-                  ("Förderbetrag", d.get("beitrag")), ("Mitglied seit", d.get("seit")),
-                  ("HSV-Mitglied", {"ja": "Ja", "nein": "Nein"}.get(d.get("hsv_mitglied") or "", "")), ("HSV-Nummer", d.get("hsv_nr")))
+        w = {k: d.get(k, "") for k in ("handy", "strasse", "plz", "ort", "hsv_mitglied", "hsv_nr", "anderer_fanclub")} | werte
+
+        def feld(k, t, typ="text", extra=""):
+            return (f'<div class="{"feldfehler" if k in fehler else ""}"><label for="{k}">{e(t)}</label><input id="{k}" name="{k}" '
+                    f'type="{typ}" value="{e(w.get(k))}" {extra}>{"<div class=fehler>" + e(fehler[k]) + "</div>" if k in fehler else ""}</div>')
+        fest = (("Mitgliedsnummer", d.get("nr")), ("Name", f'{d.get("anrede", "")} {d.get("vorname", "")} {d.get("nachname", "")}'.strip()),
+                ("Geburtstag", _de(d.get("geburtstag", "")) or d.get("geburtstag")),
+                ("Mitgliedschaft", (d.get("mitgliedschaft") or "") + (f' ({d["beitrag"]} € im Jahr)' if d.get("beitrag") else "")),
+                ("Mitglied seit", d.get("seit")))
+        sel = lambda v: "selected" if w.get("hsv_mitglied") == v else ""
         inhalt = ('<h2>Meine Daten</h2><div class="karte daten">' + "".join(
-            f'<div><span class="leise">{e(k)}</span><span>{e(v)}</span></div>' for k, v in felder if v) + '</div>'
-            '<p class="leise">Stimmt etwas nicht oder hat sich etwas geändert? Schreib bitte an moin@hsvinside.de '
-            '(Satzung § 9) – bald kannst du deine Daten hier selbst ändern.</p>')
+            f'<div><span class="leise">{e(k)}:</span><span>{e(v)}</span></div>' for k, v in fest if v) + '</div>'
+            '<p class="leise">Name, Geburtstag oder Mitgliedschaft ändern? Bitte an moin@hsvinside.de schreiben.</p>'
+            '<h2>Kontakt und Adresse</h2><div class="karte">'
+            f'<form method="post" action="/mein/daten"><input type="hidden" name="c" value="{e(csrf(sid))}"><input type="hidden" name="nr" value="{e(nr)}">'
+            + feld("handy", "Handynummer", "tel", 'autocomplete="tel"')
+            + feld("strasse", "Straße und Hausnummer", extra='autocomplete="street-address"')
+            + '<div class="drei">' + feld("plz", "PLZ", extra='inputmode="numeric" autocomplete="postal-code"')
+            + feld("ort", "Ort", extra='autocomplete="address-level2"') + '</div>'
+            + f'<div class="{"feldfehler" if "hsv_mitglied" in fehler else ""}"><label for="hsv_mitglied">HSV-Mitglied</label>'
+            f'<select id="hsv_mitglied" name="hsv_mitglied"><option value="">– bitte wählen –</option><option value="ja" {sel("ja")}>Ja</option>'
+            f'<option value="nein" {sel("nein")}>Nein</option></select>{"<div class=fehler>" + e(fehler["hsv_mitglied"]) + "</div>" if "hsv_mitglied" in fehler else ""}</div>'
+            + feld("hsv_nr", "HSV-Mitgliedsnummer") + feld("anderer_fanclub", "Anderer Fanclub (freiwillig)")
+            + '<button type="submit">Speichern</button></form></div>'
+            '<h2>E-Mail-Adresse</h2><div class="karte">'
+            f'<p>Aktuell: <b>{e(d.get("email"))}</b></p><form method="post" action="/mein/email">'
+            f'<input type="hidden" name="c" value="{e(csrf(sid))}"><input type="hidden" name="nr" value="{e(nr)}">'
+            + feld("email", "Neue E-Mail-Adresse", "email", 'autocomplete="email"')
+            + '<p class="leise">Wir schicken einen Bestätigungslink an die neue Adresse und einen Hinweis an die bisherige. '
+            'Erst nach dem Klick wird die neue Adresse übernommen.</p><button type="submit">Adresse ändern</button></form></div>'
+            f'<p class="leise" style="margin-top:22px"><a class="gefahr" href="/mein/kuendigen{q}">Mitgliedschaft kündigen</a></p>')
     return seite("Mitgliederbereich", kopf + inhalt + f'<p style="margin-top:22px">{abmelden}</p>')
 
 
@@ -488,9 +543,59 @@ class Handler(BaseHTTPRequestHandler):
             name = re.sub(r"[^A-Za-z0-9-]+", "-", f"HSVInside-Ticket-{t.get('datum', '')}")[:60]
             return self._senden(200, p.read_bytes(), "application/pdf",
                                 {"Content-Disposition": f'attachment; filename="{name}.pdf"'})
-        if u.path not in {p for p, _ in REITER}:
+        if u.path not in {p for p, _ in REITER} | {"/mein/kuendigen"}:
             return self._senden(404, seite("Nicht gefunden", "<p>Diese Seite gibt es nicht.</p>"))
         return self._senden(200, bereich_seite(u.path, sid, nrs, nr, d))
+
+    def _aendern(self, pfad: str, d: dict) -> None:
+        """MP4/MP5: Formular im Bereich -> Auftrag an LUNA-OS (Sitzung, CSRF und Nummer werden dort erneut geprueft)."""
+        sid = self._sid()
+        nrs = sitzung_nrs(sid)
+        nr = d.get("nr", "")
+        if not nrs or nr not in nrs or not hmac.compare_digest(d.get("c", ""), csrf(sid)):
+            return self._weiter("/anmelden")
+        if not grenze_ok("login", self._ip()):
+            return self._senden(429, seite("Zu viele Versuche", "<p>Bitte versuche es später noch einmal.</p>"))
+        zurueck = "/mein/daten" if pfad != "/mein/kuendigen" else "/mein/kuendigen"
+        werte, fehler = {}, {}
+        if pfad == "/mein/daten":
+            felder = {k: str(d.get(k) or "")[:200] for k in ("handy", "strasse", "plz", "ort", "hsv_mitglied", "hsv_nr", "anderer_fanclub")}
+            werte = felder
+            job = {"art": "daten", "felder": felder}
+        elif pfad == "/mein/email":
+            werte = {"email": str(d.get("email") or "")[:200]}
+            if not _MAIL.fullmatch(werte["email"].strip()):
+                fehler = {"email": "Bitte eine gültige E-Mail-Adresse."}
+            job = {"art": "mail_aendern", "email": werte["email"].strip()}
+        else:
+            if d.get("ok") != "1":
+                fehler = {"ok": "Bitte bestätige, dass du kündigen möchtest."}
+            job = {"art": "kuendigung", "nachricht": str(d.get("nachricht") or "")[:500]}
+        meldung = ""
+        if not fehler:
+            r = self._warten(_auftrag(job | {"sitzung": _h(sid), "nr": nr})) or {}
+            grund = r.get("grund")
+            if r.get("ok"):
+                meldung = {"gespeichert": "Gespeichert.", "unveraendert": "Keine Änderung.",
+                           "gesendet": "Wir haben dir eine Mail an die neue Adresse geschickt. Bitte klicke dort auf den Link – "
+                                       "erst dann wird sie übernommen.",
+                           "angefragt": "Deine Kündigung ist beim Vorstand. Eine Eingangsbestätigung kommt per Mail.",
+                           "schon": "Deine Kündigung ist schon beim Vorstand."}.get(grund, "Erledigt.")
+                werte = {}
+                if pfad == "/mein/kuendigen":
+                    zurueck = "/mein/daten"
+            elif grund == "sitzung":
+                return self._weiter("/anmelden")
+            elif grund == "fehler":
+                fehler = r.get("fehler") or {"_": "Bitte die Eingaben prüfen."}
+            elif grund == "grenze":
+                fehler = {"_": "Heute ging das schon zu oft. Bitte morgen noch einmal oder an moin@hsvinside.de schreiben."}
+            else:
+                fehler = {"_": "Das hat gerade nicht geklappt. Bitte später noch einmal versuchen."}
+        m = mitglied(nr)
+        if not m:
+            return self._weiter("/anmelden")
+        return self._senden(200, bereich_seite(zurueck, sid, nrs, nr, m, meldung, fehler, werte))
 
     @staticmethod
     def _warten(jid: str) -> dict | None:
@@ -512,7 +617,7 @@ class Handler(BaseHTTPRequestHandler):
         if u.path in ("/", "/mitglied-werden"):
             return self._senden(200, formular())
         if u.path == "/style.css":
-            return self._senden(200, CSS.encode(), "text/css; charset=utf-8", {"Cache-Control": "max-age=3600"})
+            return self._senden(200, CSS.encode(), "text/css; charset=utf-8", {"Cache-Control": "max-age=86400"})
         if u.path in ("/logo.png", "/satzung.pdf"):
             p = DATEN / "auszug" / u.path.lstrip("/")
             if not p.is_file():
@@ -534,6 +639,14 @@ class Handler(BaseHTTPRequestHandler):
                                            '</button></form></div>'))
         if u.path == "/mein" or u.path.startswith("/mein/"):
             return self._bereich(u)
+        if u.path == "/mail-bestaetigen":
+            t = (parse_qs(u.query).get("t") or [""])[0]
+            if not re.fullmatch(r"[A-Za-z0-9_-]{20,100}", t):
+                return self._senden(400, seite("Link ungültig", "<p>Dieser Link ist ungültig.</p>"))
+            return self._senden(200, seite("Neue E-Mail-Adresse", '<div class="karte"><p>Mit dem Knopf bestätigst du deine neue '
+                                           'E-Mail-Adresse beim HSVInside.</p><form method="post" action="/mail-bestaetigen">'
+                                           f'<input type="hidden" name="t" value="{e(t)}"><button type="submit">Adresse bestätigen'
+                                           '</button></form></div>'))
         if u.path == "/bestaetigen":
             t = (parse_qs(u.query).get("t") or [""])[0]
             if not re.fullmatch(r"[A-Za-z0-9_-]{20,100}", t):
@@ -610,6 +723,22 @@ class Handler(BaseHTTPRequestHandler):
             grund = {"abgelaufen": "Der Link ist abgelaufen (er gilt 15 Minuten).", "benutzt": "Der Link wurde schon benutzt."}
             text = grund.get((r or {}).get("grund"), "Der Link ist ungültig." if r else "Das hat gerade nicht geklappt.")
             return self._senden(200, anmelden_seite(text + " Fordere einfach einen neuen an."))
+        if u.path in ("/mein/daten", "/mein/email", "/mein/kuendigen"):
+            return self._aendern(u.path, d)
+        if u.path == "/mail-bestaetigen":
+            if not grenze_ok("login", self._ip()):
+                return self._senden(429, seite("Zu viele Versuche", "<p>Bitte versuche es später noch einmal.</p>"))
+            t = d.get("t", "")
+            if not re.fullmatch(r"[A-Za-z0-9_-]{20,100}", t):
+                return self._senden(400, seite("Link ungültig", "<p>Dieser Link ist ungültig.</p>"))
+            r = self._warten(_auftrag({"art": "mail_bestaetigen", "token": t}))
+            if r and r.get("ok"):
+                return self._senden(200, seite("Neue E-Mail-Adresse", '<div class="karte"><p><b>Danke!</b> Deine neue E-Mail-Adresse '
+                                               'ist gespeichert. Anmelde-Links kommen ab jetzt an diese Adresse.</p>'
+                                               '<p><a href="/anmelden">Zum Mitgliederbereich</a></p></div>'))
+            text = {"abgelaufen": "Der Link ist abgelaufen (er gilt 24 Stunden). Bitte ändere die Adresse im Mitgliederbereich noch einmal."}
+            return self._senden(200, seite("Neue E-Mail-Adresse", f'<div class="karte"><p>{e(text.get((r or {}).get("grund"), "Dieser Link ist ungültig oder schon benutzt."))}'
+                                           '</p><p class="leise">Fragen? moin@hsvinside.de</p></div>'))
         if u.path == "/abmelden":
             sid = self._sid()
             if _SID.match(sid) and hmac.compare_digest(d.get("c", ""), csrf(sid)):
