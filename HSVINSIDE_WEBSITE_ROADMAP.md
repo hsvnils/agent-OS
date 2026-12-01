@@ -4,8 +4,8 @@
 - Stand: 2026-12-01
 - Arbeitsbranch: `ai/hsvinside-website-roadmap`
 - Basiscommit: `5d214c0`
-- Naechster Schritt: W0-W3 fertig 2026-12-01; als Naechstes W4 (FTP-Zugang durch den CEO, Hochladen durch LUNA, Start
-  zusammen mit MP6).
+- Naechster Schritt: W4 vorbereitet 2026-12-01 (FTPS-Zugang getestet, Altbestand geloescht, Trockenlauf 19 Dateien);
+  Hochladen am Starttag zusammen mit MP6 (`strategie/ofc-portal/06-anleitung-ceo.md`, Teil 2).
 - Hinweis: Diese Roadmap ist ein geplanter Ablauf und wird nur durch einen ausdruecklichen CEO-Auftrag zur
   aktuellen Arbeit. Sie aktiviert keine Umsetzung automatisch. Go pro Etappe (`governance/roadmap-workflow.md`).
   Veroeffentlichung ist ein CEO-Tor (`AGENTS.md` 4): LUNA liefert nur Entwuerfe, online geht erst nach Freigabe.
@@ -146,6 +146,13 @@ mitglieder.hsvinside.de          ── NAS (ofc-portal, Reverse-Proxy, MP6)  --
 - Abhaengig von: MP0.
 
 ### W4: Hochladen durch LUNA und Veroeffentlichen (W-E3)
+
+- Stand 2026-12-01: FTP-Benutzer vom CEO angelegt (nur Ordner `/hsvinside.de/`), Zugang in der MACO470-`.env`;
+  `website/hochladen.py` gebaut (FTPS, Trockenlauf Standard, Pruefsummen-Liste `.luna-stand.json`, `--freigegeben`,
+  Loeschen nur mit `--aufraeumen`, Protokoll `strategie/website/hochladen.jsonl`); Verbindungstest ok. Im Ordner lag
+  eine alte Website (2019/2020, 178 Dateien in 63 Ordnern, u. a. `form-data`) -- auf CEO-Anweisung („alles alte …
+  loeschen, damit wir bei 0 anfangen“) vollstaendig geloescht, Ordner leer. Trockenlauf: 19 Dateien neu. Hochladen
+  erst am Starttag nach CEO-Freigabe. Tests `test_website_hochladen.py`.
 
 - Ziel: (1) Anleitung fuer den CEO im KAS: eigenen **FTP-Benutzer nur fuer den Website-Ordner** anlegen, Zugangsdaten
   selbst in die `.env` des MACO470 eintragen (`HSVINSIDE_FTP_HOST`, `HSVINSIDE_FTP_USER`, `HSVINSIDE_FTP_PASSWORT`,

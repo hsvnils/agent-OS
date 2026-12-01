@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-01 18:04] — Claude Code
+- **Was:** Website W4 vorbereitet: `website/hochladen.py` (FTPS, Trockenlauf als Standard, Pruefsummen-Vergleich, Hochladen nur mit `--freigegeben`, Loeschen nur mit `--aufraeumen`, Protokoll ohne Inhalte/Zugangsdaten), Verbindungstest mit dem neuen FTP-Benutzer ok; Altbestand im Ordner `/hsvinside.de/` (alte Website 2019/2020: 178 Dateien in 63 Ordnern, u. a. `form-data`) auf CEO-Anweisung endgueltig geloescht, Ordner leer; Trockenlauf: 19 Dateien neu (nichts hochgeladen). Tests `test_website_hochladen.py`; Doku (Datenfluss, Zugriffs-Policy `hsvinside_ftp`, Register, Roadmap).
+- **Warum:** CEO 2026-12-01: „Schritt 2 erledigt“; „Bitte einfach alles alte in dem HSVInside ding loeschen, damit wir bei 0 anfangen.“
+- **Betroffen:** `website/hochladen.py` (neu), `orchestrator/tests/test_website_hochladen.py` (neu), `HSVINSIDE_WEBSITE_ROADMAP.md`, `AGENTS.md`, `docs/datenfluesse.md`, `docs/entscheidungs-register.md`, `docs/bekannte-fehler.md`, `governance/zugriffs-policy.md`; All-Inkl-Webspace `/hsvinside.de/` (geleert)
+
 ## [2026-12-01 17:53] — Claude Code
 - **Was:** Schritt-fuer-Schritt-Anleitung fuer den CEO erstellt (`strategie/ofc-portal/06-anleitung-ceo.md`, nicht im Git): Teil 1 Vorbereitung (FTP-Benutzer, FTP-Zugang per verdeckter Eingabe in die MACO470-`.env`, DNS-CNAME, SPF/DKIM/DMARC, Port 80 + Netzwerk-Wache, Zertifikat), Teil 2 Starttag (Ablauf S1-S7 mit Reverse-Proxy, Domain auf Webspace, `OFC_PORTAL_URL`, Pruefung, Info-Mail), Notbremsen. Klickwege bei All-Inkl ueber den Netz-Agenten recherchiert (`allinkl-ftp-0001`, `allinkl-dkim-0001`).
 - **Warum:** CEO 2026-12-01: „Ich brauche bitte fuer alles was ich machen muss eine genaue Anleitung.“
