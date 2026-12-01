@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-01 14:06] — Claude Code
+- **Was:** OFC_PORTAL MP9 HSV-Bewerbungen: `core/ofc_hsv.py` liest die HSV-OFC-Seite taeglich ueber den Netz-Agenten (regelbasiert, an der echten Seite geprueft), HSV-Mails ohne Ticket-PDF (Bewerbung/Zusage/Absage, auch rueckwirkend), Stand je Spieltag von Hand; neues Bewerbungsformular -> To-do und Glocke (nur ohne bekannte Anfrage); LUNA-OS-Ansicht „🏟 HSV-Bewerbungen“ (v202). E18-E26 als entschieden eingetragen; E26 umgesetzt (bezahlte Karten gehen auch an Gekuendigte, Zahlungsbitten bleiben gesperrt). Einmaliger Probeabruf der HSV-Seite ueber die Warteschlange des Netz-Agenten (`hsv-ofc-probe-0001`) zum Pruefen des Parsers; Links nicht im Git.
+- **Warum:** CEO 2026-12-01: „Lass uns zu Ende bauen und dann alles live testen okay? E18 bis E26 wie empfohlen, Go fuer MP9“.
+- **Betroffen:** `orchestrator/core/ofc_hsv.py` (neu), `orchestrator/core/ofc_versand.py`, `orchestrator/core/handlungsbedarf.py`, `orchestrator/channels/web/app.py`, `app-v2.js`, `index-v2.html`, `orchestrator/tests/test_ofc_hsv.py` (neu), `orchestrator/tests/test_ofc_verzeichnis.py`, `OFC_PORTAL_ROADMAP.md`, `ROADMAP.md`, `docs/entscheidungs-register.md`, `docs/datenfluesse.md`, `docs/bekannte-fehler.md`, `governance/zugriffs-policy.md`
+
 ## [2026-12-01 13:51] — Claude Code
 - **Was:** MP4/MP5 nach dem Deploy geprueft (nur Zaehlungen): LUNA-OS v201, Portal mit versionierter Stildatei, `/mail-bestaetigen` zeigt den Knopf, `/mein/daten` und `/mein/kuendigen` ohne Sitzung -> Anmeldung, POST ohne Sitzung ohne Auftrag; Auszug 123 Mitglieder, keine offenen Kuendigungen/Mailwechsel. To-do A-b8141f2d (Sichtabnahme MP4/MP5, 02.12.); Roadmap-Status live.
 - **Warum:** CEO 2026-12-01: „Deploy gemacht“.

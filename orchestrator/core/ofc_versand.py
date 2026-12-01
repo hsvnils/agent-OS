@@ -245,8 +245,9 @@ def tickets_plan(st: dict, sid: str, mitglieder: list[dict] | None) -> dict:
         offen = [x for x in g["tickets"] if not x["gesendet_am"]]
         g["gesendet_am"] = max((x["gesendet_am"] for x in g["tickets"]), default="")
         fehlt = [h for h, ok in (("PDF fehlt", all(x["datei"] for x in offen)), ("Wallet fehlt", all(x["wallet"] for x in offen))) if not ok]
-        if nr in gekuendigte_nummern(st):                                # OFC_MITGLIEDER E4: Gekuendigte nie anschreiben
-            g["status"], g["hinweis"] = "gesperrt", "Mitglied gekündigt – keine Nachrichten mehr."
+        if nr in gekuendigte_nummern(st) and any(not x["bezahlt"] for x in (offen or g["tickets"])):
+            # OFC_MITGLIEDER E4: Gekuendigte nie anschreiben -- ausser bezahlte Karten (OFC_PORTAL E26, CEO 2026-12-01)
+            g["status"], g["hinweis"] = "gesperrt", "Mitglied gekündigt – nur bezahlte Karten werden noch verschickt."
         elif not offen:
             g["status"], g["hinweis"] = "gesendet", ""
         elif not m or "@" not in (m.get("email") or ""):

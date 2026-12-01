@@ -4354,7 +4354,7 @@ def handlungsbedarf(request: Request):
             app_st = _ak.stoerung(_app_archiv())
         except Exception:
             app_st = None
-    ofc_an = ofc_kue = 0
+    ofc_an = ofc_kue = ofc_hsv_offen = 0
     if u.get("role") == "owner":                   # OFC_PORTAL MP3: neue Mitgliedsantraege aus dem Formular (nur CEO)
         try:
             from ...core.ofc_antrag import offene_formular_anfragen
@@ -4363,10 +4363,15 @@ def handlungsbedarf(request: Request):
             ofc_an, ofc_kue = offene_formular_anfragen(_st), len(kuendigungen_offen(_st))
         except Exception:
             ofc_an = ofc_kue = 0
+        try:
+            from ...core.ofc_hsv import offene_bewerbungen
+            ofc_hsv_offen = offene_bewerbungen(_ofc_store())
+        except Exception:
+            ofc_hsv_offen = 0
     return zusammenstellen(_todos_fuer(u), antraege=antraege.list(status="eingereicht") if admin else None,
                            investment=inv, betrieb=betrieb_status() if admin else None,
                            heute=_date.fromisoformat(jetzt_iso()[:10]), app_stoerung=app_st, ofc_anfragen=ofc_an,
-                           ofc_kuendigungen=ofc_kue)
+                           ofc_kuendigungen=ofc_kue, ofc_hsv=ofc_hsv_offen)
 
 
 @app.post("/api/finanzen/hinweis-quittieren")
@@ -6332,12 +6337,71 @@ def _ofc_post_starten():
         from ...core.ofc_zahlung import lauf as zahl_lauf
         from ...core.ofc_ablage import lauf as ablage_lauf             # zuletzt: erst verarbeiten, dann ablegen
         starten(_ofc_store, _ofc_postfach, weitere=(zahl_lauf, lambda st, pf: eingang_lauf(st, pf, mitglieder=_ofc_mitglieder_daten()),
-                                                    _ofc_ticket_auto, ablage_lauf))
+                                                    _ofc_ticket_auto, _ofc_hsv_taeglich, ablage_lauf))
     except Exception:
         pass
 
 
+def _ofc_hsv_aufgabe(titel: str, faellig: str, notiz: str) -> None:
+    """MP9: To-do fuer den CEO, wenn der HSV ein neues Bewerbungsformular freischaltet."""
+    _aufgaben().anlegen(titel, faellig=faellig, uhrzeit="18:00", notiz=notiz, quelle="OFC", von="LUNA")
+
+
+def _ofc_hsv_taeglich(st, pf):
+    """MP9: einmal am Tag (ab 07:00) HSV-OFC-Seite ueber den Netz-Agenten und HSV-Mails pruefen (`OFC_HSV_AN`)."""
+    from ...core import ofc_hsv
+    if ofc_hsv.an() and ofc_hsv.faellig(st):
+        ofc_hsv.lauf(st, pf, aufgabe=_ofc_hsv_aufgabe)
+
+
 app.router.on_startup.append(_ofc_post_starten)
+
+
+@app.get("/api/ofc/hsv")
+def ofc_hsv_uebersicht(request: Request):
+    """MP9: Bewerbungsstand je Spieltag (HSV-Seite, Mails, Hand-Stand, bestellte Karten) -- nur CEO."""
+    _nur_ceo(request)
+    from ...core import ofc_hsv
+    return ofc_hsv.uebersicht(_ofc_store()) | {"an": ofc_hsv.an()}
+
+
+@app.post("/api/ofc/hsv/pruefen")
+async def ofc_hsv_pruefen(request: Request):
+    """MP9: jetzt pruefen (Seite ueber den Netz-Agenten + HSV-Mails der letzten `tage`, hoechstens 365)."""
+    _nur_ceo(request)
+    body = await _json(request)
+    if body.get("bestaetigt") is not True:
+        return {"ok": False, "hinweis": "Prüfen braucht die Bestätigung."}
+    from ...core import ofc_hsv
+    tage = max(1, min(int(body.get("tage") or 60), 365))
+    return await asyncio.to_thread(ofc_hsv.lauf, _ofc_store(), _ofc_postfach(), aufgabe=_ofc_hsv_aufgabe, tage=tage,
+                                   von=_von(request))
+
+
+@app.get("/api/ofc/hsv/mails/vorschau")
+def ofc_hsv_mails_vorschau(request: Request, tage: int = 365):
+    """MP9: welche HSV-Mails (ohne Ticket-PDF) LUNA wie erkennt -- Betreff und erkannte Felder, kein Mailtext, speichert nichts."""
+    _nur_ceo(request)
+    from ...core import ofc_hsv
+    p = _ofc_postfach()
+    if not p.verfuegbar():
+        return {"ok": False, "hinweis": "Postfach moin@ ist nicht eingerichtet."}
+    try:
+        return ofc_hsv.mails_vorschau(p.posteingang(tage=max(1, min(int(tage), 365)), max_mails=500, nur=ofc_hsv.MAIL_DOMAINS))
+    except Exception as exc:
+        return {"ok": False, "hinweis": f"Postfach nicht lesbar ({exc.__class__.__name__})."}
+
+
+@app.post("/api/ofc/hsv/stand/{kennung}")
+async def ofc_hsv_stand(request: Request, kennung: str):
+    """MP9: Stand eines Spieltags von Hand (angefragt/zugesagt/Bestellfenster/abgesagt)."""
+    _nur_ceo(request)
+    body = await _json(request)
+    if body.get("bestaetigt") is not True:
+        return {"ok": False, "hinweis": "Speichern braucht die Bestätigung."}
+    from ...core.ofc_hsv import hand_setzen
+    return hand_setzen(_ofc_store(), kennung, {k: body[k] for k in ("angefragt", "zugesagt", "bestell_ab", "bestell_bis", "abgesagt")
+                                               if k in body}, von=_von(request))
 
 
 def _ofc_portal_ordner():

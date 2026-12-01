@@ -5184,9 +5184,10 @@ const OFC_STATUS = { offen: ["wartet", "kommt"], vorbei: ["neutral", "vorbei"], 
 async function renderOfc(meldung, fehler) {
   if (SUBTAB.ofc === "anfragen") { SUBTAB.ofc = ""; OFC_V.ansicht = "anfrage"; return renderOfcVz(); }   // MP3: aus der Glocke
   if (SUBTAB.ofc === "bereich") { SUBTAB.ofc = ""; return renderOfcBereich(); }   // MP5: Kuendigungsanfragen aus der Glocke
+  if (SUBTAB.ofc === "hsv") { SUBTAB.ofc = ""; return renderOfcHsv(); }           // MP9: offene HSV-Bewerbungen aus der Glocke
   OFC_M_AKTIV = false;
   const [d, pst] = await Promise.all([jget("/api/ofc/uebersicht"), jget("/api/ofc/post/status")]);
-  const kopf = secHead("⚽ OFC · HSVInside", `<button class="v2-btn" data-act="ofc-saison">📊 Saison</button> <button class="v2-btn" data-act="ofc-beitraege">🎫 Beiträge</button> <button class="v2-btn" data-act="ofc-kasse">💰 Kasse</button> <button class="v2-btn" data-act="ofc-mitglieder">👥 Mitglieder</button> <button class="v2-btn" data-act="ofc-eingaenge">💶 Eingänge</button> <button class="v2-btn" data-act="ofc-zahlungen">💳 Zahlungen</button> <button class="v2-btn" data-act="ofc-post">📬 Postfach</button> <button class="v2-btn" data-act="ofc-import">🔄 Ordner einlesen</button> <button class="v2-btn" data-act="ofc-wallet-holen">📱 Wallet-Links holen</button>`, "stapel");
+  const kopf = secHead("⚽ OFC · HSVInside", `<button class="v2-btn" data-act="ofc-saison">📊 Saison</button> <button class="v2-btn" data-act="ofc-beitraege">🎫 Beiträge</button> <button class="v2-btn" data-act="ofc-kasse">💰 Kasse</button> <button class="v2-btn" data-act="ofc-mitglieder">👥 Mitglieder</button> <button class="v2-btn" data-act="ofc-hsv">🏟 HSV-Bewerbungen</button> <button class="v2-btn" data-act="ofc-eingaenge">💶 Eingänge</button> <button class="v2-btn" data-act="ofc-zahlungen">💳 Zahlungen</button> <button class="v2-btn" data-act="ofc-post">📬 Postfach</button> <button class="v2-btn" data-act="ofc-import">🔄 Ordner einlesen</button> <button class="v2-btn" data-act="ofc-wallet-holen">📱 Wallet-Links holen</button>`, "stapel");
   if (!d) { $("#v2-app").innerHTML = kopf + emptyRow("OFC nicht erreichbar (nur für den CEO)."); return; }
   const su = d.summe, zeile = (x) => `<div class="v2-list-row klick v2-ofc-zeile" data-act="ofc-spiel" data-id="${esc(x.id)}">
       <div class="v2-ofc-datum"><b>${x.spieltag ? esc(datumDe(x.spieltag)) : "–"}</b><small>${esc(x.uhrzeit || "")}</small></div>
@@ -6414,6 +6415,66 @@ async function renderOfcVz(meldung, fehler) {
   const s = $("#ofc-v-suche"); s.addEventListener("input", () => { OFC_V.suche = s.value; ofcVListe(); });
   ofcVListe();
 }
+/* OFC_PORTAL MP9: HSV-OFC-Seite und Bewerbungsstand je Spieltag */
+let OFC_HSV = null, OFC_HSV_ALLE = false;
+const ofcHsvFrist = (f) => f && f.length >= 16 ? `${datumDe(f.slice(0, 10))}, ${f.slice(11, 16)} Uhr` : "";
+async function renderOfcHsv(meldung, fehler) {
+  OFC_M_AKTIV = true;
+  const d = OFC_HSV = await jget("/api/ofc/hsv");
+  const kopf = secHead("🏟 OFC · HSV-Bewerbungen", `<button class="v2-btn" data-act="ofc-zurueck">← Spiele</button> <button class="v2-btn pri" data-act="ofc-hsv-pruefen" data-id="60">🔄 Jetzt prüfen</button> <button class="v2-btn" data-act="ofc-hsv-pruefen" data-id="365">📬 Mails rückwirkend (1 Jahr)</button> <button class="v2-btn" data-act="ofc-hsv-mails">🔎 Mail-Erkennung</button>`);
+  if (!d || !d.ok) { $("#v2-app").innerHTML = kopf + emptyRow("Nicht erreichbar."); return; }
+  const zeilen = d.spieltage.filter(x => OFC_HSV_ALLE || !x.vorbei);
+  const badge = (x) => x.abgesagt ? ["err", "Absage"] : x.bestellt ? ["ok", `bestellt (${x.bestellt})`] : x.zugesagt ? ["ok", "Zusage"] : x.angefragt ? ["info", "angefragt"]
+    : x.offen ? ["warn", "Bewerbung offen"] : x.status === "keine" ? ["", "keine OFC-Bewerbung"] : x.status === "abgelaufen" ? ["", "Frist abgelaufen"] : ["", "–"];
+  const zeile = (x) => { const [k, t] = badge(x); return `<div class="v2-list-row v2-ofc-zeile">
+      <div class="v2-ofc-datum"><b>${x.datum ? esc(datumDe(x.datum)) : "–"}</b><small>${esc(x.titel)}</small></div>
+      <div class="grow"><b class="v2-umbruch">${x.heim === true ? "🏠" : x.heim === false ? "🚌" : ""} ${esc(x.gegner || "–")}</b>
+        <small>${[x.offen && x.frist ? `⏰ Frist ${esc(ofcHsvFrist(x.frist))}` : "", x.angefragt ? `📨 ${x.angefragt.anzahl || "?"} angefragt${x.angefragt.datum ? " am " + esc(datumDe(x.angefragt.datum)) : ""}${x.angefragt.quelle === "hand" ? " (von Hand)" : ""}` : "",
+          x.zugesagt ? `✅ ${x.zugesagt.anzahl || "?"} zugesagt${x.zugesagt.ab ? " · bestellen ab " + esc(datumDe(x.zugesagt.ab)) : ""}${x.zugesagt.bis ? " bis " + esc(datumDe(x.zugesagt.bis)) : ""}` : "",
+          x.bestellt ? `🎟 ${x.bestellt} Karte(n) im OFC-Reiter` : "", x.schritt ? "→ " + esc(x.schritt) : ""].filter(Boolean).join(" · ")}</small>
+        <div class="v2-card-actions" style="margin:6px 0 0">${x.link ? `<a class="v2-btn sm pri" href="${esc(x.link)}" target="_blank" rel="noopener noreferrer">📝 HSV-Formular</a>` : ""} <button class="v2-btn sm" data-act="ofc-hsv-hand" data-id="${esc(x.kennung)}">✏️ Stand</button></div></div>
+      <span class="v2-badge ${k}">${t}</span></div>`; };
+  const l = d.letzter_lauf || {};
+  $("#v2-app").innerHTML = kopf + (meldung ? `<div class="v2-msg ${fehler ? "err" : "ok"}">${esc(meldung)}</div>` : "") + `<div class="v2-grid">
+      ${tile("Offen beim HSV", `<div class="v2-kpi">${d.offen}</div><div class="v2-sub">Formular da, noch nicht angefragt</div>`, "w4 v2-ofc-kpi")}
+      ${tile("Angefragt", `<div class="v2-kpi">${d.spieltage.filter(x => x.angefragt && !x.zugesagt && !x.abgesagt && !x.vorbei).length}</div><div class="v2-sub">warten auf den HSV</div>`, "w4 v2-ofc-kpi")}
+      ${tile("Zugesagt", `<div class="v2-kpi">${d.spieltage.filter(x => x.zugesagt && !x.bestellt && !x.vorbei).length}</div><div class="v2-sub">noch nicht bestellt</div>`, "w4 v2-ofc-kpi")}
+      <div class="v2-tile w12"><div class="v2-card-actions" style="margin:0 0 8px"><button class="v2-btn sm ${OFC_HSV_ALLE ? "" : "pri"}" data-act="ofc-hsv-alle" data-id="0">Kommende</button> <button class="v2-btn sm ${OFC_HSV_ALLE ? "pri" : ""}" data-act="ofc-hsv-alle" data-id="1">Alle</button></div>
+        ${zeilen.map(zeile).join("") || emptyRow("Noch nichts – oben „Jetzt prüfen“.")}</div>
+    </div><div class="v2-sub" style="margin-top:8px">${l.ts ? `Zuletzt geprüft: ${esc(zeit(l.ts))}${l.ok === false ? " (Seite nicht erreichbar" + (l.fehler ? ": " + esc(l.fehler) : "") + ")" : ""}` : "Noch nicht geprüft."} · ${d.an ? "LUNA prüft täglich ab 7 Uhr die HSV-Seite (über den Netz-Agenten) und die HSV-Mails." : "Tägliche Prüfung ist aus (OFC_HSV_AN)."} Neue Bewerbungsformulare landen als To-do bei dir. Keine KI.</div>`;
+}
+async function ofcHsvPruefen(tage, el) {
+  el.disabled = true; el.textContent = "⏳ prüft … (bis 3 Min.)";
+  const r = await jpost("/api/ofc/hsv/pruefen", { bestaetigt: true, tage: Number(tage) });
+  renderOfcHsv(r && r.ok !== false ? `Geprüft: ${r.seite || 0} Spieltag(e) auf der HSV-Seite, ${r.neu || 0} neu, ${r.geaendert || 0} geändert, ${r.todo || 0} To-do(s), ${r.mails_neu || 0} Mail(s) erkannt.`
+    : `Prüfung unvollständig${r && r.seite_fehler ? " – HSV-Seite: " + r.seite_fehler : ""}${r && r.mail_fehler ? " – Mails: " + r.mail_fehler : ""}.`, !(r && r.ok !== false));
+}
+async function ofcHsvMails() {
+  openModal("🔎 Mail-Erkennung (HSV)", `<div class="v2-sub">lädt … (Postfach, bis 1 Jahr)</div>`);
+  const v = await jget("/api/ofc/hsv/mails/vorschau?tage=365");
+  if (!v || !v.ok) { openModal("🔎 Mail-Erkennung (HSV)", emptyRow((v && v.hinweis) || "Fehler.")); return; }
+  const art = { bewerbung: "📨 Bewerbung", zusage: "✅ Zusage", absage: "❌ Absage", "": "❓ unerkannt" };
+  openModal("🔎 Mail-Erkennung (HSV)", `<div class="v2-sub">${v.erkannt} erkannt, ${v.unerkannt} nicht (vollständig) erkannt. Gezeigt werden nur Betreff und erkannte Felder; gespeichert wird beim Prüfen nur Erkanntes.</div>
+    ${v.mails.map(m => `<div class="v2-list-row"><div class="grow"><b class="v2-umbruch">${esc(m.betreff || "(ohne Betreff)")}</b><small class="v2-sub">${esc(datumDe(m.datum))} · ${art[m.art] || m.art}${m.kennung ? " · " + esc(m.kennung.startsWith("P") ? "Pokal " + m.kennung.slice(1) : m.kennung + ". Spieltag") : " · Spieltag ?"}${m.anzahl ? " · " + m.anzahl + " Karte(n)" : ""}${m.bestell_ab ? " · ab " + esc(datumDe(m.bestell_ab)) : ""}${m.bestell_bis ? " bis " + esc(datumDe(m.bestell_bis)) : ""}</small></div></div>`).join("") || emptyRow("Keine passenden HSV-Mails.")}`);
+}
+function ofcHsvHand(k) {
+  const x = OFC_HSV && OFC_HSV.spieltage.find(y => y.kennung === k) || { kennung: k, titel: k };
+  const a = x.angefragt || {}, z = x.zugesagt || {};
+  openModal(`✏️ Stand ${esc(x.titel)}${x.gegner ? " · " + esc(x.gegner) : ""}`, `<div class="v2-sub">Nur nötig, wenn eine HSV-Mail nicht erkannt wurde. 0 = zurücksetzen.</div>
+    <div class="v2-grid" style="margin-top:8px">
+      <label class="v2-feld w6"><small>Beim HSV angefragte Karten</small><input id="ofc-h-a" class="v2-inp" type="number" min="0" max="50" value="${a.anzahl || 0}"></label>
+      <label class="v2-feld w6"><small>Zugesagte Karten</small><input id="ofc-h-z" class="v2-inp" type="number" min="0" max="50" value="${z.anzahl || 0}"></label>
+      <label class="v2-feld w6"><small>Bestellen ab</small><input id="ofc-h-ab" class="v2-inp" type="date" value="${esc(z.ab || "")}"></label>
+      <label class="v2-feld w6"><small>Bestellen bis</small><input id="ofc-h-bis" class="v2-inp" type="date" value="${esc(z.bis || "")}"></label>
+    </div><label class="v2-feld"><input type="checkbox" id="ofc-h-abs" ${x.abgesagt ? "checked" : ""}> Absage vom HSV</label>
+    <div class="v2-card-actions"><button class="v2-btn pri" data-act="ofc-hsv-hand-ok" data-id="${esc(k)}">Speichern</button></div><div class="v2-msg" id="ofc-h-msg"></div>`);
+}
+async function ofcHsvHandOk(el) {
+  const r = await jpost(`/api/ofc/hsv/stand/${encodeURIComponent(el.dataset.id)}`, { bestaetigt: true, angefragt: Number($("#ofc-h-a").value || 0),
+    zugesagt: Number($("#ofc-h-z").value || 0), bestell_ab: $("#ofc-h-ab").value, bestell_bis: $("#ofc-h-bis").value, abgesagt: $("#ofc-h-abs").checked });
+  if (!r || !r.ok) { const m = $("#ofc-h-msg"); m.className = "v2-msg err"; m.textContent = (r && r.hinweis) || "Fehler."; return; }
+  closeModal(); renderOfcHsv("Stand gespeichert.");
+}
 /* OFC_PORTAL MP2: Mitgliederbereich -- nur Zaehlungen + WhatsApp-Links (E17) */
 async function renderOfcBereich(meldung, fehler) {
   OFC_M_AKTIV = true;
@@ -7351,6 +7412,12 @@ async function handleAct(act, el) {
     case "ofc-ue": return ofcUe(id, el.dataset.val === "zurueck");
     case "ofc-satzung": return renderOfcSatzung();
     case "ofc-bereich": return renderOfcBereich();
+    case "ofc-hsv": return renderOfcHsv();
+    case "ofc-hsv-pruefen": return ofcHsvPruefen(id, el);
+    case "ofc-hsv-mails": return ofcHsvMails();
+    case "ofc-hsv-hand": return ofcHsvHand(id);
+    case "ofc-hsv-hand-ok": return ofcHsvHandOk(el);
+    case "ofc-hsv-alle": OFC_HSV_ALLE = id === "1"; return renderOfcHsv();
     case "ofc-wa-ok": return ofcWaOk(el);
     case "ofc-kue-vorschau": return ofcKueVorschau(id);
     case "ofc-kue-ok": return ofcKueOk(el);
