@@ -124,3 +124,4 @@ strategie/
 
 # OFC_PORTAL MP3: Formular-Auftraege, offene Antraege, Auszug (NAS, nicht im Git)
 ofc_portal_daten/
+website/dist/

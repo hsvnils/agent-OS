@@ -17,6 +17,26 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-01 16:38] — Claude Code
+- **Was:** Website: Texte freigegeben und nach `website/inhalt.json` uebernommen (Ueberschrift „Moin & Willkommen bei HSVInside“, Entwurfsband entfaellt); Satzung als PDF-Download freigegeben (Datei weiter ausserhalb des Git); Handy-Ansicht ueberarbeitet (Menue zum Aufklappen ohne JavaScript, kompakte Schrift, Knoepfe in voller Breite), geprueft auf iPhone 402 px und Rechner; Test fuer die freigegebenen Texte.
+- **Warum:** CEO 2026-12-01: „Texte frei, Satzung darf online. Es muss heissen ‚Moin & Willkommen bei HSVInside‘ … fuer Mobil noch nicht optimiert?“
+- **Betroffen:** `website/inhalt.json` (neu), `website/bauen.py`, `orchestrator/tests/test_website.py`, `HSVINSIDE_WEBSITE_ROADMAP.md`, `ROADMAP.md`, `docs/entscheidungs-register.md`, `docs/bekannte-fehler.md`
+
+## [2026-12-01 16:34] — Claude Code
+- **Was:** Website hsvinside.de W0-W2: Seitentexte als Entwurf (`strategie/website/texte.json`, nicht im Git), Generator `website/bauen.py` (statische Seiten Start/Ueber uns/Mitgliedschaft/Karten/Satzung/Kontakt/Impressum/Datenschutz + 404, ohne JavaScript und fremde Quellen, `.htaccess` mit Weiterleitungen und Sicherheits-Headern, robots/sitemap, Pruefmodus), Assets (Logo in Web-Groessen, Favicon, Vorschaubild; Satzung F2 als PDF nur in `strategie/website/`, nicht im Git, weil sie den Vorstand nennt); `website/dist/` in `.gitignore`; Tests `test_website.py`; Sichtpruefung Rechner/iPhone. Nichts veroeffentlicht.
+- **Warum:** CEO 2026-12-01: „Push gemacht, Go fuer W0 bis W2“.
+- **Betroffen:** `website/bauen.py` (neu), `website/assets/` (neu), `orchestrator/tests/test_website.py` (neu), `.gitignore`, `AGENTS.md` (Dateitabelle), `HSVINSIDE_WEBSITE_ROADMAP.md`, `ROADMAP.md`, `docs/bekannte-fehler.md`, `strategie/website/texte.json`
+
+## [2026-12-01 16:21] — Claude Code
+- **Was:** `HSVINSIDE_WEBSITE_ROADMAP.md`: W-E1 bis W-E8 entschieden (wie empfohlen), W-E3 geaendert (LUNA laedt per eigenem FTPS-Zugang nur fuer den Website-Ordner hoch, CISO-Auflagen in W4), W-E9 Inhalte (Gruendung 2014, Instagram @hsvinside, keine Namen/Fotos/Treffpunkt); Bestand Domain (derzeit 301 auf fanclub-shop.de, SSL aus) eingetragen; W4/W5 neu geschnitten; Register-Eintrag.
+- **Warum:** CEO 2026-12-01: „W-E1 bis W-E8 wie empfohlen, aber hochladen wie in W-E3, machst du! Gruendungsjahr ist 2014, Instagram: @hsvinside. Den Rest will ich eig. nicht online haben.“
+- **Betroffen:** `HSVINSIDE_WEBSITE_ROADMAP.md`, `ROADMAP.md`, `docs/entscheidungs-register.md`
+
+## [2026-12-01 15:51] — Claude Code
+- **Was:** Neue Roadmap `HSVINSIDE_WEBSITE_ROADMAP.md` (Plan, keine Umsetzung): statische Website `hsvinside.de` auf dem All-Inkl-Webspace, Etappen W0-W5, Entscheidungen W-E1 bis W-E8, Inhaltsfragen an den CEO; im Roadmap-Verzeichnis eingetragen.
+- **Warum:** CEO 2026-12-01: „Ja, plane die Roadmap fuer hsvinside.de, aktuell gibt es keine Seite“.
+- **Betroffen:** `HSVINSIDE_WEBSITE_ROADMAP.md` (neu), `ROADMAP.md`
+
 ## [2026-12-01 15:31] — Claude Code
 - **Was:** OFC_PORTAL: E27 (Port 80 dauerhaft fuer das Zertifikat) und E11a (Anschrift Impressum/Datenschutz = CEO als Vorstand, Sitz Tangstedt) als entschieden eingetragen; Anschrift in die Entwuerfe 01/02 uebernommen (nicht im Git). Nichts eingerichtet.
 - **Warum:** CEO 2026-12-01: „MP0 bitte mich nehmen bzw den Standort des Fanclubs. E27 wie empfohlen“.

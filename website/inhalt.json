@@ -1,0 +1,99 @@
+{
+  "seite": {
+    "titel": "HSVInside – Offizieller Fanclub des Hamburger SV",
+    "beschreibung": "HSVInside ist ein Offizieller Fanclub des Hamburger SV – seit 2014. Mitglied werden, Karten über den Fanclub, Satzung und Kontakt.",
+    "instagram": "hsvinside",
+    "mail": "moin@hsvinside.de",
+    "mitglieder_url": "https://mitglieder.hsvinside.de"
+  },
+  "start": {
+    "ueberschrift": "Moin & Willkommen bei HSVInside",
+    "einleitung": "Wir sind ein Offizieller Fanclub des Hamburger SV – seit 2014. Was uns verbindet: die Raute, der Volkspark und das gemeinsame Erlebnis, ob im Stadion oder unterwegs.",
+    "punkte": [
+      [
+        "Gemeinsam für den HSV",
+        "Ein Fanclub, in dem jede und jeder willkommen ist, der den HSV im Herzen trägt."
+      ],
+      [
+        "Karten über den Fanclub",
+        "Als Offizieller Fanclub können wir uns beim HSV um Karten bewerben – Gold- und Fördermitglieder machen über den Mitgliederbereich mit."
+      ],
+      [
+        "Alles an einem Ort",
+        "Im Mitgliederbereich findest du deine Tickets, Zahlungen und Daten und kannst dich auf Karten bewerben."
+      ]
+    ]
+  },
+  "ueber_uns": {
+    "absaetze": [
+      "HSVInside wurde 2014 gegründet und ist ein vom Hamburger SV anerkannter Offizieller Fanclub (OFC).",
+      "Wir sind Fans, die den HSV gemeinsam unterstützen – bei Heimspielen im Volksparkstadion und, wenn es Karten gibt, auch auswärts. Bei uns zählt der Verein, nicht die Tabelle.",
+      "Mitglied werden kann jede natürliche Person, die unsere Satzung anerkennt. Über die Aufnahme entscheidet der Vorstand."
+    ]
+  },
+  "mitgliedschaft": {
+    "einleitung": "Es gibt drei Arten der Mitgliedschaft. Den Antrag stellst du online – danach bestätigst du deine E-Mail-Adresse, und der Vorstand meldet sich.",
+    "arten": [
+      [
+        "Standard",
+        "kostenfrei",
+        "Du bist dabei, bekommst alle Infos und bist Teil der Gemeinschaft."
+      ],
+      [
+        "Gold",
+        "40 € im Jahr",
+        "Wie Standard – und du kannst dich über den Fanclub auf Karten für HSV-Spiele bewerben."
+      ],
+      [
+        "Förder",
+        "ab 40,01 € im Jahr",
+        "Wie Gold – mit einem Beitrag, den du selbst festlegst, und unterstützt den Fanclub zusätzlich."
+      ]
+    ],
+    "hinweise": [
+      "Im ersten Jahr zahlst du anteilig ab dem Monat deiner Aufnahme, danach ist der Beitrag jeweils zum 1. Januar fällig.",
+      "Bezahlt wird per PayPal an moin@hsvinside.de – bitte immer mit genau dem Verwendungszweck aus der Zahlungsaufforderung.",
+      "Wichtig für Gold und Förder: Das Kartenkontingent des HSV für Fanclubs ist sehr begrenzt. Karten für Auswärtsspiele gibt es kaum, Stehplätze gar nicht.",
+      "Unter 18? Dann brauchen wir die Zustimmung einer erziehungsberechtigten Person."
+    ],
+    "knopf": "Mitglied werden"
+  },
+  "karten": {
+    "einleitung": "Als Offizieller Fanclub können wir uns beim HSV für viele Spiele um Karten bewerben. Gold- und Fördermitglieder melden sich dafür im Mitgliederbereich an.",
+    "schritte": [
+      [
+        "Spiel freigegeben",
+        "Sobald der HSV die Bewerbung für ein Spiel öffnet, erscheint es im Mitgliederbereich – mit der Frist für deine Anmeldung."
+      ],
+      [
+        "Anmelden",
+        "Du meldest dich für dich an – und, wenn ihr verbunden seid, für ein weiteres Mitglied gleich mit (z. B. für Partnerin oder Partner)."
+      ],
+      [
+        "Zuteilung",
+        "Wir bewerben uns gesammelt beim HSV. Wie viele Karten wir bekommen, entscheidet der HSV; danach siehst du im Mitgliederbereich, ob es geklappt hat."
+      ],
+      [
+        "Zahlen und Tickets",
+        "Du bekommst eine Zahlungsaufforderung per Mail. Nach der Zahlung kommen die Tickets per Mail und stehen im Mitgliederbereich (PDF und Wallet)."
+      ]
+    ],
+    "regeln": [
+      "Wir können nur 1 Ticket pro Person und pro HSV-Mitgliedsnummer bestellen – bitte hinterlege deine HSV-Mitgliedsnummer.",
+      "Stehplätze für Heimspiele können wir nicht bestellen.",
+      "Das Kontingent hängt bei Heimspielen vom HSV und bei Auswärtsspielen von der Stadiongröße des Gastgebers ab.",
+      "Wir bestellen möglichst so, dass alle aus dem Fanclub zusammen sitzen – meist auf der Nordtribüne.",
+      "Die Anmeldung ist noch keine Bestellung und keine Garantie auf Karten.",
+      "Bei nicht gezahltem Mitgliedsbeitrag können wir keine Karten bestellen.",
+      "Bitte zahle innerhalb von 7 Tagen nach der Zahlungsaufforderung – sonst gehen die Karten an andere Mitglieder."
+    ]
+  },
+  "satzung": {
+    "einleitung": "Unsere Satzung regelt, wie der Fanclub funktioniert – von der Mitgliedschaft über die Beiträge bis zur Kündigung.",
+    "stand": "Ausgabestand 30.11.2026"
+  },
+  "kontakt": {
+    "einleitung": "Fragen zur Mitgliedschaft, zu Karten oder zum Fanclub? Schreib uns – wir melden uns so schnell wie möglich."
+  },
+  "_freigabe": "Texte vom CEO freigegeben am 01.12.2026 (Ueberschrift geaendert: „Moin & Willkommen bei HSVInside“)."
+}

@@ -275,6 +275,7 @@ Autonomie). Kostenvoranschlag des CFO und Budget-Check des HoA sind die **Vorber
 | `app_kennzahlen/`          | Archiv der Tageskennzahlen der Hanserautisch-App auf der NAS (nicht im Git, Backup); nur Summen, an kein KI-Modell; Code `orchestrator/core/app_kennzahlen.py`. |
 | `netz_queue/`              | Warteschlange des Netz-Agenten (Auftraege/Ergebnisse) auf der NAS, nicht im Git. |
 | `ofc_portal/`              | Mitglieder-Formular des Fanclubs (OFC_PORTAL): eigener Container `ofc-portal` ohne Schluessel, nur Standardbibliothek, importiert nichts aus `orchestrator/`; LUNA-Seite `orchestrator/core/ofc_antrag.py`. |
+| `website/`                 | Oeffentliche Website `hsvinside.de` (HSVINSIDE_WEBSITE_ROADMAP): `bauen.py` erzeugt statische Seiten nach `website/dist/` (nicht im Git); freigegebene Texte in `website/inhalt.json`, Entwuerfe in `strategie/website/` (nicht im Git). |
 | `ofc_portal_daten/`        | Auszug (Satzung, Logo, je Mitglied `m/`, Ticket-Kopien `t/`, Sitzungs-Hashes), Warteschlange, offene Antraege, Anmelde- und Mailwechsel-Links (`login/`) des Portals auf der NAS, nicht im Git (offene Antraege im Backup; Auszug ableitbar). |
 | `buchhaltung/`             | Live-Buchhaltung auf der NAS (Hash-Kette `log.jsonl`, Belege), nicht im Git; Code `orchestrator/core/buchhaltung.py`. |
 | `governance/`             | Lebende Steuerungsdokumente (AGENTS.md untergeordnet).          |
