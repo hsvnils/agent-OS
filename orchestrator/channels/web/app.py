@@ -6351,7 +6351,9 @@ def _ofc_portal_starten():
         import time as _t
         while True:
             try:
-                ofc_antrag.lauf(_ofc_store(), _ofc_postfach(), _ofc_portal_ordner(), logo=_ofc_satzung_ordner() / "logo.png")
+                from ...core import ofc as _ofc
+                ofc_antrag.lauf(_ofc_store(), _ofc_postfach(), _ofc_portal_ordner(), logo=_ofc_satzung_ordner() / "logo.png",
+                                saison=_ofc.nas_ordner())
             except Exception:
                 pass
             _t.sleep(3)
@@ -6361,6 +6363,25 @@ def _ofc_portal_starten():
 
 
 app.router.on_startup.append(_ofc_portal_starten)
+
+
+@app.get("/api/ofc/bereich")
+def ofc_bereich_status(request: Request):
+    """OFC_PORTAL MP2: Mitgliederbereich -- nur Zaehlungen (Auszug, Sitzungen, Anmelde-Links) und die WhatsApp-Links."""
+    _nur_ceo(request)
+    from ...core import ofc_antrag, ofc_bereich
+    return ofc_bereich.status(_ofc_store(), _ofc_portal_ordner()) | {"an": ofc_antrag.an(), "url": ofc_antrag.portal_url()}
+
+
+@app.post("/api/ofc/bereich/whatsapp")
+async def ofc_bereich_whatsapp(request: Request):
+    """E17 (CEO 2026-12-01): WhatsApp-Einladungslinks (Gruppe fuer alle, Ticketinfos fuer Gold/Foerder) -- nur auf der NAS."""
+    _nur_ceo(request)
+    body = await _json(request)
+    if body.get("bestaetigt") is not True:
+        return {"ok": False, "hinweis": "Speichern braucht die Bestätigung."}
+    from ...core.ofc_bereich import whatsapp_setzen
+    return whatsapp_setzen(_ofc_store(), str(body.get("gruppe") or ""), str(body.get("tickets") or ""), von=_von(request))
 
 
 @app.get("/api/ofc/post/vorschau")
@@ -7283,7 +7304,8 @@ def ofc_verzeichnis_willkommen(request: Request, pid: str, nummer: str = ""):
     if not p:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Eintrag nicht gefunden")
     nr = nummer.strip()[:20] or naechste_nummer([x.get("nummer") for x in eintraege(st)])
-    betreff, text = m3(p, nr, _d.today())
+    from ...core.ofc_bereich import whatsapp
+    betreff, text = m3(p, nr, _d.today(), whatsapp(st, p.get("mitgliedschaft") or ""))
     return {"ok": True, "an": p.get("email", ""), "betreff": betreff, "text": text}
 
 

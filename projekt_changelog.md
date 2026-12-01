@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-01 13:21] — Claude Code
+- **Was:** OFC_PORTAL MP2 Mitgliederbereich (nur Heimnetz): Portal mit Anmeldung per Link (`/anmelden`, `/login` per Knopf), Uebersicht, Tickets (nur bezahlte; PDF/Wallet nur beim Besteller fuer kommende Spiele; Begleitkarte bei der Inhaberin nur zur Info; Verlauf), Zahlungen (eigene Ticketzahlungen + Beitraege), Meine Daten, Abmelden mit CSRF; mehrere Mitglieder einer Adresse umschaltbar. LUNA-Seite `core/ofc_bereich.py`: M5-Anmelde-Link (gehasht, 15 min, einmalig, Grenzen), Sitzungen nur als Hash, Auszug je Mitglied + PDF-Kopien alle 30 s, Gekuendigte nach Ende gesperrt. WhatsApp-Links (E17) als NAS-Einstellung mit Ansicht „🌐 Mitgliederbereich“ in LUNA-OS (v200), in M3 und im Bereich; Hinweis zum begrenzten HSV-Kontingent (auswaerts kaum, keine Stehplaetze) in Formular, M3 und Bereich. Roadmap: E12/E13/E15/E17 entschieden, neue Etappen MP7 Kartenbewerbung, MP8 Mitglieder verbinden, MP9 HSV-OFC-Seite/Bewerbungsstand mit offenen Entscheidungen E18-E24 (inkl. Hinweistexte aus dem alten Reservierungsformular).
+- **Warum:** CEO 2026-12-01: „E12, E13, E15 wie empfohlen, Go fuer MP2“, WhatsApp-Links fuer alle bzw. Gold/Foerder, Zusatz Gold-Mitgliedschaft, neue Roadmap-Punkte (Spieltage/Bewerbung, Verbinden, HSV-Seite und Mails).
+- **Betroffen:** `ofc_portal/server.py`, `ofc_portal/tests/test_portal.py`, `orchestrator/core/ofc_bereich.py` (neu), `orchestrator/core/ofc_antrag.py`, `orchestrator/channels/web/app.py`, `orchestrator/channels/web/static/app-v2.js`, `index-v2.html`, `orchestrator/tests/test_ofc_bereich.py` (neu), `OFC_PORTAL_ROADMAP.md`, `ROADMAP.md`, `AGENTS.md` (Dateitabelle), `docs/entscheidungs-register.md`, `docs/datenfluesse.md`, `docs/bekannte-fehler.md`, `governance/zugriffs-policy.md`
+
 ## [2026-11-30 20:14] — Claude Code
 - **Was:** Branch `ai/ofc-mp3-anfrage` (MP3 Mitgliedsantrag inkl. Loeschfrist) per `--no-ff` in `main` gemergt, gepusht, Branch lokal und remote geloescht. Deploy: Code-Sync, `.env`-Zeilen `OFC_PORTAL_AN=1` und `OFC_PORTAL_URL`, `luna-os` neu erstellen und neuer Container `ofc-portal` (durch den CEO).
 - **Warum:** CEO 2026-11-30: „Push gemacht, Go für Merge, Push und Deploy“.
