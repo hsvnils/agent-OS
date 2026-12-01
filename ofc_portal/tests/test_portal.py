@@ -277,5 +277,30 @@ class TestAendern(TestBereich):
         self.assertEqual(self.jobs(), [])
 
 
+    def test_karten_bewerben_und_verbinden(self):
+        m = json.loads((self.daten / "auszug" / "m" / "0001.json").read_text())
+        m["karten"] = {"spiele": [{"kennung": "22", "titel": "22. Spieltag", "gegner": "TSG <X>", "heim": True, "von": "2027-02-19",
+                                   "bis": "2027-02-21", "frist": "2026-12-13", "offen": True, "hinweis": ""}],
+                       "bewerbungen": {}, "berechtigt": {"0001": [], "0002": []}, "namen": {"0001": "Gordon", "0002": "Ute"},
+                       "verbunden": {"aktiv": [{"vid": "V-1", "nr": "0002", "name": "Ute", "rolle": "besteller"}], "eingehend": [],
+                                     "ausgehend": []}, "besteller": "", "hinweise": ["Keine Stehplätze."], "max_verbunden": 3}
+        (self.daten / "auszug" / "m" / "0001.json").write_text(json.dumps(m))
+        _, _, body = self.hole("/mein/karten", self.SID)
+        self.assertIn(b'name="fuer" value="0002"', body)
+        self.assertIn("TSG &lt;X&gt;".encode(), body)
+        self.assertIn("Bewerben bis 13.12.2026".encode(), body)
+        with mock.patch.object(sv.Handler, "_warten", staticmethod(lambda jid: {"ok": True, "grund": "beworben"})):
+            body = urllib.parse.urlencode([("c", sv.csrf(self.SID)), ("nr", "0001"), ("kennung", "22"), ("fuer", "0001"),
+                                           ("fuer", "0002")]).encode()
+            req = urllib.request.Request(self.url + "/mein/karten/bewerben", data=body, headers={
+                "Cookie": f"hsvi={self.SID}", "Content-Type": "application/x-www-form-urlencoded"})
+            with self.op.open(req) as r:
+                self.assertIn("Bewerbung ist eingegangen".encode(), r.read())
+        j = self.jobs()[0]
+        self.assertEqual((j["art"], j["kennung"], j["fuer"], j["nr"]), ("bewerben", "22", ["0001", "0002"], "0001"))
+        self.hole("/mein/verbinden", self.SID, {"nr": "0001", "c": "falsch", "ziel": "0005"})   # ohne CSRF kein Auftrag
+        self.assertEqual(len(self.jobs()), 1)
+
+
 if __name__ == "__main__":
     unittest.main()

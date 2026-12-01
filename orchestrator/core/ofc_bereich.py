@@ -140,7 +140,8 @@ def _art(p: dict) -> str:
     return a if a in ("gold", "standard", "foerder") else art(a)
 
 
-def mitglied_auszug(st: dict, p: dict, heute: date, *, bz: dict, saison: Path | None, beitraege: dict) -> tuple[dict, dict]:
+def mitglied_auszug(st: dict, p: dict, heute: date, *, bz: dict, saison: Path | None, beitraege: dict,
+                    bew: dict | None = None, spiele: list | None = None) -> tuple[dict, dict]:
     """-> (Datensatz fuer das Portal, {pdf_id: Quelle}) -- nur Daten dieses Mitglieds."""
     from .ofc_store import BEZAHLT_ARTEN, _kennung
     from .ofc_verzeichnis import MITGLIEDSCHAFTEN
@@ -218,7 +219,18 @@ def mitglied_auszug(st: dict, p: dict, heute: date, *, bz: dict, saison: Path | 
          "kuendigung_angefragt": p.get("kuendigung_angefragt", "") if p.get("status") == "mitglied" else "",
          "whatsapp": whatsapp(st, "gold" if p.get("vorstand") else art),
          "gold_hinweis": GOLD_HINWEIS if art in ("gold", "foerder") else "",
-         "tickets": kommende, "verlauf": vergangene, "zahlungen": zahlungen, "beitraege": beitr}
+         "tickets": kommende, "verlauf": vergangene, "zahlungen": zahlungen, "beitraege": beitr,
+         "paypal": p.get("paypal", "")}
+    if bew is not None:                                                  # MP7/MP8: Karten und Mitbestellen
+        from . import ofc_bewerbung as ob7
+        ich = [nr] + ob7.verbunden_mit(bew, nr)
+        d["karten"] = {"spiele": [s for s in spiele or [] if s["offen"] or any(
+                           x.get("kennung") == s["kennung"] for x in bew["bewerbungen"].values() if nr in (x.get("mitglied"), x.get("besteller")))],
+                       "bewerbungen": ob7.bewerbungen_fuer(st, bew, nr),
+                       "berechtigt": {n: ob7.berechtigung(st, ob7._person(st, n) or {}, beitraege, heute) for n in ich},
+                       "namen": {n: ob7._name(ob7._person(st, n)) for n in ich},
+                       "verbunden": ob7.verbindungen_fuer(st, bew, nr), "besteller": ob7.besteller_von(bew, nr),
+                       "hinweise": list(ob7.HINWEISE), "max_verbunden": ob7.MAX_VERBUNDEN}
     return d, pdfs
 
 
@@ -249,11 +261,14 @@ def auszug_mitglieder(store, ordner: Path, *, saison: Path | None = None, heute:
     erlaubt = {str(p["nummer"]): p for p in (st.get("verzeichnis") or {}).values() if zugelassen(p, heute)}
     bz = bezahlt_stand(st)["tickets"]
     beitr = _beitraege(st, heute)
+    from . import ofc_bewerbung as ob7
+    bew = ob7.stand(store)
+    spiele = ob7.spieltage(store, jetzt)
     a = ordner / "auszug"
     n = {"mitglieder": 0, "pdf": 0, "geaendert": 0, "entfernt": 0}
     alle_pdfs: dict = {}
     for nr, p in erlaubt.items():
-        d, pdfs = mitglied_auszug(st, p, heute, bz=bz, saison=saison, beitraege=beitr)
+        d, pdfs = mitglied_auszug(st, p, heute, bz=bz, saison=saison, beitraege=beitr, bew=bew, spiele=spiele)
         alle_pdfs.update(pdfs)
         n["geaendert"] += _schreiben(a / "m" / f"{nr}.json", json.dumps(d, ensure_ascii=False, sort_keys=True).encode())
         n["mitglieder"] += 1
@@ -447,6 +462,8 @@ def daten_aendern(store, ordner: Path, job: dict, jetzt: datetime, *, saison: Pa
         fehler["hsv_mitglied"] = "Bitte Ja oder Nein."
     if f.get("hsv_nr") and not re.fullmatch(r"[0-9A-Za-z-]{3,20}", f["hsv_nr"]):
         fehler["hsv_nr"] = "HSV-Mitgliedsnummer prüfen."
+    if f.get("paypal") and not _MAIL.fullmatch(f["paypal"]):
+        fehler["paypal"] = "PayPal-Adresse prüfen (E-Mail-Adresse)."
     if fehler:
         return {"ok": False, "grund": "fehler", "fehler": fehler}
     heute = jetzt.date().isoformat()
@@ -456,6 +473,8 @@ def daten_aendern(store, ordner: Path, job: dict, jetzt: datetime, *, saison: Pa
         return {"ok": False, "grund": "grenze"}
     neu = {"handy": f["handy"], "adresse": f"{f['strasse']}, {f['plz']} {f['ort']}", "hsv_mitglied": f["hsv_mitglied"],
            "hsv_nr": f.get("hsv_nr", ""), "anderer_fanclub": f.get("anderer_fanclub", "")}
+    if "paypal" in f:                                                    # E24: PayPal-Adresse (darf von der Mail abweichen)
+        neu["paypal"] = f["paypal"]
     r = speichern(store, p["id"], neu, von=f"portal:{nr}")
     if not r.get("ok"):
         return {"ok": False, "grund": "fehler", "fehler": {"_": r.get("hinweis", "")}}
@@ -676,3 +695,31 @@ def kuendigung_ablehnen(store, pid: str, grund: str, *, von: str = "") -> dict:
     store.erfassen("ofc_verzeichnis", {"id": pid, "kuendigung_angefragt": "", "kuendigung_abgelehnt": date.today().isoformat(),
                                        "kuendigung_ablehnung_grund": grund}, von=von)
     return {"ok": True}
+
+
+# -- MP7/MP8: Auftraege aus dem Portal ------------------------------------------------------------------------------
+def karten_auftrag(store, postfach, ordner: Path, job: dict, jetzt: datetime, *, saison: Path | None = None) -> dict:
+    """`verbinden`, `verbindung` (annehmen/ablehnen/zurueckziehen/loesen), `bewerben`, `bewerbung_zurueck` --
+    immer mit gueltiger Sitzung und eigener Nummer."""
+    from . import ofc_bewerbung as ob7
+    nr = str(job.get("nr") or "")
+    if not _sitzung_ok(ordner, str(job.get("sitzung") or ""), nr, jetzt) or not _person(store.stand(), nr, jetzt.date()):
+        return {"ok": False, "grund": "sitzung"}
+    art = job.get("art")
+    if art == "verbinden":
+        r = ob7.verbinden(store, nr, str(job.get("ziel") or ""), jetzt)
+        if r.get("vid"):
+            ob7.verbindung_mail(store, postfach, ob7.stand(store)["verbindungen"][r["vid"]], "anfrage")
+        r = {k: v for k, v in r.items() if not k.startswith("_") and k != "vid"}
+    elif art == "verbindung":
+        r = ob7.verbindung_aktion(store, nr, str(job.get("vid") or ""), str(job.get("aktion") or ""))
+        if r.get("grund") == "geloest":
+            ob7.verbindung_mail(store, postfach, r["verbindung"], "geloest")
+        r.pop("verbindung", None)
+    elif art == "bewerben":
+        fuer = job.get("fuer") if isinstance(job.get("fuer"), list) else []
+        r = ob7.bewerben(store, nr, str(job.get("kennung") or ""), [str(x)[:20] for x in fuer][:4], jetzt)
+    else:
+        r = ob7.zurueckziehen(store, nr, str(job.get("kennung") or ""), str(job.get("mitglied") or ""), jetzt)
+    auszug_mitglieder(store, ordner, saison=saison, jetzt=jetzt)
+    return r

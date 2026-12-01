@@ -16,7 +16,7 @@ from collections import Counter
 
 FELDER = ("nummer", "anrede", "vorname", "nachname", "email", "handy", "adresse", "geburtstag", "hsv_mitglied", "hsv_nr",
           "anderer_fanclub", "mitgliedschaft", "foerder_betrag", "vorstand", "beitrag", "seit", "naechste_zahlung", "kommentar",
-          "anfrage_am")
+          "anfrage_am", "paypal")
 MITGLIEDSCHAFTEN = {"gold": "Gold", "standard": "Standard", "foerder": "Förder"}
 ABGLEICH_FELDER = ("nummer", "vorname", "nachname", "email", "mitgliedschaft")
 
@@ -138,7 +138,7 @@ def abgleich(daten: dict | None, st: dict) -> dict:
 
 # -- MV2: Bearbeiten in LUNA-OS (CEO-Go 2026-11-26) ---------------------------------------------------------------------
 _RE_MAIL = re.compile(r"[^@\s,;<>]+@[^@\s,;<>]+\.[^@\s,;<>]+")
-BEARBEITBAR = tuple(f for f in FELDER if f != "anfrage_am")
+BEARBEITBAR = tuple(f for f in FELDER if f != "anfrage_am")             # paypal: OFC_PORTAL E24 (Mitgliederbereich)
 STATUS = {"mitglied": "Mitglied", "anfrage": "Anfrage", "archiv": "Gekündigt (Archiv)", "abgelehnt": "Abgelehnt"}
 
 

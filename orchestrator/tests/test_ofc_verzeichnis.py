@@ -163,10 +163,28 @@ class TestKeineNachrichtAnGekuendigte(unittest.TestCase):
             with mock.patch.object(ofc, "nas_ordner", return_value=saison):
                 bezahlt_markieren(st, ["262236181415-1"], True, notiz="bar")
                 wallet_von_hand(st, "262236181415-1", "https://www.eventimsports.de/wallet/x/1")
-                self.assertEqual(ofc_versand.tickets_plan(st.stand(), "HSV vs FCB", MITGLIEDER)["gruppen"][0]["status"], "gesperrt")
-                self.assertFalse(ofc_versand.tickets_senden(st, pf, "HSV vs FCB", "1004", MITGLIEDER, erneut=True)["ok"])
+                # E26 (CEO 2026-12-01): bezahlte Karte geht auch an Gekuendigte; Zahlungsbitte bleibt gesperrt (oben)
+                self.assertEqual(ofc_versand.tickets_plan(st.stand(), "HSV vs FCB", MITGLIEDER)["gruppen"][0]["status"], "bereit")
             self.assertEqual(pf.gesendet, [])
 
+    def test_e26_unbezahlte_karte_bleibt_gesperrt(self):
+        """Gegenprobe zu E26: eine unbezahlte Karte geht an Gekuendigte nicht raus."""
+        from unittest import mock
+        from orchestrator.core import ofc, ofc_versand
+        from orchestrator.core.ofc_store import import_anwenden, mitglied_setzen
+        from orchestrator.tests.test_ofc import _pdf_als_text
+        from orchestrator.tests.test_ofc_store import _saison
+        from orchestrator.tests.test_ofc_versand import MITGLIEDER
+        with tempfile.TemporaryDirectory() as d, mock.patch.object(ofc, "pdf_text", _pdf_als_text):
+            saison = _saison(Path(d))
+            st = OfcStore(Path(d) / "fanclub")
+            import_anwenden(st, saison)
+            mitglied_setzen(st, "262236181415-1", "1004")
+            st.erfassen("ofc_verzeichnis", {"id": "P-x", "nummer": "1004", "vorname": "Anna", "status": "mitglied"})
+            vz.kuendigen(st, "P-x")
+            with mock.patch.object(ofc, "nas_ordner", return_value=saison):
+                g = ofc_versand.tickets_plan(st.stand(), "HSV vs FCB", MITGLIEDER)["gruppen"][0]
+            self.assertEqual((g["status"], g["hinweis"]), ("gesperrt", "Mitglied gekündigt – nur bezahlte Karten werden noch verschickt."))
 
 class TestApiMV2(ApiBasis):
     def test_endpunkte(self):

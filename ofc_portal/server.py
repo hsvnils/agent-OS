@@ -333,7 +333,102 @@ def _platz(t: dict) -> str:
                                    f"Platz {t['sitz']}" if t.get("sitz") else "") if x)
 
 
-REITER = (("/mein", "Übersicht"), ("/mein/tickets", "Tickets"), ("/mein/zahlungen", "Zahlungen"), ("/mein/daten", "Meine Daten"))
+REITER = (("/mein", "Übersicht"), ("/mein/karten", "Karten"), ("/mein/tickets", "Tickets"), ("/mein/zahlungen", "Zahlungen"),
+          ("/mein/daten", "Meine Daten"))
+_STATUS = {"beworben": ("beworben", ""), "zugeteilt": ("Karte bekommen", "ok"), "abgesagt": ("leider keine Karte", "offen")}
+
+
+def _spiel_kopf(sp: dict) -> str:
+    ort = "Heimspiel" if sp.get("heim") is True else "Auswärtsspiel" if sp.get("heim") is False else ""
+    zeit = f'{_de(sp.get("von", ""))[:6]}–{_de(sp.get("bis", ""))}' if sp.get("von") and sp.get("bis") else ""
+    return (f'<b>{e(sp.get("titel"))}{" · " + e(ort) if ort else ""}{" gegen " + e(sp["gegner"]) if sp.get("gegner") else ""}</b>'
+            f'<br><span class="leise">{e(zeit)}{" (Termin noch offen)" if zeit else ""}</span>')
+
+
+def karten_seite(sid: str, nr: str, d: dict, q: str) -> str:
+    k = d.get("karten") or {}
+    c = f'<input type="hidden" name="c" value="{e(csrf(sid))}"><input type="hidden" name="nr" value="{e(nr)}">'
+    namen, ber, bew = k.get("namen") or {}, k.get("berechtigt") or {}, k.get("bewerbungen") or {}
+    ich = [nr] + [v["nr"] for v in (k.get("verbunden") or {}).get("aktiv", []) if v.get("rolle") == "besteller"]
+    teile = []
+    offen = [sp for sp in k.get("spiele") or [] if sp.get("offen")]
+    if not ber.get(nr) or len(ich) > 1:
+        for sp in offen:
+            zeilen = []
+            fuer_wahl = 0
+            for n in ich:
+                x = next((b for b in bew.get(sp["kennung"], []) if b["mitglied"] == n), None)
+                name = e(namen.get(n) or n) + (" (du)" if n == nr else "")
+                if x:
+                    t, kl = _STATUS.get(x["status"], (x["status"], ""))
+                    knopf = ""
+                    if x["status"] == "beworben":
+                        knopf = (f'<form class="inline" method="post" action="/mein/karten/zurueck">{c}'
+                                 f'<input type="hidden" name="kennung" value="{e(sp["kennung"])}"><input type="hidden" name="mitglied" value="{e(n)}">'
+                                 '<button type="submit">Zurückziehen</button></form>')
+                    von = f' · angemeldet von {e(x["besteller_name"])}' if x.get("besteller") and x["besteller"] != nr else ""
+                    zeilen.append(f'<div class="zeile"><div>{name}<br><span class="marke {kl}">{e(t)}</span>'
+                                  f'<span class="leise">{von}</span></div><div class="r">{knopf}</div></div>')
+                elif ber.get(n):
+                    zeilen.append(f'<div class="zeile"><div>{name}<br><span class="leise">{e(" ".join(ber[n]))}</span></div></div>')
+                else:
+                    fuer_wahl += 1
+                    zeilen.append(f'<label class="haken"><input type="checkbox" name="fuer" value="{e(n)}" form="b-{e(sp["kennung"])}">'
+                                  f'<span>{name}</span></label>')
+            knopf = (f'<form id="b-{e(sp["kennung"])}" method="post" action="/mein/karten/bewerben">{c}'
+                     f'<input type="hidden" name="kennung" value="{e(sp["kennung"])}"><button type="submit">Bewerben</button></form>'
+                     if fuer_wahl else "")
+            teile.append(f'<div class="karte"><div>{_spiel_kopf(sp)}</div><p class="leise">Bewerben bis {e(_de(sp.get("frist", "")))}'
+                         f'{" · " + e(sp["hinweis"]) if sp.get("hinweis") else ""}</p>{"".join(zeilen)}{knopf}</div>')
+    if ber.get(nr) and len(ich) == 1:
+        inhalt = ('<h2>Karten</h2><div class="karte"><p>' + e(" ".join(ber[nr])) + '</p><p class="leise">Gold- und '
+                  'Fördermitglieder mit HSV-Mitgliedsnummer und bezahltem Beitrag können sich hier auf Karten bewerben.</p></div>')
+    else:
+        inhalt = '<h2>Offene Spiele</h2>' + ("".join(teile) or '<div class="karte"><p class="leise">Gerade ist keine Bewerbung '
+                                                         'möglich. Neue Spiele stehen hier, sobald der HSV sie freigibt.</p></div>')
+    alte = [(sp, bew.get(sp["kennung"], [])) for sp in k.get("spiele") or [] if not sp.get("offen") and bew.get(sp["kennung"])]
+    if alte:
+        inhalt += '<h2>Deine Bewerbungen</h2>' + "".join(
+            f'<div class="karte"><div>{_spiel_kopf(sp)}</div>' + "".join(
+                f'<div class="zeile"><div>{e(x["name"])}</div><div class="r"><span class="marke '
+                f'{_STATUS.get(x["status"], ("", ""))[1]}">{e(_STATUS.get(x["status"], (x["status"], ""))[0])}</span></div></div>'
+                for x in xs) + '</div>' for sp, xs in alte)
+    inhalt += ('<details style="margin-top:14px"><summary>Wichtig zu den Karten</summary><ul>'
+               + "".join(f"<li>{e(h)}</li>" for h in k.get("hinweise") or []) + '</ul></details>')
+    # MP8: Mitbestellen
+    v = k.get("verbunden") or {}
+    mb = ['<h2>Mitbestellen</h2><div class="karte"><p>Du bestellst Karten auch für ein anderes Fanclub-Mitglied, z. B. für '
+          'deine Partnerin oder deinen Partner? Trag hier die <b>HSVInside-Mitgliedsnummer</b> der Person ein. Sie sieht die '
+          'Anfrage in ihrem Mitgliederbereich und nimmt sie an. Danach kannst du dich bei jedem Spiel für euch beide bewerben, '
+          'zahlst einmal für alle Karten und bekommst die Tickets gemeinsam per Mail.</p>']
+    for x in v.get("aktiv", []):
+        t = (f'Du bestellst für <b>{e(x["name"])}</b> ({e(x["nr"])}) mit.' if x["rolle"] == "besteller"
+             else f'<b>{e(x["name"])}</b> ({e(x["nr"])}) bestellt für dich mit.')
+        mb.append(f'<div class="zeile"><div>{t}</div><div class="r"><form class="inline" method="post" action="/mein/verbindung">{c}'
+                  f'<input type="hidden" name="vid" value="{e(x["vid"])}"><input type="hidden" name="aktion" value="loesen">'
+                  '<button type="submit">Lösen</button></form></div></div>')
+    belegt = bool(k.get("besteller")) or any(x["rolle"] == "besteller" for x in v.get("aktiv", []))
+    for x in v.get("eingehend", []):
+        aktionen = (("ablehnen", "Ablehnen"),) if belegt else (("annehmen", "Annehmen"), ("ablehnen", "Ablehnen"))
+        mb.append(f'<div class="box-ok"><b>{e(x["name"])}</b> ({e(x["nr"])}) möchte für dich mitbestellen.'
+                  + ('<br><span class="leise">Annehmen geht nicht, solange du selbst mit jemandem verbunden bist.</span>' if belegt else "")
+                  + '<div class="knoepfe">' + "".join(
+                      f'<form class="inline" method="post" action="/mein/verbindung">{c}<input type="hidden" name="vid" '
+                      f'value="{e(x["vid"])}"><input type="hidden" name="aktion" value="{a}"><button type="submit">{t}</button></form>'
+                      for a, t in aktionen) + '</div></div>')
+    for x in v.get("ausgehend", []):
+        mb.append(f'<div class="zeile"><div>Anfrage an Nummer {e(x["nr"])} – wartet auf Annahme.</div><div class="r">'
+                  f'<form class="inline" method="post" action="/mein/verbindung">{c}<input type="hidden" name="vid" value="{e(x["vid"])}">'
+                  '<input type="hidden" name="aktion" value="zurueckziehen"><button type="submit">Zurückziehen</button></form></div></div>')
+    eigene = [x for x in v.get("aktiv", []) if x["rolle"] == "besteller"]
+    if k.get("besteller"):
+        mb.append('<p class="leise">Für dich bestellt schon ein anderes Mitglied mit – deshalb kannst du selbst niemanden hinzufügen.</p>')
+    elif len(eigene) + len(v.get("ausgehend", [])) < int(k.get("max_verbunden") or 3):
+        mb.append(f'<form method="post" action="/mein/verbinden">{c}<label for="ziel">HSVInside-Mitgliedsnummer</label>'
+                  '<input id="ziel" name="ziel" inputmode="numeric" autocomplete="off" maxlength="20">'
+                  '<button type="submit">Anfrage senden</button></form>')
+    inhalt += "".join(mb) + "</div>"
+    return inhalt
 
 
 def bereich_seite(pfad: str, sid: str, nrs: list[str], nr: str, d: dict, meldung: str = "", fehler: dict | None = None,
@@ -422,6 +517,8 @@ def bereich_seite(pfad: str, sid: str, nrs: list[str], nr: str, d: dict, meldung
                 for z in zl) or '<p class="leise">Noch keine bezahlten Karten.</p>') + '</div>'
             '<p class="leise">Bitte nutze bei Zahlungen an den Fanclub immer genau den Verwendungszweck aus der jeweiligen '
             'Zahlungsaufforderung.</p>')
+    elif pfad == "/mein/karten":
+        inhalt = karten_seite(sid, nr, d, q)
     elif pfad == "/mein/kuendigen":
         if d.get("kuendigung_angefragt"):
             inhalt = '<p class="leise">Deine Kündigung ist schon beim Vorstand.</p>'
@@ -442,7 +539,7 @@ def bereich_seite(pfad: str, sid: str, nrs: list[str], nr: str, d: dict, meldung
                       + (f'<div class="fehler">{e(fehler["ok"])}</div>' if "ok" in fehler else "")
                       + '<button class="rot" type="submit">Kündigung absenden</button></form></div>')
     else:
-        w = {k: d.get(k, "") for k in ("handy", "strasse", "plz", "ort", "hsv_mitglied", "hsv_nr", "anderer_fanclub")} | werte
+        w = {k: d.get(k, "") for k in ("handy", "strasse", "plz", "ort", "hsv_mitglied", "hsv_nr", "anderer_fanclub", "paypal")} | werte
 
         def feld(k, t, typ="text", extra=""):
             return (f'<div class="{"feldfehler" if k in fehler else ""}"><label for="{k}">{e(t)}</label><input id="{k}" name="{k}" '
@@ -465,6 +562,7 @@ def bereich_seite(pfad: str, sid: str, nrs: list[str], nr: str, d: dict, meldung
             f'<select id="hsv_mitglied" name="hsv_mitglied"><option value="">– bitte wählen –</option><option value="ja" {sel("ja")}>Ja</option>'
             f'<option value="nein" {sel("nein")}>Nein</option></select>{"<div class=fehler>" + e(fehler["hsv_mitglied"]) + "</div>" if "hsv_mitglied" in fehler else ""}</div>'
             + feld("hsv_nr", "HSV-Mitgliedsnummer") + feld("anderer_fanclub", "Anderer Fanclub (freiwillig)")
+            + feld("paypal", "PayPal-Adresse (nur wenn anders als deine E-Mail)", "email", 'autocomplete="off"')
             + '<button type="submit">Speichern</button></form></div>'
             '<h2>E-Mail-Adresse</h2><div class="karte">'
             f'<p>Aktuell: <b>{e(d.get("email"))}</b></p><form method="post" action="/mein/email">'
@@ -556,10 +654,10 @@ class Handler(BaseHTTPRequestHandler):
             return self._weiter("/anmelden")
         if not grenze_ok("login", self._ip()):
             return self._senden(429, seite("Zu viele Versuche", "<p>Bitte versuche es später noch einmal.</p>"))
-        zurueck = "/mein/daten" if pfad != "/mein/kuendigen" else "/mein/kuendigen"
+        zurueck = "/mein/kuendigen" if pfad == "/mein/kuendigen" else "/mein/karten" if pfad.startswith(("/mein/karten", "/mein/verbind")) else "/mein/daten"
         werte, fehler = {}, {}
         if pfad == "/mein/daten":
-            felder = {k: str(d.get(k) or "")[:200] for k in ("handy", "strasse", "plz", "ort", "hsv_mitglied", "hsv_nr", "anderer_fanclub")}
+            felder = {k: str(d.get(k) or "")[:200] for k in ("handy", "strasse", "plz", "ort", "hsv_mitglied", "hsv_nr", "anderer_fanclub", "paypal")}
             werte = felder
             job = {"art": "daten", "felder": felder}
         elif pfad == "/mein/email":
@@ -567,6 +665,18 @@ class Handler(BaseHTTPRequestHandler):
             if not _MAIL.fullmatch(werte["email"].strip()):
                 fehler = {"email": "Bitte eine gültige E-Mail-Adresse."}
             job = {"art": "mail_aendern", "email": werte["email"].strip()}
+        elif pfad == "/mein/karten/bewerben":
+            job = {"art": "bewerben", "kennung": str(d.get("kennung") or "")[:4], "fuer": [str(x)[:20] for x in d.get("fuer[]") or []]}
+            if not job["fuer"]:
+                fehler = {"_": "Bitte mindestens eine Person auswählen."}
+        elif pfad == "/mein/karten/zurueck":
+            job = {"art": "bewerbung_zurueck", "kennung": str(d.get("kennung") or "")[:4], "mitglied": str(d.get("mitglied") or "")[:20]}
+        elif pfad == "/mein/verbinden":
+            job = {"art": "verbinden", "ziel": str(d.get("ziel") or "").strip()[:20]}
+            if not re.fullmatch(r"[0-9A-Za-z-]{1,20}", job["ziel"]):
+                fehler = {"_": "Bitte eine Mitgliedsnummer eintragen."}
+        elif pfad == "/mein/verbindung":
+            job = {"art": "verbindung", "vid": str(d.get("vid") or "")[:20], "aktion": str(d.get("aktion") or "")[:20]}
         else:
             if d.get("ok") != "1":
                 fehler = {"ok": "Bitte bestätige, dass du kündigen möchtest."}
@@ -580,7 +690,12 @@ class Handler(BaseHTTPRequestHandler):
                            "gesendet": "Wir haben dir eine Mail an die neue Adresse geschickt. Bitte klicke dort auf den Link – "
                                        "erst dann wird sie übernommen.",
                            "angefragt": "Deine Kündigung ist beim Vorstand. Eine Eingangsbestätigung kommt per Mail.",
-                           "schon": "Deine Kündigung ist schon beim Vorstand."}.get(grund, "Erledigt.")
+                           "schon": "Deine Kündigung ist schon beim Vorstand.",
+                           "beworben": "Danke, deine Bewerbung ist eingegangen. Ob es Karten gibt, siehst du hier, sobald der HSV zugeteilt hat.",
+                           "zurueckgezogen": "Bewerbung zurückgezogen.",
+                           "angefragt": "Anfrage gesendet – wenn die Nummer zu einem Gold- oder Fördermitglied passt, sieht die Person sie jetzt in ihrem Mitgliederbereich.",
+                           "aktiv": "Angenommen – ihr könnt euch jetzt gemeinsam bewerben.", "abgelehnt": "Abgelehnt.",
+                           "geloest": "Verbindung gelöst."}.get(grund, "Erledigt.")
                 werte = {}
                 if pfad == "/mein/kuendigen":
                     zurueck = "/mein/daten"
@@ -588,6 +703,13 @@ class Handler(BaseHTTPRequestHandler):
                 return self._weiter("/anmelden")
             elif grund == "fehler":
                 fehler = r.get("fehler") or {"_": "Bitte die Eingaben prüfen."}
+            elif grund in ("nicht_berechtigt", "selbst_verbunden", "voll", "ziel_belegt", "unbekannt", "zu"):
+                fehler = r.get("fehler") or {"_": {"nicht_berechtigt": "Mitbestellen ist für Gold- und Fördermitglieder möglich.",
+                                                  "selbst_verbunden": "Für dich bestellt schon ein anderes Mitglied mit.",
+                                                  "voll": "Du bestellst schon für die höchste Zahl an Mitgliedern mit.",
+                                                  "ziel_belegt": "Das geht gerade nicht – die Person ist schon mit jemandem verbunden.",
+                                                  "unbekannt": "Das ist nicht (mehr) möglich – bitte die Seite neu laden.",
+                                                  "zu": "Für dieses Spiel ist keine Bewerbung (mehr) möglich."}[grund]}
             elif grund == "grenze":
                 fehler = {"_": "Heute ging das schon zu oft. Bitte morgen noch einmal oder an moin@hsvinside.de schreiben."}
             else:
@@ -666,7 +788,8 @@ class Handler(BaseHTTPRequestHandler):
         if n <= 0 or n > MAX_BODY or "application/x-www-form-urlencoded" not in (self.headers.get("Content-Type") or ""):
             return None
         roh = self.rfile.read(n).decode("utf-8", "replace")
-        return {k: v[0] for k, v in parse_qs(roh, keep_blank_values=True, max_num_fields=60).items()}
+        q = parse_qs(roh, keep_blank_values=True, max_num_fields=60)
+        return {k: v[0] for k, v in q.items()} | {"fuer[]": q.get("fuer", [])[:4]}
 
     def do_POST(self):
         u = urlparse(self.path)
@@ -723,7 +846,8 @@ class Handler(BaseHTTPRequestHandler):
             grund = {"abgelaufen": "Der Link ist abgelaufen (er gilt 15 Minuten).", "benutzt": "Der Link wurde schon benutzt."}
             text = grund.get((r or {}).get("grund"), "Der Link ist ungültig." if r else "Das hat gerade nicht geklappt.")
             return self._senden(200, anmelden_seite(text + " Fordere einfach einen neuen an."))
-        if u.path in ("/mein/daten", "/mein/email", "/mein/kuendigen"):
+        if u.path in ("/mein/daten", "/mein/email", "/mein/kuendigen", "/mein/karten/bewerben", "/mein/karten/zurueck",
+                      "/mein/verbinden", "/mein/verbindung"):
             return self._aendern(u.path, d)
         if u.path == "/mail-bestaetigen":
             if not grenze_ok("login", self._ip()):

@@ -436,6 +436,10 @@ def lauf(store, postfach, ordner: Path, *, logo: Path | None = None, env=None, j
             r = bereich.kuendigung_anfragen(store, postfach, ordner, job, jetzt, saison=saison)
             _ergebnis(ordner, jid, r)
             z = r["grund"]
+        elif art in ("verbinden", "verbindung", "bewerben", "bewerbung_zurueck"):   # MP7/MP8
+            r = bereich.karten_auftrag(store, postfach, ordner, job, jetzt, saison=saison)
+            _ergebnis(ordner, jid, r)
+            z = r["grund"]
         elif art in ("antrag", "bestaetigung", "login", "mail_aendern", "kuendigung"):
             continue                                             # Postfach fehlt -> spaeter erneut
         else:
