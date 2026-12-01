@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-01 17:46] — Claude Code
+- **Was:** Deploy Start-Vorbereitung geprueft (nur Zaehlungen): LUNA-OS v204; Loeschfristen 0 faellig; Info-Mail E18: 119 Adressen, Text nicht freigegeben, Versand aus; Auszug 123 Mitglieder; Portal antwortet im Heimnetz mit Datenschutz-Link, ohne HSTS (Proxy-Schalter bleiben bis zum Start aus).
+- **Warum:** CEO 2026-12-01: „Deploy gemacht“.
+- **Betroffen:** keine Dateien (Pruefung)
+
 ## [2026-12-01 17:40] — Claude Code
 - **Was:** Merge `ai/ofc-start-w3-mp6a-mp10` in `main` (Website W3, OFC_PORTAL MP6 Teil A, MP10); Branch lokal und remote geloescht.
 - **Warum:** CEO 2026-12-01: „Push gemacht, Go fuer Merge, Push und Deploy“.
