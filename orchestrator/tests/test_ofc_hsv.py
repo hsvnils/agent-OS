@@ -91,7 +91,7 @@ class TestMails(_H):
     BEW = mail("OFC-Kartenbewerbung 22. Spieltag", "Vielen Dank, deine Bewerbung ist eingegangen.\nAnzahl Tickets: 14\nFanclub HSVInside")
     ZUS = mail("Zusage OFC-Vorverkaufsrecht", "Moin, euer Fanclub erhält für das Heimspiel am 20.02.2027 ein Vorverkaufsrecht über "
                "12 Tickets. Ihr könnt ab dem 05.01.2027 bis zum 08.01.2027 buchen.", mid="<b@hsv.de>")
-    ABS = mail("OFC-Kartenbewerbung 23. Spieltag", "Leider können wir eurem Fanclub keine Tickets zuteilen.", mid="<c@hsv.de>")
+    ABS = mail("Info OFC 23. Spieltag", "Leider können wir eurem Fanclub keine Tickets zuteilen.", mid="<c@hsv.de>")
     TICKET = mail("Deine Tickets", "Fanclub OFC Tickets", pdf=True, mid="<d@hsv.de>")
     NEWS = mail("Newsletter", "Neues aus dem Volkspark", von="news@news.hsv.de", mid="<e@news.hsv.de>")
     FREMD = mail("OFC Bewerbung", "Bewerbung eingegangen 22. Spieltag", von="x@boese.example", mid="<f@x>")
@@ -125,6 +125,45 @@ class TestMails(_H):
         self.assertEqual((u["13"]["angefragt"]["anzahl"], u["13"]["angefragt"]["quelle"]), (8, "hand"))
         oh.hand_setzen(self.st, "13", {"angefragt": 0})
         self.assertIsNone(oh.uebersicht(self.st, date(2026, 12, 1))["spieltage"][1]["angefragt"])
+
+
+class TestEchteMuster(_H):
+    """Live 2026-12-01: Betreffzeilen wie im Postfach moin@ (Inhalt erfunden)."""
+    def m(self, betreff, text="Moin, euer Fanclub HSVInside. Anzahl Tickets: 6", datum="Mon, 09 Nov 2026 10:00:00 +0100", mid="<x@hsv.de>"):
+        return oh.mail_lesen(mail(betreff, text, datum=datum, mid=mid)["roh"])
+
+    def test_ticketanfrage_ist_bewerbung_mit_spieltag(self):
+        x = self.m("Eure OFC-Ticketanfrage | HSV - TSG 1899 Hoffenheim",
+                   "Vielen Dank für eure Anfrage. Euer Vorverkaufsrecht prüfen wir. Anzahl Tickets: 6")
+        self.assertEqual((x["art"], x["kennung"], x["anzahl"]), ("bewerbung", "22", 6))
+        self.assertEqual(self.m("Eure OFC-Ticketanfrage | VfB Stuttgart - HSV")["kennung"], "23")
+        self.assertEqual(self.m("Eure OFC-Ticketanfrage | HSV - Eintracht Frankfurt")["kennung"], "25")
+        self.assertEqual(self.m("Eure OFC-Ticketanfrage | HSV - Eintracht Frankfurt (DFB-Pokal)")["kennung"], "P2")
+
+    def test_zusage_und_paarung(self):
+        self.assertEqual((self.m("Zusage OFC-Ticketbestellung FC Bayern", datum="Mon, 28 Sep 2026 10:00:00 +0200")["kennung"]), "11")
+        x = self.m("HSV - BVB am 23.01.27 um 18:30 Uhr", "Euer Fanclub erhält ein Vorverkaufsrecht, buchen ab dem 05.01.2027.")
+        self.assertEqual((x["art"], x["kennung"], x["bestell_ab"]), ("zusage", "18", "2027-01-05"))
+
+    def test_gegenproben_vorsaison_und_umfrage(self):
+        self.assertIsNone(self.m("Eure OFC-Ticketanfrage | HSV - 1. FC Köln", datum="Wed, 07 Jan 2026 10:00:00 +0100"))
+        self.assertIsNone(self.m("Deine Meinung zur HSV-Mitgliedschaft", "Fanclub-Umfrage"))
+        self.assertEqual(oh.kennung_aus_paarung("Eure OFC-Ticketanfrage | Werder Bremen - Hamburg"), "")
+
+    def test_bessere_erkennung_ueberschreibt(self):
+        alt = mail("Eure OFC-Ticketanfrage | HSV - TSG 1899 Hoffenheim", "Fanclub Anzahl Tickets: 6", mid="<z@hsv.de>",
+                   datum="Mon, 09 Nov 2026 10:00:00 +0100")
+        self.st.erfassen("ofc_hsv_mail", {"message_id": "<z@hsv.de>", "art": "zusage", "kennung": "3", "anzahl": 0,
+                                          "bestell_ab": "", "bestell_bis": "", "datum": "2026-11-09"})
+        self.assertEqual(oh.mails_anwenden(self.st, [alt])["neu"], 1)
+        m = oh.stand_lesen(self.st)["mails"]["<z@hsv.de>"]
+        self.assertEqual((m["art"], m["kennung"]), ("bewerbung", "22"))
+        self.st.erfassen("ofc_hsv_mail", {"message_id": "<u@hsv.de>", "art": "zusage", "kennung": "9", "datum": "2026-10-06"})
+        um = mail("Deine Meinung zur HSV-Mitgliedschaft", "Fanclub", mid="<u@hsv.de>")
+        oh.mails_anwenden(self.st, [um])
+        self.assertEqual(oh.stand_lesen(self.st)["mails"]["<u@hsv.de>"]["art"], "")             # neutralisiert, nicht geloescht
+        u = {x["kennung"]: x for x in oh.uebersicht(self.st, date(2026, 12, 1))["spieltage"]}
+        self.assertNotIn("9", u)
 
 
 class TestLauf(_H):

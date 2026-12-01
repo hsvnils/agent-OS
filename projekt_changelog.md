@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-01 14:51] — Claude Code
+- **Was:** Deploy MP9/MP8/MP7 geprueft (LUNA-OS v203/Stile v107, Auszug 123, Portal `/mein/karten` -> Anmeldung); Mailtexte M10/M11/M13 eingeschaltet (`texte_mp78`, CEO-Freigabe); erste HSV-Pruefung live (Seite 15 Spieltage, 45 HSV-Mails). Dabei BF-104 gefunden und auf `ai/ofc-mp9-mails` behoben (Ticketanfrage = Bewerbung, Spieltag ueber die Paarung im Betreff, Vorsaison/Umfragen raus, bessere Erkennung ueberschreibt alte Eintraege); 4 falsche To-dos (A-fa0102a6, A-7e242ea5, A-3ba34311, A-7fc8a119) als erledigt markiert, nicht geloescht.
+- **Warum:** CEO 2026-12-01: „Deploy gemacht“; Live-Pruefung der Mail-Erkennung.
+- **Betroffen:** `orchestrator/core/ofc_hsv.py`, `orchestrator/tests/test_ofc_hsv.py`, `OFC_PORTAL_ROADMAP.md`, `docs/bekannte-fehler.md`, NAS `fanclub/log.jsonl` (`ofc_einstellung`, `ofc_hsv_*`), `todos/log.jsonl`
+
 ## [2026-12-01 14:34] — Claude Code
 - **Was:** Merge `ai/ofc-mp8-mp7` in `main` (OFC_PORTAL MP9 HSV-Bewerbungen, MP8 Mitglieder verbinden, MP7 Kartenbewerbung, E25/E26); Branches `ai/ofc-mp8-mp7` und `ai/ofc-mp9-hsv` lokal und remote geloescht. Mailtexte M10/M11/M13 vom CEO freigegeben (Vermerk in `strategie/ofc-portal/03`, Einschalten `texte_mp78` nach dem Deploy).
 - **Warum:** CEO 2026-12-01: „Push gemacht, Texte frei, Go fuer Merge, Push und Deploy“.

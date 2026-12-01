@@ -338,6 +338,8 @@ Internet ── mitglieder.hsvinside.de ── Synology-Reverse-Proxy (443, Let'
   HSV-Formular, Bestellfenster, bestellte Karten, naechster Schritt). Tests `test_ofc_hsv.py` (5), Gegenproben rot
   geprueft. **Offen fuer den Live-Test:** die echten Mail-Muster (Erkennung per Vorschau pruefen, Regeln ggf. nachschaerfen).
   Dazu E26 umgesetzt: bezahlte Karten gehen auch an Gekuendigte (Zahlungsbitten bleiben gesperrt).
+  Live 2026-12-01: Seite ok (15 Spieltage); Mail-Erkennung nach den echten Betreffzeilen nachgeschaerft (BF-104,
+  Branch `ai/ofc-mp9-mails`): „Eure OFC-Ticketanfrage | Paarung“ = Anfrage, Spieltag ueber die Paarung, Vorsaison raus.
 
 - Auftrag (CEO 2026-12-01): Der HSV veroeffentlicht fuer Fanclub-Vorstaende die Seite
   `https://www.hsv.de/fans/fankultur-und-fanclubs/offizielle-fanclubs/ofc-ticketbestellungen` mit je Spieltag Status
