@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-01 17:53] — Claude Code
+- **Was:** Schritt-fuer-Schritt-Anleitung fuer den CEO erstellt (`strategie/ofc-portal/06-anleitung-ceo.md`, nicht im Git): Teil 1 Vorbereitung (FTP-Benutzer, FTP-Zugang per verdeckter Eingabe in die MACO470-`.env`, DNS-CNAME, SPF/DKIM/DMARC, Port 80 + Netzwerk-Wache, Zertifikat), Teil 2 Starttag (Ablauf S1-S7 mit Reverse-Proxy, Domain auf Webspace, `OFC_PORTAL_URL`, Pruefung, Info-Mail), Notbremsen. Klickwege bei All-Inkl ueber den Netz-Agenten recherchiert (`allinkl-ftp-0001`, `allinkl-dkim-0001`).
+- **Warum:** CEO 2026-12-01: „Ich brauche bitte fuer alles was ich machen muss eine genaue Anleitung.“
+- **Betroffen:** `OFC_PORTAL_ROADMAP.md`, `strategie/ofc-portal/05-anleitung-mp6.md`, `strategie/ofc-portal/06-anleitung-ceo.md`
+
 ## [2026-12-01 17:46] — Claude Code
 - **Was:** Deploy Start-Vorbereitung geprueft (nur Zaehlungen): LUNA-OS v204; Loeschfristen 0 faellig; Info-Mail E18: 119 Adressen, Text nicht freigegeben, Versand aus; Auszug 123 Mitglieder; Portal antwortet im Heimnetz mit Datenschutz-Link, ohne HSTS (Proxy-Schalter bleiben bis zum Start aus).
 - **Warum:** CEO 2026-12-01: „Deploy gemacht“.
