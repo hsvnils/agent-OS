@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-01 15:51] — Claude Code
+- **Was:** Neue Roadmap `HSVINSIDE_WEBSITE_ROADMAP.md` (Plan, keine Umsetzung): statische Website `hsvinside.de` auf dem All-Inkl-Webspace, Etappen W0-W5, Entscheidungen W-E1 bis W-E8, Inhaltsfragen an den CEO; im Roadmap-Verzeichnis eingetragen.
+- **Warum:** CEO 2026-12-01: „Ja, plane die Roadmap fuer hsvinside.de, aktuell gibt es keine Seite“.
+- **Betroffen:** `HSVINSIDE_WEBSITE_ROADMAP.md` (neu), `ROADMAP.md`
+
 ## [2026-12-01 15:31] — Claude Code
 - **Was:** OFC_PORTAL: E27 (Port 80 dauerhaft fuer das Zertifikat) und E11a (Anschrift Impressum/Datenschutz = CEO als Vorstand, Sitz Tangstedt) als entschieden eingetragen; Anschrift in die Entwuerfe 01/02 uebernommen (nicht im Git). Nichts eingerichtet.
 - **Warum:** CEO 2026-12-01: „MP0 bitte mich nehmen bzw den Standort des Fanclubs. E27 wie empfohlen“.
