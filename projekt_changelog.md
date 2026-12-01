@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-01 17:40] — Claude Code
+- **Was:** Merge `ai/ofc-start-w3-mp6a-mp10` in `main` (Website W3, OFC_PORTAL MP6 Teil A, MP10); Branch lokal und remote geloescht.
+- **Warum:** CEO 2026-12-01: „Push gemacht, Go fuer Merge, Push und Deploy“.
+- **Betroffen:** `main`, siehe Eintrag Start-Vorbereitung
+
 ## [2026-12-01 17:06] — Claude Code
 - **Was:** Website W3 (Impressum/Datenschutz aus der CEO-freigegebenen Endfassung, Stand-Datum beim Bau, Platzhalter-Sperre); OFC_PORTAL MP6 Teil A (Portal: Proxy-Schalter fuer echte Absender-IP, HTTPS-Schalter mit HSTS, Rechtslinks in Fusszeile und Formular; Pruefskript `scripts/ofc_aussenpruefung.py`; E18 Info-Mail M14 an alle nach Freigabe + Start, 20/Stunde); MP10 Loeschfristen (`core/ofc_loeschung.py`, Trockenlauf, Loeschen nur nach CEO-Bestaetigung, Protokoll atomar neu geschrieben; bestaetigte Antragskopien nach 30 Tagen); LUNA-OS „🧹 Loeschfristen“, Info-Mail-Kachel, Glocke (v204); MP6-Anleitung um B0 (Schalter am Starttag) und Netzwerk-Wache Port 80 ergaenzt. Nichts eingeschaltet, nichts veroeffentlicht.
 - **Warum:** CEO 2026-12-01: „Logfiles eingestellt, Go fuer W3, MP6 Teil A und MP10“.
