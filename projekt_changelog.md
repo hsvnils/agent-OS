@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-01 17:06] — Claude Code
+- **Was:** Website W3 (Impressum/Datenschutz aus der CEO-freigegebenen Endfassung, Stand-Datum beim Bau, Platzhalter-Sperre); OFC_PORTAL MP6 Teil A (Portal: Proxy-Schalter fuer echte Absender-IP, HTTPS-Schalter mit HSTS, Rechtslinks in Fusszeile und Formular; Pruefskript `scripts/ofc_aussenpruefung.py`; E18 Info-Mail M14 an alle nach Freigabe + Start, 20/Stunde); MP10 Loeschfristen (`core/ofc_loeschung.py`, Trockenlauf, Loeschen nur nach CEO-Bestaetigung, Protokoll atomar neu geschrieben; bestaetigte Antragskopien nach 30 Tagen); LUNA-OS „🧹 Loeschfristen“, Info-Mail-Kachel, Glocke (v204); MP6-Anleitung um B0 (Schalter am Starttag) und Netzwerk-Wache Port 80 ergaenzt. Nichts eingeschaltet, nichts veroeffentlicht.
+- **Warum:** CEO 2026-12-01: „Logfiles eingestellt, Go fuer W3, MP6 Teil A und MP10“.
+- **Betroffen:** `website/bauen.py`, `ofc_portal/server.py`, `ofc_portal/tests/test_portal.py`, `orchestrator/core/ofc_loeschung.py` (neu), `orchestrator/core/ofc_bereich.py`, `orchestrator/core/ofc_antrag.py`, `orchestrator/core/handlungsbedarf.py`, `orchestrator/channels/web/app.py`, `app-v2.js`, `index-v2.html`, `scripts/ofc_aussenpruefung.py` (neu), Tests `test_ofc_loeschung.py`, `test_ofc_aussenpruefung.py`, `test_website.py`, `test_ofc_antrag.py`; `OFC_PORTAL_ROADMAP.md`, `HSVINSIDE_WEBSITE_ROADMAP.md`, `ROADMAP.md`, `docs/*`, `governance/zugriffs-policy.md`, `strategie/ofc-portal/05-anleitung-mp6.md`
+
 ## [2026-12-01 16:51] — Claude Code
 - **Was:** E28-E31 wie empfohlen eingetragen (abgelehnte Antraege 3 Monate, ehemalige Mitglieder bis Ende des Folgejahres, HSV-Datenfelder wie im Text, Impressum ohne Telefon); Endfassung `strategie/website/recht.json` damit freigegeben (E11b), Abschnitt Website um anonymisierte Hoster-Logs mit 7 Tagen Loeschfrist ergaenzt; Auftragsverarbeitungsvertrag mit All-Inkl besteht (CEO). Fundstelle der Logfile-Einstellung im KAS ueber den Netz-Agenten recherchiert (Auftrag `allinkl-logfiles-0001`, Quellen Blogs, nicht offiziell).
 - **Warum:** CEO 2026-12-01: „Alles wie empfohlen. Verarbeitungsvertrag existiert bereits. Wo machen wir das mit den Logfiles?“

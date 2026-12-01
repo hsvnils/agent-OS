@@ -36,6 +36,10 @@ MIN_SEKUNDEN = 5
 _SCHLUESSEL = secrets.token_bytes(32)                            # nur im Speicher; Neustart = Formular neu laden
 _GRENZEN = {"antrag": (5, 3600), "bestaetigen": (20, 3600), "anmelden": (10, 3600), "login": (20, 3600)}
 COOKIE = "hsvi"
+# MP6 Teil A: hinter dem Synology-Reverse-Proxy (erst am Starttag einschalten, siehe strategie/ofc-portal/05)
+HINTER_PROXY = os.environ.get("PORTAL_HINTER_PROXY") == "1"
+NUR_HTTPS = os.environ.get("PORTAL_NUR_HTTPS") == "1"
+RECHT_URL = os.environ.get("PORTAL_RECHT_URL", "https://hsvinside.de").rstrip("/")
 SITZUNG_SEKUNDEN = 30 * 86400
 GOLD_HINWEIS = ("Das Kartenkontingent des HSV für Fanclubs ist sehr begrenzt: Karten für Auswärtsspiele gibt es kaum, "
                 "Stehplätze gar nicht.")
@@ -123,6 +127,15 @@ def grenze_ok(art: str, ip: str, jetzt: float | None = None) -> bool:
     return True
 
 
+def _privat(ip: str) -> bool:
+    import ipaddress
+    try:
+        a = ipaddress.ip_address(ip)
+    except ValueError:
+        return False
+    return a.is_loopback or a.is_private
+
+
 def satzung() -> dict | None:
     try:
         return json.loads((DATEN / "auszug" / "satzung.json").read_text(encoding="utf-8"))
@@ -200,7 +213,8 @@ def seite(titel: str, inhalt: str) -> bytes:
             f'initial-scale=1"><meta name="robots" content="noindex"><title>{e(titel)} · HSVInside</title>'
             f'<link rel="stylesheet" href="/style.css?v={CSS_V}"></head><body><div class="band"></div><main>'
             f'<div class="kopf">{logo}<div><h1>{e(titel)}</h1><div class="hinweis">HSVInside · Offizieller Fanclub des Hamburger SV'
-            f'</div></div></div>{inhalt}<div class="fuss">Fragen? moin@hsvinside.de</div></main></body></html>').encode()
+            f'</div></div></div>{inhalt}<div class="fuss">Fragen? moin@hsvinside.de · <a href="{e(RECHT_URL)}/impressum/">Impressum</a> · '
+            f'<a href="{e(RECHT_URL)}/datenschutz/">Datenschutz</a></div></main></body></html>').encode()
 
 
 def _satzung_html(s: dict) -> str:
@@ -276,7 +290,8 @@ def formular(werte: dict | None = None, fehler: dict | None = None) -> bytes:
               + haken("satzung_ok", f"Ich habe die Satzung (Ausgabestand {e(stand)}) gelesen und erkenne sie an.")
               + haken("datenschutz_ok", "Ich bin einverstanden, dass der Fanclub meine Angaben für die Mitgliedschaft speichert "
                       "und einmal im Jahr an den Hamburger SV e.V. übermittelt (Satzung § 21). Meine Daten werden nicht für "
-                      "Werbung genutzt und nicht mit KI ausgewertet.")
+                      f'Werbung genutzt und nicht mit KI ausgewertet. Mehr in der <a href="{e(RECHT_URL)}/datenschutz/">'
+                      "Datenschutzerklärung</a>.")
               + '</div><button type="submit">Antrag absenden</button></form>')
     return seite("Mitglied werden", inhalt)
 
@@ -592,11 +607,19 @@ class Handler(BaseHTTPRequestHandler):
         return
 
     def _ip(self) -> str:
-        return self.client_address[0]
+        """Echte Absender-IP fuer die Grenzen. Hinter dem Proxy (MP6) kaemen sonst alle Anfragen von derselben Adresse --
+        dann zaehlt X-Real-IP bzw. der letzte Eintrag von X-Forwarded-For, aber NUR wenn die Verbindung selbst vom Proxy
+        kommt (lokal/privat). Ohne Schalter wird kein Kopf beachtet (nicht faelschbar)."""
+        peer = self.client_address[0]
+        if not HINTER_PROXY or not _privat(peer):
+            return peer
+        x = (self.headers.get("X-Real-IP") or "").strip() or (self.headers.get("X-Forwarded-For") or "").split(",")[-1].strip()
+        return x[:64] if re.fullmatch(r"[0-9A-Fa-f:.]{3,64}", x or "") else peer
 
     def _senden(self, code: int, body: bytes, typ: str = "text/html; charset=utf-8", extra: dict | None = None) -> None:
         self.send_response(code)
-        for k, v in (HEADER | {"Content-Type": typ, "Content-Length": str(len(body))} | (extra or {})).items():
+        hsts = {"Strict-Transport-Security": "max-age=31536000"} if self._https() else {}
+        for k, v in (HEADER | hsts | {"Content-Type": typ, "Content-Length": str(len(body))} | (extra or {})).items():
             self.send_header(k, v)
         self.end_headers()
         if self.command != "HEAD":
@@ -615,8 +638,11 @@ class Handler(BaseHTTPRequestHandler):
     def _weiter(self, ziel: str, extra: dict | None = None) -> None:
         self._senden(303, b"", "text/plain; charset=utf-8", {"Location": ziel} | (extra or {}))
 
+    def _https(self) -> bool:
+        return NUR_HTTPS or (HINTER_PROXY and _privat(self.client_address[0]) and self.headers.get("X-Forwarded-Proto") == "https")
+
     def _cookie(self, wert: str, alter: int) -> str:
-        sicher = "; Secure" if (self.headers.get("X-Forwarded-Proto") == "https" or os.environ.get("PORTAL_NUR_HTTPS") == "1") else ""
+        sicher = "; Secure" if self._https() else ""
         return f"{COOKIE}={wert}; Path=/; Max-Age={alter}; HttpOnly; SameSite=Strict{sicher}"
 
     def _bereich(self, u) -> None:

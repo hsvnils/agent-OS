@@ -1,6 +1,7 @@
 """HSVINSIDE_WEBSITE_ROADMAP W1/W2: statische Website -- alle Seiten, keine fremden Quellen, kein Skript, interne Links
 gueltig, Entwurf nicht indexierbar, Sicherheits-Header in `.htaccess`. Erfundene Texte."""
 import importlib.util
+import json
 import tempfile
 import unittest
 from pathlib import Path
@@ -29,6 +30,9 @@ class TestWebsite(unittest.TestCase):
         self.pdf = Path(self.tmp.name) / "s.pdf"
         self.pdf.write_bytes(b"%PDF-test")
         wb.SATZUNG_PDF = self.pdf
+        wb.RECHT = Path(self.tmp.name) / "recht.json"
+        wb.RECHT.write_text(json.dumps({"impressum": [{"titel": "Angaben", "absaetze": ["Fanclub, Muster-Vorstand"]}],
+                                        "datenschutz": [{"titel": "", "absaetze": ["Stand: <<Datum der Veröffentlichung>>"]}]}))
 
     def tearDown(self):
         self.tmp.cleanup()
@@ -82,7 +86,18 @@ class TestWebsite(unittest.TestCase):
         self.assertTrue(r["ok"], r)
         t = (self.ziel / "index.html").read_text(encoding="utf-8")
         self.assertIn('<details class="menue">', t)                                     # Handy-Menue ohne JavaScript
-        self.assertNotIn("Krüger", "".join(p.read_text(encoding="utf-8") for p in self.ziel.rglob("*.html")))
+        inhalt = [p for p in self.ziel.rglob("*.html") if p.parent.name not in ("impressum", "datenschutz")]
+        self.assertNotIn("Krüger", "".join(p.read_text(encoding="utf-8") for p in inhalt))   # Name nur im Impressum
+
+
+    def test_w3_recht_mit_stand(self):
+        i, _ = wb.inhalt_laden(None, "05.12.2026")
+        wb.bauen(i, self.ziel)
+        self.assertIn("Stand: 05.12.2026", (self.ziel / "datenschutz" / "index.html").read_text(encoding="utf-8"))
+        self.assertIn("Muster-Vorstand", (self.ziel / "impressum" / "index.html").read_text(encoding="utf-8"))
+        wb.RECHT.write_text(json.dumps({"impressum": [{"titel": "", "absaetze": ["<<offen>>"]}]}))
+        with self.assertRaises(ValueError):                                     # Platzhalter nie veroeffentlichen
+            wb.inhalt_laden(None)
 
 
 if __name__ == "__main__":

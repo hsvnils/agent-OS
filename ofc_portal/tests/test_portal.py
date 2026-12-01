@@ -147,6 +147,34 @@ class TestServer(unittest.TestCase):
         self.assertEqual(self.post("/antrag", gueltig())[0], 429)
 
 
+class TestHinterProxy(TestServer):
+    """MP6 Teil A: echte Absender-IP nur mit Schalter (sonst Kopf ignoriert), HSTS nur bei HTTPS."""
+
+    def anmelden(self, ip=None, https=False):
+        h = {"Content-Type": "application/x-www-form-urlencoded"} | ({"X-Real-IP": ip} if ip else {}) | (
+            {"X-Forwarded-Proto": "https"} if https else {})
+        req = urllib.request.Request(self.url + "/anmelden", data=b"email=a%40example.org", headers=h)
+        try:
+            with urllib.request.urlopen(req) as r:
+                return r.status, dict(r.headers)
+        except urllib.error.HTTPError as e:
+            return e.code, dict(e.headers)
+
+    def test_ohne_schalter_kopf_ignoriert(self):
+        codes = [self.anmelden(ip=f"203.0.113.{i}")[0] for i in range(11)]
+        self.assertEqual(codes[-1], 429)                                         # alle zaehlen als dieselbe Adresse
+        self.assertNotIn("Strict-Transport-Security", self.anmelden(https=True)[1])
+
+    def test_mit_schalter_je_echter_ip(self):
+        with mock.patch.object(sv, "HINTER_PROXY", True):
+            codes = [self.anmelden(ip=f"203.0.113.{i}")[0] for i in range(11)]
+            self.assertEqual(set(codes), {200})                                  # je echter IP eigene Grenze
+            codes = [self.anmelden(ip="198.51.100.7")[0] for _ in range(11)]
+            self.assertEqual(codes[-1], 429)
+            self.assertIn("Strict-Transport-Security", self.anmelden(ip="198.51.100.8", https=True)[1])
+        self.assertIn(b"hsvinside.de/datenschutz/", urllib.request.urlopen(self.url + "/").read())
+
+
 class _OhneWeiter(urllib.request.HTTPRedirectHandler):
     def redirect_request(self, *a, **k):
         return None

@@ -4354,7 +4354,7 @@ def handlungsbedarf(request: Request):
             app_st = _ak.stoerung(_app_archiv())
         except Exception:
             app_st = None
-    ofc_an = ofc_kue = ofc_hsv_offen = 0
+    ofc_an = ofc_kue = ofc_hsv_offen = ofc_loe = 0
     if u.get("role") == "owner":                   # OFC_PORTAL MP3: neue Mitgliedsantraege aus dem Formular (nur CEO)
         try:
             from ...core.ofc_antrag import offene_formular_anfragen
@@ -4368,10 +4368,16 @@ def handlungsbedarf(request: Request):
             ofc_hsv_offen = offene_bewerbungen(_ofc_store())
         except Exception:
             ofc_hsv_offen = 0
+        try:
+            from ...core.ofc_loeschung import faellig as _lf
+            ofc_loe = len(_lf(_ofc_store().stand()))
+        except Exception:
+            ofc_loe = 0
     return zusammenstellen(_todos_fuer(u), antraege=antraege.list(status="eingereicht") if admin else None,
                            investment=inv, betrieb=betrieb_status() if admin else None,
                            heute=_date.fromisoformat(jetzt_iso()[:10]), app_stoerung=app_st, ofc_anfragen=ofc_an,
-                           ofc_kuendigungen=ofc_kue, ofc_hsv=ofc_hsv_offen)
+                           ofc_kuendigungen=ofc_kue, ofc_hsv=ofc_hsv_offen,
+                           ofc_loeschung=ofc_loe)
 
 
 @app.post("/api/finanzen/hinweis-quittieren")
@@ -6461,6 +6467,71 @@ async def ofc_bereich_verbindung_loesen(request: Request, vid: str):
             ob7.verbindung_mail(_ofc_store(), _ofc_postfach(), v | {"durch": durch}, "geloest")
         _ofc_bereich_auszug()
     return {"ok": bool(r.get("ok")), "hinweis": "" if r.get("ok") else "Keine aktive Verbindung."}
+
+
+@app.get("/api/ofc/loeschung")
+def ofc_loeschung_liste(request: Request):
+    """MP10: faellige Loeschungen (E28/E29) -- nur Nummer, Name, Grund, faellig ab."""
+    _nur_ceo(request)
+    from ...core.ofc_loeschung import faellig
+    return {"ok": True, "faellig": faellig(_ofc_store().stand())}
+
+
+@app.get("/api/ofc/loeschung/{pid}")
+def ofc_loeschung_vorschau(request: Request, pid: str):
+    """MP10: Trockenlauf -- was wuerde unkenntlich gemacht (Zaehlungen, Feldnamen)."""
+    _nur_ceo(request)
+    from ...core.ofc_loeschung import vorschau
+    return vorschau(_ofc_store(), pid[:20], portal=_ofc_portal_ordner())
+
+
+@app.post("/api/ofc/loeschung/{pid}")
+async def ofc_loeschung_ausfuehren(request: Request, pid: str):
+    """MP10: Loeschen nach Bestaetigung des CEO (CEO-Tor Loeschen)."""
+    _nur_ceo(request)
+    body = await _json(request)
+    if body.get("bestaetigt") is not True:
+        return {"ok": False, "hinweis": "Löschen braucht die Bestätigung."}
+    from ...core.ofc_loeschung import loeschen
+    r = loeschen(_ofc_store(), pid[:20], portal=_ofc_portal_ordner(), von=_von(request))
+    if r.get("ok"):
+        _ofc_bereich_auszug()
+    return r
+
+
+@app.get("/api/ofc/bereich/e18")
+def ofc_bereich_e18(request: Request):
+    """E18: Info-Mail an alle Mitglieder -- Stand und eine Vorschau (Adresse maskiert)."""
+    _nur_ceo(request)
+    from datetime import date as _d
+    from ...core import ofc_bereich as ob
+    st = _ofc_store().stand()
+    alle = ob.e18_empfaenger(st, _d.today())
+    bsp = next((x for x in alle if x["tickets"]), alle[0] if alle else None)
+    vor = {}
+    if bsp:
+        betreff, text = ob.m14(st, bsp)
+        vor = {"an": ob._maskiert(bsp["an"]), "betreff": betreff, "text": text}
+    return {"ok": True, **ob.e18_status(st, _d.today()), "vorschau": vor}
+
+
+@app.post("/api/ofc/bereich/e18")
+async def ofc_bereich_e18_aktion(request: Request):
+    """E18: `text_frei` (Freigabe M14), `start` (Versand beginnt, 20 je Stunde), `stop`."""
+    _nur_ceo(request)
+    body = await _json(request)
+    if body.get("bestaetigt") is not True:
+        return {"ok": False, "hinweis": "Braucht die Bestätigung."}
+    a = body.get("aktion")
+    werte = {"text_frei": {"texte_e18": True}, "text_zurueck": {"texte_e18": False}, "start": {"e18_versand": "an"},
+             "stop": {"e18_versand": "aus"}}.get(a)
+    if not werte:
+        return {"ok": False, "hinweis": "Unbekannte Aktion."}
+    st = _ofc_store().stand()
+    if a == "start" and (st.get("einstellungen") or {}).get("texte_e18") is not True:
+        return {"ok": False, "hinweis": "Erst den Text freigeben."}
+    _ofc_store().erfassen("ofc_einstellung", werte, von=_von(request))
+    return {"ok": True}
 
 
 @app.post("/api/ofc/bereich/texte_mp78")

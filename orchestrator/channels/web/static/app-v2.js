@@ -5184,7 +5184,8 @@ const OFC_STATUS = { offen: ["wartet", "kommt"], vorbei: ["neutral", "vorbei"], 
 async function renderOfc(meldung, fehler) {
   if (SUBTAB.ofc === "anfragen") { SUBTAB.ofc = ""; OFC_V.ansicht = "anfrage"; return renderOfcVz(); }   // MP3: aus der Glocke
   if (SUBTAB.ofc === "bereich") { SUBTAB.ofc = ""; return renderOfcBereich(); }   // MP5: Kuendigungsanfragen aus der Glocke
-  if (SUBTAB.ofc === "hsv") { SUBTAB.ofc = ""; return renderOfcHsv(); }           // MP9: offene HSV-Bewerbungen aus der Glocke
+  if (SUBTAB.ofc === "hsv") { SUBTAB.ofc = ""; return renderOfcHsv(); }
+  if (SUBTAB.ofc === "loeschung") { SUBTAB.ofc = ""; OFC_V.ansicht = "archiv"; await renderOfcVz(); return ofcLoe(); }           // MP9: offene HSV-Bewerbungen aus der Glocke
   OFC_M_AKTIV = false;
   const [d, pst] = await Promise.all([jget("/api/ofc/uebersicht"), jget("/api/ofc/post/status")]);
   const kopf = secHead("⚽ OFC · HSVInside", `<button class="v2-btn" data-act="ofc-saison">📊 Saison</button> <button class="v2-btn" data-act="ofc-beitraege">🎫 Beiträge</button> <button class="v2-btn" data-act="ofc-kasse">💰 Kasse</button> <button class="v2-btn" data-act="ofc-mitglieder">👥 Mitglieder</button> <button class="v2-btn" data-act="ofc-hsv">🏟 HSV-Bewerbungen</button> <button class="v2-btn" data-act="ofc-eingaenge">💶 Eingänge</button> <button class="v2-btn" data-act="ofc-zahlungen">💳 Zahlungen</button> <button class="v2-btn" data-act="ofc-post">📬 Postfach</button> <button class="v2-btn" data-act="ofc-import">🔄 Ordner einlesen</button> <button class="v2-btn" data-act="ofc-wallet-holen">📱 Wallet-Links holen</button>`, "stapel");
@@ -6398,7 +6399,7 @@ const ofcVName = (p) => `${p.vorname || ""} ${p.nachname || ""}`.trim() || "–"
 async function renderOfcVz(meldung, fehler) {
   OFC_M_AKTIV = true;
   const d = OFC_V.daten = await jget("/api/ofc/verzeichnis");
-  const kopf = secHead("👥 OFC · Mitglieder", `<button class="v2-btn" data-act="ofc-zurueck">← Spiele</button> <button class="v2-btn pri" data-act="ofc-v-form" data-id="">＋ Mitglied</button> <a class="v2-btn" href="/api/ofc/verzeichnis/export.csv?ansicht=${OFC_V.ansicht}">⬇ Export</a> <button class="v2-btn" data-act="ofc-vz">🗂 Abgleich</button> <button class="v2-btn" data-act="ofc-satzung">📜 Satzung</button> <button class="v2-btn" data-act="ofc-bereich">🌐 Mitgliederbereich</button>`);
+  const kopf = secHead("👥 OFC · Mitglieder", `<button class="v2-btn" data-act="ofc-zurueck">← Spiele</button> <button class="v2-btn pri" data-act="ofc-v-form" data-id="">＋ Mitglied</button> <a class="v2-btn" href="/api/ofc/verzeichnis/export.csv?ansicht=${OFC_V.ansicht}">⬇ Export</a> <button class="v2-btn" data-act="ofc-vz">🗂 Abgleich</button> <button class="v2-btn" data-act="ofc-satzung">📜 Satzung</button> <button class="v2-btn" data-act="ofc-bereich">🌐 Mitgliederbereich</button> <button class="v2-btn" data-act="ofc-loe">🧹 Löschfristen</button>`);
   if (!d || !d.ok) { $("#v2-app").innerHTML = kopf + emptyRow("Verzeichnis nicht erreichbar."); return; }
   const tab = (k, l, n) => `<button class="v2-btn ${OFC_V.ansicht === k ? "pri" : ""}" data-act="ofc-v-ansicht" data-id="${k}">${l} (${n})</button>`;
   const chip = (k, l) => `<button class="v2-btn sm ${OFC_V.filter === k ? "pri" : ""}" data-act="ofc-v-filter" data-id="${k}">${l}</button>`;
@@ -6513,7 +6514,7 @@ async function ofcHsvHandOk(el) {
 /* OFC_PORTAL MP2: Mitgliederbereich -- nur Zaehlungen + WhatsApp-Links (E17) */
 async function renderOfcBereich(meldung, fehler) {
   OFC_M_AKTIV = true;
-  const d = await jget("/api/ofc/bereich");
+  const [d, e18] = await Promise.all([jget("/api/ofc/bereich"), jget("/api/ofc/bereich/e18")]);
   const kopf = secHead("🌐 OFC · Mitgliederbereich", `<button class="v2-btn" data-act="ofc-v-zurueck">← Mitglieder</button>`);
   if (!d || !d.ok) { $("#v2-app").innerHTML = kopf + emptyRow("Mitgliederbereich nicht erreichbar."); return; }
   const feld = (id, l, v, h) => `<label class="v2-feld" style="margin-top:8px"><small>${l}</small><input id="${id}" class="v2-inp" style="width:100%;box-sizing:border-box" inputmode="url" autocomplete="off" placeholder="https://chat.whatsapp.com/…" value="${esc(v || "")}"><small class="v2-sub">${h}</small></label>`;
@@ -6527,6 +6528,11 @@ async function renderOfcBereich(meldung, fehler) {
       ${(d.mailwechsel || []).length ? `<div class="v2-tile w12"><h3>Offene Änderungen der E-Mail-Adresse</h3><div class="v2-sub">Wird übernommen, sobald das Mitglied den Link an die neue Adresse klickt (24 Stunden). Meldet sich jemand auf den Hinweis an die alte Adresse: sperren.</div>${d.mailwechsel.map(w => `<div class="v2-list-row"><div class="grow"><b>Nr. ${esc(w.nr)} → ${esc(w.neu)}</b><small class="v2-sub">${esc(zeit(w.erstellt))}</small></div><button class="v2-btn sm" data-act="ofc-mw-sperren" data-id="${esc(w.hash)}">Sperren</button></div>`).join("")}</div>` : ""}
       <div class="v2-tile w12"><h3>Mitbestellen (verbundene Mitglieder)</h3>${(d.verbindungen || []).map(v => `<div class="v2-list-row"><div class="grow"><b>${esc(v.besteller_name)} (${esc(v.besteller)}) → ${esc(v.mitglied_name)} (${esc(v.mitglied)})</b><small class="v2-sub">${v.status === "aktiv" ? "verbunden" : "angefragt, wartet auf Annahme"}</small></div>${v.status === "aktiv" ? `<button class="v2-btn sm" data-act="ofc-vb-loesen" data-id="${esc(v.vid)}">Lösen</button>` : ""}</div>`).join("") || emptyRow("Noch keine Verbindungen.")}
         <div class="v2-sub" style="margin-top:8px">Mailtexte für Mitbestellen und Bewerbungsergebnis (M10, M11, M13): ${d.texte_mp78 ? "<b>freigegeben</b>" : "<b>noch nicht freigegeben</b> – bis dahin gehen diese Mails nicht raus"} <button class="v2-btn sm" data-act="ofc-texte78" data-val="${d.texte_mp78 ? "0" : "1"}">${d.texte_mp78 ? "Freigabe zurücknehmen" : "Freigeben"}</button></div></div>
+      ${e18 && e18.ok ? `<div class="v2-tile w12"><h3>Info-Mail an alle Mitglieder (E18, zum Start)</h3><div class="v2-sub">${e18.adressen} Adressen · ${e18.gesendet} gesendet · ${e18.offen} offen · Text ${e18.text_frei ? "<b>freigegeben</b>" : "<b>noch nicht freigegeben</b>"} · Versand ${e18.laeuft ? "<b>läuft</b> (20 je Stunde)" : "aus"}</div>
+        ${e18.vorschau && e18.vorschau.text ? `<details style="margin-top:8px"><summary>Vorschau (an ${esc(e18.vorschau.an)})</summary><div class="v2-sub"><b>${esc(e18.vorschau.betreff)}</b></div><pre class="v2-ofc-mailtext">${esc(e18.vorschau.text)}</pre></details>` : ""}
+        <div class="v2-card-actions">${e18.text_frei ? `<button class="v2-btn sm" data-act="ofc-e18" data-val="text_zurueck">Freigabe zurücknehmen</button>` : `<button class="v2-btn sm" data-act="ofc-e18" data-val="text_frei">Text freigeben</button>`}
+          ${e18.laeuft ? `<button class="v2-btn sm" data-act="ofc-e18" data-val="stop">Versand anhalten</button>` : e18.text_frei && e18.offen ? `<button class="v2-btn sm pri" data-act="ofc-e18" data-val="start">Versand starten</button>` : ""}</div>
+        <div class="v2-sub">Erst senden, wenn Website und Mitgliederbereich von außen erreichbar sind (MP6).</div></div>` : ""}
       <div class="v2-tile w12"><h3>WhatsApp-Links</h3><div class="v2-sub">Stehen in der Willkommensmail und im Mitgliederbereich. Gespeichert nur auf der NAS.</div>
         ${feld("ofc-wa-g", "Fanclub-Gruppe (alle Mitglieder)", d.wa_gruppe, "Bekommen alle Mitglieder.")}
         ${feld("ofc-wa-t", "Ticketinfos (Gold und Förder)", d.wa_tickets, "Bekommen nur Gold- und Fördermitglieder.")}
@@ -6573,6 +6579,32 @@ async function ofcTexte78(el) {
   if (frei && !confirm("Mailtexte M10 (Anfrage Mitbestellen), M11 (Mitbestellen beendet) und M13 (Ergebnis der Bewerbung) freigeben? Ab dann gehen sie bei Bedarf raus.")) return;
   const r = await jpost("/api/ofc/bereich/texte_mp78", { bestaetigt: true, frei });
   renderOfcBereich(r && r.ok ? (frei ? "Mailtexte freigegeben." : "Freigabe zurückgenommen.") : "Fehler.", !(r && r.ok));
+}
+/* OFC_PORTAL MP10: Loeschfristen -- faellige Loeschungen, Trockenlauf, Loeschen nur nach Bestaetigung */
+async function ofcLoe(meldung, fehler) {
+  const d = await jget("/api/ofc/loeschung");
+  openModal("🧹 Löschfristen (Datenschutz)", (meldung ? `<div class="v2-msg ${fehler ? "err" : "ok"}">${esc(meldung)}</div>` : "")
+    + `<div class="v2-sub">Abgelehnte Anträge nach 3 Monaten, ehemalige Mitglieder ab dem Ende des Folgejahres (Datenschutzerklärung). Gelöscht wird nur nach deiner Bestätigung: Name, Kontakt, Anschrift und Geburtstag werden unkenntlich, Nummer und Beiträge bleiben für Kasse und Statistik.</div>`
+    + ((d && d.faellig || []).map(x => `<div class="v2-list-row"><div class="grow"><b>${esc(x.name || "–")}${x.nummer ? " · " + esc(x.nummer) : ""}</b><small class="v2-sub">${esc(x.grund)} · fällig seit ${esc(datumDe(x.faellig_ab))}</small></div><button class="v2-btn sm" data-act="ofc-loe-vor" data-id="${esc(x.id)}">Löschen …</button></div>`).join("") || emptyRow("Gerade ist nichts fällig.")));
+}
+async function ofcLoeVor(pid) {
+  const v = await jget(`/api/ofc/loeschung/${encodeURIComponent(pid)}`);
+  if (!v || !v.ok) return ofcLoe((v && v.hinweis) || "Fehler.", true);
+  openModal("🧹 Löschen bestätigen", `<div class="v2-sub"><b>${esc(v.name || "–")}${v.nummer ? " · Nr. " + esc(v.nummer) : ""}</b> – ${esc(v.grund)}.</div>
+    <div class="v2-sub" style="margin-top:8px">Unkenntlich gemacht werden ${v.ereignisse} Einträge (${esc(v.felder.join(", ") || "–")})${v.antrag_kopien ? ` und ${v.antrag_kopien} Antragskopie(n)` : ""}. Das lässt sich nicht rückgängig machen (nur aus einem Backup der letzten 30 Tage).</div>
+    <div class="v2-card-actions"><button class="v2-btn pri" data-act="ofc-loe-ok" data-id="${esc(pid)}">Endgültig löschen</button> <button class="v2-btn" data-act="ofc-loe">Zurück</button></div>`);
+}
+async function ofcLoeOk(el) {
+  if (!confirm("Wirklich endgültig löschen?")) return;
+  el.disabled = true;
+  const r = await jpost(`/api/ofc/loeschung/${encodeURIComponent(el.dataset.id)}`, { bestaetigt: true });
+  ofcLoe(r && r.ok ? `Gelöscht (${r.felder} Felder${r.antrag_kopien ? `, ${r.antrag_kopien} Antragskopie(n)` : ""}).` : (r && r.hinweis) || "Fehler.", !(r && r.ok));
+}
+async function ofcE18(el) {
+  const a = el.dataset.val;
+  if (a === "start" && !confirm("Info-Mail jetzt an alle Mitglieder senden (20 je Stunde, jede Adresse einmal)?")) return;
+  const r = await jpost("/api/ofc/bereich/e18", { bestaetigt: true, aktion: a });
+  renderOfcBereich(r && r.ok ? "Gespeichert." : (r && r.hinweis) || "Fehler.", !(r && r.ok));
 }
 async function ofcWaOk(el) {
   el.disabled = true;
@@ -7468,6 +7500,10 @@ async function handleAct(act, el) {
     case "ofc-hsv-hand-ok": return ofcHsvHandOk(el);
     case "ofc-hsv-alle": OFC_HSV_ALLE = id === "1"; return renderOfcHsv();
     case "ofc-bew": return ofcBew(id);
+    case "ofc-loe": return ofcLoe();
+    case "ofc-loe-vor": return ofcLoeVor(id);
+    case "ofc-loe-ok": return ofcLoeOk(el);
+    case "ofc-e18": return ofcE18(el);
     case "ofc-bew-ok": return ofcBewOk(el);
     case "ofc-bew-spiel": return ofcBewSpiel(el);
     case "ofc-vb-loesen": return ofcVbLoesen(id);
