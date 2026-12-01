@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-01 14:55] — Claude Code
+- **Was:** BF-104 nach dem Deploy live geprueft: HSV-Mails ein Jahr rueckwirkend neu eingelesen (26 Eintraege neu/korrigiert, keine neuen To-dos); Uebersicht plausibel -- 22.-25. Spieltag angefragt (6/4/8/6 Karten am 09.11.), bestellte Spiele als „bestellt“, 18. Spieltag mit Zusage und noch ohne Bestellung, 20. Spieltag angefragt ohne Antwort.
+- **Warum:** CEO 2026-12-01: „Deploy gemacht“.
+- **Betroffen:** NAS `fanclub/log.jsonl` (`ofc_hsv_mail`, `ofc_hsv_lauf`)
+
 ## [2026-12-01 14:53] — Claude Code
 - **Was:** Merge `ai/ofc-mp9-mails` in `main` (BF-104, HSV-Mail-Erkennung); Branch lokal und remote geloescht.
 - **Warum:** CEO 2026-12-01: „Push gemacht, Go fuer Merge, Push und Deploy“.
