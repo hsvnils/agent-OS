@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-01 18:55] — Claude Code
+- **Was:** Merge `ai/hsvinside-website-w4` in `main` (Website W4 Hochladen per FTPS); Branch lokal und remote geloescht. Kein Deploy (Skript laeuft nur auf dem MACO470).
+- **Warum:** CEO 2026-12-01: „Push gemacht, Go fuer Merge“.
+- **Betroffen:** `main`, siehe Eintrag W4
+
 ## [2026-12-01 18:04] — Claude Code
 - **Was:** Website W4 vorbereitet: `website/hochladen.py` (FTPS, Trockenlauf als Standard, Pruefsummen-Vergleich, Hochladen nur mit `--freigegeben`, Loeschen nur mit `--aufraeumen`, Protokoll ohne Inhalte/Zugangsdaten), Verbindungstest mit dem neuen FTP-Benutzer ok; Altbestand im Ordner `/hsvinside.de/` (alte Website 2019/2020: 178 Dateien in 63 Ordnern, u. a. `form-data`) auf CEO-Anweisung endgueltig geloescht, Ordner leer; Trockenlauf: 19 Dateien neu (nichts hochgeladen). Tests `test_website_hochladen.py`; Doku (Datenfluss, Zugriffs-Policy `hsvinside_ftp`, Register, Roadmap).
 - **Warum:** CEO 2026-12-01: „Schritt 2 erledigt“; „Bitte einfach alles alte in dem HSVInside ding loeschen, damit wir bei 0 anfangen.“
