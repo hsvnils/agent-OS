@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-01 13:26] — Claude Code
+- **Was:** Merge `ai/ofc-mp2-mitgliederbereich` in `main` (OFC_PORTAL MP2 Mitgliederbereich, WhatsApp-Links, Plan MP7-MP9); Branch lokal und remote geloescht.
+- **Warum:** CEO 2026-12-01: „Push gemacht, Go fuer Merge, Push und Deploy“.
+- **Betroffen:** `main`, siehe Eintrag MP2
+
 ## [2026-12-01 13:21] — Claude Code
 - **Was:** OFC_PORTAL MP2 Mitgliederbereich (nur Heimnetz): Portal mit Anmeldung per Link (`/anmelden`, `/login` per Knopf), Uebersicht, Tickets (nur bezahlte; PDF/Wallet nur beim Besteller fuer kommende Spiele; Begleitkarte bei der Inhaberin nur zur Info; Verlauf), Zahlungen (eigene Ticketzahlungen + Beitraege), Meine Daten, Abmelden mit CSRF; mehrere Mitglieder einer Adresse umschaltbar. LUNA-Seite `core/ofc_bereich.py`: M5-Anmelde-Link (gehasht, 15 min, einmalig, Grenzen), Sitzungen nur als Hash, Auszug je Mitglied + PDF-Kopien alle 30 s, Gekuendigte nach Ende gesperrt. WhatsApp-Links (E17) als NAS-Einstellung mit Ansicht „🌐 Mitgliederbereich“ in LUNA-OS (v200), in M3 und im Bereich; Hinweis zum begrenzten HSV-Kontingent (auswaerts kaum, keine Stehplaetze) in Formular, M3 und Bereich. Roadmap: E12/E13/E15/E17 entschieden, neue Etappen MP7 Kartenbewerbung, MP8 Mitglieder verbinden, MP9 HSV-OFC-Seite/Bewerbungsstand mit offenen Entscheidungen E18-E24 (inkl. Hinweistexte aus dem alten Reservierungsformular).
 - **Warum:** CEO 2026-12-01: „E12, E13, E15 wie empfohlen, Go fuer MP2“, WhatsApp-Links fuer alle bzw. Gold/Foerder, Zusatz Gold-Mitgliedschaft, neue Roadmap-Punkte (Spieltage/Bewerbung, Verbinden, HSV-Seite und Mails).
