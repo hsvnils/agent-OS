@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-01 16:49] — Claude Code
+- **Was:** Impressum und Datenschutz: Freigabe durch den CEO selbst (E11b); Endfassung fuer Website und Mitgliederbereich erstellt (`strategie/website/recht.json`, nicht im Git; Platzhalter gefuellt, Website-Teil ergaenzt, Fragen an die Fachperson aufgeloest); offene Entscheidungen E28-E31 (Loeschfristen, HSV-Datenfelder, Telefon) und neue Etappe MP10 (Loeschfristen umsetzen) in der Roadmap.
+- **Warum:** CEO 2026-12-01: „Ich gebe Impressum und Datenschutz selbst frei“.
+- **Betroffen:** `OFC_PORTAL_ROADMAP.md`, `docs/entscheidungs-register.md`, `strategie/website/recht.json`, `strategie/offene-punkte-ceo.md`
+
 ## [2026-12-01 16:46] — Claude Code
 - **Was:** Merge `ai/hsvinside-website-w0-w2` in `main` (enthaelt den Plan aus `ai/hsvinside-website-roadmap`); Branches `ai/hsvinside-website-w0-w2` und `ai/hsvinside-website-roadmap` lokal und remote geloescht. Kein Deploy (Website geht erst mit W4 zu All-Inkl).
 - **Warum:** CEO 2026-12-01: „Push gemacht, Go fuer Merge“.
