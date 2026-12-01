@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-01 16:46] — Claude Code
+- **Was:** Merge `ai/hsvinside-website-w0-w2` in `main` (enthaelt den Plan aus `ai/hsvinside-website-roadmap`); Branches `ai/hsvinside-website-w0-w2` und `ai/hsvinside-website-roadmap` lokal und remote geloescht. Kein Deploy (Website geht erst mit W4 zu All-Inkl).
+- **Warum:** CEO 2026-12-01: „Push gemacht, Go fuer Merge“.
+- **Betroffen:** `main`, siehe Eintraege Website W0-W2
+
 ## [2026-12-01 16:38] — Claude Code
 - **Was:** Website: Texte freigegeben und nach `website/inhalt.json` uebernommen (Ueberschrift „Moin & Willkommen bei HSVInside“, Entwurfsband entfaellt); Satzung als PDF-Download freigegeben (Datei weiter ausserhalb des Git); Handy-Ansicht ueberarbeitet (Menue zum Aufklappen ohne JavaScript, kompakte Schrift, Knoepfe in voller Breite), geprueft auf iPhone 402 px und Rechner; Test fuer die freigegebenen Texte.
 - **Warum:** CEO 2026-12-01: „Texte frei, Satzung darf online. Es muss heissen ‚Moin & Willkommen bei HSVInside‘ … fuer Mobil noch nicht optimiert?“
