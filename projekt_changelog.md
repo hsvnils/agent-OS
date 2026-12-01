@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-01 16:34] — Claude Code
+- **Was:** Website hsvinside.de W0-W2: Seitentexte als Entwurf (`strategie/website/texte.json`, nicht im Git), Generator `website/bauen.py` (statische Seiten Start/Ueber uns/Mitgliedschaft/Karten/Satzung/Kontakt/Impressum/Datenschutz + 404, ohne JavaScript und fremde Quellen, `.htaccess` mit Weiterleitungen und Sicherheits-Headern, robots/sitemap, Pruefmodus), Assets (Logo in Web-Groessen, Favicon, Vorschaubild; Satzung F2 als PDF nur in `strategie/website/`, nicht im Git, weil sie den Vorstand nennt); `website/dist/` in `.gitignore`; Tests `test_website.py`; Sichtpruefung Rechner/iPhone. Nichts veroeffentlicht.
+- **Warum:** CEO 2026-12-01: „Push gemacht, Go fuer W0 bis W2“.
+- **Betroffen:** `website/bauen.py` (neu), `website/assets/` (neu), `orchestrator/tests/test_website.py` (neu), `.gitignore`, `AGENTS.md` (Dateitabelle), `HSVINSIDE_WEBSITE_ROADMAP.md`, `ROADMAP.md`, `docs/bekannte-fehler.md`, `strategie/website/texte.json`
+
 ## [2026-12-01 16:21] — Claude Code
 - **Was:** `HSVINSIDE_WEBSITE_ROADMAP.md`: W-E1 bis W-E8 entschieden (wie empfohlen), W-E3 geaendert (LUNA laedt per eigenem FTPS-Zugang nur fuer den Website-Ordner hoch, CISO-Auflagen in W4), W-E9 Inhalte (Gruendung 2014, Instagram @hsvinside, keine Namen/Fotos/Treffpunkt); Bestand Domain (derzeit 301 auf fanclub-shop.de, SSL aus) eingetragen; W4/W5 neu geschnitten; Register-Eintrag.
 - **Warum:** CEO 2026-12-01: „W-E1 bis W-E8 wie empfohlen, aber hochladen wie in W-E3, machst du! Gruendungsjahr ist 2014, Instagram: @hsvinside. Den Rest will ich eig. nicht online haben.“

@@ -1,11 +1,11 @@
 # Roadmap: Website hsvinside.de (oeffentliche Seite des Fanclubs HSVInside)
 
-- Status: geplant
+- Status: in Umsetzung
 - Stand: 2026-12-01
 - Arbeitsbranch: `ai/hsvinside-website-roadmap`
 - Basiscommit: `5d214c0`
-- Naechster Schritt: W-E1 bis W-E8 entschieden und Inhalte beantwortet (CEO 2026-12-01); wartet auf das Go fuer W0-W2
-  (Texte, Grundgeruest, Inhalte -- nichts geht online).
+- Naechster Schritt: W0-W2 gebaut 2026-12-01 (Branch `ai/hsvinside-website-w0-w2`); wartet auf die Freigabe der
+  Seitentexte (Entwurf `strategie/website/texte.json`) -- danach werden sie nach `website/inhalt.json` uebernommen.
 - Hinweis: Diese Roadmap ist ein geplanter Ablauf und wird nur durch einen ausdruecklichen CEO-Auftrag zur
   aktuellen Arbeit. Sie aktiviert keine Umsetzung automatisch. Go pro Etappe (`governance/roadmap-workflow.md`).
   Veroeffentlichung ist ein CEO-Tor (`AGENTS.md` 4): LUNA liefert nur Entwuerfe, online geht erst nach Freigabe.
@@ -101,12 +101,20 @@ mitglieder.hsvinside.de          ── NAS (ofc-portal, Reverse-Proxy, MP6)  --
 
 ### W0: Inhalte und Entscheidungen
 
+- Status: Texte als Entwurf geschrieben 2026-12-01 (`strategie/website/texte.json`, nicht im Git); wartet auf Freigabe.
+
 - Ziel: W-E1 bis W-E8 entschieden; Inhaltsfragen beantwortet; LUNA schreibt alle Seitentexte als Entwurf
   (`strategie/website/`, nicht im Git bis zur Freigabe).
 - Gate: CEO gibt die Texte frei (einzeln oder gesammelt).
 - Aufwand: klein (LUNA), CEO-Zeit fuer Antworten und Freigabe.
 
 ### W1: Grundgeruest und Design
+
+- Status: umgesetzt 2026-12-01 (CEO-Go „Go fuer W0 bis W2“). `website/bauen.py` (nur Standardbibliothek): 8 Seiten +
+  404, Stil HSVInside (Blau/Rot-Band, Logo), ohne JavaScript, ohne fremde Quellen; `.htaccess` (HTTPS/www-Weiterleitung,
+  HSTS, CSP `default-src 'none'`, weitere Header), `robots.txt`/`sitemap.xml`; Entwurf mit Band „Entwurf“, `noindex` und
+  `Disallow`; `--pruefen` (tote Links, fremde Quellen, Skripte). Ausgabe `website/dist/` nicht im Git. Tests
+  `test_website.py` (4, Gegenproben rot). Sichtpruefung Rechner/iPhone 402 px.
 
 - Ziel: `website/` mit Vorlagen, Stil (HSVInside-Blau/Rot, Logo), Build-Skript `website/bauen.py` -> `website/dist/`,
   Platzhaltertexte; `.htaccess` mit HTTPS-/www-Weiterleitung und Sicherheits-Headern.
@@ -116,6 +124,9 @@ mitglieder.hsvinside.de          ── NAS (ofc-portal, Reverse-Proxy, MP6)  --
 - Risiko: gering (nichts online). Aufwand: klein bis mittel.
 
 ### W2: Inhalte einsetzen
+
+- Status: Logo (Web-Groessen, Favicon, Vorschaubild) in `website/assets/`; Satzung F2 als PDF (aus LUNA, Ausgabestand
+  30.11.2026) nur in `strategie/website/` (nicht im Git, nennt den Vorstand -- Download auf der Website: Frage an den CEO); Texte eingesetzt als Entwurf -- nach Freigabe als `website/inhalt.json`.
 
 - Ziel: freigegebene Texte, Satzung-PDF (aus LUNA, gueltige Fassung), Logo, ggf. Fotos (W-E5), Vorschau-Bild.
 - Gate: Sichtabnahme durch den CEO (Vorschau-Datei/ZIP), Rechtschreibung, alle Links.
