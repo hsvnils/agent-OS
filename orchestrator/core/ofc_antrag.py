@@ -351,13 +351,18 @@ def _bestaetigung(store, postfach, ordner: Path, job: dict, jetzt: datetime, log
 
 
 def aufraeumen(ordner: Path, jetzt: datetime) -> dict:
-    """CEO-Freigabe 2026-11-30: nach 30 Tagen loeschen -- nicht bestaetigte Antraege und Kopien der Warteschlange."""
+    """CEO-Freigabe 2026-11-30: nach 30 Tagen loeschen -- nicht bestaetigte Antraege und Kopien der Warteschlange.
+    MP10 (CEO-Go 2026-12-01): auch die Kopie eines bestaetigten Antrags 30 Tage nach der Bestaetigung (die Daten stehen
+    dann im Verzeichnis und folgen dessen Loeschfristen)."""
     grenze = jetzt - timedelta(days=LOESCHEN_TAGE)
     n = {"antraege": 0, "warteschlange": 0}
     for a in _offen(ordner):
         if a.get("status") != "bestaetigt" and a.get("erstellt", "9") < grenze.isoformat():
             (ordner / "offen" / f"{a['id']}.json").unlink(missing_ok=True)
             n["antraege"] += 1
+        elif a.get("status") == "bestaetigt" and a.get("bestaetigt", "9") < grenze.isoformat():
+            (ordner / "offen" / f"{a['id']}.json").unlink(missing_ok=True)   # MP10: Kopie, Daten stehen im Verzeichnis
+            n["kopien"] = n.get("kopien", 0) + 1
     for teil in ("erledigt", "ergebnis"):
         d = ordner / "queue" / teil
         for f in d.glob("*.json") if d.is_dir() else []:
@@ -385,9 +390,13 @@ def lauf(store, postfach, ordner: Path, *, logo: Path | None = None, env=None, j
     except Exception:
         pass
     from . import ofc_bereich as bereich                          # MP2: Mitgliederbereich
-    if bereich.auszug_faellig(ordner, jetzt):
+    if bereich.auszug_faellig(ordner, jetzt):                      # hoechstens alle 30 s
         try:
             bereich.auszug_mitglieder(store, ordner, saison=saison, jetzt=jetzt)
+        except Exception:
+            pass
+        try:                                                       # E18: Info-Mail an alle (nur nach Freigabe + Start)
+            bereich.e18_lauf(store, postfach, jetzt)
         except Exception:
             pass
     k = str(ordner)

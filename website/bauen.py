@@ -70,6 +70,7 @@ ol.schritte li{counter-increment:s;background:#fff;border:1px solid var(--l);bor
 ol.schritte li::before{content:counter(s);position:absolute;left:16px;top:14px;width:28px;height:28px;border-radius:50%;
 background:var(--b);color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center}
 ul.liste{padding-left:20px}ul.liste li{margin:6px 0}
+.recht h2{font-size:1.1rem;margin:22px 0 6px}.recht p{margin:6px 0;overflow-wrap:anywhere}
 .hinweis{background:#fdecee;border:1px solid #f3b5bd;border-radius:12px;padding:12px 16px}
 footer{background:var(--b2);color:#dfe8f3;font-size:.9rem}footer .innen{padding:22px 16px;display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center}
 footer a{color:#fff}footer .grow{flex:1;min-width:200px}
@@ -180,8 +181,8 @@ def inhalt_seite(pfad: str, i: dict) -> str:
         titel = "Impressum" if pfad == "impressum/" else "Datenschutzerklärung"
         if not r:
             return f'<h1>{titel}</h1><p class="hinweis">Wird vor dem Start ergänzt (nach Prüfung).</p>'
-        return f"<h1>{titel}</h1>" + "".join(f"<h2>{e(b['titel'])}</h2>{_absaetze(b['absaetze'])}" if b.get("titel")
-                                             else _absaetze(b["absaetze"]) for b in r)
+        return f'<h1>{titel}</h1><div class="recht">' + "".join(
+            f"<h2>{e(b['titel'])}</h2>{_absaetze(b['absaetze'])}" if b.get("titel") else _absaetze(b["absaetze"]) for b in r) + "</div>"
     raise ValueError(pfad)
 
 
@@ -267,12 +268,31 @@ def pruefen(ziel: Path) -> dict:
     return {"ok": not (tote or fremd or skripte), "seiten": seiten, "tote_links": tote, "fremde_quellen": fremd, "skripte": skripte}
 
 
-def inhalt_laden(pfad: Path | None) -> tuple[dict, bool]:
+RECHT = ROOT / "strategie" / "website" / "recht.json"   # W3: Impressum/Datenschutz (CEO-frei, nicht im Git: Name/Anschrift)
+
+
+def recht_laden(stand: str = "") -> dict:
+    """W3: freigegebene Endfassung von Impressum und Datenschutz; „Stand“ = Datum der Veroeffentlichung."""
+    if not RECHT.is_file():
+        return {}
+    from datetime import date
+    d = json.loads(RECHT.read_text(encoding="utf-8"))
+    tag = stand or date.today().strftime("%d.%m.%Y")
+    out = {}
+    for k in ("impressum", "datenschutz"):
+        out[k] = [{"titel": b.get("titel", ""), "absaetze": [a.replace("<<Datum der Veröffentlichung>>", tag) for a in b["absaetze"]]}
+                  for b in d.get(k) or []]
+        if any("<<" in a for b in out[k] for a in b["absaetze"]):
+            raise ValueError(f"{k}: offener Platzhalter in {RECHT}")
+    return out
+
+
+def inhalt_laden(pfad: Path | None, stand: str = "") -> tuple[dict, bool]:
     if pfad:
         return json.loads(Path(pfad).read_text(encoding="utf-8")), "website/inhalt.json" not in str(pfad)
     frei = HIER / "inhalt.json"
     if frei.exists():
-        return json.loads(frei.read_text(encoding="utf-8")), False
+        return json.loads(frei.read_text(encoding="utf-8")) | recht_laden(stand), False
     return json.loads((ROOT / "strategie" / "website" / "texte.json").read_text(encoding="utf-8")), True
 
 
@@ -281,8 +301,9 @@ def main(argv=None) -> int:
     ap.add_argument("--inhalt", type=Path)
     ap.add_argument("--ziel", type=Path, default=HIER / "dist")
     ap.add_argument("--pruefen", action="store_true")
+    ap.add_argument("--stand", default="", help="Datum fuer „Stand“ im Datenschutz (TT.MM.JJJJ), Standard heute")
     a = ap.parse_args(argv)
-    i, entwurf = inhalt_laden(a.inhalt)
+    i, entwurf = inhalt_laden(a.inhalt, a.stand)
     seiten = bauen(i, a.ziel, entwurf=entwurf)
     r = pruefen(a.ziel)
     print(f"{'Entwurf' if entwurf else 'Freigegeben'}: {len(seiten)} Seiten nach {a.ziel}")

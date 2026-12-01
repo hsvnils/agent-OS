@@ -4,7 +4,7 @@
 - Stand: 2026-12-01
 - Arbeitsbranch: `ai/ofc-portal-roadmap`
 - Basiscommit: `f6e7961`
-- Naechster Schritt: Impressum/Datenschutz freigegeben 2026-12-01 (E11b, E28-E31 wie empfohlen); wartet auf Go fuer Website W3 + MP6 Teil A + MP10 Loeschfristen. MP9, MP8 und MP7 umgesetzt 2026-12-01 (Branch `ai/ofc-mp8-mp7`, enthaelt MP9); Mailtexte M10/M11/M13 vom CEO freigegeben 2026-12-01; E18-E26 entschieden (wie empfohlen). Danach MP6; Live-Test gesammelt am Ende (CEO 2026-12-01: „zu Ende bauen und dann alles live testen“). MP4 und MP5 live 2026-12-01 (nur im Heimnetz). MP2 live 2026-12-01 (nur im Heimnetz, 123 Mitglieder im Auszug, WhatsApp-Links gesetzt; Sichtabnahme To-do A-273bd7f0 am 02.12.). MP1a, MP1, MP0a, MP3 live (Sichtabnahmen 02.12. offen); MP0: Impressum/Datenschutz warten auf Anschrift und Fachperson. Neu geplant (CEO 2026-12-01): MP7 Kartenbewerbung im Mitgliederbereich, MP8 Mitglieder verbinden, MP9 HSV-OFC-Seite und Bewerbungsstand -- offen E18-E26.
+- Naechster Schritt: MP6 Teil A und MP10 gebaut 2026-12-01 (Branch `ai/ofc-start-w3-mp6a-mp10`, mit Website W3); danach Start: CEO Teil B der Anleitung `strategie/ofc-portal/05`, LUNA B0 (Proxy-Schalter) und Website W4 (FTP-Zugang), Pruefung Teil C, Info-Mail E18. MP9, MP8 und MP7 umgesetzt 2026-12-01 (Branch `ai/ofc-mp8-mp7`, enthaelt MP9); Mailtexte M10/M11/M13 vom CEO freigegeben 2026-12-01; E18-E26 entschieden (wie empfohlen). Danach MP6; Live-Test gesammelt am Ende (CEO 2026-12-01: „zu Ende bauen und dann alles live testen“). MP4 und MP5 live 2026-12-01 (nur im Heimnetz). MP2 live 2026-12-01 (nur im Heimnetz, 123 Mitglieder im Auszug, WhatsApp-Links gesetzt; Sichtabnahme To-do A-273bd7f0 am 02.12.). MP1a, MP1, MP0a, MP3 live (Sichtabnahmen 02.12. offen); MP0: Impressum/Datenschutz warten auf Anschrift und Fachperson. Neu geplant (CEO 2026-12-01): MP7 Kartenbewerbung im Mitgliederbereich, MP8 Mitglieder verbinden, MP9 HSV-OFC-Seite und Bewerbungsstand -- offen E18-E26.
 - Hinweis: Diese Roadmap ist ein geplanter Ablauf und wird nur durch einen ausdruecklichen CEO-Auftrag zur
   aktuellen Arbeit. Sie aktiviert keine Umsetzung automatisch. Go pro Etappe (`governance/roadmap-workflow.md`).
 
@@ -281,7 +281,13 @@ Internet ── mitglieder.hsvinside.de ── Synology-Reverse-Proxy (443, Let'
   127.0.0.1, Cookie immer Secure + HSTS, echte Absender-IP fuer die Grenzen ueber `X-Forwarded-For` nur vom Proxy,
   Impressum/Datenschutz-Seiten, Pruefskript, E18-Mail), Teil B CEO (DNS-CNAME bei All-Inkl, ggf. Port 80, Zertifikat,
   Reverse-Proxy-Regel, `OFC_PORTAL_URL`, SPF/DKIM/DMARC), Teil C CISO-Pruefliste, Teil D Start mit Testmitgliedern,
-  Rueckweg. Anschrift (E11a) und E27 entschieden 2026-12-01; wartet auf die Fachperson (MP0).
+  Rueckweg. Anschrift (E11a) und E27 entschieden 2026-12-01; Impressum/Datenschutz vom CEO freigegeben (E11b).
+- Teil A umgesetzt 2026-12-01 (CEO-Go „Go fuer W3, MP6 Teil A und MP10“), Branch `ai/ofc-start-w3-mp6a-mp10`: Portal mit
+  Schaltern `PORTAL_HINTER_PROXY` (echte Absender-IP aus X-Real-IP/X-Forwarded-For nur, wenn die Verbindung vom Proxy
+  kommt) und `PORTAL_NUR_HTTPS` (Cookie Secure, HSTS) -- wirksam erst am Starttag (B0); Impressum/Datenschutz-Links in
+  jeder Fusszeile und im Formular (`PORTAL_RECHT_URL`, Standard hsvinside.de); Pruefskript `scripts/ofc_aussenpruefung.py`;
+  E18 Info-Mail M14 an alle (Freigabe + Start in LUNA-OS, 20 je Stunde, je Adresse einmal). Tests (+2 Proxy, +2 Skript,
+  E18), Gegenproben rot geprueft.
 
 - Ziel: Anleitung fuer den CEO: DNS-Eintrag `mitglieder.hsvinside.de` bei All-Inkl (CNAME auf die NAS-Adresse),
   Reverse-Proxy-Regel und Zertifikat in DSM. Danach gezielte Pruefung von aussen (Header, Begrenzung, fremde Daten,
@@ -375,6 +381,13 @@ Internet ── mitglieder.hsvinside.de ── Synology-Reverse-Proxy (443, Let'
 - Abhaengig von: nichts (kann vor MP7 gebaut werden); MP7 nutzt das Ergebnis. Aufwand: mittel.
 
 ### Etappe MP10: Loeschfristen umsetzen (E28, E29)
+
+- Status: umgesetzt 2026-12-01, Branch `ai/ofc-start-w3-mp6a-mp10`. `core/ofc_loeschung.py`: faellig (abgelehnt +3 Monate,
+  ehemalige ab 01.01. des zweiten Jahres), Trockenlauf, Loeschen nur nach CEO-Bestaetigung -- persoenliche Felder in allen
+  Verzeichnis-Eintraegen unkenntlich, Protokoll atomar neu geschrieben (unter der Store-Sperre), Nummer/Status/Beitraege
+  bleiben, Antragskopien weg; bestaetigte Antragskopien 30 Tage nach Bestaetigung (`aufraeumen`). LUNA-OS
+  „🧹 Loeschfristen“ + Glocke. Nicht erfasst (Belege der Kasse): Name auf Tickets/Ticket-Dateien, Zahlernamen aus PayPal.
+  Tests `test_ofc_loeschung.py`, Gegenproben rot geprueft.
 
 - Ziel: Was die Datenschutzerklaerung verspricht, wird technisch eingehalten: abgelehnte Antraege nach 3 Monaten,
   ehemalige Mitglieder nach Ende des Folgejahres. LUNA-OS zeigt faellige Loeschungen, der CEO bestaetigt (Loeschen =

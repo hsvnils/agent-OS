@@ -159,9 +159,8 @@ class TestAblauf(_A):
         self.assertEqual(oa.aufraeumen(self.o, JETZT + timedelta(days=29)), {"antraege": 0, "warteschlange": 4})   # 3 Auftraege + 1 Ergebnis
         self.assertEqual(len(oa._offen(self.o)), 2)                                        # Gegenprobe: nach 29 Tagen bleiben Antraege
         r = oa.aufraeumen(self.o, JETZT + timedelta(days=31))
-        self.assertEqual(r["antraege"], 1)
-        rest = oa._offen(self.o)
-        self.assertEqual([a["status"] for a in rest], ["bestaetigt"])                     # bestaetigte bleiben
+        self.assertEqual((r["antraege"], r.get("kopien")), (1, 1))                         # MP10: auch die Kopie des bestaetigten
+        self.assertEqual(oa._offen(self.o), [])
         self.assertEqual(ov.uebersicht(self.st.stand())["anfragen"], 1)                     # Verzeichnis unberuehrt
 
     def test_aus_ohne_schalter(self):

@@ -723,3 +723,78 @@ def karten_auftrag(store, postfach, ordner: Path, job: dict, jetzt: datetime, *,
         r = ob7.zurueckziehen(store, nr, str(job.get("kennung") or ""), str(job.get("mitglied") or ""), jetzt)
     auszug_mitglieder(store, ordner, saison=saison, jetzt=jetzt)
     return r
+
+
+# -- E18: einmalige Info-Mail an alle Mitglieder (Start mit MP6) ----------------------------------------------------
+E18_JE_STUNDE = 20
+WEBSITE = "https://hsvinside.de"
+MITGLIEDERBEREICH = "https://mitglieder.hsvinside.de"
+
+
+def e18_empfaenger(st: dict, heute: date) -> list[dict]:
+    """Je E-Mail-Adresse eine Mail (mehrere Mitglieder unter einer Adresse gemeinsam), nur aktive Mitglieder."""
+    from .ofc_verzeichnis import eintraege
+    je: dict = {}
+    for p in eintraege(st):
+        if p.get("status") == "mitglied" and zugelassen(p, heute):
+            je.setdefault(str(p["email"]).strip().casefold(), []).append(p)
+    out = []
+    for mail, ps in sorted(je.items()):
+        ps.sort(key=lambda p: str(p["nummer"]).zfill(8))
+        arten = {_art(p) for p in ps} | ({"gold"} if any(p.get("vorstand") for p in ps) else set())
+        out.append({"schluessel": hashlib.sha256(mail.encode()).hexdigest()[:16], "an": ps[0]["email"],
+                    "vornamen": [p.get("vorname", "") for p in ps], "nrs": [str(p["nummer"]) for p in ps],
+                    "tickets": bool(arten & {"gold", "foerder"})})
+    return out
+
+
+def m14(st: dict, e: dict) -> tuple[str, str]:
+    v = " und ".join(x for x in e["vornamen"] if x) or "zusammen"
+    wa = whatsapp(st, "gold" if e["tickets"] else "standard")
+    t = (f"Moin {v},\n\nder HSVInside hat jetzt eine eigene Website und einen Mitgliederbereich:\n\n"
+         f"{WEBSITE} – alles rund um den Fanclub\n"
+         f"{MITGLIEDERBEREICH} – dein Mitgliederbereich: Tickets, Zahlungen, deine Daten"
+         + (" und die Bewerbung auf Karten" if e["tickets"] else "") + ".\n"
+         "Anmelden geht ohne Passwort: E-Mail-Adresse eingeben, Link aus der Mail anklicken, fertig.\n\n")
+    if wa:
+        t += "Unsere WhatsApp-Gruppen:\n" + "".join(f"{x['titel']}: {x['url']}\n" for x in wa) + "\n"
+    if e["tickets"]:
+        t += ("Kartenbewerbungen laufen ab jetzt über den Mitgliederbereich (nicht mehr über das Google-Formular). "
+              "Wenn du für ein anderes Mitglied mitbestellst, verbindet ihr euch dort einmal unter „Karten“ → „Mitbestellen“.\n\n")
+    return "HSVInside: Website, Mitgliederbereich und WhatsApp-Gruppen", t + _GRUSS
+
+
+def e18_status(st: dict, heute: date) -> dict:
+    gesendet = {m.get("schluessel") for m in (st.get("mails") or {}).values() if m.get("art") == "e18" and m.get("status") == "gesendet"}
+    alle = e18_empfaenger(st, heute)
+    e = st.get("einstellungen") or {}
+    return {"adressen": len(alle), "gesendet": sum(1 for x in alle if x["schluessel"] in gesendet),
+            "offen": sum(1 for x in alle if x["schluessel"] not in gesendet), "text_frei": e.get("texte_e18") is True,
+            "laeuft": e.get("e18_versand") == "an"}
+
+
+def e18_lauf(store, postfach, jetzt: datetime) -> dict:
+    """Im Portal-Takt: nur wenn Text freigegeben UND Versand gestartet; hoechstens 20 Mails je Stunde, jede Adresse einmal."""
+    import uuid
+    st = store.stand()
+    e = st.get("einstellungen") or {}
+    if e.get("texte_e18") is not True or e.get("e18_versand") != "an" or postfach is None:
+        return {"ok": True, "gesendet": 0}
+    mails = [m for m in (st.get("mails") or {}).values() if m.get("art") == "e18"]
+    grenze = _iso(jetzt - timedelta(hours=1))
+    frei = E18_JE_STUNDE - sum(1 for m in mails if str(m.get("ts") or "") >= grenze)
+    fertig = {m.get("schluessel") for m in mails if m.get("status") == "gesendet"}
+    n = 0
+    for x in e18_empfaenger(st, jetzt.date()):
+        if n >= frei:
+            break
+        if x["schluessel"] in fertig:
+            continue
+        ok = _senden(postfach, x["an"], *m14(st, x))
+        store.erfassen("ofc_mail", {"id": "M-" + uuid.uuid4().hex[:10], "art": "e18", "schluessel": x["schluessel"],
+                                    "nummer": ",".join(x["nrs"]), "status": "gesendet" if ok else "fehler"}, von="LUNA")
+        n += 1
+    neu = store.stand()
+    if e18_status(neu, jetzt.date())["offen"] == 0:                  # alle Adressen erledigt -> Versand beenden
+        store.erfassen("ofc_einstellung", {"e18_versand": "fertig"}, von="LUNA")
+    return {"ok": True, "gesendet": n}

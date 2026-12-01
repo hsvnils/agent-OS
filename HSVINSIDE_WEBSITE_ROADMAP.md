@@ -4,8 +4,8 @@
 - Stand: 2026-12-01
 - Arbeitsbranch: `ai/hsvinside-website-roadmap`
 - Basiscommit: `5d214c0`
-- Naechster Schritt: W0-W2 fertig 2026-12-01 (Texte frei, Satzung darf online, Handy-Ansicht ueberarbeitet); als
-  Naechstes W3 (Impressum/Datenschutz, wartet auf MP0) und W4 (FTP-Zugang, Start zusammen mit MP6).
+- Naechster Schritt: W0-W3 fertig 2026-12-01; als Naechstes W4 (FTP-Zugang durch den CEO, Hochladen durch LUNA, Start
+  zusammen mit MP6).
 - Hinweis: Diese Roadmap ist ein geplanter Ablauf und wird nur durch einen ausdruecklichen CEO-Auftrag zur
   aktuellen Arbeit. Sie aktiviert keine Umsetzung automatisch. Go pro Etappe (`governance/roadmap-workflow.md`).
   Veroeffentlichung ist ein CEO-Tor (`AGENTS.md` 4): LUNA liefert nur Entwuerfe, online geht erst nach Freigabe.
@@ -135,6 +135,10 @@ mitglieder.hsvinside.de          ── NAS (ofc-portal, Reverse-Proxy, MP6)  --
 - Aufwand: klein.
 
 ### W3: Impressum und Datenschutz
+
+- Status: umgesetzt 2026-12-01 (CEO-Go). Endfassung (vom CEO freigegeben, E11b) aus `strategie/website/recht.json` (nicht im
+  Git: Name/Anschrift); `bauen.py --stand TT.MM.JJJJ` setzt das Datum, offene Platzhalter brechen den Bau ab. Gilt auch
+  fuer den Mitgliederbereich (Portal verlinkt dorthin).
 
 - Ziel: ein Impressum und eine Datenschutzerklaerung fuer Website **und** Mitgliederbereich (Entwuerfe aus
   `strategie/ofc-portal/01`, `02`, ergaenzt um die Website: Server-Protokolle bei All-Inkl, keine Cookies).

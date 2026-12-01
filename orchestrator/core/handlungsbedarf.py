@@ -34,7 +34,7 @@ def _stufe(p: dict, woche_bis: str) -> str:
 
 def zusammenstellen(todos: list[dict], *, antraege: list[dict] | None = None, investment: list[dict] | None = None,
                     betrieb: dict | None = None, heute: date, app_stoerung: str | None = None, ofc_anfragen: int = 0,
-                    ofc_kuendigungen: int = 0, ofc_hsv: int = 0) -> dict:
+                    ofc_kuendigungen: int = 0, ofc_hsv: int = 0, ofc_loeschung: int = 0) -> dict:
     punkte = [dict(t) for t in todos]
     if antraege:
         aeltester = min((a.get("verlauf") or [{}])[0].get("ts", "") for a in antraege)[:10]
@@ -85,6 +85,11 @@ def zusammenstellen(todos: list[dict], *, antraege: list[dict] | None = None, in
         punkte.append({"id": "ofc-hsv", "bereich": "OFC", "icon": "⚽",
                        "titel": f"{ofc_hsv} HSV-Kartenbewerbung{'en' if ofc_hsv > 1 else ''} offen",
                        "detail": "OFC → HSV-Bewerbungen", "act": "go:ofc:hsv", "act_id": "",
+                       "faellig": heute.isoformat(), "dringend": False, "erledigen": None})
+    if ofc_loeschung:                              # OFC_PORTAL MP10: Loeschfristen (E28/E29), nur nach Bestaetigung
+        punkte.append({"id": "ofc-loeschung", "bereich": "OFC", "icon": "⚽",
+                       "titel": f"{ofc_loeschung} Löschung{'en' if ofc_loeschung > 1 else ''} fällig (Datenschutz)",
+                       "detail": "OFC → Mitglieder → Löschfristen", "act": "go:ofc:loeschung", "act_id": "",
                        "faellig": heute.isoformat(), "dringend": False, "erledigen": None})
     woche_bis = (heute + timedelta(days=7)).isoformat()
     for p in punkte:
