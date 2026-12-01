@@ -4,7 +4,7 @@
 - Stand: 2026-12-01
 - Arbeitsbranch: `ai/ofc-portal-roadmap`
 - Basiscommit: `f6e7961`
-- Naechster Schritt: MP4 und MP5 umgesetzt 2026-12-01 (Branch `ai/ofc-mp4-mp5`; Merge/Deploy durch den CEO, danach Sichtabnahme); offen E26. MP2 live 2026-12-01 (nur im Heimnetz, 123 Mitglieder im Auszug, WhatsApp-Links gesetzt; Sichtabnahme To-do A-273bd7f0 am 02.12.). MP1a, MP1, MP0a, MP3 live (Sichtabnahmen 02.12. offen); MP0: Impressum/Datenschutz warten auf Anschrift und Fachperson. Neu geplant (CEO 2026-12-01): MP7 Kartenbewerbung im Mitgliederbereich, MP8 Mitglieder verbinden, MP9 HSV-OFC-Seite und Bewerbungsstand -- offen E18-E26.
+- Naechster Schritt: MP4 und MP5 live 2026-12-01 (nur im Heimnetz; Sichtabnahme mit MP2 am 02.12.); offen E26. MP2 live 2026-12-01 (nur im Heimnetz, 123 Mitglieder im Auszug, WhatsApp-Links gesetzt; Sichtabnahme To-do A-273bd7f0 am 02.12.). MP1a, MP1, MP0a, MP3 live (Sichtabnahmen 02.12. offen); MP0: Impressum/Datenschutz warten auf Anschrift und Fachperson. Neu geplant (CEO 2026-12-01): MP7 Kartenbewerbung im Mitgliederbereich, MP8 Mitglieder verbinden, MP9 HSV-OFC-Seite und Bewerbungsstand -- offen E18-E26.
 - Hinweis: Diese Roadmap ist ein geplanter Ablauf und wird nur durch einen ausdruecklichen CEO-Auftrag zur
   aktuellen Arbeit. Sie aktiviert keine Umsetzung automatisch. Go pro Etappe (`governance/roadmap-workflow.md`).
 

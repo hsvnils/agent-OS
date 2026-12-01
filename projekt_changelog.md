@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-01 13:51] — Claude Code
+- **Was:** MP4/MP5 nach dem Deploy geprueft (nur Zaehlungen): LUNA-OS v201, Portal mit versionierter Stildatei, `/mail-bestaetigen` zeigt den Knopf, `/mein/daten` und `/mein/kuendigen` ohne Sitzung -> Anmeldung, POST ohne Sitzung ohne Auftrag; Auszug 123 Mitglieder, keine offenen Kuendigungen/Mailwechsel. To-do A-b8141f2d (Sichtabnahme MP4/MP5, 02.12.); Roadmap-Status live.
+- **Warum:** CEO 2026-12-01: „Deploy gemacht“.
+- **Betroffen:** `OFC_PORTAL_ROADMAP.md`
+
 ## [2026-12-01 13:49] — Claude Code
 - **Was:** Merge `ai/ofc-mp4-mp5` in `main` (OFC_PORTAL MP4 Daten aendern, MP5 Kuendigung, Nachbesserungen MP2); Branch lokal und remote geloescht.
 - **Warum:** CEO 2026-12-01: „Push gemacht, Go fuer Merge, Push und Deploy“.
