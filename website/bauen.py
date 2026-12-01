@@ -72,7 +72,28 @@ background:var(--b);color:#fff;font-weight:800;display:flex;align-items:center;j
 ul.liste{padding-left:20px}ul.liste li{margin:6px 0}
 .hinweis{background:#fdecee;border:1px solid #f3b5bd;border-radius:12px;padding:12px 16px}
 footer{background:var(--b2);color:#dfe8f3;font-size:.9rem}footer .innen{padding:22px 16px;display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center}
-footer a{color:#fff}footer .grow{flex:1;min-width:200px}@media(max-width:600px){footer .grow{flex-basis:100%}}
+footer a{color:#fff}footer .grow{flex:1;min-width:200px}
+/* Handy (Mobil zuerst geprueft auf 402 px, iPhone 17 Pro): Menue zum Aufklappen, kompakte Schrift, volle Knoepfe */
+header{position:relative}.menue{display:none;margin-left:auto}
+.menue summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:8px;padding:9px 14px;border-radius:999px;
+border:1px solid var(--l);font-weight:700;color:var(--b);font-size:.95rem;-webkit-tap-highlight-color:transparent}
+.menue summary::-webkit-details-marker{display:none}
+.strich,.strich::before,.strich::after{display:block;width:18px;height:2px;background:var(--b);border-radius:2px;position:relative}
+.strich::before,.strich::after{content:"";position:absolute;left:0}.strich::before{top:-6px}.strich::after{top:6px}
+.menue[open] summary{background:var(--b);color:#fff;border-color:var(--b)}
+.menue[open] .strich,.menue[open] .strich::before,.menue[open] .strich::after{background:#fff}
+.menue nav{position:absolute;left:0;right:0;top:100%;background:#fff;border-bottom:1px solid var(--l);
+box-shadow:0 10px 24px rgba(10,47,92,.12);z-index:5;padding:8px 16px 14px}
+.menue nav ul{flex-direction:column;gap:4px;padding:0}.menue nav a{border:0;border-radius:10px;padding:12px 14px;font-size:1rem}
+@media(max-width:700px){
+body{font-size:16px;line-height:1.55}.nav-gross{display:none}.menue{display:block}
+.kopf{padding:10px 0;gap:10px}.kopf img{width:44px;height:44px}.kopf b{font-size:1.08rem}.kopf small{font-size:.74rem}
+main{padding:16px 0 36px}h1{font-size:1.5rem;margin:4px 0 10px}h2{font-size:1.18rem;margin:22px 0 8px}
+.held{padding:20px 18px;gap:14px;border-radius:16px}.held img{width:116px;height:116px}.held p{font-size:1rem;margin-bottom:16px}
+.held .knoepfe{flex-direction:column}.knopf{display:block;text-align:center;width:100%;padding:13px 18px}
+.raster{gap:10px;margin-top:12px}.karte{padding:15px 16px;border-radius:12px}
+ol.schritte li{padding:13px 14px 13px 52px}ol.schritte li::before{left:13px;top:13px}
+ul.liste{padding-left:18px}footer .grow{flex-basis:100%}footer .innen{gap:6px 18px}}
 """
 
 
@@ -90,6 +111,7 @@ def rahmen(pfad: str, titel: str, inhalt_html: str, s: dict, entwurf: bool) -> s
     a = lambda datei: _rel(pfad, "").replace("index.html", "") + datei
     nav = "".join(f'<li><a href="{e(_rel(pfad, p))}"{" aria-current=page" if p == pfad else ""}>{e(m)}</a></li>'
                   for p, _t, m in SEITEN if m)
+    aktuell = "Menü"
     titel_voll = s["titel"] if pfad == "" else f"{titel} · HSVInside"
     return (f'<!doctype html><html lang="de"><head><meta charset="utf-8">'
             f'<meta name="viewport" content="width=device-width,initial-scale=1"><title>{e(titel_voll)}</title>'
@@ -104,8 +126,10 @@ def rahmen(pfad: str, titel: str, inhalt_html: str, s: dict, entwurf: bool) -> s
             + ('<div class="entwurf">Entwurf – noch nicht veröffentlicht</div>' if entwurf else "")
             + f'<div class="band"></div><header><div class="innen"><div class="kopf"><a class="marke" href="{e(_rel(pfad, ""))}">'
             f'<img src="{e(a("assets/logo-320.png"))}" alt="" width="52" height="52"><span><b>HSVInside</b>'
-            f'<small>Offizieller Fanclub des Hamburger SV</small></span></a></div>'
-            f'<nav aria-label="Hauptmenü"><ul>{nav}</ul></nav></div></header>'
+            f'<small>Offizieller Fanclub des Hamburger SV</small></span></a>'
+            f'<details class="menue"><summary aria-label="Menü öffnen"><span class="strich"></span>{e(aktuell)}</summary>'
+            f'<nav aria-label="Hauptmenü"><ul>{nav}</ul></nav></details></div>'
+            f'<nav class="nav-gross" aria-label="Hauptmenü"><ul>{nav}</ul></nav></div></header>'
             f'<main><div class="innen">{inhalt_html}</div></main>'
             f'<footer><div class="innen"><span class="grow">© HSVInside · Offizieller Fanclub des Hamburger SV · seit 2014</span>'
             f'<a href="{e(_rel(pfad, "impressum/"))}">Impressum</a><a href="{e(_rel(pfad, "datenschutz/"))}">Datenschutz</a>'

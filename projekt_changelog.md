@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-01 16:38] — Claude Code
+- **Was:** Website: Texte freigegeben und nach `website/inhalt.json` uebernommen (Ueberschrift „Moin & Willkommen bei HSVInside“, Entwurfsband entfaellt); Satzung als PDF-Download freigegeben (Datei weiter ausserhalb des Git); Handy-Ansicht ueberarbeitet (Menue zum Aufklappen ohne JavaScript, kompakte Schrift, Knoepfe in voller Breite), geprueft auf iPhone 402 px und Rechner; Test fuer die freigegebenen Texte.
+- **Warum:** CEO 2026-12-01: „Texte frei, Satzung darf online. Es muss heissen ‚Moin & Willkommen bei HSVInside‘ … fuer Mobil noch nicht optimiert?“
+- **Betroffen:** `website/inhalt.json` (neu), `website/bauen.py`, `orchestrator/tests/test_website.py`, `HSVINSIDE_WEBSITE_ROADMAP.md`, `ROADMAP.md`, `docs/entscheidungs-register.md`, `docs/bekannte-fehler.md`
+
 ## [2026-12-01 16:34] — Claude Code
 - **Was:** Website hsvinside.de W0-W2: Seitentexte als Entwurf (`strategie/website/texte.json`, nicht im Git), Generator `website/bauen.py` (statische Seiten Start/Ueber uns/Mitgliedschaft/Karten/Satzung/Kontakt/Impressum/Datenschutz + 404, ohne JavaScript und fremde Quellen, `.htaccess` mit Weiterleitungen und Sicherheits-Headern, robots/sitemap, Pruefmodus), Assets (Logo in Web-Groessen, Favicon, Vorschaubild; Satzung F2 als PDF nur in `strategie/website/`, nicht im Git, weil sie den Vorstand nennt); `website/dist/` in `.gitignore`; Tests `test_website.py`; Sichtpruefung Rechner/iPhone. Nichts veroeffentlicht.
 - **Warum:** CEO 2026-12-01: „Push gemacht, Go fuer W0 bis W2“.

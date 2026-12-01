@@ -73,5 +73,17 @@ class TestWebsite(unittest.TestCase):
         self.assertFalse(wb.pruefen(self.ziel)["ok"])                                  # nur erlaubte externe Links
 
 
+    def test_freigegebene_texte_bauen(self):
+        i, entwurf = wb.inhalt_laden(None)
+        self.assertFalse(entwurf)                                                      # website/inhalt.json (CEO-frei)
+        self.assertEqual(i["start"]["ueberschrift"], "Moin & Willkommen bei HSVInside")
+        wb.bauen(i, self.ziel)
+        r = wb.pruefen(self.ziel)
+        self.assertTrue(r["ok"], r)
+        t = (self.ziel / "index.html").read_text(encoding="utf-8")
+        self.assertIn('<details class="menue">', t)                                     # Handy-Menue ohne JavaScript
+        self.assertNotIn("Krüger", "".join(p.read_text(encoding="utf-8") for p in self.ziel.rglob("*.html")))
+
+
 if __name__ == "__main__":
     unittest.main()

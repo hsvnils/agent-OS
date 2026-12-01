@@ -4,8 +4,8 @@
 - Stand: 2026-12-01
 - Arbeitsbranch: `ai/hsvinside-website-roadmap`
 - Basiscommit: `5d214c0`
-- Naechster Schritt: W0-W2 gebaut 2026-12-01 (Branch `ai/hsvinside-website-w0-w2`); wartet auf die Freigabe der
-  Seitentexte (Entwurf `strategie/website/texte.json`) -- danach werden sie nach `website/inhalt.json` uebernommen.
+- Naechster Schritt: W0-W2 fertig 2026-12-01 (Texte frei, Satzung darf online, Handy-Ansicht ueberarbeitet); als
+  Naechstes W3 (Impressum/Datenschutz, wartet auf MP0) und W4 (FTP-Zugang, Start zusammen mit MP6).
 - Hinweis: Diese Roadmap ist ein geplanter Ablauf und wird nur durch einen ausdruecklichen CEO-Auftrag zur
   aktuellen Arbeit. Sie aktiviert keine Umsetzung automatisch. Go pro Etappe (`governance/roadmap-workflow.md`).
   Veroeffentlichung ist ein CEO-Tor (`AGENTS.md` 4): LUNA liefert nur Entwuerfe, online geht erst nach Freigabe.
@@ -101,7 +101,8 @@ mitglieder.hsvinside.de          ── NAS (ofc-portal, Reverse-Proxy, MP6)  --
 
 ### W0: Inhalte und Entscheidungen
 
-- Status: Texte als Entwurf geschrieben 2026-12-01 (`strategie/website/texte.json`, nicht im Git); wartet auf Freigabe.
+- Status: erledigt 2026-12-01 -- Texte vom CEO freigegeben („Texte frei“, Ueberschrift „Moin & Willkommen bei HSVInside“),
+  uebernommen nach `website/inhalt.json`.
 
 - Ziel: W-E1 bis W-E8 entschieden; Inhaltsfragen beantwortet; LUNA schreibt alle Seitentexte als Entwurf
   (`strategie/website/`, nicht im Git bis zur Freigabe).
@@ -126,7 +127,8 @@ mitglieder.hsvinside.de          ── NAS (ofc-portal, Reverse-Proxy, MP6)  --
 ### W2: Inhalte einsetzen
 
 - Status: Logo (Web-Groessen, Favicon, Vorschaubild) in `website/assets/`; Satzung F2 als PDF (aus LUNA, Ausgabestand
-  30.11.2026) nur in `strategie/website/` (nicht im Git, nennt den Vorstand -- Download auf der Website: Frage an den CEO); Texte eingesetzt als Entwurf -- nach Freigabe als `website/inhalt.json`.
+  30.11.2026) nur in `strategie/website/` (nicht im Git, nennt den Vorstand); CEO 2026-12-01: „Satzung darf online“ -> Download auf der Seite „Satzung“;
+  Handy-Ansicht ueberarbeitet (Menue zum Aufklappen ohne JavaScript, kompakte Schrift, volle Knoepfe; CEO-Hinweis); Texte eingesetzt als Entwurf -- nach Freigabe als `website/inhalt.json`.
 
 - Ziel: freigegebene Texte, Satzung-PDF (aus LUNA, gueltige Fassung), Logo, ggf. Fotos (W-E5), Vorschau-Bild.
 - Gate: Sichtabnahme durch den CEO (Vorschau-Datei/ZIP), Rechtschreibung, alle Links.
