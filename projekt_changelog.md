@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-01 14:33] — Claude Code
+- **Was:** OFC_PORTAL MP8 und MP7: `core/ofc_bewerbung.py` (Mitglieder verbinden mit Annahme und Grenzen E22, Kartenbewerbung fuer sich und Verbundene mit Pruefung E19, Frist E20, Vergabe E21, CSV fuer das HSV-Formular, Mails M10/M11/M13 nur nach Freigabe); Portal-Reiter „Karten“ (offene Spiele, Bewerben/Zurueckziehen, eigene Bewerbungen, Hinweise, Mitbestellen), PayPal-Adresse unter „Meine Daten“ (E24); LUNA-OS: „👥 Bewerbungen“ je Spieltag, Verbindungen und Freigabe der Texte im Mitgliederbereich (v203, Stile v107, Dialogfelder fuers Handy); E25: Zahlungsbitte und Ticketmail je Person gegliedert; Begleitkarten-Vorschlag aus Verbindungen. Mailtext-Entwuerfe M10/M11/M13 in `strategie/ofc-portal/` (nicht im Git).
+- **Warum:** CEO 2026-12-01: „Push gemacht, Go fuer MP8 und MP7“.
+- **Betroffen:** `orchestrator/core/ofc_bewerbung.py` (neu), `orchestrator/core/ofc_bereich.py`, `orchestrator/core/ofc_antrag.py`, `orchestrator/core/ofc_versand.py`, `orchestrator/core/ofc_store.py`, `orchestrator/core/ofc_verzeichnis.py`, `orchestrator/channels/web/app.py`, `app-v2.js`, `style-v2.css`, `index-v2.html`, `ofc_portal/server.py`, `ofc_portal/tests/test_portal.py`, `orchestrator/tests/test_ofc_bewerbung.py` (neu), `OFC_PORTAL_ROADMAP.md`, `ROADMAP.md`, `docs/entscheidungs-register.md`, `docs/datenfluesse.md`, `docs/bekannte-fehler.md`, `governance/zugriffs-policy.md`
+
 ## [2026-12-01 14:06] — Claude Code
 - **Was:** OFC_PORTAL MP9 HSV-Bewerbungen: `core/ofc_hsv.py` liest die HSV-OFC-Seite taeglich ueber den Netz-Agenten (regelbasiert, an der echten Seite geprueft), HSV-Mails ohne Ticket-PDF (Bewerbung/Zusage/Absage, auch rueckwirkend), Stand je Spieltag von Hand; neues Bewerbungsformular -> To-do und Glocke (nur ohne bekannte Anfrage); LUNA-OS-Ansicht „🏟 HSV-Bewerbungen“ (v202). E18-E26 als entschieden eingetragen; E26 umgesetzt (bezahlte Karten gehen auch an Gekuendigte, Zahlungsbitten bleiben gesperrt). Einmaliger Probeabruf der HSV-Seite ueber die Warteschlange des Netz-Agenten (`hsv-ofc-probe-0001`) zum Pruefen des Parsers; Links nicht im Git.
 - **Warum:** CEO 2026-12-01: „Lass uns zu Ende bauen und dann alles live testen okay? E18 bis E26 wie empfohlen, Go fuer MP9“.

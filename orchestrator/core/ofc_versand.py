@@ -115,12 +115,23 @@ def plan(st: dict, sid: str, mitglieder: list[dict] | None) -> dict:
             "bereit": sum(1 for g in out if g["status"] == "bereit")}
 
 
+def _je_person(tickets: list[dict], zeile, besteller: str = "") -> str:
+    """OFC_PORTAL E25 (CEO 2026-12-01): Karten fuer mehrere Personen in EINER Mail je Person gegliedert -- erst der
+    Besteller, dann jede weitere Person mit dem Hinweis, welche Karte fuer wen ist. Eine Person: Liste wie bisher."""
+    namen = list(dict.fromkeys(x.get("name") or "" for x in tickets))
+    if len([n for n in namen if n]) <= 1:
+        return "\n".join(zeile(x) for x in tickets)
+    namen.sort(key=lambda n: (n != besteller, not n))
+    return "\n\n".join(f"Für {n or 'ohne Namen'}:\n" + "\n".join(zeile(x) for x in tickets if (x.get("name") or "") == n)
+                       for n in namen)
+
+
 def text(s: dict, g: dict) -> tuple[str, str]:
     """Feste Vorlage (keine KI). -> (Betreff, Text)."""
     tag, zeit = _datum(s.get("spieltag", "")), s.get("uhrzeit", "")
     spiel = s.get("spiel", "")
-    karten = "\n".join(f"- {x['platz'] or 'Karte'}{' – ' + x['name'] if x['name'] else ''} – {_euro(x['preis_cent'])}"
-                       for x in g["tickets"])
+    karten = _je_person(g["tickets"], lambda x: f"- {x['platz'] or 'Karte'}{' – ' + x['name'] if x['name'] else ''} – "
+                                                f"{_euro(x['preis_cent'])}", g.get("name", ""))
     betreff = f"HSVInside: Bitte um Zahlung – {spiel}" + (f" ({tag})" if tag else "")
     t = (f"Moin {g.get('vorname') or ''},\n\n".replace(" ,", ",")
          + f"für das Spiel {spiel}" + (f" am {tag}" if tag else "") + (f" um {zeit} Uhr" if zeit else "")
@@ -268,8 +279,8 @@ def tickets_text(s: dict, g: dict, tickets: list[dict]) -> tuple[str, str]:
     """Feste Vorlage (keine KI). -> (Betreff, Text)."""
     tag, zeit = _datum(s.get("spieltag", "")), s.get("uhrzeit", "")
     spiel = s.get("spiel", "")
-    zeilen = "\n".join(f"- {x['platz'] or 'Karte'}{' – ' + x['name'] if x['name'] else ''}"
-                       + (f"\n  Wallet (Apple/Google): {x['wallet']}" if x.get("wallet") else "") for x in tickets)
+    zeilen = _je_person(tickets, lambda x: f"- {x['platz'] or 'Karte'}{' – ' + x['name'] if x['name'] else ''}"
+                        + (f"\n  Wallet (Apple/Google): {x['wallet']}" if x.get("wallet") else ""), g.get("name", ""))
     betreff = f"HSVInside: Deine Tickets – {spiel}" + (f" ({tag})" if tag else "")
     vor = bool(g.get("vor_zahlung"))                                   # TV7/E9: vor der Zahlung ohne Dank, mit Zahlungshinweis
     zahlung = ""

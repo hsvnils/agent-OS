@@ -384,6 +384,8 @@ def bestellt_ueber(st: dict) -> dict:
     for t in st["tickets"].values():
         if t.get("begleit") and t.get("inhaber") and t.get("mitglied"):
             out[t["inhaber"]] = t["mitglied"]
+    for v in (st.get("verbindungen_aktiv") or []):                       # OFC_PORTAL MP8/E22: verbundene Mitglieder
+        out[v["mitglied"]] = v["besteller"]
     return out
 
 

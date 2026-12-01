@@ -4,7 +4,7 @@
 - Stand: 2026-12-01
 - Arbeitsbranch: `ai/ofc-portal-roadmap`
 - Basiscommit: `f6e7961`
-- Naechster Schritt: MP9 umgesetzt 2026-12-01 (Branch `ai/ofc-mp9-hsv`); E18-E26 entschieden (wie empfohlen). Danach MP8, MP7, MP6 bauen; Live-Test gesammelt am Ende (CEO 2026-12-01: „zu Ende bauen und dann alles live testen“). MP4 und MP5 live 2026-12-01 (nur im Heimnetz). MP2 live 2026-12-01 (nur im Heimnetz, 123 Mitglieder im Auszug, WhatsApp-Links gesetzt; Sichtabnahme To-do A-273bd7f0 am 02.12.). MP1a, MP1, MP0a, MP3 live (Sichtabnahmen 02.12. offen); MP0: Impressum/Datenschutz warten auf Anschrift und Fachperson. Neu geplant (CEO 2026-12-01): MP7 Kartenbewerbung im Mitgliederbereich, MP8 Mitglieder verbinden, MP9 HSV-OFC-Seite und Bewerbungsstand -- offen E18-E26.
+- Naechster Schritt: MP9, MP8 und MP7 umgesetzt 2026-12-01 (Branch `ai/ofc-mp8-mp7`, enthaelt MP9); Mailtexte M10/M11/M13 warten auf CEO-Freigabe; E18-E26 entschieden (wie empfohlen). Danach MP6; Live-Test gesammelt am Ende (CEO 2026-12-01: „zu Ende bauen und dann alles live testen“). MP4 und MP5 live 2026-12-01 (nur im Heimnetz). MP2 live 2026-12-01 (nur im Heimnetz, 123 Mitglieder im Auszug, WhatsApp-Links gesetzt; Sichtabnahme To-do A-273bd7f0 am 02.12.). MP1a, MP1, MP0a, MP3 live (Sichtabnahmen 02.12. offen); MP0: Impressum/Datenschutz warten auf Anschrift und Fachperson. Neu geplant (CEO 2026-12-01): MP7 Kartenbewerbung im Mitgliederbereich, MP8 Mitglieder verbinden, MP9 HSV-OFC-Seite und Bewerbungsstand -- offen E18-E26.
 - Hinweis: Diese Roadmap ist ein geplanter Ablauf und wird nur durch einen ausdruecklichen CEO-Auftrag zur
   aktuellen Arbeit. Sie aktiviert keine Umsetzung automatisch. Go pro Etappe (`governance/roadmap-workflow.md`).
 
@@ -277,6 +277,17 @@ Internet ── mitglieder.hsvinside.de ── Synology-Reverse-Proxy (443, Let'
 
 ### Etappe MP7: Kartenbewerbung im Mitgliederbereich (ersetzt das Google-Formular)
 
+- Status: umgesetzt 2026-12-01, Branch `ai/ofc-mp8-mp7`. Spieltage kommen aus der HSV-OFC-Seite (MP9, ueber den
+  Netz-Agenten) -- ein eigener Spielplan-Abruf ist damit nicht noetig; offen fuer Mitglieder bis HSV-Frist minus 2 Tage
+  (E20), der CEO kann je Spieltag oeffnen/schliessen, Frist und Hinweis setzen (`ofc_bewerbung_spiel`). Portal „Karten“:
+  offene Spiele, Bewerben fuer sich und verbundene Mitglieder (Pruefung E19: Gold/Foerder/Vorstand, HSV-Nummer, kein
+  offener Beitrag des laufenden Jahres, 1 Karte je Person), Zurueckziehen bis zur Frist, Stand der eigenen Bewerbungen,
+  Hinweistexte aus dem alten Formular, PayPal-Adresse unter „Meine Daten“ (E24). LUNA-OS „🏟 HSV-Bewerbungen“ ->
+  „👥 Bewerbungen“: Liste (Name, HSV-Nr., ueber wen, Karten der Saison), CSV fuer das HSV-Formular, Vergabe
+  zugeteilt/abgesagt (E21), Ergebnis-Mail M13 je Besteller nur nach Freigabe der Texte. Ereignis `ofc_bewerbung`.
+  Tests `test_ofc_bewerbung.py` (9), `ofc_portal/tests` (+1), Gegenproben rot geprueft. Zuteilung -> Tickets bleibt
+  Handarbeit im Dialog „✏️ Person“ (Vorschlag ueber Verbindungen).
+
 - Auftrag (CEO 2026-12-01): Spiele der Saison nicht mehr von Hand in ein Google-Formular eintragen, sondern in LUNA;
   Gold- und Foerdermitglieder bewerben sich im Mitgliederbereich. Grundsatz: **1 Karte je Mitglied** (HSV: 1 Karte je
   Person und HSV-Mitgliedsnummer); ueber MP8 auch fuer verbundene Mitglieder.
@@ -294,6 +305,14 @@ Internet ── mitglieder.hsvinside.de ── Synology-Reverse-Proxy (443, Let'
 - Abhaengig von: MP2 (Anmeldung); nach aussen erst mit MP6. Aufwand: mittel bis gross.
 
 ### Etappe MP8: Mitglieder verbinden („fuer ein anderes Mitglied mitbestellen“)
+
+- Status: umgesetzt 2026-12-01 (CEO-Go „Go fuer MP8 und MP7“), Branch `ai/ofc-mp8-mp7`. `core/ofc_bewerbung.py`:
+  Anfrage per Nummer (Antwort immer gleich, hoechstens 5 je Tag), Annahme nur durch die angefragte Person, Grenzen nach
+  E22 (beide Gold/Foerder oder Vorstand, je Person ein Besteller, hoechstens 3, Verbundene sind selbst keine Besteller),
+  Loesen durch beide Seiten oder den CEO; Ereignis `ofc_verbindung`. Portal „Karten“ -> „Mitbestellen“; LUNA-OS
+  „🌐 Mitgliederbereich“ zeigt Verbindungen (Loesen). Begleitkarten-Vorschlag (E14) nutzt aktive Verbindungen. E25:
+  Zahlungsbitte und Ticketmail je Person gegliedert (Besteller zuerst), Verwendungszweck bleibt `<Spieltag>-<Nr. Besteller>`.
+  Hinweis-Mails M10 (Anfrage) und M11 (geloest) erst nach Freigabe der Texte (Entwurf in `strategie/ofc-portal/03`).
 
 - Auftrag (CEO 2026-12-01): Beispiel Besteller mit Partnerin -- statt sich bei ihr einzuloggen, traegt er im eigenen
   Bereich ihre **HSVInside-Mitgliedsnummer** ein; in ihrem Bereich erscheint eine Anfrage „annehmen/ablehnen“; nach dem

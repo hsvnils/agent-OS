@@ -6357,12 +6357,121 @@ def _ofc_hsv_taeglich(st, pf):
 app.router.on_startup.append(_ofc_post_starten)
 
 
+def _bestellt_ueber_mit_verbindungen() -> dict:
+    """E14 + MP8/E22: Vorschlag Besteller je Begleitperson -- aus Begleitkarten und aktiven Verbindungen."""
+    from ...core.ofc_bewerbung import aktive, stand
+    from ...core.ofc_store import bestellt_ueber
+    store = _ofc_store()
+    return bestellt_ueber(store.stand() | {"verbindungen_aktiv": aktive(stand(store))})
+
+
 @app.get("/api/ofc/hsv")
 def ofc_hsv_uebersicht(request: Request):
-    """MP9: Bewerbungsstand je Spieltag (HSV-Seite, Mails, Hand-Stand, bestellte Karten) -- nur CEO."""
+    """MP9: Bewerbungsstand je Spieltag (HSV-Seite, Mails, Hand-Stand, bestellte Karten) -- nur CEO.
+    MP7: dazu je Spieltag die Bewerbungen der Mitglieder und ihre Frist."""
     _nur_ceo(request)
-    from ...core import ofc_hsv
-    return ofc_hsv.uebersicht(_ofc_store()) | {"an": ofc_hsv.an()}
+    from datetime import datetime as _dt
+    from ...core import ofc_bewerbung as ob7, ofc_hsv
+    store = _ofc_store()
+    u = ofc_hsv.uebersicht(store)
+    sp = {x["kennung"]: x for x in ob7.spieltage(store, _dt.now())}
+    bew = ob7.stand(store)["bewerbungen"].values()
+    for z in u["spieltage"]:
+        s = sp.get(z["kennung"], {})
+        z["mitglieder"] = {"offen": s.get("offen", False), "geoeffnet": s.get("geoeffnet", False), "frist": s.get("frist", ""),
+                           "von_hand": s.get("von_hand", False), "hinweis": s.get("hinweis", ""),
+                           "bewerbungen": sum(1 for x in bew if x["kennung"] == z["kennung"] and x.get("status") in ("beworben", "zugeteilt")),
+                           "zugeteilt": sum(1 for x in bew if x["kennung"] == z["kennung"] and x.get("status") == "zugeteilt")}
+    return u | {"an": ofc_hsv.an(), "texte_mp78": ob7.texte_frei(store.stand())}
+
+
+@app.get("/api/ofc/hsv/{kennung}/bewerbungen")
+def ofc_hsv_bewerbungen(request: Request, kennung: str):
+    """MP7: Bewerbungen der Mitglieder fuer einen Spieltag (Name, HSV-Nr., Besteller, Karten der Saison) -- nur CEO."""
+    _nur_ceo(request)
+    from ...core.ofc_bewerbung import liste
+    return liste(_ofc_store(), kennung.strip().upper()[:4])
+
+
+@app.get("/api/ofc/hsv/{kennung}/bewerbungen.csv")
+def ofc_hsv_bewerbungen_csv(request: Request, kennung: str):
+    """MP7: Liste fuer das HSV-Formular (Download im Browser des CEO)."""
+    _nur_ceo(request)
+    from ...core.ofc_bewerbung import csv_liste
+    import re as _re
+    k = _re.sub(r"[^0-9A-Z]", "", kennung.upper())[:4]
+    return Response(csv_liste(_ofc_store(), k), media_type="text/csv; charset=utf-8",
+                    headers={"Content-Disposition": f'attachment; filename="HSVInside-Bewerbungen-{k}.csv"'})
+
+
+@app.post("/api/ofc/hsv/{kennung}/bewerbungen")
+async def ofc_hsv_vergeben(request: Request, kennung: str):
+    """MP7/E21: Vergabe durch den CEO (zugeteilt/abgesagt), optional Mails je Besteller (nur mit freigegebenen Texten)."""
+    _nur_ceo(request)
+    body = await _json(request)
+    if body.get("bestaetigt") is not True:
+        return {"ok": False, "hinweis": "Speichern braucht die Bestätigung."}
+    from ...core import ofc_bewerbung as ob7, ofc_hsv
+    k = kennung.strip().upper()[:4]
+    r = ob7.vergeben(_ofc_store(), k, body.get("zuteilung") if isinstance(body.get("zuteilung"), dict) else {}, von=_von(request))
+    if body.get("mail") is True:
+        z = next((x for x in ofc_hsv.uebersicht(_ofc_store())["spieltage"] if x["kennung"] == k), {})
+        spiel = f"{z.get('titel', k)}: {'Heimspiel' if z.get('heim') else 'Auswärtsspiel'} gegen {z.get('gegner', '')}".strip()
+        r["mail"] = ob7.vergabe_mails(_ofc_store(), _ofc_postfach(), k, spiel, von=_von(request))
+    _ofc_bereich_auszug()
+    return r
+
+
+@app.post("/api/ofc/hsv/{kennung}/mitglieder")
+async def ofc_hsv_mitglieder(request: Request, kennung: str):
+    """MP7/E20: Bewerbung fuer Mitglieder oeffnen/schliessen (`offen` true/false/null = wie HSV) und Frist/Hinweis setzen."""
+    _nur_ceo(request)
+    body = await _json(request)
+    if body.get("bestaetigt") is not True:
+        return {"ok": False, "hinweis": "Speichern braucht die Bestätigung."}
+    from ...core.ofc_bewerbung import spiel_setzen
+    r = spiel_setzen(_ofc_store(), kennung, offen=body.get("offen") if "offen" in body else None,
+                     frist=str(body["frist"]) if "frist" in body else None, hinweis=body.get("hinweis") if "hinweis" in body else None,
+                     von=_von(request))
+    _ofc_bereich_auszug()
+    return r
+
+
+def _ofc_bereich_auszug() -> None:
+    try:
+        from ...core import ofc as _ofc
+        from ...core.ofc_bereich import auszug_mitglieder
+        auszug_mitglieder(_ofc_store(), _ofc_portal_ordner(), saison=_ofc.nas_ordner())
+    except Exception:
+        pass
+
+
+@app.post("/api/ofc/bereich/verbindung/{vid}/loesen")
+async def ofc_bereich_verbindung_loesen(request: Request, vid: str):
+    """MP8: Verbindung durch den CEO loesen (Hinweis-Mail an beide nur mit freigegebenen Texten)."""
+    _nur_ceo(request)
+    body = await _json(request)
+    if body.get("bestaetigt") is not True:
+        return {"ok": False, "hinweis": "Lösen braucht die Bestätigung."}
+    from ...core import ofc_bewerbung as ob7
+    r = ob7.verbindung_aktion(_ofc_store(), "", vid[:20], "loesen", von=_von(request))
+    if r.get("ok"):
+        v = r.pop("verbindung")
+        for durch in (v["besteller"], v["mitglied"]):
+            ob7.verbindung_mail(_ofc_store(), _ofc_postfach(), v | {"durch": durch}, "geloest")
+        _ofc_bereich_auszug()
+    return {"ok": bool(r.get("ok")), "hinweis": "" if r.get("ok") else "Keine aktive Verbindung."}
+
+
+@app.post("/api/ofc/bereich/texte_mp78")
+async def ofc_bereich_texte(request: Request):
+    """MP7/MP8: Freigabe der Mailtexte M10/M11/M13 (CEO) -- vorher gehen keine dieser Mails raus."""
+    _nur_ceo(request)
+    body = await _json(request)
+    if body.get("bestaetigt") is not True or not isinstance(body.get("frei"), bool):
+        return {"ok": False, "hinweis": "Braucht die Bestätigung."}
+    _ofc_store().erfassen("ofc_einstellung", {"texte_mp78": body["frei"]}, von=_von(request))
+    return {"ok": True, "frei": body["frei"]}
 
 
 @app.post("/api/ofc/hsv/pruefen")
@@ -6440,7 +6549,18 @@ def ofc_bereich_status(request: Request):
     st = _ofc_store().stand()
     return ofc_bereich.status(_ofc_store(), _ofc_portal_ordner()) | {"an": ofc_antrag.an(), "url": ofc_antrag.portal_url(),
                                                                        "kuendigungen": ofc_bereich.kuendigungen_offen(st),
-                                                                       "mailwechsel": ofc_bereich.mailwechsel_offen(_ofc_portal_ordner())}
+                                                                       "mailwechsel": ofc_bereich.mailwechsel_offen(_ofc_portal_ordner()),
+                                                                       "verbindungen": _verbindungen_liste(st),
+                                                                       "texte_mp78": (st.get("einstellungen") or {}).get("texte_mp78") is True}
+
+
+def _verbindungen_liste(st: dict) -> list[dict]:
+    from ...core import ofc_bewerbung as ob7
+    b = ob7.stand(_ofc_store())
+    return sorted(({"vid": v["id"], "besteller": v["besteller"], "besteller_name": ob7._name(ob7._person(st, v["besteller"])),
+                    "mitglied": v["mitglied"], "mitglied_name": ob7._name(ob7._person(st, v["mitglied"])), "status": v["status"],
+                    "seit": v.get("geaendert", "")} for v in b["verbindungen"].values() if v.get("status") in ("aktiv", "angefragt")),
+                  key=lambda v: (v["status"] != "aktiv", v["besteller"]))
 
 
 @app.get("/api/ofc/bereich/kuendigung/{pid}")
@@ -7102,7 +7222,7 @@ def ofc_namen(request: Request):
                           "email": p.get("email", "")} for p in (m.get("mitglieder") or []) if m.get("ok") and p["name"]
                          and str(p["nummer"]) not in _gek],                    # OFC_MITGLIEDER E4: Gekuendigte nicht vorschlagen
             "extern": sorted(_ofc_store().stand()["personen"].values(), key=lambda x: (x.get("nachname", ""), x.get("vorname", ""))),
-            "bestellt_ueber": bestellt_ueber(_ofc_store().stand()),
+            "bestellt_ueber": _bestellt_ueber_mit_verbindungen(),
             "mitglieder_ok": bool(m.get("ok"))}
 
 

@@ -6391,7 +6391,7 @@ const OFC_V_ART = { gold: "Gold", standard: "Standard", foerder: "Förder" };
 const OFC_V_FELDER = [["nummer", "Mitgliedsnummer"], ["anrede", "Anrede"], ["vorname", "Vorname"], ["nachname", "Nachname"], ["email", "E-Mail"],
   ["handy", "Handy"], ["adresse", "Adresse"], ["geburtstag", "Geburtstag"], ["mitgliedschaft", "Mitgliedschaft"], ["foerder_betrag", "Förderbetrag"],
   ["vorstand", "Vorstand"], ["seit", "Mitglied seit"], ["beitrag", "Beitrag"], ["naechste_zahlung", "Nächste Zahlung"], ["hsv_mitglied", "HSV-Mitglied"],
-  ["hsv_nr", "HSV-Mitgliedsnummer"], ["anderer_fanclub", "Anderer Fanclub"], ["kommentar", "Kommentar"], ["anfrage_am", "Anfrage am"],
+  ["hsv_nr", "HSV-Mitgliedsnummer"], ["anderer_fanclub", "Anderer Fanclub"], ["paypal", "PayPal-Adresse"], ["kommentar", "Kommentar"], ["anfrage_am", "Anfrage am"],
   ["gekuendigt_am", "Gekündigt am"], ["kuendigung_notiz", "Notiz zur Kündigung"], ["erz_name", "Erziehungsberechtigt"], ["erz_email", "E-Mail Erziehungsberechtigt"],
   ["satzung_fassung", "Satzung bestätigt"], ["antrag_hinweis", "Hinweis LUNA"], ["abgelehnt_am", "Abgelehnt am"]];
 const ofcVName = (p) => `${p.vorname || ""} ${p.nachname || ""}`.trim() || "–";
@@ -6432,7 +6432,8 @@ async function renderOfcHsv(meldung, fehler) {
         <small>${[x.offen && x.frist ? `⏰ Frist ${esc(ofcHsvFrist(x.frist))}` : "", x.angefragt ? `📨 ${x.angefragt.anzahl || "?"} angefragt${x.angefragt.datum ? " am " + esc(datumDe(x.angefragt.datum)) : ""}${x.angefragt.quelle === "hand" ? " (von Hand)" : ""}` : "",
           x.zugesagt ? `✅ ${x.zugesagt.anzahl || "?"} zugesagt${x.zugesagt.ab ? " · bestellen ab " + esc(datumDe(x.zugesagt.ab)) : ""}${x.zugesagt.bis ? " bis " + esc(datumDe(x.zugesagt.bis)) : ""}` : "",
           x.bestellt ? `🎟 ${x.bestellt} Karte(n) im OFC-Reiter` : "", x.schritt ? "→ " + esc(x.schritt) : ""].filter(Boolean).join(" · ")}</small>
-        <div class="v2-card-actions" style="margin:6px 0 0">${x.link ? `<a class="v2-btn sm pri" href="${esc(x.link)}" target="_blank" rel="noopener noreferrer">📝 HSV-Formular</a>` : ""} <button class="v2-btn sm" data-act="ofc-hsv-hand" data-id="${esc(x.kennung)}">✏️ Stand</button></div></div>
+        ${x.mitglieder && (x.mitglieder.geoeffnet || x.mitglieder.bewerbungen) ? `<small class="v2-sub">👥 ${x.mitglieder.bewerbungen} Bewerbung(en) von Mitgliedern${x.mitglieder.zugeteilt ? ` · ${x.mitglieder.zugeteilt} zugeteilt` : ""}${x.mitglieder.offen ? ` · offen bis ${esc(datumDe(x.mitglieder.frist))}` : x.mitglieder.geoeffnet ? " · Frist für Mitglieder vorbei" : ""}${x.mitglieder.von_hand ? " (von Hand)" : ""}</small>` : ""}
+        <div class="v2-card-actions" style="margin:6px 0 0">${x.link ? `<a class="v2-btn sm pri" href="${esc(x.link)}" target="_blank" rel="noopener noreferrer">📝 HSV-Formular</a>` : ""} <button class="v2-btn sm" data-act="ofc-bew" data-id="${esc(x.kennung)}">👥 Bewerbungen</button> <button class="v2-btn sm" data-act="ofc-hsv-hand" data-id="${esc(x.kennung)}">✏️ Stand</button></div></div>
       <span class="v2-badge ${k}">${t}</span></div>`; };
   const l = d.letzter_lauf || {};
   $("#v2-app").innerHTML = kopf + (meldung ? `<div class="v2-msg ${fehler ? "err" : "ok"}">${esc(meldung)}</div>` : "") + `<div class="v2-grid">
@@ -6442,6 +6443,40 @@ async function renderOfcHsv(meldung, fehler) {
       <div class="v2-tile w12"><div class="v2-card-actions" style="margin:0 0 8px"><button class="v2-btn sm ${OFC_HSV_ALLE ? "" : "pri"}" data-act="ofc-hsv-alle" data-id="0">Kommende</button> <button class="v2-btn sm ${OFC_HSV_ALLE ? "pri" : ""}" data-act="ofc-hsv-alle" data-id="1">Alle</button></div>
         ${zeilen.map(zeile).join("") || emptyRow("Noch nichts – oben „Jetzt prüfen“.")}</div>
     </div><div class="v2-sub" style="margin-top:8px">${l.ts ? `Zuletzt geprüft: ${esc(zeit(l.ts))}${l.ok === false ? " (Seite nicht erreichbar" + (l.fehler ? ": " + esc(l.fehler) : "") + ")" : ""}` : "Noch nicht geprüft."} · ${d.an ? "LUNA prüft täglich ab 7 Uhr die HSV-Seite (über den Netz-Agenten) und die HSV-Mails." : "Tägliche Prüfung ist aus (OFC_HSV_AN)."} Neue Bewerbungsformulare landen als To-do bei dir. Keine KI.</div>`;
+}
+async function ofcBew(k, meldung, fehler) {
+  const x = OFC_HSV && OFC_HSV.spieltage.find(y => y.kennung === k) || { kennung: k, titel: k, mitglieder: {} };
+  const d = await jget(`/api/ofc/hsv/${encodeURIComponent(k)}/bewerbungen`), m = x.mitglieder || {};
+  if (!d || !d.ok) { openModal("Bewerbungen", emptyRow("Nicht erreichbar.")); return; }
+  const wahl = (b) => `<select class="v2-inp" data-bew="${esc(b.id)}">${[["beworben", "offen"], ["zugeteilt", "✅ zugeteilt"], ["abgesagt", "❌ abgesagt"]].map(([v, l]) => `<option value="${v}" ${b.status === v ? "selected" : ""}>${l}</option>`).join("")}</select>`;
+  openModal(`👥 Bewerbungen · ${esc(x.titel)}${x.gegner ? " · " + esc(x.gegner) : ""}`, (meldung ? `<div class="v2-msg ${fehler ? "err" : "ok"}">${esc(meldung)}</div>` : "")
+    + `<div class="v2-sub">${d.anzahl} Bewerbung(en), ${d.zugeteilt} zugeteilt. ${m.offen ? `Für Mitglieder offen bis ${esc(datumDe(m.frist))}.` : m.geoeffnet ? "Frist für Mitglieder ist vorbei." : "Für Mitglieder nicht geöffnet."}</div>
+    ${d.bewerbungen.map(b => `<div class="v2-list-row"><div class="grow"><b>${esc(b.name)} · ${esc(b.mitglied)}</b><small class="v2-sub">HSV-Nr. ${esc(b.hsv_nr || "–")}${b.besteller && b.besteller !== b.mitglied ? " · über " + esc(b.besteller_name) : ""} · ${b.karten_saison} Karte(n) diese Saison · ${esc(zeit(b.beworben_am))}</small></div>${wahl(b)}</div>`).join("") || emptyRow("Noch keine Bewerbungen.")}
+    <div class="v2-card-actions"><a class="v2-btn" href="/api/ofc/hsv/${encodeURIComponent(k)}/bewerbungen.csv">⬇ Liste fürs HSV-Formular</a>
+      ${d.anzahl ? `<button class="v2-btn pri" data-act="ofc-bew-ok" data-id="${esc(k)}">Vergabe speichern</button>` : ""}</div>
+    ${d.anzahl ? `<label class="v2-ofc-haken"><input type="checkbox" id="ofc-bew-mail" ${OFC_HSV.texte_mp78 ? "" : "disabled"}><span>Ergebnis per Mail an die Besteller (eine Mail je Besteller)${OFC_HSV.texte_mp78 ? "" : " – Mailtexte noch nicht freigegeben"}</span></label>` : ""}
+    <h3 style="margin-top:14px">Für Mitglieder</h3><div class="v2-ofc-felder">
+      <label class="v2-feld"><small>Bewerbung</small><select id="ofc-bew-offen" class="v2-inp"><option value="">wie HSV-Seite</option><option value="1" ${m.von_hand && m.geoeffnet ? "selected" : ""}>geöffnet</option><option value="0" ${m.von_hand && !m.geoeffnet ? "selected" : ""}>geschlossen</option></select></label>
+      <label class="v2-feld"><small>Frist für Mitglieder (leer = HSV-Frist minus 2 Tage)</small><input id="ofc-bew-frist" class="v2-inp" type="date" value="${m.von_hand ? esc(m.frist || "") : ""}"></label>
+      <label class="v2-feld"><small>Hinweis im Mitgliederbereich (optional)</small><input id="ofc-bew-hinweis" class="v2-inp" maxlength="300" value="${esc(m.hinweis || "")}"></label></div>
+    <div class="v2-card-actions"><button class="v2-btn" data-act="ofc-bew-spiel" data-id="${esc(k)}">Für Mitglieder speichern</button></div>`);
+}
+async function ofcBewOk(el) {
+  const z = {}; document.querySelectorAll("[data-bew]").forEach(s => { z[s.dataset.bew] = s.value; });
+  const mail = $("#ofc-bew-mail") && $("#ofc-bew-mail").checked;
+  if (mail && !confirm("Ergebnis jetzt per Mail an die Besteller senden?")) return;
+  el.disabled = true;
+  const r = await jpost(`/api/ofc/hsv/${encodeURIComponent(el.dataset.id)}/bewerbungen`, { bestaetigt: true, zuteilung: z, mail });
+  el.disabled = false;
+  await renderOfcHsv();
+  ofcBew(el.dataset.id, r && r.ok ? `Gespeichert (${r.geaendert} geändert)${r.mail ? (r.mail.ok ? `, ${r.mail.gesendet} Mail(s) gesendet` : " – " + r.mail.hinweis) : ""}.` : (r && r.hinweis) || "Fehler.", !(r && r.ok));
+}
+async function ofcBewSpiel(el) {
+  const o = $("#ofc-bew-offen").value;
+  const r = await jpost(`/api/ofc/hsv/${encodeURIComponent(el.dataset.id)}/mitglieder`, { bestaetigt: true, offen: o === "" ? null : o === "1",
+    frist: $("#ofc-bew-frist").value, hinweis: $("#ofc-bew-hinweis").value });
+  await renderOfcHsv();
+  ofcBew(el.dataset.id, r && r.ok ? "Gespeichert." : (r && r.hinweis) || "Fehler.", !(r && r.ok));
 }
 async function ofcHsvPruefen(tage, el) {
   el.disabled = true; el.textContent = "⏳ prüft … (bis 3 Min.)";
@@ -6461,12 +6496,12 @@ function ofcHsvHand(k) {
   const x = OFC_HSV && OFC_HSV.spieltage.find(y => y.kennung === k) || { kennung: k, titel: k };
   const a = x.angefragt || {}, z = x.zugesagt || {};
   openModal(`✏️ Stand ${esc(x.titel)}${x.gegner ? " · " + esc(x.gegner) : ""}`, `<div class="v2-sub">Nur nötig, wenn eine HSV-Mail nicht erkannt wurde. 0 = zurücksetzen.</div>
-    <div class="v2-grid" style="margin-top:8px">
-      <label class="v2-feld w6"><small>Beim HSV angefragte Karten</small><input id="ofc-h-a" class="v2-inp" type="number" min="0" max="50" value="${a.anzahl || 0}"></label>
-      <label class="v2-feld w6"><small>Zugesagte Karten</small><input id="ofc-h-z" class="v2-inp" type="number" min="0" max="50" value="${z.anzahl || 0}"></label>
-      <label class="v2-feld w6"><small>Bestellen ab</small><input id="ofc-h-ab" class="v2-inp" type="date" value="${esc(z.ab || "")}"></label>
-      <label class="v2-feld w6"><small>Bestellen bis</small><input id="ofc-h-bis" class="v2-inp" type="date" value="${esc(z.bis || "")}"></label>
-    </div><label class="v2-feld"><input type="checkbox" id="ofc-h-abs" ${x.abgesagt ? "checked" : ""}> Absage vom HSV</label>
+    <div class="v2-ofc-felder" style="margin-top:8px">
+      <label class="v2-feld"><small>Beim HSV angefragte Karten</small><input id="ofc-h-a" class="v2-inp" type="number" min="0" max="50" value="${a.anzahl || 0}"></label>
+      <label class="v2-feld"><small>Zugesagte Karten</small><input id="ofc-h-z" class="v2-inp" type="number" min="0" max="50" value="${z.anzahl || 0}"></label>
+      <label class="v2-feld"><small>Bestellen ab</small><input id="ofc-h-ab" class="v2-inp" type="date" value="${esc(z.ab || "")}"></label>
+      <label class="v2-feld"><small>Bestellen bis</small><input id="ofc-h-bis" class="v2-inp" type="date" value="${esc(z.bis || "")}"></label>
+    </div><label class="v2-ofc-haken"><input type="checkbox" id="ofc-h-abs" ${x.abgesagt ? "checked" : ""}><span>Absage vom HSV</span></label>
     <div class="v2-card-actions"><button class="v2-btn pri" data-act="ofc-hsv-hand-ok" data-id="${esc(k)}">Speichern</button></div><div class="v2-msg" id="ofc-h-msg"></div>`);
 }
 async function ofcHsvHandOk(el) {
@@ -6490,6 +6525,8 @@ async function renderOfcBereich(meldung, fehler) {
       ${(d.kuendigungen || []).length ? `<div class="v2-tile w12"><h3>Kündigungsanfragen</h3>${d.kuendigungen.map(k => `<div class="v2-list-row"><div class="grow"><b>${esc(k.name)} · Nr. ${esc(k.nummer)}</b><small class="v2-sub">angefragt am ${esc(datumDe(k.am))}${k.nachricht ? " · „" + esc(k.nachricht) + "“" : ""}</small></div>
           <button class="v2-btn sm pri" data-act="ofc-kue-vorschau" data-id="${esc(k.id)}">Bestätigen …</button> <button class="v2-btn sm" data-act="ofc-kue-ablehnen" data-id="${esc(k.id)}">Ablehnen …</button></div>`).join("")}</div>` : ""}
       ${(d.mailwechsel || []).length ? `<div class="v2-tile w12"><h3>Offene Änderungen der E-Mail-Adresse</h3><div class="v2-sub">Wird übernommen, sobald das Mitglied den Link an die neue Adresse klickt (24 Stunden). Meldet sich jemand auf den Hinweis an die alte Adresse: sperren.</div>${d.mailwechsel.map(w => `<div class="v2-list-row"><div class="grow"><b>Nr. ${esc(w.nr)} → ${esc(w.neu)}</b><small class="v2-sub">${esc(zeit(w.erstellt))}</small></div><button class="v2-btn sm" data-act="ofc-mw-sperren" data-id="${esc(w.hash)}">Sperren</button></div>`).join("")}</div>` : ""}
+      <div class="v2-tile w12"><h3>Mitbestellen (verbundene Mitglieder)</h3>${(d.verbindungen || []).map(v => `<div class="v2-list-row"><div class="grow"><b>${esc(v.besteller_name)} (${esc(v.besteller)}) → ${esc(v.mitglied_name)} (${esc(v.mitglied)})</b><small class="v2-sub">${v.status === "aktiv" ? "verbunden" : "angefragt, wartet auf Annahme"}</small></div>${v.status === "aktiv" ? `<button class="v2-btn sm" data-act="ofc-vb-loesen" data-id="${esc(v.vid)}">Lösen</button>` : ""}</div>`).join("") || emptyRow("Noch keine Verbindungen.")}
+        <div class="v2-sub" style="margin-top:8px">Mailtexte für Mitbestellen und Bewerbungsergebnis (M10, M11, M13): ${d.texte_mp78 ? "<b>freigegeben</b>" : "<b>noch nicht freigegeben</b> – bis dahin gehen diese Mails nicht raus"} <button class="v2-btn sm" data-act="ofc-texte78" data-val="${d.texte_mp78 ? "0" : "1"}">${d.texte_mp78 ? "Freigabe zurücknehmen" : "Freigeben"}</button></div></div>
       <div class="v2-tile w12"><h3>WhatsApp-Links</h3><div class="v2-sub">Stehen in der Willkommensmail und im Mitgliederbereich. Gespeichert nur auf der NAS.</div>
         ${feld("ofc-wa-g", "Fanclub-Gruppe (alle Mitglieder)", d.wa_gruppe, "Bekommen alle Mitglieder.")}
         ${feld("ofc-wa-t", "Ticketinfos (Gold und Förder)", d.wa_tickets, "Bekommen nur Gold- und Fördermitglieder.")}
@@ -6501,7 +6538,7 @@ async function ofcKueVorschau(pid) {
   if (!v || !v.ok) return renderOfcBereich((v && v.hinweis) || "Fehler.", true);
   openModal("✅ Kündigung bestätigen", `<div class="v2-sub">Das Mitglied kommt ins Archiv (Ende heute, Satzung § 6). ${v.karten_frei ? `<b>${v.karten_frei} unbezahlte Karte(n)</b> kommender Spiele gehen an den Fanclub zurück (Besteller leer).` : "Keine unbezahlten Karten."} ${v.bezahlt_kommend ? "Bezahlte Karten bleiben gültig und werden weiter verschickt." : ""}</div>
     <div class="v2-sub" style="margin-top:8px">Mail an ${esc(v.an)} · <b>${esc(v.betreff)}</b></div><pre class="v2-ofc-mailtext">${esc(v.text)}</pre>
-    <label class="v2-feld"><input type="checkbox" id="ofc-kue-mail" checked> Bestätigungsmail senden</label>
+    <label class="v2-ofc-haken"><input type="checkbox" id="ofc-kue-mail" checked><span>Bestätigungsmail senden</span></label>
     <div class="v2-card-actions"><button class="v2-btn pri" data-act="ofc-kue-ok" data-id="${esc(pid)}">Kündigung bestätigen</button></div><div class="v2-msg" id="ofc-kue-msg"></div>`);
 }
 async function ofcKueOk(el) {
@@ -6525,6 +6562,17 @@ async function ofcMwSperren(k) {
   if (!confirm("Diese Änderung der E-Mail-Adresse sperren? Der Bestätigungslink gilt dann nicht mehr.")) return;
   const r = await jpost(`/api/ofc/bereich/mailwechsel/${encodeURIComponent(k)}/sperren`, { bestaetigt: true });
   renderOfcBereich(r && r.ok ? "Änderung gesperrt." : (r && r.hinweis) || "Fehler.", !(r && r.ok));
+}
+async function ofcVbLoesen(vid) {
+  if (!confirm("Diese Verbindung lösen? Beide bewerben sich dann wieder getrennt.")) return;
+  const r = await jpost(`/api/ofc/bereich/verbindung/${encodeURIComponent(vid)}/loesen`, { bestaetigt: true });
+  renderOfcBereich(r && r.ok ? "Verbindung gelöst." : (r && r.hinweis) || "Fehler.", !(r && r.ok));
+}
+async function ofcTexte78(el) {
+  const frei = el.dataset.val === "1";
+  if (frei && !confirm("Mailtexte M10 (Anfrage Mitbestellen), M11 (Mitbestellen beendet) und M13 (Ergebnis der Bewerbung) freigeben? Ab dann gehen sie bei Bedarf raus.")) return;
+  const r = await jpost("/api/ofc/bereich/texte_mp78", { bestaetigt: true, frei });
+  renderOfcBereich(r && r.ok ? (frei ? "Mailtexte freigegeben." : "Freigabe zurückgenommen.") : "Fehler.", !(r && r.ok));
 }
 async function ofcWaOk(el) {
   el.disabled = true;
@@ -6676,13 +6724,14 @@ function ofcVForm(pid) {
       ${feld("seit", "Mitglied seit")}${feld("beitrag", "Beitrag")}${feld("naechste_zahlung", "Nächste Zahlung")}
       <label class="v2-feld"><small>HSV-Mitglied</small><select id="ofc-vf-hsv_mitglied" class="v2-inp">${[["", "– bitte wählen –"], ["ja", "Ja"], ["nein", "Nein"]].map(([k, l]) => `<option value="${k}" ${String(p.hsv_mitglied || "").toLowerCase() === k ? "selected" : ""}>${l}</option>`).join("")}</select></label>${feld("hsv_nr", "HSV-Mitgliedsnummer")}
       <label class="v2-feld ofc-voll"><small>Anderer Fanclub</small><input id="ofc-vf-anderer_fanclub" class="v2-inp" autocomplete="off" value="${esc(p.anderer_fanclub || "")}"></label>
+      <label class="v2-feld ofc-voll"><small>PayPal-Adresse (falls anders als die E-Mail)</small><input id="ofc-vf-paypal" class="v2-inp" type="email" autocomplete="off" value="${esc(p.paypal || "")}"></label>
       <label class="v2-feld ofc-voll"><small>Kommentar</small><textarea id="ofc-vf-kommentar" class="v2-inp" rows="3">${esc(p.kommentar || "")}</textarea></label></div>
     <div class="v2-card-actions"><button class="v2-btn pri" data-act="ofc-v-speichern" data-id="${esc(pid || "")}">Speichern</button></div><div class="v2-msg" id="ofc-vf-msg"></div>`);
 }
 async function ofcVSpeichern(el) {
   const felder = {};
   ["nummer", "anrede", "vorname", "nachname", "email", "handy", "geburtstag", "adresse", "mitgliedschaft", "foerder_betrag", "seit", "beitrag",
-    "naechste_zahlung", "hsv_mitglied", "hsv_nr", "anderer_fanclub", "kommentar"].forEach(k => { const i = $("#ofc-vf-" + k); if (i) felder[k] = i.value; });
+    "naechste_zahlung", "hsv_mitglied", "hsv_nr", "anderer_fanclub", "paypal", "kommentar"].forEach(k => { const i = $("#ofc-vf-" + k); if (i) felder[k] = i.value; });
   felder.vorstand = !!($("#ofc-vf-vorstand") || {}).checked;
   el.disabled = true;
   const r = await jpost("/api/ofc/verzeichnis", { bestaetigt: true, id: el.dataset.id, felder });
@@ -7418,6 +7467,11 @@ async function handleAct(act, el) {
     case "ofc-hsv-hand": return ofcHsvHand(id);
     case "ofc-hsv-hand-ok": return ofcHsvHandOk(el);
     case "ofc-hsv-alle": OFC_HSV_ALLE = id === "1"; return renderOfcHsv();
+    case "ofc-bew": return ofcBew(id);
+    case "ofc-bew-ok": return ofcBewOk(el);
+    case "ofc-bew-spiel": return ofcBewSpiel(el);
+    case "ofc-vb-loesen": return ofcVbLoesen(id);
+    case "ofc-texte78": return ofcTexte78(el);
     case "ofc-wa-ok": return ofcWaOk(el);
     case "ofc-kue-vorschau": return ofcKueVorschau(id);
     case "ofc-kue-ok": return ofcKueOk(el);
