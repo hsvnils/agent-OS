@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-01 14:34] — Claude Code
+- **Was:** Merge `ai/ofc-mp8-mp7` in `main` (OFC_PORTAL MP9 HSV-Bewerbungen, MP8 Mitglieder verbinden, MP7 Kartenbewerbung, E25/E26); Branches `ai/ofc-mp8-mp7` und `ai/ofc-mp9-hsv` lokal und remote geloescht. Mailtexte M10/M11/M13 vom CEO freigegeben (Vermerk in `strategie/ofc-portal/03`, Einschalten `texte_mp78` nach dem Deploy).
+- **Warum:** CEO 2026-12-01: „Push gemacht, Texte frei, Go fuer Merge, Push und Deploy“.
+- **Betroffen:** `main`, siehe Eintraege MP9 und MP8/MP7
+
 ## [2026-12-01 14:33] — Claude Code
 - **Was:** OFC_PORTAL MP8 und MP7: `core/ofc_bewerbung.py` (Mitglieder verbinden mit Annahme und Grenzen E22, Kartenbewerbung fuer sich und Verbundene mit Pruefung E19, Frist E20, Vergabe E21, CSV fuer das HSV-Formular, Mails M10/M11/M13 nur nach Freigabe); Portal-Reiter „Karten“ (offene Spiele, Bewerben/Zurueckziehen, eigene Bewerbungen, Hinweise, Mitbestellen), PayPal-Adresse unter „Meine Daten“ (E24); LUNA-OS: „👥 Bewerbungen“ je Spieltag, Verbindungen und Freigabe der Texte im Mitgliederbereich (v203, Stile v107, Dialogfelder fuers Handy); E25: Zahlungsbitte und Ticketmail je Person gegliedert; Begleitkarten-Vorschlag aus Verbindungen. Mailtext-Entwuerfe M10/M11/M13 in `strategie/ofc-portal/` (nicht im Git).
 - **Warum:** CEO 2026-12-01: „Push gemacht, Go fuer MP8 und MP7“.
