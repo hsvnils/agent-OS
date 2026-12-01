@@ -4,7 +4,7 @@
 - Stand: 2026-12-01
 - Arbeitsbranch: `ai/ofc-portal-roadmap`
 - Basiscommit: `f6e7961`
-- Naechster Schritt: MP2 live 2026-12-01 (nur im Heimnetz, 123 Mitglieder im Auszug, WhatsApp-Links gesetzt; Sichtabnahme To-do A-273bd7f0 am 02.12.). MP1a, MP1, MP0a, MP3 live (Sichtabnahmen 02.12. offen); MP0: Impressum/Datenschutz warten auf Anschrift und Fachperson. Neu geplant (CEO 2026-12-01): MP7 Kartenbewerbung im Mitgliederbereich, MP8 Mitglieder verbinden, MP9 HSV-OFC-Seite und Bewerbungsstand -- offen E18-E25.
+- Naechster Schritt: MP4 und MP5 umgesetzt 2026-12-01 (Branch `ai/ofc-mp4-mp5`; Merge/Deploy durch den CEO, danach Sichtabnahme); offen E26. MP2 live 2026-12-01 (nur im Heimnetz, 123 Mitglieder im Auszug, WhatsApp-Links gesetzt; Sichtabnahme To-do A-273bd7f0 am 02.12.). MP1a, MP1, MP0a, MP3 live (Sichtabnahmen 02.12. offen); MP0: Impressum/Datenschutz warten auf Anschrift und Fachperson. Neu geplant (CEO 2026-12-01): MP7 Kartenbewerbung im Mitgliederbereich, MP8 Mitglieder verbinden, MP9 HSV-OFC-Seite und Bewerbungsstand -- offen E18-E26.
 - Hinweis: Diese Roadmap ist ein geplanter Ablauf und wird nur durch einen ausdruecklichen CEO-Auftrag zur
   aktuellen Arbeit. Sie aktiviert keine Umsetzung automatisch. Go pro Etappe (`governance/roadmap-workflow.md`).
 
@@ -61,6 +61,7 @@
 | E21 | Was, wenn der HSV weniger Karten gibt, als Bewerbungen da sind? | **Der CEO entscheidet in LUNA-OS** (kein Automatismus); als Hilfe je Bewerbung: Datum, Karten dieser Saison bisher, Heim/Auswaerts, verbunden mit. Danach Zu-/Absage im Bereich (und per Mail, Text zur Freigabe). |
 | E22 | Mitglieder verbinden (MP8): Grenzen | **Beide aktiv und bewerbungsberechtigt (E19)**; eine Person kann nur **einem** Besteller zugeordnet sein; ein Besteller hoechstens **3** Verbundene; loesen kann jede Seite jederzeit (Hinweis-Mail an die andere). Die verbundene Person bleibt Inhaberin, der Besteller zahlt und bekommt die Mail (wie MP1a/E14/E15). |
 | E23 | Info an Gold/Foerder, wenn ein neues Spiel zur Bewerbung offen ist | **Keine Massenmail.** LUNA zeigt im Bereich „Neu“ und liefert dir einen Text zum Kopieren fuer die WhatsApp-Ticketgruppe (Veroeffentlichen bleibt bei dir). |
+| E26 | Bekommt ein **gekuendigtes** Mitglied seine **bezahlten** Karten kommender Spiele noch per Ticketmail? Heute sperrt OFC_MITGLIEDER E4 jede Nachricht an Gekuendigte; M9 sagt „bezahlte Karten bleiben gueltig“. | **Ja, nur bezahlte Karten** (Ticketmail wie bisher, automatisch nach TV8); Zahlungsbitten bleiben gesperrt, unbezahlte Karten gehen bei der Kuendigung an den Fanclub zurueck (E10a). Bis zur Entscheidung: Versand von Hand (Sperre unveraendert). |
 | E25 | Zahlung und Ticketmail bei verbundenen Mitgliedern (CEO 2026-12-01: **eine** Zahlung je Spiel fuer alle Karten des Bestellers, beide Karten bezahlt, beide Tickets in **einer** Mail an den Besteller, darin je Person getrennt mit Hinweis, welches Ticket fuer wen ist) | **Verwendungszweck bleibt `<Spieltag>-<Nr. Besteller>`** (z. B. `13-0001`): Die verbundene Person ist Inhaberin einer Begleitkarte des Bestellers, Zahlungsbitte und Zuordnung laufen schon heute je Besteller ueber alle seine Karten (100 € fuer 2 x 50 € -> beide bezahlt, TV4). Kuerzer und weniger Tippfehler als `13-0001-0002`; die Zahlungsbitte nennt beide Karten mit Namen. **Neu in MP8:** Zahlungsbitte und Ticketmail je Person gegliedert (erst Besteller, dann jede verbundene Person mit ihrem Platz, PDF-Dateiname und Wallet-Link). |
 | E24 | Zahlungsfrist und PayPal-Adresse | Wie im alten Formular: **7 Tage** nach Zahlungsbitte; Feld „PayPal-Adresse“ im Mitgliederbereich (darf von der Mail-Adresse abweichen), damit eingehende Zahlungen zugeordnet werden. Zahlweg unveraendert PayPal an moin@ mit Verwendungszweck `<Spieltag>-<Nr>` (statt „Freunde & Familie“-Hinweis: Text zur Freigabe). |
 
@@ -238,12 +239,28 @@ Internet ── mitglieder.hsvinside.de ── Synology-Reverse-Proxy (443, Let'
 
 ### Etappe MP4: Eigene Daten aendern, Mail-Adresse mit Bestaetigung
 
+- Status: umgesetzt 2026-12-01 (CEO-Go „Go fuer MP4 und MP5“), Branch `ai/ofc-mp4-mp5`. „Meine Daten“: feste Angaben
+  (Nummer, Name, Geburtstag, Mitgliedschaft, Mitglied seit) mit Hinweis „an moin@ schreiben“; Formular Handy, Strasse,
+  PLZ, Ort, HSV-Mitglied Ja/Nein, HSV-Nummer, anderer Fanclub -> Auftrag `daten`, LUNA prueft Sitzung und Nummer erneut,
+  uebernimmt direkt mit Verlauf (`von` = `portal:<nr>`, hoechstens 20 Aenderungen je Tag). E-Mail: Auftrag
+  `mail_aendern` -> M6 mit Link (24 h, gehasht in `ofc_portal_daten/login/mailwechsel.json`) an die neue, M7 an die alte
+  Adresse (neue nur maskiert); uebernommen erst nach Klick (per Knopf); hoechstens 3 je Tag; ein neuer Wunsch ersetzt den
+  alten; Sperren durch den CEO in LUNA-OS („🌐 Mitgliederbereich“). Dazu Nachbesserungen MP2 (CEO 2026-12-01):
+  Stildatei mit Versionsnummer (BF-103), Zahlungen mit „bezahlt“ und Verwendungszweck, Vorstand mit beiden WhatsApp-Links.
+
 - Ziel: Adresse, Handy usw. direkt aendern (Verlauf, E4); neue Mail-Adresse erst nach Link an die neue Adresse,
   Hinweis-Mail an die alte.
 - Gate: Tests (Mail-Adresse ohne Bestaetigung unveraendert, Link nur einmal, Verlauf vollstaendig); Sichtabnahme.
 - Risiko: Uebernahme eines Kontos -> Hinweis an die alte Adresse, Bestaetigung an die neue. Aufwand: klein bis mittel.
 
 ### Etappe MP5: Kuendigungsanfrage
+
+- Status: umgesetzt 2026-12-01, Branch `ai/ofc-mp4-mp5`. Seite „Mitgliedschaft kuendigen“ (Erklaerung § 6, E10a, Haken,
+  freiwillige Nachricht) -> Auftrag `kuendigung` -> Vermerk `kuendigung_angefragt` im Verzeichnis (Status bleibt
+  Mitglied), M8 automatisch, Glocke. LUNA-OS: Bestaetigen mit Vorschau M9 (Saetze zu bezahlten/unbezahlten Karten je nach
+  Lage) -> unbezahlte Karten kommender Spiele gehen an den Fanclub zurueck (Besteller leer, Begleitkarte aufgehoben),
+  Archiv mit heutigem Datum (MV2), M9 optional; Ablehnen nur mit Grund, ohne Mail. Offen: E26 (Ticketmail fuer bezahlte
+  Karten nach Kuendigung).
 
 - Ziel: Mitglied stellt Kuendigung (Frist/Enddatum nach E10) -> Anfrage in LUNA-OS -> CEO bestaetigt (bestehendes
   „Kuendigen“ aus MV2) -> Bestaetigungsmail; Ablehnen mit Grund moeglich.

@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-01 13:48] — Claude Code
+- **Was:** OFC_PORTAL MP4 und MP5: „Meine Daten“ mit Formular (Handy, Adresse, HSV-Angaben, anderer Fanclub; direkt mit Verlauf), E-Mail-Wechsel mit M6/M7 (Link an die neue Adresse, Hinweis an die alte, Sperren in LUNA-OS), Kuendigungsanfrage mit M8, Bestaetigen in LUNA-OS mit Vorschau M9 (unbezahlte Karten kommender Spiele zurueck an den Fanclub, Archiv) oder Ablehnen mit Grund; Glocke fuer Kuendigungsanfragen; LUNA-OS v201. Nachbesserungen MP2: Stildatei mit Versionsnummer (BF-103, fehlende Stile beim CEO), Zahlungen mit „bezahlt“ und Verwendungszweck, „Meine Daten“ neu angeordnet, Vorstand mit beiden WhatsApp-Links. Neue offene Entscheidung E26 (bezahlte Karten nach Kuendigung verschicken), Sperre E4 bleibt bis dahin.
+- **Warum:** CEO 2026-12-01: „Gerne bisschen besser anordnen … bei Zahlungen … Bezahlt … Verwendungszweck“, „Go fuer MP4 und MP5“.
+- **Betroffen:** `ofc_portal/server.py`, `ofc_portal/tests/test_portal.py`, `orchestrator/core/ofc_bereich.py`, `orchestrator/core/ofc_antrag.py`, `orchestrator/core/handlungsbedarf.py`, `orchestrator/channels/web/app.py`, `app-v2.js`, `index-v2.html`, `orchestrator/tests/test_ofc_bereich.py`, `OFC_PORTAL_ROADMAP.md`, `AGENTS.md`, `docs/entscheidungs-register.md`, `docs/datenfluesse.md`, `docs/bekannte-fehler.md`, `governance/zugriffs-policy.md`
+
 ## [2026-12-01 13:29] — Claude Code
 - **Was:** MP2 nach dem Deploy geprueft (nur Zaehlungen): LUNA-OS v200, Auszug fuer 123 Mitglieder und 11 Ticket-Kopien, Portal `/`, `/anmelden` 200, `/mein` ohne Sitzung -> `/anmelden`; Anmeldung mit unbekannter Adresse ergibt die gleiche Antwort und keinen Link. WhatsApp-Links (E17) ueber `POST /api/ofc/bereich/whatsapp` gesetzt (nur NAS). To-do A-273bd7f0 Sichtabnahme 02.12. angelegt; Roadmap-Status live.
 - **Warum:** CEO 2026-12-01: „Deploy gemacht“.

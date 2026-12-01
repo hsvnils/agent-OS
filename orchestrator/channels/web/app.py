@@ -4354,16 +4354,19 @@ def handlungsbedarf(request: Request):
             app_st = _ak.stoerung(_app_archiv())
         except Exception:
             app_st = None
-    ofc_an = 0
+    ofc_an = ofc_kue = 0
     if u.get("role") == "owner":                   # OFC_PORTAL MP3: neue Mitgliedsantraege aus dem Formular (nur CEO)
         try:
             from ...core.ofc_antrag import offene_formular_anfragen
-            ofc_an = offene_formular_anfragen(_ofc_store().stand())
+            from ...core.ofc_bereich import kuendigungen_offen
+            _st = _ofc_store().stand()
+            ofc_an, ofc_kue = offene_formular_anfragen(_st), len(kuendigungen_offen(_st))
         except Exception:
-            ofc_an = 0
+            ofc_an = ofc_kue = 0
     return zusammenstellen(_todos_fuer(u), antraege=antraege.list(status="eingereicht") if admin else None,
                            investment=inv, betrieb=betrieb_status() if admin else None,
-                           heute=_date.fromisoformat(jetzt_iso()[:10]), app_stoerung=app_st, ofc_anfragen=ofc_an)
+                           heute=_date.fromisoformat(jetzt_iso()[:10]), app_stoerung=app_st, ofc_anfragen=ofc_an,
+                           ofc_kuendigungen=ofc_kue)
 
 
 @app.post("/api/finanzen/hinweis-quittieren")
@@ -6370,7 +6373,53 @@ def ofc_bereich_status(request: Request):
     """OFC_PORTAL MP2: Mitgliederbereich -- nur Zaehlungen (Auszug, Sitzungen, Anmelde-Links) und die WhatsApp-Links."""
     _nur_ceo(request)
     from ...core import ofc_antrag, ofc_bereich
-    return ofc_bereich.status(_ofc_store(), _ofc_portal_ordner()) | {"an": ofc_antrag.an(), "url": ofc_antrag.portal_url()}
+    st = _ofc_store().stand()
+    return ofc_bereich.status(_ofc_store(), _ofc_portal_ordner()) | {"an": ofc_antrag.an(), "url": ofc_antrag.portal_url(),
+                                                                       "kuendigungen": ofc_bereich.kuendigungen_offen(st),
+                                                                       "mailwechsel": ofc_bereich.mailwechsel_offen(_ofc_portal_ordner())}
+
+
+@app.get("/api/ofc/bereich/kuendigung/{pid}")
+def ofc_bereich_kuendigung_vorschau(request: Request, pid: str):
+    """MP5: Vorschau der Bestaetigungsmail M9 und wie viele unbezahlte Karten an den Fanclub zurueckgehen -- sendet nichts."""
+    _nur_ceo(request)
+    from ...core.ofc_bereich import kuendigung_vorschau
+    return kuendigung_vorschau(_ofc_store(), pid)
+
+
+@app.post("/api/ofc/bereich/kuendigung/{pid}/{aktion}")
+async def ofc_bereich_kuendigung(request: Request, pid: str, aktion: str):
+    """MP5: `bestaetigen` (Archiv, Karten frei, M9 wenn `mail`) oder `ablehnen` (mit Grund, ohne Mail)."""
+    _nur_ceo(request)
+    body = await _json(request)
+    if body.get("bestaetigt") is not True:
+        return {"ok": False, "hinweis": "Braucht die Bestätigung."}
+    from ...core import ofc_bereich as ob
+    if aktion == "bestaetigen":
+        r = ob.kuendigung_bestaetigen(_ofc_store(), _ofc_postfach(), pid, mail=body.get("mail") is not False, von=_von(request))
+    elif aktion == "ablehnen":
+        r = ob.kuendigung_ablehnen(_ofc_store(), pid, str(body.get("grund") or ""), von=_von(request))
+    else:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Unbekannte Aktion")
+    if r.get("ok"):
+        try:
+            from ...core import ofc as _ofc
+            ob.auszug_mitglieder(_ofc_store(), _ofc_portal_ordner(), saison=_ofc.nas_ordner())
+        except Exception:
+            pass
+    return r
+
+
+@app.post("/api/ofc/bereich/mailwechsel/{kennung}/sperren")
+async def ofc_bereich_mailwechsel_sperren(request: Request, kennung: str):
+    """MP4 (M7): offenen Wechsel der E-Mail-Adresse sperren -- der Bestaetigungslink gilt dann nicht mehr."""
+    _nur_ceo(request)
+    body = await _json(request)
+    if body.get("bestaetigt") is not True:
+        return {"ok": False, "hinweis": "Sperren braucht die Bestätigung."}
+    from ...core.ofc_bereich import mailwechsel_sperren
+    import re as _re
+    return mailwechsel_sperren(_ofc_portal_ordner(), _re.sub(r"[^0-9a-f]", "", kennung)[:16])
 
 
 @app.post("/api/ofc/bereich/whatsapp")

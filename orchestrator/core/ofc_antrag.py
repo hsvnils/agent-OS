@@ -420,7 +420,23 @@ def lauf(store, postfach, ordner: Path, *, logo: Path | None = None, env=None, j
             z = r["grund"]
         elif art == "abmelden":
             z = bereich.abmelden(ordner, str(job.get("sitzung") or ""))
-        elif art in ("antrag", "bestaetigung", "login"):
+        elif art == "daten":                                     # MP4
+            r = bereich.daten_aendern(store, ordner, job, jetzt, saison=saison)
+            _ergebnis(ordner, jid, r)
+            z = r["grund"]
+        elif art == "mail_aendern" and postfach.verfuegbar():
+            r = bereich.mail_aendern(store, postfach, ordner, job, jetzt, portal_url(env))
+            _ergebnis(ordner, jid, r)
+            z = r["grund"]
+        elif art == "mail_bestaetigen":
+            r = bereich.mail_bestaetigen(store, ordner, str(job.get("token") or "")[:200], jetzt, saison=saison)
+            _ergebnis(ordner, jid, r)
+            z = r["grund"]
+        elif art == "kuendigung" and postfach.verfuegbar():      # MP5
+            r = bereich.kuendigung_anfragen(store, postfach, ordner, job, jetzt, saison=saison)
+            _ergebnis(ordner, jid, r)
+            z = r["grund"]
+        elif art in ("antrag", "bestaetigung", "login", "mail_aendern", "kuendigung"):
             continue                                             # Postfach fehlt -> spaeter erneut
         else:
             z = "unbekannt"

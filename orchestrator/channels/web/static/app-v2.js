@@ -5183,6 +5183,7 @@ RENDER.ofc = renderOfc;
 const OFC_STATUS = { offen: ["wartet", "kommt"], vorbei: ["neutral", "vorbei"], abschliessbar: ["ok", "abschließbar"], abgeschlossen: ["ok", "abgeschlossen"] };
 async function renderOfc(meldung, fehler) {
   if (SUBTAB.ofc === "anfragen") { SUBTAB.ofc = ""; OFC_V.ansicht = "anfrage"; return renderOfcVz(); }   // MP3: aus der Glocke
+  if (SUBTAB.ofc === "bereich") { SUBTAB.ofc = ""; return renderOfcBereich(); }   // MP5: Kuendigungsanfragen aus der Glocke
   OFC_M_AKTIV = false;
   const [d, pst] = await Promise.all([jget("/api/ofc/uebersicht"), jget("/api/ofc/post/status")]);
   const kopf = secHead("⚽ OFC · HSVInside", `<button class="v2-btn" data-act="ofc-saison">📊 Saison</button> <button class="v2-btn" data-act="ofc-beitraege">🎫 Beiträge</button> <button class="v2-btn" data-act="ofc-kasse">💰 Kasse</button> <button class="v2-btn" data-act="ofc-mitglieder">👥 Mitglieder</button> <button class="v2-btn" data-act="ofc-eingaenge">💶 Eingänge</button> <button class="v2-btn" data-act="ofc-zahlungen">💳 Zahlungen</button> <button class="v2-btn" data-act="ofc-post">📬 Postfach</button> <button class="v2-btn" data-act="ofc-import">🔄 Ordner einlesen</button> <button class="v2-btn" data-act="ofc-wallet-holen">📱 Wallet-Links holen</button>`, "stapel");
@@ -6425,11 +6426,44 @@ async function renderOfcBereich(meldung, fehler) {
       ${tile("Angemeldet", `<div class="v2-kpi">${d.sitzungen}</div><div class="v2-sub">offene Sitzungen (30 Tage)</div>`, "w3 v2-ofc-kpi")}
       ${tile("Anmelde-Links", `<div class="v2-kpi">${d.links_24h}</div><div class="v2-sub">in 24 Stunden · ${d.links_benutzt_24h} benutzt</div>`, "w3 v2-ofc-kpi")}
       ${tile("Tickets", `<div class="v2-kpi">${d.pdf}</div><div class="v2-sub">bezahlte Tickets zum Herunterladen</div>`, "w3 v2-ofc-kpi")}
+      ${(d.kuendigungen || []).length ? `<div class="v2-tile w12"><h3>Kündigungsanfragen</h3>${d.kuendigungen.map(k => `<div class="v2-list-row"><div class="grow"><b>${esc(k.name)} · Nr. ${esc(k.nummer)}</b><small class="v2-sub">angefragt am ${esc(datumDe(k.am))}${k.nachricht ? " · „" + esc(k.nachricht) + "“" : ""}</small></div>
+          <button class="v2-btn sm pri" data-act="ofc-kue-vorschau" data-id="${esc(k.id)}">Bestätigen …</button> <button class="v2-btn sm" data-act="ofc-kue-ablehnen" data-id="${esc(k.id)}">Ablehnen …</button></div>`).join("")}</div>` : ""}
+      ${(d.mailwechsel || []).length ? `<div class="v2-tile w12"><h3>Offene Änderungen der E-Mail-Adresse</h3><div class="v2-sub">Wird übernommen, sobald das Mitglied den Link an die neue Adresse klickt (24 Stunden). Meldet sich jemand auf den Hinweis an die alte Adresse: sperren.</div>${d.mailwechsel.map(w => `<div class="v2-list-row"><div class="grow"><b>Nr. ${esc(w.nr)} → ${esc(w.neu)}</b><small class="v2-sub">${esc(zeit(w.erstellt))}</small></div><button class="v2-btn sm" data-act="ofc-mw-sperren" data-id="${esc(w.hash)}">Sperren</button></div>`).join("")}</div>` : ""}
       <div class="v2-tile w12"><h3>WhatsApp-Links</h3><div class="v2-sub">Stehen in der Willkommensmail und im Mitgliederbereich. Gespeichert nur auf der NAS.</div>
         ${feld("ofc-wa-g", "Fanclub-Gruppe (alle Mitglieder)", d.wa_gruppe, "Bekommen alle Mitglieder.")}
         ${feld("ofc-wa-t", "Ticketinfos (Gold und Förder)", d.wa_tickets, "Bekommen nur Gold- und Fördermitglieder.")}
         <div class="v2-card-actions"><button class="v2-btn pri" data-act="ofc-wa-ok">Speichern</button></div></div>
     </div><div class="v2-sub" style="margin-top:8px">${d.an ? `Adresse für Mitglieder: ${esc(d.url || "–")}/anmelden` : "Portal ist aus (OFC_PORTAL_AN)."} · Anmeldung per Link an die hinterlegte Adresse, keine Passwörter. Mitglieder sehen nur ihre eigenen Daten und nur bezahlte Tickets. Keine KI.</div>`;
+}
+async function ofcKueVorschau(pid) {
+  const v = await jget(`/api/ofc/bereich/kuendigung/${encodeURIComponent(pid)}`);
+  if (!v || !v.ok) return renderOfcBereich((v && v.hinweis) || "Fehler.", true);
+  openModal("✅ Kündigung bestätigen", `<div class="v2-sub">Das Mitglied kommt ins Archiv (Ende heute, Satzung § 6). ${v.karten_frei ? `<b>${v.karten_frei} unbezahlte Karte(n)</b> kommender Spiele gehen an den Fanclub zurück (Besteller leer).` : "Keine unbezahlten Karten."} ${v.bezahlt_kommend ? "Bezahlte Karten bleiben gültig und werden weiter verschickt." : ""}</div>
+    <div class="v2-sub" style="margin-top:8px">Mail an ${esc(v.an)} · <b>${esc(v.betreff)}</b></div><pre class="v2-ofc-mailtext">${esc(v.text)}</pre>
+    <label class="v2-feld"><input type="checkbox" id="ofc-kue-mail" checked> Bestätigungsmail senden</label>
+    <div class="v2-card-actions"><button class="v2-btn pri" data-act="ofc-kue-ok" data-id="${esc(pid)}">Kündigung bestätigen</button></div><div class="v2-msg" id="ofc-kue-msg"></div>`);
+}
+async function ofcKueOk(el) {
+  el.disabled = true;
+  const r = await jpost(`/api/ofc/bereich/kuendigung/${encodeURIComponent(el.dataset.id)}/bestaetigen`, { bestaetigt: true, mail: $("#ofc-kue-mail").checked });
+  el.disabled = false;
+  if (!r || !r.ok) { const m = $("#ofc-kue-msg"); m.className = "v2-msg err"; m.textContent = (r && r.hinweis) || "Fehler."; return; }
+  closeModal(); renderOfcBereich(`Kündigung bestätigt${r.karten_frei ? ` – ${r.karten_frei} Karte(n) zurück an den Fanclub` : ""}${r.mail ? ", Mail gesendet" : ""}.`);
+}
+function ofcKueAblehnen(pid) {
+  openModal("Kündigung ablehnen", `<div class="v2-sub">Die Anfrage wird zurückgenommen, das Mitglied bleibt Mitglied. Es geht keine Mail raus – bitte sprich das Mitglied selbst an.</div>
+    <label class="v2-feld" style="margin-top:8px"><small>Grund (für den Verlauf)</small><input id="ofc-kue-grund" class="v2-inp" style="width:100%;box-sizing:border-box"></label>
+    <div class="v2-card-actions"><button class="v2-btn" data-act="ofc-kue-abl-ok" data-id="${esc(pid)}">Ablehnen</button></div><div class="v2-msg" id="ofc-kue-msg"></div>`);
+}
+async function ofcKueAblOk(el) {
+  const r = await jpost(`/api/ofc/bereich/kuendigung/${encodeURIComponent(el.dataset.id)}/ablehnen`, { bestaetigt: true, grund: $("#ofc-kue-grund").value });
+  if (!r || !r.ok) { const m = $("#ofc-kue-msg"); m.className = "v2-msg err"; m.textContent = (r && r.hinweis) || "Fehler."; return; }
+  closeModal(); renderOfcBereich("Kündigungsanfrage abgelehnt.");
+}
+async function ofcMwSperren(k) {
+  if (!confirm("Diese Änderung der E-Mail-Adresse sperren? Der Bestätigungslink gilt dann nicht mehr.")) return;
+  const r = await jpost(`/api/ofc/bereich/mailwechsel/${encodeURIComponent(k)}/sperren`, { bestaetigt: true });
+  renderOfcBereich(r && r.ok ? "Änderung gesperrt." : (r && r.hinweis) || "Fehler.", !(r && r.ok));
 }
 async function ofcWaOk(el) {
   el.disabled = true;
@@ -7318,6 +7352,11 @@ async function handleAct(act, el) {
     case "ofc-satzung": return renderOfcSatzung();
     case "ofc-bereich": return renderOfcBereich();
     case "ofc-wa-ok": return ofcWaOk(el);
+    case "ofc-kue-vorschau": return ofcKueVorschau(id);
+    case "ofc-kue-ok": return ofcKueOk(el);
+    case "ofc-kue-ablehnen": return ofcKueAblehnen(id);
+    case "ofc-kue-abl-ok": return ofcKueAblOk(el);
+    case "ofc-mw-sperren": return ofcMwSperren(id);
     case "ofc-v-zurueck": return renderOfcVz();
     case "ofc-sz-sicht": OFC_SZ_SICHT = id; return renderOfcSatzung();
     case "ofc-sz-para": return ofcSzPara(id);

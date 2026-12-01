@@ -183,7 +183,8 @@ def mitglied_auszug(st: dict, p: dict, heute: date, *, bz: dict, saison: Path | 
         tickets.append(x)
         if besteller:                                                      # E12: eigene Ticketzahlungen je Spiel
             z = zahl.setdefault(t.get("spiel"), {"spiel": x["spiel"], "datum": tag, "karten": 0, "betrag_cent": 0,
-                                                 "bezahlt_am": "", "zahlart": set()})
+                                                 "bezahlt_am": "", "zahlart": set(),
+                                                 "zweck": f"{x['kennung']}-{nr}" if x["kennung"] else ""})
             z["karten"] += 1
             z["betrag_cent"] += t.get("preis_cent") or 0
             hb = t.get("hand_bezahlt") or {}
@@ -210,10 +211,13 @@ def mitglied_auszug(st: dict, p: dict, heute: date, *, bz: dict, saison: Path | 
     ende = str(p.get("gekuendigt_am") or "")[:10] if p.get("status") == "archiv" else ""
     d = {"nr": nr, "anrede": p.get("anrede", ""), "vorname": p.get("vorname", ""), "nachname": p.get("nachname", ""),
          "email": p.get("email", ""), "handy": p.get("handy", ""), "adresse": p.get("adresse", ""),
-         "geburtstag": p.get("geburtstag", ""), "art": art, "mitgliedschaft": MITGLIEDSCHAFTEN.get(art, ""),
+         "geburtstag": p.get("geburtstag", ""), "art": art, "mitgliedschaft": MITGLIEDSCHAFTEN.get(art, "") or ("Vorstand" if p.get("vorstand") else ""),
          "beitrag": p.get("beitrag", "") if art == "foerder" else "", "seit": p.get("seit", ""),
          "hsv_mitglied": p.get("hsv_mitglied", ""), "hsv_nr": p.get("hsv_nr", ""), "ende": ende,
-         "whatsapp": whatsapp(st, art), "gold_hinweis": GOLD_HINWEIS if art in ("gold", "foerder") else "",
+         "vorstand": bool(p.get("vorstand")), "anderer_fanclub": p.get("anderer_fanclub", ""), **adresse_teile(p.get("adresse", "")),
+         "kuendigung_angefragt": p.get("kuendigung_angefragt", "") if p.get("status") == "mitglied" else "",
+         "whatsapp": whatsapp(st, "gold" if p.get("vorstand") else art),
+         "gold_hinweis": GOLD_HINWEIS if art in ("gold", "foerder") else "",
          "tickets": kommende, "verlauf": vergangene, "zahlungen": zahlungen, "beitraege": beitr}
     return d, pdfs
 
@@ -382,3 +386,293 @@ def status(store, ordner: Path, jetzt: datetime | None = None) -> dict:
             "pdf": len(list((a / "t").glob("*.pdf"))) if (a / "t").is_dir() else 0,
             "sitzungen": len(sitzungen(ordner)), "links_24h": len(lst), "links_benutzt_24h": sum(1 for x in lst if x.get("benutzt")),
             "wa_gruppe": e.get("wa_gruppe", ""), "wa_tickets": e.get("wa_tickets", "")}
+
+
+# -- MP4: eigene Daten aendern, E-Mail-Adresse mit Bestaetigung (E4) ------------------------------------------------
+MAIL_STUNDEN = 24
+MAX_MAILWECHSEL_TAG = 3
+MAX_AENDERUNGEN_TAG = 20
+_MAIL = re.compile(r"[^@\s,;<>]+@[^@\s,;<>]+\.[^@\s,;<>]+")
+_ADRESSE = re.compile(r"^(.*?),\s*(\d{4,5})\s+(.+)$")
+
+
+def adresse_teile(adresse: str) -> dict:
+    m = _ADRESSE.match(str(adresse or "").strip())
+    return ({"strasse": m.group(1).strip(), "plz": m.group(2), "ort": m.group(3).strip()} if m
+            else {"strasse": str(adresse or "").strip(), "plz": "", "ort": ""})
+
+
+def _sitzung_ok(ordner: Path, sitzung_hash: str, nr: str, jetzt: datetime) -> bool:
+    x = sitzungen(ordner).get(sitzung_hash) if _HASH.match(sitzung_hash or "") else None
+    return bool(x) and str(nr) in (x.get("nrs") or []) and str(x.get("ablauf") or "") > _iso(jetzt)
+
+
+def _person(st: dict, nr: str, heute: date) -> dict | None:
+    return next((p for p in (st.get("verzeichnis") or {}).values() if str(p.get("nummer")) == str(nr) and zugelassen(p, heute)), None)
+
+
+def _maskiert(a: str) -> str:
+    from .ofc_versand import maskiert
+    return maskiert(a)
+
+
+def _senden(postfach, an: str, betreff: str, text: str) -> bool:
+    try:
+        return bool(postfach.mail_senden(an, betreff, text, bestaetigt=True, ofc_freigabe=True).get("ok"))
+    except Exception:
+        return False
+
+
+def daten_aendern(store, ordner: Path, job: dict, jetzt: datetime, *, saison: Path | None = None) -> dict:
+    """Auftrag `daten`: Handy, Adresse, HSV-Angaben, anderer Fanclub direkt uebernehmen (Verlauf im Verzeichnis, E4)."""
+    from .ofc_verzeichnis import speichern
+    nr = str(job.get("nr") or "")
+    if not _sitzung_ok(ordner, str(job.get("sitzung") or ""), nr, jetzt):
+        return {"ok": False, "grund": "sitzung"}
+    st = store.stand()
+    p = _person(st, nr, jetzt.date())
+    if not p:
+        return {"ok": False, "grund": "sitzung"}
+    f = {k: str(v or "").strip()[:200] for k, v in (job.get("felder") or {}).items() if isinstance(v, (str, int))}
+    fehler = {}
+    if len(re.sub(r"\D", "", f.get("handy", ""))) < 6:
+        fehler["handy"] = "Bitte eine Handynummer."
+    if len(f.get("strasse", "")) < 3:
+        fehler["strasse"] = "Straße und Hausnummer fehlen."
+    if not re.fullmatch(r"\d{4,5}", f.get("plz", "")):
+        fehler["plz"] = "Postleitzahl prüfen."
+    if len(f.get("ort", "")) < 2:
+        fehler["ort"] = "Ort fehlt."
+    if f.get("hsv_mitglied", "") not in ("ja", "nein"):
+        fehler["hsv_mitglied"] = "Bitte Ja oder Nein."
+    if f.get("hsv_nr") and not re.fullmatch(r"[0-9A-Za-z-]{3,20}", f["hsv_nr"]):
+        fehler["hsv_nr"] = "HSV-Mitgliedsnummer prüfen."
+    if fehler:
+        return {"ok": False, "grund": "fehler", "fehler": fehler}
+    heute = jetzt.date().isoformat()
+    n = sum(1 for e in store.eintraege() if e.get("typ") == "ofc_verzeichnis" and e.get("von") == f"portal:{nr}"
+            and str(e.get("ts") or "")[:10] == heute)
+    if n >= MAX_AENDERUNGEN_TAG:
+        return {"ok": False, "grund": "grenze"}
+    neu = {"handy": f["handy"], "adresse": f"{f['strasse']}, {f['plz']} {f['ort']}", "hsv_mitglied": f["hsv_mitglied"],
+           "hsv_nr": f.get("hsv_nr", ""), "anderer_fanclub": f.get("anderer_fanclub", "")}
+    r = speichern(store, p["id"], neu, von=f"portal:{nr}")
+    if not r.get("ok"):
+        return {"ok": False, "grund": "fehler", "fehler": {"_": r.get("hinweis", "")}}
+    if r.get("geaendert"):
+        auszug_mitglieder(store, ordner, saison=saison, jetzt=jetzt)
+    return {"ok": True, "grund": "gespeichert" if r.get("geaendert") else "unveraendert"}
+
+
+def m6(vorname: str, link: str) -> tuple[str, str]:
+    return ("HSVInside: Bitte bestätige deine neue E-Mail-Adresse",
+            f"Moin {vorname},\n\ndu möchtest deine E-Mail-Adresse beim HSVInside auf diese Adresse ändern. Bitte bestätige das "
+            f"hier:\n\n{link}\n\nDer Link gilt {MAIL_STUNDEN} Stunden. Bis dahin bleibt deine bisherige Adresse gespeichert.\n\n" + _GRUSS)
+
+
+def m7(vorname: str, neu_maskiert: str) -> tuple[str, str]:
+    return ("HSVInside: Änderung deiner E-Mail-Adresse",
+            f"Moin {vorname},\n\nim Mitgliederbereich wurde gerade eine Änderung deiner E-Mail-Adresse auf {neu_maskiert} "
+            "angestoßen.\nWarst du das, ist alles gut – sie wird übernommen, sobald du sie bestätigst.\nWarst du das nicht? Dann "
+            "antworte bitte sofort auf diese Mail, wir sperren die Änderung.\n\n" + _GRUSS)
+
+
+def _wechsel(ordner: Path) -> list[dict]:
+    lst = _json_lesen(ordner / "login" / "mailwechsel.json", [])
+    return lst if isinstance(lst, list) else []
+
+
+def _wechsel_speichern(ordner: Path, lst: list[dict], jetzt: datetime) -> None:
+    grenze = _iso(jetzt - timedelta(days=30))                            # nach 30 Tagen nicht mehr gefuehrt (wie MP3)
+    _schreiben(ordner / "login" / "mailwechsel.json",
+               json.dumps([x for x in lst if str(x.get("erstellt") or "") >= grenze], sort_keys=True).encode())
+
+
+def mail_aendern(store, postfach, ordner: Path, job: dict, jetzt: datetime, url: str) -> dict:
+    """Auftrag `mail_aendern`: M6 mit Link an die NEUE, M7 an die ALTE Adresse; uebernommen erst nach Klick (B7)."""
+    nr = str(job.get("nr") or "")
+    if not _sitzung_ok(ordner, str(job.get("sitzung") or ""), nr, jetzt):
+        return {"ok": False, "grund": "sitzung"}
+    if not url:
+        return {"ok": False, "grund": "ohne_url"}
+    p = _person(store.stand(), nr, jetzt.date())
+    neu = str(job.get("email") or "").strip()[:200]
+    if not p:
+        return {"ok": False, "grund": "sitzung"}
+    if not _MAIL.fullmatch(neu):
+        return {"ok": False, "grund": "fehler", "fehler": {"email": "Bitte eine gültige E-Mail-Adresse."}}
+    if neu.casefold() == str(p.get("email") or "").strip().casefold():
+        return {"ok": False, "grund": "fehler", "fehler": {"email": "Das ist schon deine Adresse."}}
+    lst = _wechsel(ordner)
+    tag = _iso(jetzt - timedelta(days=1))
+    if sum(1 for x in lst if x.get("nr") == nr and x.get("erstellt", "") >= tag) >= MAX_MAILWECHSEL_TAG:
+        return {"ok": False, "grund": "grenze"}
+    for x in lst:                                                        # ein neuer Wunsch ersetzt offene alte
+        if x.get("nr") == nr and not x.get("erledigt"):
+            x["erledigt"] = "ersetzt"
+    token = secrets.token_urlsafe(32)
+    lst.append({"hash": _h(token), "nr": nr, "pid": p["id"], "neu": neu, "alt": p.get("email", ""), "erstellt": _iso(jetzt),
+                "ablauf": _iso(jetzt + timedelta(hours=MAIL_STUNDEN)), "erledigt": ""})
+    _wechsel_speichern(ordner, lst, jetzt)
+    ok6 = _senden(postfach, neu, *m6(p.get("vorname", ""), f"{url}/mail-bestaetigen?t={token}"))
+    _senden(postfach, p.get("email", ""), *m7(p.get("vorname", ""), _maskiert(neu)))
+    return {"ok": ok6, "grund": "gesendet" if ok6 else "mail_fehler"}
+
+
+def mail_bestaetigen(store, ordner: Path, token: str, jetzt: datetime, *, saison: Path | None = None) -> dict:
+    """Auftrag `mail_bestaetigen`: Link einloesen -> neue Adresse ins Verzeichnis (Verlauf)."""
+    from .ofc_verzeichnis import speichern
+    h = _h(str(token or ""))
+    lst = _wechsel(ordner)
+    x = next((x for x in lst if secrets.compare_digest(str(x.get("hash") or ""), h)), None)
+    if not x:
+        return {"ok": False, "grund": "ungueltig"}
+    if x.get("erledigt"):
+        return {"ok": x["erledigt"] == "bestaetigt", "grund": "schon" if x["erledigt"] == "bestaetigt" else "ungueltig"}
+    if str(x.get("ablauf") or "") < _iso(jetzt):
+        return {"ok": False, "grund": "abgelaufen"}
+    p = (store.stand().get("verzeichnis") or {}).get(x.get("pid"))
+    if not p or not zugelassen(p, jetzt.date()) or str(p.get("nummer")) != x.get("nr"):
+        return {"ok": False, "grund": "ungueltig"}
+    r = speichern(store, p["id"], {"email": x["neu"]}, von=f"portal:{x['nr']}")
+    if not r.get("ok"):
+        return {"ok": False, "grund": "ungueltig"}
+    x["erledigt"], x["bestaetigt"] = "bestaetigt", _iso(jetzt)
+    _wechsel_speichern(ordner, lst, jetzt)
+    auszug_mitglieder(store, ordner, saison=saison, jetzt=jetzt)
+    return {"ok": True, "grund": "bestaetigt"}
+
+
+def mailwechsel_offen(ordner: Path, jetzt: datetime | None = None) -> list[dict]:
+    jetzt = jetzt or datetime.now(timezone.utc)
+    return [{"nr": x["nr"], "neu": _maskiert(x.get("neu", "")), "erstellt": x.get("erstellt", ""), "hash": x["hash"][:16]}
+            for x in _wechsel(ordner) if not x.get("erledigt") and str(x.get("ablauf") or "") >= _iso(jetzt)]
+
+
+def mailwechsel_sperren(ordner: Path, kennung: str, jetzt: datetime | None = None) -> dict:
+    """CEO (M7: „wir sperren die Aenderung“): offenen Wechsel sperren -- der Link gilt dann nicht mehr."""
+    jetzt = jetzt or datetime.now(timezone.utc)
+    lst = _wechsel(ordner)
+    x = next((x for x in lst if not x.get("erledigt") and str(x.get("hash", ""))[:16] == kennung), None)
+    if not x:
+        return {"ok": False, "hinweis": "Keine offene Änderung gefunden."}
+    x["erledigt"], x["gesperrt"] = "gesperrt", _iso(jetzt)
+    _wechsel_speichern(ordner, lst, jetzt)
+    return {"ok": True}
+
+
+# -- MP5: Kuendigungsanfrage (E5, E10, E10a) -------------------------------------------------------------------------
+def m8(vorname: str, nummer: str) -> tuple[str, str]:
+    return ("HSVInside: Deine Kündigung ist eingegangen",
+            f"Moin {vorname},\n\ndeine Kündigung (Mitgliedsnummer {nummer}) ist bei uns angekommen. Sie wird wirksam, sobald "
+            "der Vorstand sie bestätigt – du bekommst dann eine eigene Mail (Satzung § 6).\n\n" + _GRUSS)
+
+
+def m9(vorname: str, nummer: str, datum: date, bezahlt_kommend: bool, unbezahlt: bool) -> tuple[str, str]:
+    t = (f"Moin {vorname},\n\nhiermit bestätigen wir deine Kündigung. Deine Mitgliedschaft (Nummer {nummer}) endet mit dem "
+         f"heutigen Tag, {datum.strftime('%d.%m.%Y')}.\nBereits gezahlte Beiträge werden nach unserer Satzung (§ 6 Abs. 3) "
+         "nicht erstattet.\n")
+    if bezahlt_kommend:
+        t += "Deine bereits bezahlten Karten für kommende Spiele bleiben gültig.\n"
+    if unbezahlt:
+        t += "Bestellte, noch nicht bezahlte Karten gehen an den Fanclub zurück – du musst sie nicht mehr bezahlen.\n"
+    return "HSVInside: Kündigung bestätigt", t + "\nDanke, dass du dabei warst – und immer: Nur der HSV!\n\n" + _GRUSS
+
+
+def kuendigung_anfragen(store, postfach, ordner: Path, job: dict, jetzt: datetime, *, saison: Path | None = None) -> dict:
+    """Auftrag `kuendigung`: als Anfrage im Verzeichnis vermerken (Status bleibt Mitglied), M8 an das Mitglied."""
+    nr = str(job.get("nr") or "")
+    if not _sitzung_ok(ordner, str(job.get("sitzung") or ""), nr, jetzt):
+        return {"ok": False, "grund": "sitzung"}
+    p = _person(store.stand(), nr, jetzt.date())
+    if not p or p.get("status") != "mitglied":
+        return {"ok": False, "grund": "sitzung"}
+    if p.get("kuendigung_angefragt"):
+        return {"ok": True, "grund": "schon"}
+    store.erfassen("ofc_verzeichnis", {"id": p["id"], "kuendigung_angefragt": jetzt.date().isoformat(),
+                                       "kuendigung_nachricht": str(job.get("nachricht") or "").strip()[:500]}, von=f"portal:{nr}")
+    m = _senden(postfach, p.get("email", ""), *m8(p.get("vorname", ""), nr))
+    store.erfassen("ofc_mitglied_mail", {"pid": p["id"], "art": "kuendigung_eingang", "status": "gesendet" if m else "fehler"},
+                   von="portal")
+    auszug_mitglieder(store, ordner, saison=saison, jetzt=jetzt)
+    return {"ok": True, "grund": "angefragt"}
+
+
+def _kuendigung_tickets(st: dict, nr: str, heute: date) -> tuple[list[str], bool]:
+    """(unbezahlte Karten kommender Spiele dieses Bestellers, gibt es bezahlte kommende?)"""
+    from .ofc_eingang import bezahlt_stand
+    bz = bezahlt_stand(st)["tickets"]
+    offen, bezahlt = [], False
+    for t in st["tickets"].values():
+        if (t.get("mitglied") or "") != nr:
+            continue
+        s = st["spiele"].get(t.get("spiel")) or {}
+        try:
+            kommend = date.fromisoformat(str(s.get("spieltag") or "")[:10]) >= heute
+        except ValueError:
+            continue
+        if not kommend or s.get("verworfen"):
+            continue
+        if (bz.get(t["ticketnr"]) or {}).get("bezahlt"):
+            bezahlt = True
+        else:
+            offen.append(t["ticketnr"])
+    return sorted(offen), bezahlt
+
+
+def kuendigungen_offen(st: dict) -> list[dict]:
+    return sorted(({"id": p["id"], "nummer": p.get("nummer", ""), "name": f"{p.get('vorname', '')} {p.get('nachname', '')}".strip(),
+                    "am": p["kuendigung_angefragt"], "nachricht": p.get("kuendigung_nachricht", "")}
+                   for p in (st.get("verzeichnis") or {}).values()
+                   if p.get("kuendigung_angefragt") and p.get("status") == "mitglied"), key=lambda x: x["am"])
+
+
+def kuendigung_vorschau(store, pid: str, heute: date | None = None) -> dict:
+    heute = heute or date.today()
+    st = store.stand()
+    p = (st.get("verzeichnis") or {}).get(pid)
+    if not p or not p.get("kuendigung_angefragt") or p.get("status") != "mitglied":
+        return {"ok": False, "hinweis": "Keine offene Kündigungsanfrage."}
+    offen, bezahlt = _kuendigung_tickets(st, str(p.get("nummer")), heute)
+    betreff, text = m9(p.get("vorname", ""), str(p.get("nummer")), heute, bezahlt, bool(offen))
+    return {"ok": True, "an": _maskiert(p.get("email", "")), "betreff": betreff, "text": text, "karten_frei": len(offen),
+            "bezahlt_kommend": bezahlt}
+
+
+def kuendigung_bestaetigen(store, postfach, pid: str, *, mail: bool = True, heute: date | None = None, von: str = "") -> dict:
+    """CEO bestaetigt (E5/E10): unbezahlte Karten kommender Spiele gehen an den Fanclub zurueck (E10a, Besteller leer),
+    Mitglied ins Archiv mit heutigem Datum (MV2 `kuendigen`), M9."""
+    from .ofc_store import inhaber_setzen, mitglied_setzen
+    from .ofc_verzeichnis import kuendigen
+    heute = heute or date.today()
+    v = kuendigung_vorschau(store, pid, heute)
+    if not v.get("ok"):
+        return v
+    st = store.stand()
+    p = st["verzeichnis"][pid]
+    offen, bezahlt = _kuendigung_tickets(st, str(p.get("nummer")), heute)
+    for tn in offen:
+        if st["tickets"][tn].get("begleit"):
+            inhaber_setzen(store, tn, False, von=von)
+        mitglied_setzen(store, tn, "", von=von)
+    r = kuendigen(store, pid, datum=heute.isoformat(), notiz="Kündigung über den Mitgliederbereich", von=von)
+    if not r.get("ok"):
+        return r
+    store.erfassen("ofc_verzeichnis", {"id": pid, "kuendigung_angefragt": "", "kuendigung_bestaetigt": heute.isoformat()}, von=von)
+    gesendet = False
+    if mail:
+        gesendet = _senden(postfach, p.get("email", ""), *m9(p.get("vorname", ""), str(p.get("nummer")), heute, bezahlt, bool(offen)))
+        store.erfassen("ofc_mitglied_mail", {"pid": pid, "art": "kuendigung", "status": "gesendet" if gesendet else "fehler"}, von=von)
+    return {"ok": True, "karten_frei": len(offen), "mail": gesendet}
+
+
+def kuendigung_ablehnen(store, pid: str, grund: str, *, von: str = "") -> dict:
+    p = (store.stand().get("verzeichnis") or {}).get(pid)
+    if not p or not p.get("kuendigung_angefragt"):
+        return {"ok": False, "hinweis": "Keine offene Kündigungsanfrage."}
+    grund = (grund or "").strip()[:200]
+    if len(grund) < 3:
+        return {"ok": False, "hinweis": "Bitte einen Grund angeben."}
+    store.erfassen("ofc_verzeichnis", {"id": pid, "kuendigung_angefragt": "", "kuendigung_abgelehnt": date.today().isoformat(),
+                                       "kuendigung_ablehnung_grund": grund}, von=von)
+    return {"ok": True}

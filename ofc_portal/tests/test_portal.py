@@ -211,7 +211,7 @@ class TestBereich(TestServer):
         a = self.hole("/anmelden", daten={"email": "gibts@example.org"})[2]
         b = self.hole("/anmelden", daten={"email": "gibtsnicht@example.org"})[2]
         self.assertEqual(a, b)
-        self.assertEqual([(j["art"], j["email"]) for j in self.jobs()],
+        self.assertEqual(sorted((j["art"], j["email"]) for j in self.jobs()),        # gleiche Sekunde -> Reihenfolge offen
                          [("login", "gibts@example.org"), ("login", "gibtsnicht@example.org")])
 
     def test_login_setzt_cookie_und_abmelden_braucht_csrf(self):
@@ -242,6 +242,39 @@ class TestBereich(TestServer):
         code, h, _ = self.hole("/abmelden", sid, {"c": sv.csrf(sid)})
         self.assertIn("Max-Age=0", h["Set-Cookie"])
         self.assertTrue(any(j["art"] == "abmelden" and j["sitzung"] == sv._h(sid) for j in self.jobs()))
+
+
+class TestAendern(TestBereich):
+    """MP4/MP5: Formulare nur mit Sitzung, CSRF-Token und eigener Nummer; Kuendigung nur mit Haken."""
+
+    def test_ohne_csrf_oder_fremde_nummer_kein_auftrag(self):
+        for daten in ({"nr": "0001", "handy": "1"}, {"nr": "0003", "c": sv.csrf(self.SID)}):
+            code, h, _ = self.hole("/mein/daten", self.SID, daten)
+            self.assertEqual((code, h.get("Location")), (303, "/anmelden"))
+        self.assertEqual(self.hole("/mein/daten", None, {"nr": "0001", "c": sv.csrf(self.SID)})[0], 303)
+        self.assertEqual(self.jobs(), [])
+
+    def test_kuendigung_braucht_haken_und_daten_gehen_als_auftrag(self):
+        _, _, body = self.hole("/mein/kuendigen", self.SID, {"nr": "0001", "c": sv.csrf(self.SID)})
+        self.assertIn("Bitte bestätige".encode(), body)
+        self.assertEqual(self.jobs(), [])
+        _, _, body = self.hole("/mein/email", self.SID, {"nr": "0001", "c": sv.csrf(self.SID), "email": "kaputt"})
+        self.assertIn("gültige E-Mail".encode(), body)
+        self.assertEqual(self.jobs(), [])
+        with mock.patch.object(sv.Handler, "_warten", staticmethod(lambda jid: {"ok": True, "grund": "gespeichert"})):
+            _, _, body = self.hole("/mein/daten", self.SID, {"nr": "0001", "c": sv.csrf(self.SID), "handy": "0170 1"})
+        self.assertIn(b"Gespeichert.", body)
+        j = self.jobs()[0]
+        self.assertEqual((j["art"], j["nr"], j["sitzung"], j["felder"]["handy"]), ("daten", "0001", sv._h(self.SID), "0170 1"))
+
+    def test_seiten_und_stil_mit_version(self):
+        _, _, body = self.hole("/mein/daten", self.SID)
+        self.assertIn(b"Mitgliedsnummer:", body)
+        self.assertIn(f"/style.css?v={sv.CSS_V}".encode(), body)
+        self.assertIn(b"Mitgliedschaft k\xc3\xbcndigen", body)
+        self.assertEqual(self.hole("/mein/kuendigen", self.SID)[0], 200)
+        self.assertIn(b'method="post"', self.hole("/mail-bestaetigen?t=" + "A" * 43)[2])
+        self.assertEqual(self.jobs(), [])
 
 
 if __name__ == "__main__":
