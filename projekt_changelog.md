@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-01 13:49] — Claude Code
+- **Was:** Merge `ai/ofc-mp4-mp5` in `main` (OFC_PORTAL MP4 Daten aendern, MP5 Kuendigung, Nachbesserungen MP2); Branch lokal und remote geloescht.
+- **Warum:** CEO 2026-12-01: „Push gemacht, Go fuer Merge, Push und Deploy“.
+- **Betroffen:** `main`, siehe Eintrag MP4/MP5
+
 ## [2026-12-01 13:48] — Claude Code
 - **Was:** OFC_PORTAL MP4 und MP5: „Meine Daten“ mit Formular (Handy, Adresse, HSV-Angaben, anderer Fanclub; direkt mit Verlauf), E-Mail-Wechsel mit M6/M7 (Link an die neue Adresse, Hinweis an die alte, Sperren in LUNA-OS), Kuendigungsanfrage mit M8, Bestaetigen in LUNA-OS mit Vorschau M9 (unbezahlte Karten kommender Spiele zurueck an den Fanclub, Archiv) oder Ablehnen mit Grund; Glocke fuer Kuendigungsanfragen; LUNA-OS v201. Nachbesserungen MP2: Stildatei mit Versionsnummer (BF-103, fehlende Stile beim CEO), Zahlungen mit „bezahlt“ und Verwendungszweck, „Meine Daten“ neu angeordnet, Vorstand mit beiden WhatsApp-Links. Neue offene Entscheidung E26 (bezahlte Karten nach Kuendigung verschicken), Sperre E4 bleibt bis dahin.
 - **Warum:** CEO 2026-12-01: „Gerne bisschen besser anordnen … bei Zahlungen … Bezahlt … Verwendungszweck“, „Go fuer MP4 und MP5“.
