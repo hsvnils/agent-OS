@@ -4,7 +4,7 @@
 - Stand: 2026-12-01
 - Arbeitsbranch: `ai/ofc-portal-roadmap`
 - Basiscommit: `f6e7961`
-- Naechster Schritt: Impressum/Datenschutz gibt der CEO selbst frei (E11b); Endfassung `strategie/website/recht.json` wartet auf E28-E31; danach Go fuer Website W3 + MP6 Teil A (+ MP10 Loeschfristen). MP9, MP8 und MP7 umgesetzt 2026-12-01 (Branch `ai/ofc-mp8-mp7`, enthaelt MP9); Mailtexte M10/M11/M13 vom CEO freigegeben 2026-12-01; E18-E26 entschieden (wie empfohlen). Danach MP6; Live-Test gesammelt am Ende (CEO 2026-12-01: „zu Ende bauen und dann alles live testen“). MP4 und MP5 live 2026-12-01 (nur im Heimnetz). MP2 live 2026-12-01 (nur im Heimnetz, 123 Mitglieder im Auszug, WhatsApp-Links gesetzt; Sichtabnahme To-do A-273bd7f0 am 02.12.). MP1a, MP1, MP0a, MP3 live (Sichtabnahmen 02.12. offen); MP0: Impressum/Datenschutz warten auf Anschrift und Fachperson. Neu geplant (CEO 2026-12-01): MP7 Kartenbewerbung im Mitgliederbereich, MP8 Mitglieder verbinden, MP9 HSV-OFC-Seite und Bewerbungsstand -- offen E18-E26.
+- Naechster Schritt: Impressum/Datenschutz freigegeben 2026-12-01 (E11b, E28-E31 wie empfohlen); wartet auf Go fuer Website W3 + MP6 Teil A + MP10 Loeschfristen. MP9, MP8 und MP7 umgesetzt 2026-12-01 (Branch `ai/ofc-mp8-mp7`, enthaelt MP9); Mailtexte M10/M11/M13 vom CEO freigegeben 2026-12-01; E18-E26 entschieden (wie empfohlen). Danach MP6; Live-Test gesammelt am Ende (CEO 2026-12-01: „zu Ende bauen und dann alles live testen“). MP4 und MP5 live 2026-12-01 (nur im Heimnetz). MP2 live 2026-12-01 (nur im Heimnetz, 123 Mitglieder im Auszug, WhatsApp-Links gesetzt; Sichtabnahme To-do A-273bd7f0 am 02.12.). MP1a, MP1, MP0a, MP3 live (Sichtabnahmen 02.12. offen); MP0: Impressum/Datenschutz warten auf Anschrift und Fachperson. Neu geplant (CEO 2026-12-01): MP7 Kartenbewerbung im Mitgliederbereich, MP8 Mitglieder verbinden, MP9 HSV-OFC-Seite und Bewerbungsstand -- offen E18-E26.
 - Hinweis: Diese Roadmap ist ein geplanter Ablauf und wird nur durch einen ausdruecklichen CEO-Auftrag zur
   aktuellen Arbeit. Sie aktiviert keine Umsetzung automatisch. Go pro Etappe (`governance/roadmap-workflow.md`).
 
@@ -59,24 +59,18 @@
 | E25 (CEO 2026-12-01: wie empfohlen) | Zahlung und Ticketmail bei verbundenen Mitgliedern (CEO 2026-12-01: **eine** Zahlung je Spiel fuer alle Karten des Bestellers, beide Karten bezahlt, beide Tickets in **einer** Mail an den Besteller, darin je Person getrennt mit Hinweis, welches Ticket fuer wen ist) | **Verwendungszweck bleibt `<Spieltag>-<Nr. Besteller>`** (z. B. `13-0001`): Die verbundene Person ist Inhaberin einer Begleitkarte des Bestellers, Zahlungsbitte und Zuordnung laufen schon heute je Besteller ueber alle seine Karten (100 € fuer 2 x 50 € -> beide bezahlt, TV4). Kuerzer und weniger Tippfehler als `13-0001-0002`; die Zahlungsbitte nennt beide Karten mit Namen. **Neu in MP8:** Zahlungsbitte und Ticketmail je Person gegliedert (erst Besteller, dann jede verbundene Person mit ihrem Platz, PDF-Dateiname und Wallet-Link). |
 | E26 (CEO 2026-12-01: wie empfohlen) | Bekommt ein **gekuendigtes** Mitglied seine **bezahlten** Karten kommender Spiele noch per Ticketmail? Heute sperrt OFC_MITGLIEDER E4 jede Nachricht an Gekuendigte; M9 sagt „bezahlte Karten bleiben gueltig“. | **Ja, nur bezahlte Karten** (Ticketmail wie bisher, automatisch nach TV8); Zahlungsbitten bleiben gesperrt, unbezahlte Karten gehen bei der Kuendigung an den Fanclub zurueck (E10a). Bis zur Entscheidung: Versand von Hand (Sperre unveraendert). |
 | E27 (CEO 2026-12-01: wie empfohlen) | Zertifikat fuer `mitglieder.hsvinside.de` braucht Port 80 | **Port 80 dauerhaft auf die NAS** (DSM leitet auf HTTPS um, beantwortet nur die Let's-Encrypt-Pruefung); Netzwerk-Wache erlaubt dann 80. |
+| E28 (CEO 2026-12-01: wie empfohlen) | Abgelehnte Antraege: wie lange aufbewahren? | **3 Monate** nach der Entscheidung, dann loeschen (heute bleiben sie unbegrenzt -> Loeschfunktion noetig, siehe MP10). |
+| E29 (CEO 2026-12-01: wie empfohlen) | Ehemalige Mitglieder: wie lange aufbewahren? | **Bis Ende des folgenden Kalenderjahres** (Rueckfragen zu Beitraegen/Karten), dann loeschen -- LUNA zeigt faellige Loeschungen, du bestaetigst (MP10). |
+| E30 (CEO 2026-12-01: wie empfohlen) | Welche Daten gehen jaehrlich an den HSV e. V. (Satzung § 21)? | **Name, Anschrift, Geburtsdatum, ggf. HSV-Mitgliedsnummer**. |
+| E31 (CEO 2026-12-01: wie empfohlen) | Impressum ohne Telefonnummer? | **Ja, nur E-Mail** (dein Wunsch, nichts Weiteres online); kleines Restrisiko, weil ein zweiter schneller Kontaktweg teils verlangt wird. |
 | E11b (CEO 2026-12-01) | Wer gibt Impressum und Datenschutz frei? | **Der CEO selbst** (keine Fachperson) -- Endfassung `strategie/website/recht.json` nach E28-E31. |
 | E11a (CEO 2026-12-01) | Anschrift fuer Impressum/Datenschutz | **Der CEO als Vorstand** mit seiner Anschrift in Tangstedt (= Sitz des Fanclubs); in den Entwuerfen 01/02 eingetragen (nicht im Git). Fachperson weiter offen. |
 | E16 (CEO 2026-11-30) | Satzung in LUNA | Satzung als Text in LUNA (Fassungen mit Verlauf, auf der NAS, nicht im Git); naechste Fassung mit den Korrekturen „Google-Formular“ -> Online-Formular des Fanclubs (§ 4) und einheitlichem Ausgabestand (§ 22); **PDF im HSVInside-Layout** zum Herunterladen. Gueltig wird eine Fassung erst mit CEO-Freigabe (Vorstandsbeschluss § 20). |
 
 ## Offene Entscheidungen (CEO)
 
-Zur Endfassung von Impressum und Datenschutz (`strategie/website/recht.json`, gilt fuer hsvinside.de und den
-Mitgliederbereich; CEO gibt selbst frei, E11b):
-
-| Nr | Frage | Empfehlung |
-|---|---|---|
-| E28 | Abgelehnte Antraege: wie lange aufbewahren? | **3 Monate** nach der Entscheidung, dann loeschen (heute bleiben sie unbegrenzt -> Loeschfunktion noetig, siehe MP10). |
-| E29 | Ehemalige Mitglieder: wie lange aufbewahren? | **Bis Ende des folgenden Kalenderjahres** (Rueckfragen zu Beitraegen/Karten), dann loeschen -- LUNA zeigt faellige Loeschungen, du bestaetigst (MP10). |
-| E30 | Welche Daten gehen jaehrlich an den HSV e. V. (Satzung § 21)? | Bitte bestaetigen oder korrigieren: **Name, Anschrift, Geburtsdatum, ggf. HSV-Mitgliedsnummer** (so steht es im Text). |
-| E31 | Impressum ohne Telefonnummer? | **Ja, nur E-Mail** (dein Wunsch, nichts Weiteres online); kleines Restrisiko, weil ein zweiter schneller Kontaktweg teils verlangt wird. |
-
-Dazu im KAS (du): Auftragsverarbeitungsvertrag mit All-Inkl abschliessen (im KAS online, einmalig) und bei den
-Logfiles der Domain die IP-Anonymisierung pruefen -- der Text sagt, dass All-Inkl Auftragsverarbeiter ist.
+Keine (Stand 2026-12-01). Auftragsverarbeitungsvertrag mit All-Inkl besteht (CEO 2026-12-01); Logfiles im KAS stellt der
+CEO auf „IP-Adressen vollstaendig anonymisieren“ und Loeschfrist 7 Tage (so steht es in der Datenschutzerklaerung).
 
 ## Bestand (read-only geprueft, 2026-11-30)
 

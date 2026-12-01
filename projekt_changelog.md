@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-01 16:51] — Claude Code
+- **Was:** E28-E31 wie empfohlen eingetragen (abgelehnte Antraege 3 Monate, ehemalige Mitglieder bis Ende des Folgejahres, HSV-Datenfelder wie im Text, Impressum ohne Telefon); Endfassung `strategie/website/recht.json` damit freigegeben (E11b), Abschnitt Website um anonymisierte Hoster-Logs mit 7 Tagen Loeschfrist ergaenzt; Auftragsverarbeitungsvertrag mit All-Inkl besteht (CEO). Fundstelle der Logfile-Einstellung im KAS ueber den Netz-Agenten recherchiert (Auftrag `allinkl-logfiles-0001`, Quellen Blogs, nicht offiziell).
+- **Warum:** CEO 2026-12-01: „Alles wie empfohlen. Verarbeitungsvertrag existiert bereits. Wo machen wir das mit den Logfiles?“
+- **Betroffen:** `OFC_PORTAL_ROADMAP.md`, `strategie/website/recht.json`, `strategie/offene-punkte-ceo.md`
+
 ## [2026-12-01 16:49] — Claude Code
 - **Was:** Impressum und Datenschutz: Freigabe durch den CEO selbst (E11b); Endfassung fuer Website und Mitgliederbereich erstellt (`strategie/website/recht.json`, nicht im Git; Platzhalter gefuellt, Website-Teil ergaenzt, Fragen an die Fachperson aufgeloest); offene Entscheidungen E28-E31 (Loeschfristen, HSV-Datenfelder, Telefon) und neue Etappe MP10 (Loeschfristen umsetzen) in der Roadmap.
 - **Warum:** CEO 2026-12-01: „Ich gebe Impressum und Datenschutz selbst frei“.
