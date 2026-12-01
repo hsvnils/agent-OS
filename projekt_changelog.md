@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-01 19:18] — Claude Code
+- **Was:** MP6 Teil 1 abgeschlossen (CEO): Port 80 in der Fritz!Box freigegeben (von aussen geprueft: 80 und 443 offen, `http://mitglieder.hsvinside.de` antwortet), `NETZWERK_PORTS_SOLL=443,80` in der NAS-`.env` (geprueft), Zertifikat in DSM angelegt (CEO; von aussen erst mit der Reverse-Proxy-Regel sichtbar -- crt.sh ueber den Netz-Agenten zweimal Zeitueberschreitung, JSON-Abruf vom Netz-Agenten abgelehnt).
+- **Warum:** CEO 2026-12-01: „Teil 1 erledigt“.
+- **Betroffen:** Fritz!Box-Portfreigabe, NAS-`.env` (durch den CEO), `projekt_changelog.md`
+
 ## [2026-12-01 19:08] — Claude Code
 - **Was:** MP6 Teil 1 mit dem CEO: Schritt 3 (DNS-CNAME `mitglieder` -> `hanserautisch.synology.me`, Aufloesung geprueft) und Schritt 4 (SPF und DKIM vorhanden, DMARC `p=none` angelegt) erledigt. Befund: `hsvinside.de` steht im KAS bereits auf Webspace (Ordner leer -> 403, bleibt so bis zum Start). Port 80 vorab im Heimnetz geprueft: Web Station liefert ihre Begruessungsseite, dieselbe Seite ist ueber 443 schon heute oeffentlich -> Port 80 oeffnet nichts Neues; Ordner `web` enthaelt nur die Standardseite (CEO geprueft). Haertung als offener Punkt A26 (spaeter).
 - **Warum:** Schritt-fuer-Schritt-Anleitung `strategie/ofc-portal/06-anleitung-ceo.md`, Teil 1.
