@@ -4,7 +4,7 @@
 - Stand: 2026-12-01
 - Arbeitsbranch: `ai/ofc-portal-roadmap`
 - Basiscommit: `f6e7961`
-- Naechster Schritt: MP2 umgesetzt 2026-12-01 (Branch `ai/ofc-mp2-mitgliederbereich`, nur im Heimnetz; Merge/Deploy durch den CEO, danach Sichtabnahme). MP1a, MP1, MP0a, MP3 live (Sichtabnahmen 02.12. offen); MP0: Impressum/Datenschutz warten auf Anschrift und Fachperson. Neu geplant (CEO 2026-12-01): MP7 Kartenbewerbung im Mitgliederbereich, MP8 Mitglieder verbinden, MP9 HSV-OFC-Seite und Bewerbungsstand -- offen E18-E24.
+- Naechster Schritt: MP2 umgesetzt 2026-12-01 (Branch `ai/ofc-mp2-mitgliederbereich`, nur im Heimnetz; Merge/Deploy durch den CEO, danach Sichtabnahme). MP1a, MP1, MP0a, MP3 live (Sichtabnahmen 02.12. offen); MP0: Impressum/Datenschutz warten auf Anschrift und Fachperson. Neu geplant (CEO 2026-12-01): MP7 Kartenbewerbung im Mitgliederbereich, MP8 Mitglieder verbinden, MP9 HSV-OFC-Seite und Bewerbungsstand -- offen E18-E25.
 - Hinweis: Diese Roadmap ist ein geplanter Ablauf und wird nur durch einen ausdruecklichen CEO-Auftrag zur
   aktuellen Arbeit. Sie aktiviert keine Umsetzung automatisch. Go pro Etappe (`governance/roadmap-workflow.md`).
 
@@ -61,6 +61,7 @@
 | E21 | Was, wenn der HSV weniger Karten gibt, als Bewerbungen da sind? | **Der CEO entscheidet in LUNA-OS** (kein Automatismus); als Hilfe je Bewerbung: Datum, Karten dieser Saison bisher, Heim/Auswaerts, verbunden mit. Danach Zu-/Absage im Bereich (und per Mail, Text zur Freigabe). |
 | E22 | Mitglieder verbinden (MP8): Grenzen | **Beide aktiv und bewerbungsberechtigt (E19)**; eine Person kann nur **einem** Besteller zugeordnet sein; ein Besteller hoechstens **3** Verbundene; loesen kann jede Seite jederzeit (Hinweis-Mail an die andere). Die verbundene Person bleibt Inhaberin, der Besteller zahlt und bekommt die Mail (wie MP1a/E14/E15). |
 | E23 | Info an Gold/Foerder, wenn ein neues Spiel zur Bewerbung offen ist | **Keine Massenmail.** LUNA zeigt im Bereich „Neu“ und liefert dir einen Text zum Kopieren fuer die WhatsApp-Ticketgruppe (Veroeffentlichen bleibt bei dir). |
+| E25 | Zahlung und Ticketmail bei verbundenen Mitgliedern (CEO 2026-12-01: **eine** Zahlung je Spiel fuer alle Karten des Bestellers, beide Karten bezahlt, beide Tickets in **einer** Mail an den Besteller, darin je Person getrennt mit Hinweis, welches Ticket fuer wen ist) | **Verwendungszweck bleibt `<Spieltag>-<Nr. Besteller>`** (z. B. `13-0001`): Die verbundene Person ist Inhaberin einer Begleitkarte des Bestellers, Zahlungsbitte und Zuordnung laufen schon heute je Besteller ueber alle seine Karten (100 € fuer 2 x 50 € -> beide bezahlt, TV4). Kuerzer und weniger Tippfehler als `13-0001-0002`; die Zahlungsbitte nennt beide Karten mit Namen. **Neu in MP8:** Zahlungsbitte und Ticketmail je Person gegliedert (erst Besteller, dann jede verbundene Person mit ihrem Platz, PDF-Dateiname und Wallet-Link). |
 | E24 | Zahlungsfrist und PayPal-Adresse | Wie im alten Formular: **7 Tage** nach Zahlungsbitte; Feld „PayPal-Adresse“ im Mitgliederbereich (darf von der Mail-Adresse abweichen), damit eingehende Zahlungen zugeordnet werden. Zahlweg unveraendert PayPal an moin@ mit Verwendungszweck `<Spieltag>-<Nr>` (statt „Freunde & Familie“-Hinweis: Text zur Freigabe). |
 
 ## Bestand (read-only geprueft, 2026-11-30)

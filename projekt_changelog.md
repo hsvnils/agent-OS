@@ -18,6 +18,11 @@ Eintragsformat:
 ## Eintraege
 
 ## [2026-12-01 13:26] — Claude Code
+- **Was:** OFC_PORTAL_ROADMAP: Vorgabe des CEO als E25 aufgenommen (verbundene Mitglieder: eine Zahlung je Spiel fuer alle Karten, eine Ticketmail an den Besteller, je Person gegliedert); Empfehlung Verwendungszweck `<Spieltag>-<Nr. Besteller>` (laeuft schon fuer Begleitkarten).
+- **Warum:** CEO 2026-12-01 („nur eine Zahlung pro Spiel … beide Karten per Mail an Gordon in einer Mail“).
+- **Betroffen:** `OFC_PORTAL_ROADMAP.md`
+
+## [2026-12-01 13:26] — Claude Code
 - **Was:** Merge `ai/ofc-mp2-mitgliederbereich` in `main` (OFC_PORTAL MP2 Mitgliederbereich, WhatsApp-Links, Plan MP7-MP9); Branch lokal und remote geloescht.
 - **Warum:** CEO 2026-12-01: „Push gemacht, Go fuer Merge, Push und Deploy“.
 - **Betroffen:** `main`, siehe Eintrag MP2
