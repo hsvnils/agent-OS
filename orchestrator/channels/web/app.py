@@ -6343,9 +6343,15 @@ def _ofc_post_starten():
         from ...core.ofc_zahlung import lauf as zahl_lauf
         from ...core.ofc_ablage import lauf as ablage_lauf             # zuletzt: erst verarbeiten, dann ablegen
         starten(_ofc_store, _ofc_postfach, weitere=(zahl_lauf, lambda st, pf: eingang_lauf(st, pf, mitglieder=_ofc_mitglieder_daten()),
-                                                    _ofc_ticket_auto, _ofc_hsv_taeglich, ablage_lauf))
+                                                    _ofc_ticket_auto, _ofc_hsv_taeglich, _ofc_zustellung_lauf, ablage_lauf))
     except Exception:
         pass
+
+
+def _ofc_zustellung_lauf(st, pf):
+    """Zustellfehler (CEO 2026-12-02): Fehlermeldungen des Mailservers im 15-Minuten-Takt auswerten."""
+    from ...core.ofc_zustellung import lauf
+    lauf(st, pf)
 
 
 def _ofc_hsv_aufgabe(titel: str, faellig: str, notiz: str) -> None:
@@ -7560,8 +7566,12 @@ async def ofc_satzung_freigeben(request: Request, fid: str):
 def ofc_verzeichnis_liste(request: Request):
     """OFC_MITGLIEDER MV2: LUNA-Verzeichnis (Mitglieder, Anfragen, Archiv) mit Zahlen je Mitgliedschaft -- nur CEO, keine KI."""
     _nur_ceo(request)
+    from ...core import ofc_zustellung
     from ...core.ofc_verzeichnis import uebersicht
-    return uebersicht(_ofc_store().stand())
+    store = _ofc_store()
+    u = uebersicht(store.stand())
+    ofc_zustellung.markieren(u["personen"], ofc_zustellung.stand(store))   # Zustellfehler (CEO 2026-12-02)
+    return u | {"unzustellbar": sum(1 for p in u["personen"] if p.get("zustellung"))}
 
 
 @app.get("/api/ofc/verzeichnis/export.csv")
@@ -7583,7 +7593,31 @@ def ofc_verzeichnis_eintrag(request: Request, pid: str):
     p = (st.stand().get("verzeichnis") or {}).get(pid)
     if not p:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Eintrag nicht gefunden")
+    from ...core import ofc_zustellung
+    ofc_zustellung.markieren([p], ofc_zustellung.stand(st))
     return {"ok": True, "person": p, "verlauf": verlauf(st, pid)}
+
+
+@app.post("/api/ofc/verzeichnis/{pid}/zustellung_ok")
+async def ofc_verzeichnis_zustellung_ok(request: Request, pid: str):
+    """Zustellfehler von Hand zuruecksetzen (z. B. Postfach war nur voll)."""
+    _nur_ceo(request)
+    body = await _json(request)
+    if body.get("bestaetigt") is not True:
+        return {"ok": False, "hinweis": "Braucht die Bestätigung."}
+    from ...core.ofc_zustellung import wieder_ok
+    return wieder_ok(_ofc_store(), pid[:20], von=_von(request))
+
+
+@app.post("/api/ofc/zustellung/pruefen")
+async def ofc_zustellung_pruefen(request: Request):
+    """Fehlermeldungen des Mailservers jetzt lesen (bis 60 Tage zurueck)."""
+    _nur_ceo(request)
+    body = await _json(request)
+    if body.get("bestaetigt") is not True:
+        return {"ok": False, "hinweis": "Braucht die Bestätigung."}
+    from ...core.ofc_zustellung import lauf
+    return await asyncio.to_thread(lauf, _ofc_store(), _ofc_postfach())
 
 
 @app.post("/api/ofc/verzeichnis")

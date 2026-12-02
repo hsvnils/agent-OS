@@ -467,6 +467,42 @@ class HsvInsideMail(AllInklMail):
                 pass
         return out
 
+    def rueckmeldungen(self, *, tage: int = 60, max_mails: int = 300) -> list[dict]:
+        """Zustellfehler (CEO 2026-12-02): NUR Fehlermeldungen des Mailservers (Absender MAILER-DAEMON bzw. postmaster) aus
+        dem Posteingang -- nur lesend (BODY.PEEK). Die Auswertung (`core/ofc_zustellung.py`) uebernimmt nur Adresse und
+        Fehlercode, keinen Mailtext."""
+        from datetime import date, timedelta
+        from email.utils import parseaddr
+        if not self.verfuegbar():
+            return []
+        monate = ("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
+        d = date.today() - timedelta(days=tage)
+        seit = f"{d.day:02d}-{monate[d.month - 1]}-{d.year}"
+        out = []
+        i = self._imap()
+        try:
+            i.login(self.user, self._pw)
+            typ, _ = i.select("INBOX", readonly=True)
+            if typ != "OK":
+                return []
+            typ, daten = i.uid("SEARCH", None, "SINCE", seit, "OR", "FROM", "mailer-daemon", "FROM", "postmaster")
+            for uid in (daten[0].split() if typ == "OK" and daten and daten[0] else [])[-max_mails:]:
+                typ, teile = i.uid("FETCH", uid, "(BODY.PEEK[HEADER.FIELDS (FROM)])")
+                kopf = next((t[1] for t in teile or [] if isinstance(t, tuple) and len(t) > 1), b"") if typ == "OK" else b""
+                von = parseaddr(email.message_from_bytes(kopf or b"").get("From") or "")[1].lower()
+                if von.partition("@")[0] not in ("mailer-daemon", "postmaster"):
+                    continue                                  # Server-Treffer, aber kein Mailserver-Absender -> nie laden
+                typ, teile = i.uid("FETCH", uid, "(BODY.PEEK[])")
+                roh = next((t[1] for t in teile or [] if isinstance(t, tuple) and len(t) > 1), None) if typ == "OK" else None
+                if roh:
+                    out.append({"uid": uid.decode() if isinstance(uid, bytes) else str(uid), "roh": roh})
+        finally:
+            try:
+                i.logout()
+            except Exception:
+                pass
+        return out
+
     def ablegen(self, eintraege: list[dict], *, ofc_freigabe: bool = False) -> dict:
         """Ablage (CEO 2026-11-30): je {message_id, ziel: [Teile]} die Mail im **Posteingang** per Message-ID suchen, als
         gelesen markieren (`\\Seen`) und per `UID MOVE` in den Zielordner verschieben (wird bei Bedarf angelegt).
