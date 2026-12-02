@@ -792,7 +792,7 @@ class Handler(BaseHTTPRequestHandler):
             if not re.fullmatch(r"[A-Za-z0-9_-]{20,100}", t):
                 return self._senden(400, seite("Link ungültig", "<p>Dieser Link ist ungültig.</p>"))
             return self._senden(200, seite("Neue E-Mail-Adresse", '<div class="karte"><p>Mit dem Knopf bestätigst du deine neue '
-                                           'E-Mail-Adresse beim HSVInside.</p><form method="post" action="/mail-bestaetigen">'
+                                           'E-Mail-Adresse bei deinem Fanclub HSVInside.</p><form method="post" action="/mail-bestaetigen">'
                                            f'<input type="hidden" name="t" value="{e(t)}"><button type="submit">Adresse bestätigen'
                                            '</button></form></div>'))
         if u.path == "/bestaetigen":
