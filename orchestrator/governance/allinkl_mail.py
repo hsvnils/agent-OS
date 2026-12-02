@@ -302,6 +302,49 @@ class NilsMail(AllInklMail):
                 pass
         return out
 
+    def geschaeftsmails(self, *, tage: int = 14, ist_partner, max_mails: int = 400) -> list[dict]:
+        """NILS_MAIL_ABGLEICH (CEO-Go 2026-12-02, Weg A): Posteingang UND Gesendet von nils@ -- es werden zuerst NUR die
+        Kopfzeilen From/To/Cc gelesen; den Inhalt laedt LUNA nur, wenn `ist_partner(adresse)` fuer einen Absender
+        (Posteingang) bzw. einen Empfaenger (Gesendet) zutrifft (bekannte Firma/Ansprechpartner). Private Mails werden
+        nie heruntergeladen. Nur lesend (BODY.PEEK), nichts verschoben/geloescht. -> [{uid, ordner, richtung, roh}]"""
+        from datetime import date, timedelta
+        from email.utils import getaddresses
+        if not self.verfuegbar():
+            return []
+        monate = ("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
+        d = date.today() - timedelta(days=tage)
+        seit = f"{d.day:02d}-{monate[d.month - 1]}-{d.year}"
+        out = []
+        i = self._imap()
+        try:
+            i.login(self.user, self._pw)
+            gesendet = self.ordner or self._sent_ordner(i)
+            for ordner, richtung, kopf_felder in (("INBOX", "ein", ("From",)), (gesendet, "aus", ("To", "Cc"))):
+                if not ordner:
+                    continue
+                typ, _ = i.select(ordner if ordner == "INBOX" else _imap_name(ordner), readonly=True)
+                if typ != "OK":
+                    continue
+                typ, daten = i.uid("SEARCH", None, "SINCE", seit)
+                for uid in (daten[0].split() if typ == "OK" and daten and daten[0] else [])[-max_mails:]:
+                    typ, teile = i.uid("FETCH", uid, "(BODY.PEEK[HEADER.FIELDS (FROM TO CC)])")
+                    kopf = next((t[1] for t in teile or [] if isinstance(t, tuple) and len(t) > 1), b"") if typ == "OK" else b""
+                    k = email.message_from_bytes(kopf or b"")
+                    adressen = [a.lower() for _, a in getaddresses([str(k.get(h)) for h in kopf_felder if k.get(h)]) if a]
+                    if not any(ist_partner(a) for a in adressen):
+                        continue                                   # privat/unbekannt -> Inhalt nie laden
+                    typ, teile = i.uid("FETCH", uid, "(BODY.PEEK[])")
+                    roh = next((t[1] for t in teile or [] if isinstance(t, tuple) and len(t) > 1), None) if typ == "OK" else None
+                    if roh:
+                        out.append({"uid": uid.decode() if isinstance(uid, bytes) else str(uid), "ordner": ordner,
+                                    "richtung": richtung, "roh": roh})
+        finally:
+            try:
+                i.logout()
+            except Exception:
+                pass
+        return out
+
 
 # -- OFC_ROADMAP O0: Postfach moin@hsvinside.de (Fanclub), nur lesend, nur PayPal/Eventim/HSV ------------------------
 HSVINSIDE_SCHLUESSEL = ("HSVINSIDE_IMAP_HOST", "HSVINSIDE_MAIL_USER", "HSVINSIDE_MAIL_PASSWORT")

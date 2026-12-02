@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-02 10:46] — Claude Code
+- **Was:** KONTAKTE K6 (NILS_MAIL_ABGLEICH): LUNA liest im 15-Minuten-Takt Posteingang und Gesendet von nils@ -- erst nur die Kopfzeilen, den Inhalt nur bei Mails von/an bekannte Firmen und Ansprechpartner -- und legt diese wie weitergeleitete Mails in die Firmenakte; private Mails werden nie heruntergeladen. Trockenlauf `GET /api/crm/nils/abgleich`, Schalter `NILS_MAIL_ABGLEICH`. BF-106 behoben (Mails ohne Cc/Reply-To landeten unter „Mail zuordnen“). E18-Info-Mail mit FAQ: Gold/Foerder zu Kartenbewerbung, Zuteilung, Zahlung, 1 Karte je Person und Mitbestellen; alle zur Aufnahme neuer Mitglieder. Tests 2119 gruen (+7, Gegenproben rot).
+- **Warum:** CEO 2026-12-02: „Weg A, beides wie empfohlen, Go fuer die Etappe“, FAQ in der Mail an die Goldmitglieder, „Auch dass wir neue Mitglieder aufnehmen koennen und wie sie sich bewerben, muss mit ins FAQ“.
+- **Betroffen:** `orchestrator/core/nils_abgleich.py` (neu), `orchestrator/governance/allinkl_mail.py`, `orchestrator/core/firmenakte.py`, `orchestrator/core/ofc_bereich.py`, `orchestrator/channels/telegram/bot.py`, `orchestrator/channels/web/app.py`, `orchestrator/tests/test_nils_abgleich.py` (neu), `orchestrator/tests/test_ofc_loeschung.py`, `KONTAKTE_ROADMAP.md`, `ROADMAP.md`, `docs/datenfluesse.md`, `docs/entscheidungs-register.md`, `docs/bekannte-fehler.md`, `governance/zugriffs-policy.md`
+
 ## [2026-12-02 10:33] — Claude Code
 - **Was:** Merge `ai/ofc-zustellung` in `main` (Zustellfehler erkennen, Filter „nicht zustellbar“); Branch lokal und remote geloescht.
 - **Warum:** CEO 2026-12-02: „Push gemacht, Go fuer Merge, Push und Deploy“.

@@ -152,6 +152,16 @@ class TestAnfragenUndWunsch(_L):
         m = next(x for x in alle if x["art"] == "mitglied" and x["an"] == "p4@example.org")
         self.assertIn("gar nicht mehr Mitglied", obr.m14(self.st.stand(), m)[1])                # Hinweis fuer Gekuendigte
 
+    def test_faq_in_der_info_mail(self):
+        """CEO 2026-12-02: FAQ zu Karten/Mitbestellen nur fuer Gold/Foerder; Aufnahme neuer Mitglieder fuer alle."""
+        gold = obr.m14({}, {"art": "mitglied", "vornamen": ["Max"], "tickets": True})[1]
+        standard = obr.m14({}, {"art": "mitglied", "vornamen": ["Eva"], "tickets": False})[1]
+        for x in ("Wie bewerbe ich mich auf Karten?", "innerhalb von 7 Tagen", "Mitbestellen", "HSVInside-Mitgliedsnummer",
+                  "genau eine Karte", "Mitglied werden"):
+            self.assertIn(x, gold)
+        self.assertIn("neue Mitglieder auf", standard)
+        self.assertNotIn("Wie bewerbe ich mich auf Karten?", standard)
+
     def test_loeschen_auf_wunsch(self):
         self.assertFalse(ol.vorschau(self.st, "A1")["ok"])                                  # ohne Wunsch nicht faellig
         self.assertFalse(ol.vorschau(self.st, "P4", auf_wunsch=True)["ok"])                 # aktives Mitglied nie
