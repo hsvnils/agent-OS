@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-02 12:28] — Claude Code
+- **Was:** Branch `ai/ofc-archiv-knoepfe` per `--no-ff` in `main` gemergt (Archivieren/Loeschen in der Mitgliederliste), Branch geloescht; Deploy nur `luna-os`.
+- **Warum:** CEO-Go „Go fuer Merge, Push und Deploy“.
+- **Betroffen:** `main`, `projekt_changelog.md`
+
 ## [2026-12-02 12:24] — Claude Code
 - **Was:** OFC-Mitgliederliste: Knopf „🗄 Archivieren“ an jedem Mitglied (Kuendigen-Dialog mit Austrittsdatum, Archivierte bekommen keine Info-Mail) und „🗑 Loeschen“ an Archiv-/abgelehnten Eintraegen (bestehender Trockenlauf + Bestaetigung, danach zurueck zur Liste); Loeschgrund bei Ehemaligen „vorzeitig geloescht“; Beschriftungen im Personen-Fenster; Cache v207; Test archivieren -> keine E18 -> loeschen (Gegenproben rot).
 - **Warum:** CEO 2026-12-02: ausgetretene Mitglieder vor dem Versand der Info-Mail archivieren oder loeschen.
