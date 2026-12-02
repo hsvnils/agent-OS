@@ -287,17 +287,49 @@ def liste(store, kennung: str) -> dict:
     for t in st["tickets"].values():                                        # Hilfe: Karten dieser Saison bisher
         for n in {t.get("mitglied") or "", t.get("inhaber") or "" if t.get("begleit") else ""} - {""}:
             karten[n] = karten.get(n, 0) + 1
+    ls = laut_spiel(st, kennung)
     out = []
     for x in b["bewerbungen"].values():
         if x["kennung"] != kennung or x.get("status") == "zurueckgezogen":
             continue
         p = _person(st, x["mitglied"]) or {}
+        vorschlag = ("zugeteilt" if _nr(x["mitglied"]) in ls["inhaber"] else "abgesagt") if ls["tickets"] else ""
         out.append({"id": x["id"], "mitglied": x["mitglied"], "name": _name(p), "hsv_nr": p.get("hsv_nr", ""),
                     "besteller": x.get("besteller", ""), "besteller_name": _name(_person(st, x.get("besteller", ""))),
-                    "status": x["status"], "beworben_am": x.get("beworben_am", x["erstellt"]), "karten_saison": karten.get(x["mitglied"], 0)})
+                    "status": x["status"], "beworben_am": x.get("beworben_am", x["erstellt"]), "karten_saison": karten.get(x["mitglied"], 0),
+                    "laut_spiel": vorschlag})
     out.sort(key=lambda x: (x["besteller"] if x["besteller"] else x["mitglied"], x["besteller"] != x["mitglied"], x["beworben_am"]))
+    beworben = {_nr(x["mitglied"]) for x in out}
+    ohne = sorted(_name(_person(st, n)) or n for n in ls["inhaber"] - beworben)
     return {"ok": True, "kennung": kennung, "bewerbungen": out, "anzahl": len(out),
-            "zugeteilt": sum(1 for x in out if x["status"] == "zugeteilt")}
+            "zugeteilt": sum(1 for x in out if x["status"] == "zugeteilt"),
+            "spiel": {"tickets": ls["tickets"], "spiele": ls["spiele"], "ohne_bewerbung": ohne}}
+
+
+def _nr(n) -> str:
+    """Mitgliedsnummer vergleichbar machen: „0004“ == „4“."""
+    n = re.sub(r"\s+", "", str(n or ""))
+    return str(int(n)) if n.isdigit() else n.upper()
+
+
+def laut_spiel(st: dict, kennung: str) -> dict:
+    """CEO 2026-12-02: Zuteilung aus den Namen ablesen, die der CEO am Spiel eintraegt. Ticket-Inhaber = die gemerkte
+    Mitgliedsnummer am Ticket bzw. bei einer Begleitkarte der Inhaber (Nummer oder Personen-ID). Nur Vorschlag -- gespeichert
+    wird erst mit „Vergabe speichern“. Ohne eingetragene Tickets kein Vorschlag (niemand bekommt vorschnell eine Absage)."""
+    from .ofc_spielplan import kennung as spiel_kennung
+    k = str(kennung or "").strip().upper()
+    sids = {sid for sid, s in (st.get("spiele") or {}).items() if k and spiel_kennung(s)["kennung"] == k}
+    pid_nr = {pid: p.get("nummer", "") for pid, p in (st.get("verzeichnis") or {}).items()}
+    inhaber, n = set(), 0
+    for t in (st.get("tickets") or {}).values():
+        if t.get("spiel") not in sids:
+            continue
+        n += 1
+        wer = (t.get("inhaber") or "") if t.get("begleit") else (t.get("mitglied") or "")
+        wer = pid_nr.get(wer, wer)
+        if _nr(wer):
+            inhaber.add(_nr(wer))
+    return {"tickets": n, "spiele": len(sids), "inhaber": inhaber}
 
 
 def csv_liste(store, kennung: str) -> bytes:

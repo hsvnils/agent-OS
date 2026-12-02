@@ -340,6 +340,11 @@ Internet ── mitglieder.hsvinside.de ── Synology-Reverse-Proxy (443, Let'
   „🌐 Mitgliederbereich“ zeigt Verbindungen (Loesen). Begleitkarten-Vorschlag (E14) nutzt aktive Verbindungen. E25:
   Zahlungsbitte und Ticketmail je Person gegliedert (Besteller zuerst), Verwendungszweck bleibt `<Spieltag>-<Nr. Besteller>`.
   Hinweis-Mails M10 (Anfrage) und M11 (geloest) erst nach Freigabe der Texte (Entwurf in `strategie/ofc-portal/03`).
+- Nachtrag 2026-12-02 (CEO: „Ich trage die Namen der Leute an den Spielen ein … daran muesstest du erkennen, ob
+  jemand Karten bekommen hat“): Das Fenster „👥 Bewerbungen“ belegt offene Bewerbungen **laut Spiel** vor (Ticket am Spiel
+  ueber die gemerkte Mitgliedsnummer bzw. den Inhaber einer Begleitkarte -> zugeteilt, sonst abgesagt). Ohne eingetragene
+  Tickets kein Vorschlag. Nur Vorschlag: gespeichert erst mit „Vergabe speichern“, Mail nur mit Haken. Hinweise: Ticket
+  ohne Bewerbung, gespeicherter Stand weicht vom Spiel ab. `ofc_bewerbung.laut_spiel`, Tests `TestLautSpiel`.
 
 - Auftrag (CEO 2026-12-01): Beispiel Besteller mit Partnerin -- statt sich bei ihr einzuloggen, traegt er im eigenen
   Bereich ihre **HSVInside-Mitgliedsnummer** ein; in ihrem Bereich erscheint eine Anfrage „annehmen/ablehnen“; nach dem
