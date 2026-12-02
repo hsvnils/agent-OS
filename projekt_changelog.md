@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-02 10:21] — Claude Code
+- **Was:** Merge `ai/ofc-texte` in `main` (Mailtexte „dein Fanclub HSVInside“); Branch lokal und remote geloescht.
+- **Warum:** CEO 2026-12-02: „Push gemacht, Go fuer Merge, Push und Deploy“.
+- **Betroffen:** `main`, siehe Eintrag Mailtexte
+
 ## [2026-12-02 10:04] — Claude Code
 - **Was:** Mailtexte korrigiert: „dein Fanclub HSVInside“ / „Mitglied im Fanclub HSVInside“ statt „der/beim HSVInside“ in der Info-Mail (M14), M15 (offene Anfragen: „Mitgliedschaft in unserem Fanclub HSVInside“, Hinweis auf interne Umstrukturierung, Nachfrage nach dem Interesse), M1, M3, M4, M6 und auf der Portal-Seite zur Mail-Bestaetigung; Datumsangaben in M15 deutsch (TT.MM.JJJJ).
 - **Warum:** CEO 2026-12-02: „Es muss immer ‚dein Fanclub HSVInside‘ heissen … Bitte korrigiere die Texte.“
