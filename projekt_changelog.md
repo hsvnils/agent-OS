@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-02 17:12] — Claude Code
+- **Was:** Fenster „👥 Bewerbungen“ (OFC -> HSV-Bewerbungen) belegt offene Bewerbungen laut Spiel vor: Ticket am Spiel -> zugeteilt, sonst abgesagt; ohne eingetragene Tickets kein Vorschlag. Hinweise auf Tickets ohne Bewerbung und auf Abweichungen. Gespeichert wird erst mit „Vergabe speichern“. `ofc_bewerbung.laut_spiel`, 4 neue Tests mit Gegenproben, Cache v209.
+- **Warum:** CEO 2026-12-02: Zuteilung aus den am Spiel eingetragenen Namen erkennen statt doppelt pflegen.
+- **Betroffen:** `orchestrator/core/ofc_bewerbung.py`, `orchestrator/channels/web/static/app-v2.js`, `index-v2.html`, `orchestrator/tests/test_ofc_bewerbung.py`, `OFC_PORTAL_ROADMAP.md`, `docs/entscheidungs-register.md`, `docs/bekannte-fehler.md`
+
 ## [2026-12-02 13:10] — Claude Code
 - **Was:** Branch `ai/e18-30-je-stunde` per `--no-ff` in `main` gemergt (Info-Mail 30 je Stunde), Branch geloescht; Deploy nur `luna-os`.
 - **Warum:** CEO-Go „Go fuer Merge, Push und Deploy“.

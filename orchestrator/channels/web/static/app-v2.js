@@ -6449,9 +6449,16 @@ async function ofcBew(k, meldung, fehler) {
   const x = OFC_HSV && OFC_HSV.spieltage.find(y => y.kennung === k) || { kennung: k, titel: k, mitglieder: {} };
   const d = await jget(`/api/ofc/hsv/${encodeURIComponent(k)}/bewerbungen`), m = x.mitglieder || {};
   if (!d || !d.ok) { openModal("Bewerbungen", emptyRow("Nicht erreichbar.")); return; }
-  const wahl = (b) => `<select class="v2-inp" data-bew="${esc(b.id)}">${[["beworben", "offen"], ["zugeteilt", "✅ zugeteilt"], ["abgesagt", "❌ abgesagt"]].map(([v, l]) => `<option value="${v}" ${b.status === v ? "selected" : ""}>${l}</option>`).join("")}</select>`;
+  // CEO 2026-12-02: Vorschlag aus den Namen am Spiel – nur bei noch offenen Bewerbungen vorbelegt, gespeichert erst per Klick
+  const wahl = (b) => { const soll = b.status === "beworben" && b.laut_spiel ? b.laut_spiel : b.status;
+    return `<select class="v2-inp" data-bew="${esc(b.id)}">${[["beworben", "offen"], ["zugeteilt", "✅ zugeteilt"], ["abgesagt", "❌ abgesagt"]].map(([v, l]) => `<option value="${v}" ${soll === v ? "selected" : ""}>${l}${b.laut_spiel === v ? " (laut Spiel)" : ""}</option>`).join("")}</select>`; };
+  const sp = d.spiel || {}, vorschlaege = d.bewerbungen.filter(b => b.status === "beworben" && b.laut_spiel).length,
+    abweichend = d.bewerbungen.filter(b => b.status !== "beworben" && b.laut_spiel && b.status !== b.laut_spiel);
+  const spielInfo = `<div class="v2-sub" style="margin-top:6px">🎟 ${sp.tickets ? `Am Spiel eingetragen: ${sp.tickets} Ticket(s).${vorschlaege ? ` ${vorschlaege} Auswahl(en) laut Spiel vorbelegt – erst „Vergabe speichern“ übernimmt sie.` : ""}` : sp.spiele ? "Am Spiel sind noch keine Tickets eingetragen – deshalb noch kein Vorschlag." : "Kein Spiel zu diesem Spieltag angelegt – deshalb noch kein Vorschlag."}</div>`
+    + (abweichend.length ? `<div class="v2-msg err">Gespeichert anders als laut Spiel: ${abweichend.map(b => esc(b.name || b.mitglied)).join(", ")}</div>` : "")
+    + (sp.ohne_bewerbung && sp.ohne_bewerbung.length ? `<div class="v2-msg">Ticket am Spiel, aber keine Bewerbung: ${sp.ohne_bewerbung.map(esc).join(", ")}</div>` : "");
   openModal(`👥 Bewerbungen · ${esc(x.titel)}${x.gegner ? " · " + esc(x.gegner) : ""}`, (meldung ? `<div class="v2-msg ${fehler ? "err" : "ok"}">${esc(meldung)}</div>` : "")
-    + `<div class="v2-sub">${d.anzahl} Bewerbung(en), ${d.zugeteilt} zugeteilt. ${m.offen ? `Für Mitglieder offen bis ${esc(datumDe(m.frist))}.` : m.geoeffnet ? "Frist für Mitglieder ist vorbei." : "Für Mitglieder nicht geöffnet."}</div>
+    + `<div class="v2-sub">${d.anzahl} Bewerbung(en), ${d.zugeteilt} zugeteilt. ${m.offen ? `Für Mitglieder offen bis ${esc(datumDe(m.frist))}.` : m.geoeffnet ? "Frist für Mitglieder ist vorbei." : "Für Mitglieder nicht geöffnet."}</div>${spielInfo}
     ${d.bewerbungen.map(b => `<div class="v2-list-row"><div class="grow"><b>${esc(b.name)} · ${esc(b.mitglied)}</b><small class="v2-sub">HSV-Nr. ${esc(b.hsv_nr || "–")}${b.besteller && b.besteller !== b.mitglied ? " · über " + esc(b.besteller_name) : ""} · ${b.karten_saison} Karte(n) diese Saison · ${esc(zeit(b.beworben_am))}</small></div>${wahl(b)}</div>`).join("") || emptyRow("Noch keine Bewerbungen.")}
     <div class="v2-card-actions"><a class="v2-btn" href="/api/ofc/hsv/${encodeURIComponent(k)}/bewerbungen.csv">⬇ Liste fürs HSV-Formular</a>
       ${d.anzahl ? `<button class="v2-btn pri" data-act="ofc-bew-ok" data-id="${esc(k)}">Vergabe speichern</button>` : ""}</div>

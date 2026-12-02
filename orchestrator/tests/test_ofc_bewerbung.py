@@ -154,6 +154,50 @@ class TestBewerben(_B):
         self.assertEqual(ob.vergabe_mails(self.st, self.pf, "22", "22. Spieltag")["gesendet"], 0)   # nicht doppelt
 
 
+class TestLautSpiel(_B):
+    """CEO 2026-12-02: Zuteilung aus den Namen am Spiel ablesen -- nur Vorschlag, gespeichert erst per „Vergabe speichern“."""
+    def _bewerbungen(self):
+        self.verbinde("0001", "0002")
+        ob.bewerben(self.st, "0001", "22", ["0001", "0002"], JETZT, beitraege={})
+        ob.bewerben(self.st, "0006", "22", ["0006"], JETZT, beitraege={})
+
+    def _vorschlag(self):
+        return {x["mitglied"]: x["laut_spiel"] for x in ob.liste(self.st, "22")["bewerbungen"]}
+
+    def test_ohne_tickets_kein_vorschlag(self):
+        self._bewerbungen()
+        self.assertEqual(set(self._vorschlag().values()), {""})                      # kein Spiel angelegt
+        self.st.erfassen("ofc_spiel", {"id": "S22", "spieltag": "2027-02-20"})       # Spiel da, aber noch ohne Tickets
+        l = ob.liste(self.st, "22")
+        self.assertEqual((l["spiel"]["spiele"], l["spiel"]["tickets"]), (1, 0))
+        self.assertEqual(set(self._vorschlag().values()), {""})                      # niemand bekommt vorschnell eine Absage
+
+    def test_tickets_am_spiel_ergeben_vorschlag(self):
+        self._bewerbungen()
+        self.st.erfassen("ofc_spiel", {"id": "S22", "spieltag": "2027-02-20"})
+        self.st.erfassen("ofc_spiel", {"id": "S13", "spieltag": "2026-12-06"})       # anderes Spiel zaehlt nicht
+        for nr, sid, mitglied in (("T1", "S22", "1"), ("T2", "S22", "0001"), ("T3", "S22", "0007"), ("T4", "S13", "0006")):
+            self.st.erfassen("ofc_ticket", {"ticketnr": nr, "spiel": sid})
+            self.st.erfassen("ofc_mitglied", {"ticketnr": nr, "nummer": mitglied})
+        self.st.erfassen("ofc_inhaber", {"ticketnr": "T2", "begleit": True, "inhaber": "P2"})   # Begleitkarte fuer Ute (Personen-ID)
+        self.assertEqual(self._vorschlag(), {"0001": "zugeteilt", "0002": "zugeteilt", "0006": "abgesagt"})
+        l = ob.liste(self.st, "22")
+        self.assertEqual((l["spiel"]["tickets"], l["spiel"]["ohne_bewerbung"]), (3, ["Tim Test"]))
+        self.assertEqual({x["status"] for x in l["bewerbungen"]}, {"beworben"})     # nur Vorschlag, nichts gespeichert
+
+    def test_gegenprobe_begleitkarte_zaehlt_nicht_fuer_besteller(self):
+        self._bewerbungen()
+        self.st.erfassen("ofc_spiel", {"id": "S22", "spieltag": "2027-02-20"})
+        self.st.erfassen("ofc_ticket", {"ticketnr": "T2", "spiel": "S22"})
+        self.st.erfassen("ofc_mitglied", {"ticketnr": "T2", "nummer": "0001"})
+        self.st.erfassen("ofc_inhaber", {"ticketnr": "T2", "begleit": True, "inhaber": "0002"})
+        self.assertEqual(self._vorschlag(), {"0001": "abgesagt", "0002": "zugeteilt", "0006": "abgesagt"})
+
+    def test_nummern_gleich_mit_und_ohne_nullen(self):
+        self.assertEqual(ob._nr("0004"), ob._nr(" 4 "))
+        self.assertNotEqual(ob._nr("0004"), ob._nr("0040"))
+
+
 class TestPortalUndAuszug(_B):
     def test_auszug_und_auftrag(self):
         o = Path(self.tmp.name) / "portal"
