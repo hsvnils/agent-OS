@@ -76,12 +76,13 @@ WUNSCH_STATUS = ("anfrage", "abgelehnt", "archiv")
 
 def vorschau(store, pid: str, *, portal: Path | None = None, heute: date | None = None, auf_wunsch: bool = False) -> dict:
     """Trockenlauf: was wuerde unkenntlich gemacht (nur Zaehlungen und Feldnamen). `auf_wunsch` (CEO 2026-12-02):
-    Loeschung auf Bitte der Person -- nur fuer Anfragen, abgelehnte und gekuendigte, nie fuer aktive Mitglieder."""
+    Loeschung auf Bitte der Person -- nur fuer Anfragen, abgelehnte und gekuendigte, nie fuer aktive Mitglieder. Seit
+    2026-12-02 auch direkt aus der Mitgliederliste fuer Ausgetretene im Archiv (Grund „vorzeitig geloescht“)."""
     st = store.stand()
     p0 = (st.get("verzeichnis") or {}).get(pid)
     if auf_wunsch and p0 and p0.get("status") in WUNSCH_STATUS and not p0.get("geloescht_am"):
         f = {"id": pid, "nummer": str(p0.get("nummer") or ""), "name": f"{p0.get('vorname', '')} {p0.get('nachname', '')}".strip(),
-             "grund": "auf Wunsch der Person", "faellig_ab": (heute or date.today()).isoformat(), "status": p0.get("status")}
+             "grund": "ehemaliges Mitglied, vorzeitig gelöscht" if p0.get("status") == "archiv" else "auf Wunsch der Person", "faellig_ab": (heute or date.today()).isoformat(), "status": p0.get("status")}
     else:
         f = next((x for x in faellig(st, heute) if x["id"] == pid), None)
     if not f:

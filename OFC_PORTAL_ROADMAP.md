@@ -409,6 +409,11 @@ Internet ── mitglieder.hsvinside.de ── Synology-Reverse-Proxy (443, Let'
   (abgelehnte Antraege: ab Maerz 2027).
 - Risiko: falsche Person geloescht -> Trockenlauf, Bestaetigung je Person, Backup. Aufwand: mittel.
 
+- Nachtrag 2026-12-02 (CEO: „Loeschen oder Archivieren-Button an den Mitgliedern“, vor der Info-Mail): in der
+  Mitgliederliste je Zeile „🗄 Archivieren“ (Mitglieder, mit Austrittsdatum; danach keine Nachrichten, auch keine
+  Info-Mail) und „🗑 Loeschen“ (Archiv/abgelehnt, mit Trockenlauf und Bestaetigung; Grund bei Ehemaligen „vorzeitig
+  geloescht“, Nummer und Beitraege bleiben). Branch `ai/ofc-archiv-knoepfe`.
+
 ## Reihenfolge, Aufwand, Deploy
 
 MP0a (Satzung in LUNA) kommt vor MP3, weil das Formular die freigegebene Satzungsfassung zeigt. MP0, MP1a und MP1 sind unabhaengig vom Mitgliederbereich (MP1a und MP1 koennen sofort nach Go gebaut werden;
