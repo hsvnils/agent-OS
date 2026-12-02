@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-02 08:56] — Claude Code
+- **Was:** BF-105: Zeitbombe im Test `test_ofc_bewerbung::test_kein_ausforschen_und_grenzen` (festes Testdatum gegen echte Uhrzeit) behoben; Suite gruen (orchestrator 1933).
+- **Warum:** Beim Start-Lauf am 2026-12-02 rot geworden.
+- **Betroffen:** `orchestrator/tests/test_ofc_bewerbung.py`, `docs/bekannte-fehler.md`
+
 ## [2026-12-02 08:53] — Claude Code
 - **Was:** Start-Vorbereitung (Branch `ai/ofc-start`): Schalter B0 in `deploy/docker-compose.yml` (Portal nur hinter dem Proxy, HTTPS); Info-Mail E18 um offene Anfragen (M15: gespeicherte Angaben + neu beantragen/korrigieren/loeschen lassen) und um einen Hinweis fuer faelschlich angeschriebene Mitglieder erweitert, Vorschau je Gruppe in LUNA-OS; Loeschen auf Wunsch (Anfragen/abgelehnte/Gekuendigte, CEO-Bestaetigung) mit Knopf in der Personenansicht (v205); Weiterleitungsseite fuer Web Station (`deploy/web_station/index.html`); Pruefskript angepasst; Website mit Stand 02.12.2026 gebaut, Trockenlauf 19 Dateien (nichts hochgeladen).
 - **Warum:** CEO 2026-12-02: „Leg los! … auch die ohne Mitgliedsnummer anschreiben … Leute, die schon gekuendigt haben … Hinweis in der Mail“.
