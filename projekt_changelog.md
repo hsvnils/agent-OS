@@ -18,6 +18,11 @@ Eintragsformat:
 ## Eintraege
 
 ## [2026-12-02 13:10] — Claude Code
+- **Was:** Branch `ai/e18-30-je-stunde` per `--no-ff` in `main` gemergt (Info-Mail 30 je Stunde), Branch geloescht; Deploy nur `luna-os`.
+- **Warum:** CEO-Go „Go fuer Merge, Push und Deploy“.
+- **Betroffen:** `main`, `projekt_changelog.md`
+
+## [2026-12-02 13:10] — Claude Code
 - **Was:** E18-Info-Mail: Versandtempo von 20 auf 30 Mails je Stunde (`E18_JE_STUNDE`), Texte in LUNA-OS/API angepasst, Cache v208; Test auf 36 Adressen (30 + 6), Gegenprobe mit 20 rot. Grenze der Anmelde-Links (60/h) unveraendert.
 - **Warum:** CEO 2026-12-02: „Lass uns 30 Mails pro Stunde machen“.
 - **Betroffen:** `orchestrator/core/ofc_bereich.py`, `orchestrator/channels/web/app.py`, `orchestrator/channels/web/static/app-v2.js`, `orchestrator/channels/web/static/index-v2.html`, `orchestrator/tests/test_ofc_loeschung.py`, `OFC_PORTAL_ROADMAP.md`, `docs/entscheidungs-register.md`
