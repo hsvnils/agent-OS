@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-02 12:24] — Claude Code
+- **Was:** OFC-Mitgliederliste: Knopf „🗄 Archivieren“ an jedem Mitglied (Kuendigen-Dialog mit Austrittsdatum, Archivierte bekommen keine Info-Mail) und „🗑 Loeschen“ an Archiv-/abgelehnten Eintraegen (bestehender Trockenlauf + Bestaetigung, danach zurueck zur Liste); Loeschgrund bei Ehemaligen „vorzeitig geloescht“; Beschriftungen im Personen-Fenster; Cache v207; Test archivieren -> keine E18 -> loeschen (Gegenproben rot).
+- **Warum:** CEO 2026-12-02: ausgetretene Mitglieder vor dem Versand der Info-Mail archivieren oder loeschen.
+- **Betroffen:** `orchestrator/channels/web/static/app-v2.js`, `orchestrator/channels/web/static/index-v2.html`, `orchestrator/core/ofc_loeschung.py`, `orchestrator/tests/test_ofc_loeschung.py`, `OFC_PORTAL_ROADMAP.md`, `docs/bekannte-fehler.md`
+
 ## [2026-12-02 10:50] — Claude Code
 - **Was:** Merge `ai/nils-mail-abgleich` nach `main` (K6 nils@-Abgleich, BF-106, E18-FAQ); Branch lokal und remote geloescht.
 - **Warum:** CEO: „Push gemacht, Go fuer Merge, Push und Deploy“.

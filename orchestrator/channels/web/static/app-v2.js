@@ -6589,15 +6589,16 @@ async function ofcLoe(meldung, fehler) {
 }
 async function ofcLoeVor(pid, wunsch) {
   const v = await jget(`/api/ofc/loeschung/${encodeURIComponent(pid)}${wunsch ? "?auf_wunsch=1" : ""}`);
-  if (!v || !v.ok) return ofcLoe((v && v.hinweis) || "Fehler.", true);
+  if (!v || !v.ok) return wunsch ? alert((v && v.hinweis) || "Fehler.") : ofcLoe((v && v.hinweis) || "Fehler.", true);
   openModal("🧹 Löschen bestätigen", `<div class="v2-sub"><b>${esc(v.name || "–")}${v.nummer ? " · Nr. " + esc(v.nummer) : ""}</b> – ${esc(v.grund)}.</div>
     <div class="v2-sub" style="margin-top:8px">Unkenntlich gemacht werden ${v.ereignisse} Einträge (${esc(v.felder.join(", ") || "–")})${v.antrag_kopien ? ` und ${v.antrag_kopien} Antragskopie(n)` : ""}. Das lässt sich nicht rückgängig machen (nur aus einem Backup der letzten 30 Tage).</div>
-    <div class="v2-card-actions"><button class="v2-btn pri" data-act="ofc-loe-ok" data-id="${esc(pid)}" data-val="${wunsch ? "1" : ""}">Endgültig löschen</button> <button class="v2-btn" data-act="ofc-loe">Zurück</button></div>`);
+    <div class="v2-card-actions"><button class="v2-btn pri" data-act="ofc-loe-ok" data-id="${esc(pid)}" data-val="${wunsch ? "1" : ""}">Endgültig löschen</button> ${wunsch ? `<button class="v2-btn" data-modal-close>Abbrechen</button>` : `<button class="v2-btn" data-act="ofc-loe">Zurück</button>`}</div>`);
 }
 async function ofcLoeOk(el) {
   if (!confirm("Wirklich endgültig löschen?")) return;
   el.disabled = true;
   const r = await jpost(`/api/ofc/loeschung/${encodeURIComponent(el.dataset.id)}`, { bestaetigt: true, auf_wunsch: el.dataset.val === "1" });
+  if (el.dataset.val === "1" && OFC_M_AKTIV && OFC_V.daten) { closeModal(); return renderOfcVz(r && r.ok ? "Gelöscht – persönliche Daten unkenntlich, Nummer und Beiträge bleiben." : (r && r.hinweis) || "Fehler.", !(r && r.ok)); }
   ofcLoe(r && r.ok ? `Gelöscht (${r.felder} Felder${r.antrag_kopien ? `, ${r.antrag_kopien} Antragskopie(n)` : ""}).` : (r && r.hinweis) || "Fehler.", !(r && r.ok));
 }
 async function ofcE18(el) {
@@ -6713,6 +6714,12 @@ async function ofcVAblehnenOk(el) {
   if (!r || !r.ok) { m.className = "v2-msg err"; m.textContent = (r && r.hinweis) || "Fehler."; return; }
   closeModal(); return renderOfcVz("Anfrage abgelehnt." + (mail ? (r.mail ? " Absage-Mail gesendet." : " Mail NICHT gesendet.") : ""), mail && !r.mail);
 }
+/* CEO 2026-12-02: Archivieren/Loeschen direkt in der Zeile (vor der Info-Mail die Liste durchgehen) */
+function ofcVZeilenKnopf(p) {
+  if (p.status === "mitglied") return `<button class="v2-btn sm" data-act="ofc-v-kuendigen" data-id="${esc(p.id)}" title="Ausgetreten/gekündigt: ins Archiv, keine Nachrichten mehr" aria-label="${esc(ofcVName(p))} archivieren">🗄<span class="v2-knopf-txt"> Archivieren</span></button>`;
+  if (["archiv", "abgelehnt"].includes(p.status) && !p.geloescht_am) return `<button class="v2-btn sm" data-act="ofc-loe-wunsch" data-id="${esc(p.id)}" title="Persönliche Daten endgültig löschen" aria-label="${esc(ofcVName(p))} löschen">🗑<span class="v2-knopf-txt"> Löschen</span></button>`;
+  return "";
+}
 function ofcVListe() {
   const d = OFC_V.daten, q = OFC_V.suche.trim().toLowerCase(), el = $("#ofc-v-liste"); if (!d || !el) return;
   const f = OFC_V.filter;
@@ -6725,18 +6732,18 @@ function ofcVListe() {
         <small>${[OFC_V_ART[p.mitgliedschaft] || (p.status === "mitglied" ? "ohne Mitgliedschaft" : ""), p.vorstand ? "Vorstand" : "", p.seit ? "seit " + p.seit : "",
           p.status === "anfrage" && p.anfrage_am ? "angefragt " + datumDe(p.anfrage_am) : "", p.quelle === "formular" ? "📝 Formular" : "", p.antrag_hinweis ? "⚠ " + p.antrag_hinweis : "",
           p.status === "abgelehnt" && p.abgelehnt_am ? "abgelehnt " + datumDe(p.abgelehnt_am) : "", p.status === "archiv" && p.gekuendigt_am ? "gekündigt " + datumDe(p.gekuendigt_am) : "",
-          p.zustellung ? "✉️ nicht zustellbar: " + p.zustellung.grund : ""].filter(Boolean).map(esc).join(" · ")}</small></div></div>`).join("")
+          p.zustellung ? "✉️ nicht zustellbar: " + p.zustellung.grund : ""].filter(Boolean).map(esc).join(" · ")}</small></div>${ofcVZeilenKnopf(p)}</div>`).join("")
     || emptyRow(q || f ? "Kein Treffer." : "Keine Einträge.");
 }
 async function ofcVPerson(pid) {
   const r = await jget("/api/ofc/verzeichnis/" + encodeURIComponent(pid)); if (!r || !r.ok) return alert("Eintrag nicht gefunden.");
   const p = r.person;
   const wert = (k) => k === "vorstand" ? (p.vorstand ? "ja" : "") : k === "hsv_mitglied" ? ({ ja: "Ja", nein: "Nein" }[String(p.hsv_mitglied || "").toLowerCase()] || p.hsv_mitglied || "") : k === "mitgliedschaft" ? (OFC_V_ART[p.mitgliedschaft] || "") : (k.endsWith("_am") && p[k] ? datumDe(p[k]) : p[k]);
-  const knoepfe = p.status === "mitglied" ? `<button class="v2-btn" data-act="ofc-v-kuendigen" data-id="${esc(pid)}">Kündigen</button>`
+  const knoepfe = p.status === "mitglied" ? `<button class="v2-btn" data-act="ofc-v-kuendigen" data-id="${esc(pid)}">🗄 Archivieren (gekündigt/ausgetreten)</button>`
     : p.status === "anfrage" ? `<button class="v2-btn pri" data-act="ofc-v-aufnehmen" data-id="${esc(pid)}">Als Mitglied aufnehmen</button> <button class="v2-btn" data-act="ofc-v-ablehnen" data-id="${esc(pid)}">Ablehnen</button>`
     : p.status === "abgelehnt" ? ""
     : `<button class="v2-btn" data-act="ofc-v-wieder" data-id="${esc(pid)}">Wieder aufnehmen</button>`;
-  const wunsch = ["anfrage", "abgelehnt", "archiv"].includes(p.status) && !p.geloescht_am ? ` <button class="v2-btn" data-act="ofc-loe-wunsch" data-id="${esc(pid)}">🗑 Auf Wunsch löschen</button>` : "";
+  const wunsch = ["anfrage", "abgelehnt", "archiv"].includes(p.status) && !p.geloescht_am ? ` <button class="v2-btn" data-act="ofc-loe-wunsch" data-id="${esc(pid)}">🗑 Löschen</button>` : "";
   openModal(`👤 ${ofcVName(p)}`, `<div class="v2-sub">${p.status === "mitglied" ? "Mitglied Nr. " + esc(p.nummer) : p.status === "anfrage" ? "Anfrage (noch keine Nummer)" : p.status === "abgelehnt" ? "Anfrage abgelehnt – bleibt zur Nachvollziehbarkeit erhalten" : "Gekündigt – im Archiv, keine Nachrichten mehr"}</div>
     ${p.zustellung ? `<div class="v2-msg err">✉️ Mail an ${esc(p.email || "")} nicht zustellbar: ${esc(p.zustellung.grund)}${p.zustellung.code ? " (" + esc(p.zustellung.code) + ")" : ""}${p.zustellung.datum ? " · " + esc(datumDe(p.zustellung.datum)) : ""}. Neue Adresse unter „Bearbeiten“ eintragen – dann verschwindet der Hinweis. <button class="v2-btn sm" data-act="ofc-v-zok" data-id="${esc(pid)}">Wieder zustellbar</button></div>` : ""}
     <div class="v2-card-actions"><button class="v2-btn pri" data-act="ofc-v-form" data-id="${esc(pid)}">✏️ Bearbeiten</button> ${knoepfe}${wunsch}</div>
@@ -6776,17 +6783,17 @@ async function ofcVSpeichern(el) {
 }
 function ofcVKuendigen(pid) {
   const p = OFC_V.daten.personen.find(x => x.id === pid) || {};
-  openModal("Kündigen", `<div class="v2-sub">${esc(ofcVName(p))} (Nr. ${esc(p.nummer || "–")}) kommt ins Archiv: aus Liste und Suche ausgeblendet, <b>keine Nachrichten mehr</b> (keine Zahlungsbitten, keine Tickets), kein Beitrag ab dem Folgejahr. Gelöscht wird nichts – „Wieder aufnehmen“ geht jederzeit.</div>
-    <label class="v2-feld" style="margin-top:10px"><small>Gekündigt am</small><input id="ofc-vk-datum" class="v2-inp" type="date" value="${new Date().toISOString().slice(0, 10)}"></label>
+  openModal("🗄 Archivieren", `<div class="v2-sub">${esc(ofcVName(p))} (Nr. ${esc(p.nummer || "–")}) kommt ins Archiv: aus Liste und Suche ausgeblendet, <b>keine Nachrichten mehr</b> (keine Zahlungsbitten, keine Tickets), kein Beitrag ab dem Folgejahr. Gelöscht wird nichts – „Wieder aufnehmen“ geht jederzeit.</div>
+    <label class="v2-feld" style="margin-top:10px"><small>Gekündigt/ausgetreten am</small><input id="ofc-vk-datum" class="v2-inp" type="date" value="${new Date().toISOString().slice(0, 10)}"></label>
     <label class="v2-feld"><small>Notiz (optional)</small><input id="ofc-vk-notiz" class="v2-inp" autocomplete="off" maxlength="200"></label>
-    <div class="v2-card-actions"><button class="v2-btn pri" data-act="ofc-v-kuendigen-ok" data-id="${esc(pid)}">Kündigen</button></div><div class="v2-msg" id="ofc-vk-msg"></div>`);
+    <div class="v2-card-actions"><button class="v2-btn pri" data-act="ofc-v-kuendigen-ok" data-id="${esc(pid)}">Ins Archiv</button></div><div class="v2-msg" id="ofc-vk-msg"></div>`);
 }
 async function ofcVAktion(pid, aktion, body, text) {
   if (text && !confirm(text)) return;
   const r = await jpost(`/api/ofc/verzeichnis/${encodeURIComponent(pid)}/${aktion}`, { bestaetigt: true, ...(body || {}) });
   if (!r || !r.ok) return alert((r && r.hinweis) || "Fehler.");
   closeModal();
-  return renderOfcVz(aktion === "aufnehmen" ? `Aufgenommen als Mitglied Nr. ${r.nummer}.` : aktion === "kuendigen" ? "Gekündigt – ins Archiv verschoben." : "Wieder aufgenommen.");
+  return renderOfcVz(aktion === "aufnehmen" ? `Aufgenommen als Mitglied Nr. ${r.nummer}.` : aktion === "kuendigen" ? "Ins Archiv verschoben – bekommt keine Nachrichten mehr (auch nicht die Info-Mail)." : "Wieder aufgenommen.");
 }
 async function renderOfcMitglieder(neu) {
   OFC_M_AKTIV = true;

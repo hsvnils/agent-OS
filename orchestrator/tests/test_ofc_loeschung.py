@@ -172,6 +172,21 @@ class TestAnfragenUndWunsch(_L):
         self.assertNotIn("ida@example.org", self.st.pfad.read_text(encoding="utf-8"))
         self.assertEqual([x for x in obr.e18_empfaenger(self.st.stand(), date(2026, 12, 2)) if x["art"] == "anfrage"], [])
 
+    def test_ausgetreten_archivieren_dann_loeschen(self):
+        """CEO 2026-12-02: vor der Info-Mail Ausgetretene aus der Liste archivieren bzw. loeschen."""
+        from orchestrator.core import ofc_verzeichnis as vz
+        heute = date(2026, 12, 2)
+        an = lambda: {n for x in obr.e18_empfaenger(self.st.stand(), heute) for n in x["nrs"]}
+        self.assertIn("0004", an())
+        self.assertTrue(vz.kuendigen(self.st, "P4", datum="2025-12-31", von="ceo")["ok"])
+        self.assertNotIn("0004", an())                                                    # archiviert: keine Info-Mail
+        v = ol.vorschau(self.st, "P4", auf_wunsch=True, heute=heute)
+        self.assertTrue(v["ok"])
+        self.assertIn("vorzeitig", v["grund"])
+        self.assertTrue(ol.loeschen(self.st, "P4", auf_wunsch=True, heute=heute, von="ceo")["ok"])
+        p = self.st.stand()["verzeichnis"]["P4"]
+        self.assertEqual((p["status"], p["nummer"], p["vorname"]), ("archiv", "0004", "(gelöscht)"))   # Nummer bleibt
+
 
 if __name__ == "__main__":
     unittest.main()
