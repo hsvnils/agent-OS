@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-02 10:50] — Claude Code
+- **Was:** Merge `ai/nils-mail-abgleich` nach `main` (K6 nils@-Abgleich, BF-106, E18-FAQ); Branch lokal und remote geloescht.
+- **Warum:** CEO: „Push gemacht, Go fuer Merge, Push und Deploy“.
+- **Betroffen:** `main`, `projekt_changelog.md`
+
 ## [2026-12-02 10:46] — Claude Code
 - **Was:** KONTAKTE K6 (NILS_MAIL_ABGLEICH): LUNA liest im 15-Minuten-Takt Posteingang und Gesendet von nils@ -- erst nur die Kopfzeilen, den Inhalt nur bei Mails von/an bekannte Firmen und Ansprechpartner -- und legt diese wie weitergeleitete Mails in die Firmenakte; private Mails werden nie heruntergeladen. Trockenlauf `GET /api/crm/nils/abgleich`, Schalter `NILS_MAIL_ABGLEICH`. BF-106 behoben (Mails ohne Cc/Reply-To landeten unter „Mail zuordnen“). E18-Info-Mail mit FAQ: Gold/Foerder zu Kartenbewerbung, Zuteilung, Zahlung, 1 Karte je Person und Mitbestellen; alle zur Aufnahme neuer Mitglieder. Tests 2119 gruen (+7, Gegenproben rot).
 - **Warum:** CEO 2026-12-02: „Weg A, beides wie empfohlen, Go fuer die Etappe“, FAQ in der Mail an die Goldmitglieder, „Auch dass wir neue Mitglieder aufnehmen koennen und wie sie sich bewerben, muss mit ins FAQ“.
