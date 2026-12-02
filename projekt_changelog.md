@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-02 10:33] — Claude Code
+- **Was:** Merge `ai/ofc-zustellung` in `main` (Zustellfehler erkennen, Filter „nicht zustellbar“); Branch lokal und remote geloescht.
+- **Warum:** CEO 2026-12-02: „Push gemacht, Go fuer Merge, Push und Deploy“.
+- **Betroffen:** `main`, siehe Eintrag Zustellfehler
+
 ## [2026-12-02 10:29] — Claude Code
 - **Was:** Zustellfehler erkennen: `HsvInsideMail.rueckmeldungen` (nur MAILER-DAEMON/postmaster aus der INBOX von moin@, nur lesend), `core/ofc_zustellung.py` (Fehlermeldungen regelbasiert, nur dauerhafte Fehler, nur Adressen aus dem Verzeichnis, Ereignis `ofc_zustellung` ohne Mailtext), 15-Minuten-Lauf und Knopf „✉️ Zustellfehler pruefen“; Mitgliederliste mit Filter „✉️ nicht zustellbar“ (in allen Ansichten) und Hinweis in Zeile und Personenansicht, „Wieder zustellbar“ (LUNA-OS v206). Tests `test_ofc_zustellung.py`, Gegenproben rot.
 - **Warum:** CEO 2026-12-02: „Wenn eine Mail nicht zugestellt werden konnte … Filtermoeglichkeit, sodass ich mir die Adressen anschauen kann.“
