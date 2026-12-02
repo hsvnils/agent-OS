@@ -17,6 +17,16 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-02 08:56] — Claude Code
+- **Was:** BF-105: Zeitbombe im Test `test_ofc_bewerbung::test_kein_ausforschen_und_grenzen` (festes Testdatum gegen echte Uhrzeit) behoben; Suite gruen (orchestrator 1933).
+- **Warum:** Beim Start-Lauf am 2026-12-02 rot geworden.
+- **Betroffen:** `orchestrator/tests/test_ofc_bewerbung.py`, `docs/bekannte-fehler.md`
+
+## [2026-12-02 08:53] — Claude Code
+- **Was:** Start-Vorbereitung (Branch `ai/ofc-start`): Schalter B0 in `deploy/docker-compose.yml` (Portal nur hinter dem Proxy, HTTPS); Info-Mail E18 um offene Anfragen (M15: gespeicherte Angaben + neu beantragen/korrigieren/loeschen lassen) und um einen Hinweis fuer faelschlich angeschriebene Mitglieder erweitert, Vorschau je Gruppe in LUNA-OS; Loeschen auf Wunsch (Anfragen/abgelehnte/Gekuendigte, CEO-Bestaetigung) mit Knopf in der Personenansicht (v205); Weiterleitungsseite fuer Web Station (`deploy/web_station/index.html`); Pruefskript angepasst; Website mit Stand 02.12.2026 gebaut, Trockenlauf 19 Dateien (nichts hochgeladen).
+- **Warum:** CEO 2026-12-02: „Leg los! … auch die ohne Mitgliedsnummer anschreiben … Leute, die schon gekuendigt haben … Hinweis in der Mail“.
+- **Betroffen:** `deploy/docker-compose.yml`, `deploy/web_station/index.html` (neu), `orchestrator/core/ofc_bereich.py`, `orchestrator/core/ofc_loeschung.py`, `orchestrator/channels/web/app.py`, `app-v2.js`, `index-v2.html`, `scripts/ofc_aussenpruefung.py`, `orchestrator/tests/test_ofc_loeschung.py`, `OFC_PORTAL_ROADMAP.md`, `docs/datenfluesse.md`, `docs/entscheidungs-register.md`, `docs/bekannte-fehler.md`
+
 ## [2026-12-01 19:18] — Claude Code
 - **Was:** MP6 Teil 1 abgeschlossen (CEO): Port 80 in der Fritz!Box freigegeben (von aussen geprueft: 80 und 443 offen, `http://mitglieder.hsvinside.de` antwortet), `NETZWERK_PORTS_SOLL=443,80` in der NAS-`.env` (geprueft), Zertifikat in DSM angelegt (CEO; von aussen erst mit der Reverse-Proxy-Regel sichtbar -- crt.sh ueber den Netz-Agenten zweimal Zeitueberschreitung, JSON-Abruf vom Netz-Agenten abgelehnt).
 - **Warum:** CEO 2026-12-01: „Teil 1 erledigt“.

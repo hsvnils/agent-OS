@@ -6478,11 +6478,11 @@ def ofc_loeschung_liste(request: Request):
 
 
 @app.get("/api/ofc/loeschung/{pid}")
-def ofc_loeschung_vorschau(request: Request, pid: str):
-    """MP10: Trockenlauf -- was wuerde unkenntlich gemacht (Zaehlungen, Feldnamen)."""
+def ofc_loeschung_vorschau(request: Request, pid: str, auf_wunsch: int = 0):
+    """MP10: Trockenlauf -- was wuerde unkenntlich gemacht (Zaehlungen, Feldnamen); `auf_wunsch=1`: Loeschung auf Bitte."""
     _nur_ceo(request)
     from ...core.ofc_loeschung import vorschau
-    return vorschau(_ofc_store(), pid[:20], portal=_ofc_portal_ordner())
+    return vorschau(_ofc_store(), pid[:20], portal=_ofc_portal_ordner(), auf_wunsch=bool(auf_wunsch))
 
 
 @app.post("/api/ofc/loeschung/{pid}")
@@ -6493,7 +6493,7 @@ async def ofc_loeschung_ausfuehren(request: Request, pid: str):
     if body.get("bestaetigt") is not True:
         return {"ok": False, "hinweis": "Löschen braucht die Bestätigung."}
     from ...core.ofc_loeschung import loeschen
-    r = loeschen(_ofc_store(), pid[:20], portal=_ofc_portal_ordner(), von=_von(request))
+    r = loeschen(_ofc_store(), pid[:20], portal=_ofc_portal_ordner(), von=_von(request), auf_wunsch=body.get("auf_wunsch") is True)
     if r.get("ok"):
         _ofc_bereich_auszug()
     return r
@@ -6507,12 +6507,14 @@ def ofc_bereich_e18(request: Request):
     from ...core import ofc_bereich as ob
     st = _ofc_store().stand()
     alle = ob.e18_empfaenger(st, _d.today())
-    bsp = next((x for x in alle if x["tickets"]), alle[0] if alle else None)
-    vor = {}
-    if bsp:
-        betreff, text = ob.m14(st, bsp)
-        vor = {"an": ob._maskiert(bsp["an"]), "betreff": betreff, "text": text}
-    return {"ok": True, **ob.e18_status(st, _d.today()), "vorschau": vor}
+    vor = []
+    for bsp in (next((x for x in alle if x["tickets"]), None), next((x for x in alle if x["art"] == "mitglied" and not x["tickets"]), None),
+                next((x for x in alle if x["art"] == "anfrage"), None)):
+        if bsp:
+            betreff, text = ob.m14(st, bsp)
+            vor.append({"gruppe": {"anfrage": "offene Anfrage"}.get(bsp["art"], "Gold/Förder" if bsp["tickets"] else "Standard"),
+                        "an": ob._maskiert(bsp["an"]), "betreff": betreff, "text": text})
+    return {"ok": True, **ob.e18_status(st, _d.today()), "vorschauen": vor}
 
 
 @app.post("/api/ofc/bereich/e18")

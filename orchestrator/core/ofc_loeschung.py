@@ -71,12 +71,22 @@ def _offen_dateien(ordner: Path | None, email: str) -> list[Path]:
     return out
 
 
-def vorschau(store, pid: str, *, portal: Path | None = None, heute: date | None = None) -> dict:
-    """Trockenlauf: was wuerde unkenntlich gemacht (nur Zaehlungen und Feldnamen)."""
+WUNSCH_STATUS = ("anfrage", "abgelehnt", "archiv")
+
+
+def vorschau(store, pid: str, *, portal: Path | None = None, heute: date | None = None, auf_wunsch: bool = False) -> dict:
+    """Trockenlauf: was wuerde unkenntlich gemacht (nur Zaehlungen und Feldnamen). `auf_wunsch` (CEO 2026-12-02):
+    Loeschung auf Bitte der Person -- nur fuer Anfragen, abgelehnte und gekuendigte, nie fuer aktive Mitglieder."""
     st = store.stand()
-    f = next((x for x in faellig(st, heute) if x["id"] == pid), None)
+    p0 = (st.get("verzeichnis") or {}).get(pid)
+    if auf_wunsch and p0 and p0.get("status") in WUNSCH_STATUS and not p0.get("geloescht_am"):
+        f = {"id": pid, "nummer": str(p0.get("nummer") or ""), "name": f"{p0.get('vorname', '')} {p0.get('nachname', '')}".strip(),
+             "grund": "auf Wunsch der Person", "faellig_ab": (heute or date.today()).isoformat(), "status": p0.get("status")}
+    else:
+        f = next((x for x in faellig(st, heute) if x["id"] == pid), None)
     if not f:
-        return {"ok": False, "hinweis": "Für diese Person ist (noch) keine Löschung fällig."}
+        return {"ok": False, "hinweis": "Für diese Person ist (noch) keine Löschung fällig." if not auf_wunsch
+                else "Auf Wunsch löschen geht nur bei Anfragen, abgelehnten Anträgen und gekündigten Mitgliedern."}
     ereignisse, felder = 0, set()
     for e in store.eintraege():
         if e.get("typ") == "ofc_verzeichnis" and (e.get("daten") or {}).get("id") == pid:
@@ -89,11 +99,13 @@ def vorschau(store, pid: str, *, portal: Path | None = None, heute: date | None 
             "antrag_kopien": len(_offen_dateien(portal, p.get("email", "")))}
 
 
-def loeschen(store, pid: str, *, portal: Path | None = None, heute: date | None = None, von: str = "") -> dict:
-    """Nach CEO-Bestaetigung: persoenliche Felder in allen Verzeichnis-Eintraegen der Person unkenntlich machen."""
+def loeschen(store, pid: str, *, portal: Path | None = None, heute: date | None = None, von: str = "",
+             auf_wunsch: bool = False) -> dict:
+    """Nach CEO-Bestaetigung: persoenliche Felder in allen Verzeichnis-Eintraegen der Person unkenntlich machen. Eine
+    Anfrage wird dabei als erledigt markiert (Status `abgelehnt`), damit sie aus der Liste der offenen Anfragen faellt."""
     from .ofc_store import _LOCK
     heute = heute or date.today()
-    v = vorschau(store, pid, portal=portal, heute=heute)
+    v = vorschau(store, pid, portal=portal, heute=heute, auf_wunsch=auf_wunsch)
     if not v.get("ok"):
         return v
     email = store.stand()["verzeichnis"][pid].get("email", "")
@@ -114,7 +126,9 @@ def loeschen(store, pid: str, *, portal: Path | None = None, heute: date | None 
             neu.append(z)
         stempel = datetime.now(timezone.utc).isoformat(timespec="seconds")
         neu.append(json.dumps({"ts": stempel, "typ": "ofc_verzeichnis", "von": von,
-                               "daten": {"id": pid, "vorname": GELOESCHT, "geloescht_am": heute.isoformat()}}, ensure_ascii=False))
+                               "daten": {"id": pid, "vorname": GELOESCHT, "geloescht_am": heute.isoformat()}
+                               | ({"status": "abgelehnt", "abgelehnt_am": heute.isoformat()} if v["status"] == "anfrage" else {})},
+                              ensure_ascii=False))
         neu.append(json.dumps({"ts": stempel, "typ": "ofc_loeschung", "von": von,
                                "daten": {"id": pid, "nummer": v["nummer"], "grund": v["grund"], "felder": n}}, ensure_ascii=False))
         tmp = store.pfad.with_name(".log.jsonl.loeschen.tmp")

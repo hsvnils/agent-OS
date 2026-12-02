@@ -732,43 +732,96 @@ MITGLIEDERBEREICH = "https://mitglieder.hsvinside.de"
 
 
 def e18_empfaenger(st: dict, heute: date) -> list[dict]:
-    """Je E-Mail-Adresse eine Mail (mehrere Mitglieder unter einer Adresse gemeinsam), nur aktive Mitglieder."""
+    """Je E-Mail-Adresse eine Mail. Aktive Mitglieder (mehrere unter einer Adresse gemeinsam) bekommen M14; offene
+    Anfragen ohne Mitgliedsnummer (CEO 2026-12-02) bekommen M15 mit ihren gespeicherten Angaben -- ausser ihre Adresse
+    gehoert schon einem aktiven Mitglied."""
     from .ofc_verzeichnis import eintraege
-    je: dict = {}
+    mg: dict = {}
+    an: dict = {}
     for p in eintraege(st):
+        mail = str(p.get("email") or "").strip().casefold()
+        if not _MAIL.fullmatch(mail) or p.get("geloescht_am"):
+            continue
         if p.get("status") == "mitglied" and zugelassen(p, heute):
-            je.setdefault(str(p["email"]).strip().casefold(), []).append(p)
+            mg.setdefault(mail, []).append(p)
+        elif p.get("status") == "anfrage" and not p.get("nummer"):
+            an.setdefault(mail, []).append(p)
     out = []
-    for mail, ps in sorted(je.items()):
+    for mail, ps in sorted(mg.items()):
         ps.sort(key=lambda p: str(p["nummer"]).zfill(8))
         arten = {_art(p) for p in ps} | ({"gold"} if any(p.get("vorstand") for p in ps) else set())
-        out.append({"schluessel": hashlib.sha256(mail.encode()).hexdigest()[:16], "an": ps[0]["email"],
+        out.append({"art": "mitglied", "schluessel": hashlib.sha256(mail.encode()).hexdigest()[:16], "an": ps[0]["email"],
                     "vornamen": [p.get("vorname", "") for p in ps], "nrs": [str(p["nummer"]) for p in ps],
                     "tickets": bool(arten & {"gold", "foerder"})})
+    for mail, ps in sorted(an.items()):
+        if mail in mg:
+            continue
+        ps.sort(key=lambda p: str(p.get("anfrage_am") or ""))
+        out.append({"art": "anfrage", "schluessel": hashlib.sha256(mail.encode()).hexdigest()[:16], "an": ps[0]["email"],
+                    "vornamen": [p.get("vorname", "") for p in ps], "nrs": [], "pids": [p["id"] for p in ps],
+                    "tickets": False, "personen": ps})
     return out
 
 
+_FALSCH = ("Du bist gar nicht mehr Mitglied beim HSVInside oder hast diese Mail aus einem anderen Grund bekommen, obwohl sie "
+           "nicht für dich gedacht ist? Dann gib uns bitte kurz Bescheid – einfach auf diese Mail antworten. Dann ist beim "
+           "Umzug in unser neues System etwas durcheinandergeraten, und wir bringen es in Ordnung.\n\n")
+
+
 def m14(st: dict, e: dict) -> tuple[str, str]:
+    if e.get("art") == "anfrage":
+        return m15(e)
     v = " und ".join(x for x in e["vornamen"] if x) or "zusammen"
     wa = whatsapp(st, "gold" if e["tickets"] else "standard")
     t = (f"Moin {v},\n\nder HSVInside hat jetzt eine eigene Website und einen Mitgliederbereich:\n\n"
          f"{WEBSITE} – alles rund um den Fanclub\n"
          f"{MITGLIEDERBEREICH} – dein Mitgliederbereich: Tickets, Zahlungen, deine Daten"
          + (" und die Bewerbung auf Karten" if e["tickets"] else "") + ".\n"
-         "Anmelden geht ohne Passwort: E-Mail-Adresse eingeben, Link aus der Mail anklicken, fertig.\n\n")
+         "Anmelden geht ohne Passwort: E-Mail-Adresse eingeben, Link aus der Mail anklicken, fertig. Schau bei der "
+         "Gelegenheit gern einmal unter „Meine Daten“, ob alles noch stimmt.\n\n")
     if wa:
         t += "Unsere WhatsApp-Gruppen:\n" + "".join(f"{x['titel']}: {x['url']}\n" for x in wa) + "\n"
     if e["tickets"]:
         t += ("Kartenbewerbungen laufen ab jetzt über den Mitgliederbereich (nicht mehr über das Google-Formular). "
               "Wenn du für ein anderes Mitglied mitbestellst, verbindet ihr euch dort einmal unter „Karten“ → „Mitbestellen“.\n\n")
-    return "HSVInside: Website, Mitgliederbereich und WhatsApp-Gruppen", t + _GRUSS
+    return "HSVInside: Website, Mitgliederbereich und WhatsApp-Gruppen", t + _FALSCH + _GRUSS
+
+
+_ANGABEN = (("Name", lambda p: f"{p.get('anrede', '')} {p.get('vorname', '')} {p.get('nachname', '')}".strip()),
+            ("E-Mail", lambda p: p.get("email", "")), ("Handy", lambda p: p.get("handy", "")),
+            ("Adresse", lambda p: p.get("adresse", "")), ("Geburtstag", lambda p: p.get("geburtstag", "")),
+            ("Gewünschte Mitgliedschaft", lambda p: {"gold": "Gold", "standard": "Standard", "foerder": "Förder"}.get(
+                p.get("mitgliedschaft") or "", p.get("mitgliedschaft") or "")),
+            ("HSV-Mitglied", lambda p: {"ja": "Ja", "nein": "Nein"}.get(str(p.get("hsv_mitglied") or "").lower(), "")),
+            ("HSV-Mitgliedsnummer", lambda p: p.get("hsv_nr", "")), ("Anderer Fanclub", lambda p: p.get("anderer_fanclub", "")),
+            ("Angefragt am", lambda p: p.get("anfrage_am", "")))
+
+
+def m15(e: dict) -> tuple[str, str]:
+    """M15 (CEO 2026-12-02): offene Anfrage aus dem alten Formular -- gespeicherte Angaben zeigen, drei Wege anbieten."""
+    v = " und ".join(x for x in e["vornamen"] if x) or "zusammen"
+    angaben = "\n\n".join("\n".join(f"{l}: {f(p)}" for l, f in _ANGABEN if str(f(p) or "").strip()) for p in e["personen"])
+    t = (f"Moin {v},\n\ndu hattest dich beim HSVInside für eine Mitgliedschaft interessiert – danke dafür! Wir haben unser "
+         f"System umgestellt: Anträge laufen ab jetzt über unser neues Online-Formular, und der Fanclub hat eine eigene "
+         f"Website: {WEBSITE}\n\nDiese Angaben haben wir von dir gespeichert:\n\n{angaben}\n\n"
+         "Wie möchtest du weitermachen?\n\n"
+         f"1. Du möchtest Mitglied werden: Stell den Antrag bitte einfach neu über {MITGLIEDERBEREICH} – dort liest und "
+         "bestätigst du auch unsere Satzung. Deine alte Anfrage erledigen wir dann.\n"
+         "2. Deine Angaben stimmen nicht mehr: Nimm am einfachsten auch den neuen Antrag mit den richtigen Daten – oder "
+         "antworte kurz auf diese Mail mit den Korrekturen.\n"
+         "3. Du möchtest nicht (mehr) Mitglied werden: Antworte bitte mit „Bitte löschen“ – dann löschen wir deine Angaben.\n\n"
+         "Du hast nie eine Anfrage gestellt? Dann gib uns bitte kurz Bescheid – dann ist beim Umzug in unser neues System "
+         "etwas durcheinandergeraten, und wir löschen den Eintrag.\n\n")
+    return "HSVInside: Deine Anfrage zur Mitgliedschaft", t + _GRUSS
 
 
 def e18_status(st: dict, heute: date) -> dict:
     gesendet = {m.get("schluessel") for m in (st.get("mails") or {}).values() if m.get("art") == "e18" and m.get("status") == "gesendet"}
     alle = e18_empfaenger(st, heute)
     e = st.get("einstellungen") or {}
-    return {"adressen": len(alle), "gesendet": sum(1 for x in alle if x["schluessel"] in gesendet),
+    return {"adressen": len(alle), "mitglieder": sum(1 for x in alle if x["art"] == "mitglied"),
+            "anfragen": sum(1 for x in alle if x["art"] == "anfrage"),
+            "gesendet": sum(1 for x in alle if x["schluessel"] in gesendet),
             "offen": sum(1 for x in alle if x["schluessel"] not in gesendet), "text_frei": e.get("texte_e18") is True,
             "laeuft": e.get("e18_versand") == "an"}
 
@@ -792,7 +845,8 @@ def e18_lauf(store, postfach, jetzt: datetime) -> dict:
             continue
         ok = _senden(postfach, x["an"], *m14(st, x))
         store.erfassen("ofc_mail", {"id": "M-" + uuid.uuid4().hex[:10], "art": "e18", "schluessel": x["schluessel"],
-                                    "nummer": ",".join(x["nrs"]), "status": "gesendet" if ok else "fehler"}, von="LUNA")
+                                    "gruppe": x["art"], "nummer": ",".join(x["nrs"]), "pids": x.get("pids", []),
+                                    "status": "gesendet" if ok else "fehler"}, von="LUNA")
         n += 1
     neu = store.stand()
     if e18_status(neu, jetzt.date())["offen"] == 0:                  # alle Adressen erledigt -> Versand beenden

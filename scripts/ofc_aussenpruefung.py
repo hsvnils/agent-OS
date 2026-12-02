@@ -58,9 +58,12 @@ def pruefen(portal: str = PORTAL, website: str = WEBSITE, *, hole=abruf) -> list
             check(k.lower() in h, f"{name}: Header {k}")
         try:
             code, h = hole(basis.replace("https://", "http://", 1) + "/")
-            check(code in (301, 302, 307, 308) and h.get("location", "").startswith("https://"), f"{name}: http -> https ({code})")
+            if name == "Website":
+                check(code in (301, 302, 307, 308) and h.get("location", "").startswith("https://"), f"{name}: http -> https ({code})")
+            else:                   # Port 80 beantwortet die NAS (Let's Encrypt) -- dort steht nur eine Weiterleitungsseite
+                check(code in (200, 301, 302, 307, 308, 404) and "set-cookie" not in h, f"{name}: http ohne Portal und ohne Cookie ({code})")
         except Exception as exc:
-            check(False, f"{name}: http-Weiterleitung nicht pruefbar ({exc.__class__.__name__})")
+            check(False, f"{name}: http nicht pruefbar ({exc.__class__.__name__})")
     for p in LUNA_PFADE:
         try:
             code, _ = hole(portal + p)

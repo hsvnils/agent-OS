@@ -131,5 +131,37 @@ class TestE18(_L):
         self.assertNotIn(("p2@example.org"), {a for a, _b, _t in self.pf.gesendet})     # Gekuendigte nicht
 
 
+class TestAnfragenUndWunsch(_L):
+    def setUp(self):
+        super().setUp()
+        self.st.erfassen("ofc_verzeichnis", {"id": "A1", "status": "anfrage", "vorname": "Ida", "nachname": "Frage",
+                                             "email": "ida@example.org", "handy": "0170 5", "anfrage_am": "2025-05-01",
+                                             "mitgliedschaft": "gold"})
+        self.st.erfassen("ofc_verzeichnis", {"id": "A2", "status": "anfrage", "vorname": "Max", "nachname": "Doppelt",
+                                             "email": "p4@example.org"})                       # Adresse eines Mitglieds
+
+    def test_anfrage_mail_mit_angaben(self):
+        alle = obr.e18_empfaenger(self.st.stand(), date(2026, 12, 2))
+        a = [x for x in alle if x["art"] == "anfrage"]
+        self.assertEqual([x["an"] for x in a], ["ida@example.org"])                       # A2 steckt in der Mitglieder-Mail
+        betreff, text = obr.m14(self.st.stand(), a[0])
+        self.assertIn("Anfrage", betreff)
+        for x in ("Name: Ida Frage", "Handy: 0170 5", "Gewünschte Mitgliedschaft: Gold", "Bitte löschen", "mitglieder.hsvinside.de",
+                  "nie eine Anfrage gestellt"):
+            self.assertIn(x, text)
+        m = next(x for x in alle if x["art"] == "mitglied" and x["an"] == "p4@example.org")
+        self.assertIn("gar nicht mehr Mitglied", obr.m14(self.st.stand(), m)[1])                # Hinweis fuer Gekuendigte
+
+    def test_loeschen_auf_wunsch(self):
+        self.assertFalse(ol.vorschau(self.st, "A1")["ok"])                                  # ohne Wunsch nicht faellig
+        self.assertFalse(ol.vorschau(self.st, "P4", auf_wunsch=True)["ok"])                 # aktives Mitglied nie
+        r = ol.loeschen(self.st, "A1", auf_wunsch=True, von="ceo")
+        self.assertTrue(r["ok"])
+        p = self.st.stand()["verzeichnis"]["A1"]
+        self.assertEqual((p["status"], p["vorname"], p.get("email")), ("abgelehnt", "(gelöscht)", ""))
+        self.assertNotIn("ida@example.org", self.st.pfad.read_text(encoding="utf-8"))
+        self.assertEqual([x for x in obr.e18_empfaenger(self.st.stand(), date(2026, 12, 2)) if x["art"] == "anfrage"], [])
+
+
 if __name__ == "__main__":
     unittest.main()
