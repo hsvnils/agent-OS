@@ -182,7 +182,7 @@ class Firmenakte:
                 kandidaten = list(orig.get("an") or [])        # weitergeleitete EIGENE Mail -> Firma = Empfaenger
             notiz = zweck_aus_mail(roh)
         else:
-            kandidaten = [a for _, a in getaddresses([str(m.get(h, "")) for h in ("From", "To", "Cc", "Reply-To")])]
+            kandidaten = [a for _, a in getaddresses([str(m.get(h)) for h in ("From", "To", "Cc", "Reply-To") if m.get(h)])]
             notiz = ""
         treffer = []
         for a in kandidaten:

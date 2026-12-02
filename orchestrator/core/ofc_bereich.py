@@ -782,9 +782,45 @@ def m14(st: dict, e: dict) -> tuple[str, str]:
     if wa:
         t += "Unsere WhatsApp-Gruppen:\n" + "".join(f"{x['titel']}: {x['url']}\n" for x in wa) + "\n"
     if e["tickets"]:
-        t += ("Kartenbewerbungen laufen ab jetzt über den Mitgliederbereich (nicht mehr über das Google-Formular). "
-              "Wenn du für ein anderes Mitglied mitbestellst, verbindet ihr euch dort einmal unter „Karten“ → „Mitbestellen“.\n\n")
+        t += ("Kartenbewerbungen laufen ab jetzt über den Mitgliederbereich (nicht mehr über das Google-Formular).\n\n"
+              + _FAQ_KARTEN)
+    t += _FAQ_NEU
     return "HSVInside: Website, Mitgliederbereich und WhatsApp-Gruppen", t + _FALSCH + _GRUSS
+
+
+# E18-FAQ (CEO 2026-12-02: „Wie werden Tickets reserviert? Wie funktioniert das mit dem Mitbestellen für den Partner?“ und
+# „dass wir neue Mitglieder aufnehmen können und wie sie sich bewerben“). Inhalte = Regeln aus `ofc_bewerbung.py`/Portal.
+_FAQ_KARTEN = (
+    "Häufige Fragen zu den Karten\n\n"
+    "Wie bewerbe ich mich auf Karten?\n"
+    "Sobald der HSV für ein Spiel Karten für Fanclubs anbietet, schalten wir das Spiel im Mitgliederbereich unter „Karten“ "
+    "frei. Du bewirbst dich dort bis zur angezeigten Frist (in der Regel zwei Tage vor der Frist des HSV) und kannst die "
+    "Bewerbung bis dahin auch wieder zurückziehen. Wichtig: Trag unter „Meine Daten“ deine HSV-Mitgliedsnummer ein – ohne "
+    "sie können wir nicht bestellen.\n\n"
+    "Wie geht es nach der Bewerbung weiter?\n"
+    "Wir sammeln alle Bewerbungen und bestellen gemeinsam beim HSV – möglichst so, dass wir zusammen sitzen (Nordtribüne, "
+    "Block 28B oder 28C). Die Bewerbung ist noch keine Garantie: Das Kontingent ist begrenzt, auswärts gibt es oft nur sehr "
+    "wenige Karten und Stehplätze gar nicht. Sobald der HSV zugeteilt hat, bekommst du per Mail eine Zusage oder Absage.\n\n"
+    "Wie bezahle ich?\n"
+    "Mit der Zusage kommt eine Zahlungsaufforderung. Du zahlst per PayPal an moin@hsvinside.de mit dem dort genannten "
+    "Verwendungszweck innerhalb von 7 Tagen – sonst gehen die Karten an andere Mitglieder. Nach deiner Zahlung schicken "
+    "wir dir die Tickets per Mail (als PDF und für die Wallet) und du findest sie auch im Mitgliederbereich.\n\n"
+    "Wie viele Karten bekomme ich?\n"
+    "Je Person und HSV-Mitgliedsnummer genau eine Karte. Bewerben können sich Gold- und Fördermitglieder, deren "
+    "Mitgliedsbeitrag für das laufende Jahr bezahlt ist.\n\n"
+    "Wie bestelle ich für meine Partnerin, meinen Partner oder Freunde mit?\n"
+    "Die Person muss selbst Gold- oder Fördermitglied im Fanclub HSVInside sein. Trag im Mitgliederbereich unter "
+    "„Mitbestellen“ einmal ihre HSVInside-Mitgliedsnummer ein; sie sieht die Anfrage in ihrem Mitgliederbereich und nimmt "
+    "sie an. Danach bewirbst du dich bei jedem Spiel mit einem Klick für euch beide, zahlst einmal für alle Karten und "
+    "bekommst die Tickets gemeinsam in einer Mail. Du kannst für bis zu drei Mitglieder mitbestellen; lösen könnt ihr die "
+    "Verbindung jederzeit, beide Seiten.\n\n")
+_FAQ_NEU = (
+    "Können Freunde oder Familie auch Mitglied werden?\n"
+    f"Ja, wir nehmen gern neue Mitglieder auf! Der Antrag geht online über {MITGLIEDERBEREICH} („Mitglied werden“): Formular "
+    "ausfüllen, Satzung lesen und bestätigen, dann die E-Mail-Adresse über den Link in der Bestätigungsmail bestätigen. "
+    "Danach entscheidet der Vorstand über die Aufnahme und meldet sich per Mail. Es gibt die Mitgliedschaft Standard "
+    "(kostenfrei), Gold (40 € im Jahr, im ersten Jahr anteilig) und Förder (eigener Beitrag ab 40,01 € im Jahr); auf "
+    "Karten bewerben können sich Gold- und Fördermitglieder.\n\n")
 
 
 def _de_datum(x) -> str:

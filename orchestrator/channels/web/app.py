@@ -5245,6 +5245,18 @@ def _nils_name() -> str:
     return (sec.get("NILS_MAIL_NAME") or (_firmendaten() or {}).get("inhaber") or "").strip()
 
 
+@app.get("/api/crm/nils/abgleich")
+def nils_abgleich_vorschau(tage: int = 30):
+    """NILS_MAIL_ABGLEICH Trockenlauf: welche Geschaeftsmails von nils@ in die Akte kaemen (nichts wird abgelegt).
+    Liefert nur Richtung, Firma, Betreff, Datum, Partner-Adresse -- keinen Mailinhalt."""
+    from ...core.nils_abgleich import abgleich
+    n = _nils_mail()
+    if n is None:
+        return {"ok": False, "hinweis": "Postfach nils@ nicht eingerichtet."}
+    r = abgleich(kunden_store.bh, kunden_store, n, eigene=_eigene_adressen(), tage=max(1, min(int(tage), 90)), trocken=True)
+    return r | {"anzahl": len(r.get("neu", []))}
+
+
 @app.get("/api/crm/kontakt/nils/pruefen")
 def kontakt_nils_pruefen():
     """K5 Dry-Run: nur Anmeldung an SMTP + IMAP von nils@ (kein Versand, kein Lesen von Mails)."""

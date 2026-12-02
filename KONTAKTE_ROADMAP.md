@@ -1,10 +1,10 @@
 # Roadmap: Kontakte -- Visitenkarte per Telegram und Mail aus LUNA-OS
 
 - Status: in Umsetzung
-- Stand: 2026-11-19
+- Stand: 2026-12-02 (K6 gebaut)
 - Arbeitsbranch: `ai/kontakte-roadmap`
 - Basiscommit: `c0af13f`
-- Naechster Schritt: K1-K4 live (K3+K4 verifiziert); K5 gemergt und deployt -- CEO traegt `NILS_MAIL_USER`/`NILS_MAIL_PASSWORT` in die NAS-`.env` ein, dann Verbindungspruefung, Testmail von nils@ + Antwort. Danach Roadmap-Abschluss (K1/K2-Abnahme offen).
+- Naechster Schritt: K6 (nils@-Abgleich) mergen, deployen, `luna-telegram` neu starten, Trockenlauf + erste Ablage pruefen. Davor: K1-K4 live (K3+K4 verifiziert); K5 gemergt und deployt -- CEO traegt `NILS_MAIL_USER`/`NILS_MAIL_PASSWORT` in die NAS-`.env` ein, dann Verbindungspruefung, Testmail von nils@ + Antwort. Danach Roadmap-Abschluss (K1/K2-Abnahme offen).
 - Hinweis: Diese Roadmap ist ein geplanter Ablauf und wird nur durch einen ausdruecklichen CEO-Auftrag zur
   aktuellen Arbeit. Sie aktiviert keine Umsetzung automatisch.
 
@@ -134,6 +134,25 @@
 - Dry-Run: Verbindungspruefung ohne Versand (`verbindung_pruefen`, wie bei luna@).
 - Risiko / Rueckweg: Zugang eng begrenzt; Entfernen der zwei `.env`-Zeilen schaltet nils@ ab.
 - Abhaengig von / Aufwand / Risiko: K4, E4 / klein / mittel (Zugang).
+
+### Etappe K6: Geschaeftsmails von nils@ automatisch in die Akte (NILS_MAIL_ABGLEICH)
+
+- Status: gebaut 2026-12-02 (Branch `ai/nils-mail-abgleich`; CEO: „Weg A, beides wie empfohlen, Go fuer die Etappe“)
+- Anlass (CEO 2026-12-02): „Wenn ich von nils@ eine Mail sende, soll LUNA diese immer automatisch auch bekommen -- dann muss
+  ich Mails an Partner nicht manuell an LUNA senden.“
+- Ziel / Scope: LUNA liest im 15-Minuten-Takt Posteingang **und** Gesendet von nils@ (`NilsMail.geschaeftsmails`,
+  `core/nils_abgleich.py`). Zuerst nur die Kopfzeilen From (Posteingang) bzw. To/Cc (Gesendet); den Inhalt laedt LUNA nur,
+  wenn eine Adresse zu einer Firma oder einem Ansprechpartner in LUNA gehoert (exakte Adresse oder Firmen-Domain;
+  Freemail nur exakt; eigene Adressen und die eigene Domain zaehlen nie). Ablage wie eine weitergeleitete Mail in die
+  Firmenakte (Ansprechpartner, sonst „Mail zuordnen“), jede Mail nur einmal, von LUNA gesendete Mails nicht doppelt.
+  Erstlauf 30 Tage, danach 14 Tage. Trockenlauf `GET /api/crm/nils/abgleich?tage=30`. Schalter `NILS_MAIL_ABGLEICH=0`.
+- Nicht-Scope: private Mails (werden nie heruntergeladen), Verschieben/Loeschen/Gelesen-Markieren, Meldungen je Mail.
+- Gate: CISO -- Erweiterung des Zugangs `nils_mail` (K5) in `governance/zugriffs-policy.md`; Tests mit Gegenproben
+  (`test_nils_abgleich.py`).
+- Verifikation: nach Deploy + Neustart von `luna-telegram` Trockenlauf (nur Anzahl) und nach dem ersten Takt Akten-Eintraege
+  mit `von` = `nils@-Abgleich` zaehlen.
+- Rueckweg: `NILS_MAIL_ABGLEICH=0` in der NAS-`.env` + Neuerstellen `luna-telegram`.
+- Nebenbefund: BF-106 (`getaddresses` mit leeren Kopfzeilen) in der Firmenakte mit behoben.
 
 ## Dokumentationspflichten
 

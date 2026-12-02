@@ -2552,6 +2552,22 @@ def main() -> None:
                                             notify=(ctx.notifications.enqueue if ctx.notifications else None))
                     except Exception as exc:
                         print(f"[mail_antworten nils] {exc.__class__.__name__}", flush=True)
+                    try:                                   # NILS_MAIL_ABGLEICH: Geschaeftsmails von nils@ (Ein+Aus) in die Akte
+                        from ...governance.allinkl_mail import NilsMail
+                        _sec = _load_secrets()
+                        _np = NilsMail(_sec)
+                        if _np.verfuegbar():
+                            from ...core.buchhaltung import Buchhaltung
+                            from ...core.kunden import KundenStore
+                            from ...core.nils_abgleich import lauf as _nils_abgleich
+                            _bh = Buchhaltung(ROOT / "buchhaltung")
+                            _r = _nils_abgleich(_bh, KundenStore(_bh), _np, env=_sec,
+                                                eigene=[_sec.get("ALLINKL_ABSENDER", ""), _sec.get("GOOGLE_ACCOUNT_EMAIL", "")]
+                                                + str(_sec.get("BELEG_ABSENDER", BELEG_ABSENDER_STANDARD)).split(","))
+                            if _r.get("fehler"):
+                                print(f"[nils_abgleich] {_r['fehler']}", flush=True)
+                    except Exception as exc:
+                        print(f"[nils_abgleich] {exc.__class__.__name__}", flush=True)
                 # LUNA_GOOGLE_KONTO Etappe 6: Belege ausser Haus in LUNAs Drive (+ taeglicher Stand ab 03:00).
                 if ctx.google is not None and (ROOT / "buchhaltung" / "log.jsonl").exists() \
                         and (ctx.watch is None or not ctx.watch.store.paused()):
