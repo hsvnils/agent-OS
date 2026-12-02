@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-02 10:04] — Claude Code
+- **Was:** Mailtexte korrigiert: „dein Fanclub HSVInside“ / „Mitglied im Fanclub HSVInside“ statt „der/beim HSVInside“ in der Info-Mail (M14), M15 (offene Anfragen: „Mitgliedschaft in unserem Fanclub HSVInside“, Hinweis auf interne Umstrukturierung, Nachfrage nach dem Interesse), M1, M3, M4, M6 und auf der Portal-Seite zur Mail-Bestaetigung; Datumsangaben in M15 deutsch (TT.MM.JJJJ).
+- **Warum:** CEO 2026-12-02: „Es muss immer ‚dein Fanclub HSVInside‘ heissen … Bitte korrigiere die Texte.“
+- **Betroffen:** `orchestrator/core/ofc_bereich.py`, `orchestrator/core/ofc_antrag.py`, `ofc_portal/server.py`, `docs/entscheidungs-register.md`
+
 ## [2026-12-02 09:23] — Claude Code
 - **Was:** **Start von Website und Mitgliederbereich.** Merge `ai/ofc-start`; Website mit Stand 02.12.2026 per FTPS hochgeladen (19 Dateien); Web-Station-Startseite der NAS durch Weiterleitung auf hsvinside.de ersetzt (Original als `index.html.synology-original` gesichert); CEO: SSL fuer hsvinside.de im KAS, Deploy (`ofc-portal` hinter dem Proxy), Reverse-Proxy-Regel mit Zertifikat, `OFC_PORTAL_URL=https://mitglieder.hsvinside.de`; Pruefskript von aussen 31/31 ok (Zertifikate bis Maerz 2027, Header, Weiterleitungen, keine LUNA-OS-Pfade, Bereich gesperrt), Heimnetz-Port 8770 zu; Live-Test des CEO am Handy ok. Info-Mail E18 vorbereitet (128 Adressen: 119 Mitglieder, 9 offene Anfragen), Texte noch nicht freigegeben.
 - **Warum:** CEO 2026-12-02: „Push gemacht, Go fuer Merge, Push und Deploy“, „A, B und C erledigt“, „Schritt 9 erledigt, Live-Test gemacht, sieht alles gut aus“.

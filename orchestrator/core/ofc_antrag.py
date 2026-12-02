@@ -175,7 +175,7 @@ def auszug_schreiben(store, ordner: Path, logo: Path | None) -> bool:
 # -- Mails (freigegebene Texte M1-M4, CEO 2026-11-30) ------------------------------------------------------------------
 def m1(vorname: str, link: str) -> tuple[str, str]:
     return ("HSVInside: Bitte bestätige deine E-Mail-Adresse",
-            f"Moin {vorname},\n\ndanke für deinen Mitgliedsantrag beim HSVInside! Bitte bestätige kurz, dass diese E-Mail-Adresse "
+            f"Moin {vorname},\n\ndanke für deinen Antrag auf Mitgliedschaft im Fanclub HSVInside! Bitte bestätige kurz, dass diese E-Mail-Adresse "
             f"dir gehört:\n\n{link}\n\nDer Link gilt 24 Stunden. Erst danach geht dein Antrag an den Vorstand.\n"
             "Du hast keinen Antrag gestellt? Dann ignoriere diese Mail einfach – ohne Bestätigung speichern wir nichts dauerhaft.\n\n"
             + _GRUSS)
@@ -199,7 +199,7 @@ def m3(p: dict, nummer: str, aufnahme: date, wa: list[dict] | None = None) -> tu
     cent, monate = beitrag_erstes_jahr(art, p.get("foerder_betrag") or p.get("beitrag") or "", aufnahme)
     monat = ("Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November",
              "Dezember")[aufnahme.month - 1]
-    text = (f"Moin {p.get('vorname', '')},\n\nherzlich willkommen beim HSVInside! Der Vorstand hat deinen Antrag angenommen.\n\n"
+    text = (f"Moin {p.get('vorname', '')},\n\nherzlich willkommen in deinem Fanclub HSVInside! Der Vorstand hat deinen Antrag angenommen.\n\n"
             f"Deine Mitgliedsnummer: {nummer}\nMitgliedschaft: {_art_text(p) or '–'}\nMitglied seit: {aufnahme.strftime('%d.%m.%Y')}\n\n")
     if cent:
         jahr_cent = 4000 if art == "gold" else _cent(p.get("foerder_betrag") or p.get("beitrag") or "") or 0
@@ -223,7 +223,7 @@ def m3(p: dict, nummer: str, aufnahme: date, wa: list[dict] | None = None) -> tu
 
 def m4(vorname: str) -> tuple[str, str]:
     return ("HSVInside: Dein Mitgliedsantrag",
-            f"Moin {vorname},\n\ndanke für dein Interesse am HSVInside. Leider können wir deinen Antrag nicht annehmen.\n"
+            f"Moin {vorname},\n\ndanke für dein Interesse an unserem Fanclub HSVInside. Leider können wir deinen Antrag nicht annehmen.\n"
             "(Nach unserer Satzung § 4 Abs. 2 nennen wir dafür keine Gründe.)\n\n" + _GRUSS)
 
 

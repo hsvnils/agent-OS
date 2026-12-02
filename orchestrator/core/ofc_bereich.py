@@ -485,7 +485,7 @@ def daten_aendern(store, ordner: Path, job: dict, jetzt: datetime, *, saison: Pa
 
 def m6(vorname: str, link: str) -> tuple[str, str]:
     return ("HSVInside: Bitte bestätige deine neue E-Mail-Adresse",
-            f"Moin {vorname},\n\ndu möchtest deine E-Mail-Adresse beim HSVInside auf diese Adresse ändern. Bitte bestätige das "
+            f"Moin {vorname},\n\ndu möchtest deine E-Mail-Adresse bei deinem Fanclub HSVInside auf diese Adresse ändern. Bitte bestätige das "
             f"hier:\n\n{link}\n\nDer Link gilt {MAIL_STUNDEN} Stunden. Bis dahin bleibt deine bisherige Adresse gespeichert.\n\n" + _GRUSS)
 
 
@@ -763,7 +763,7 @@ def e18_empfaenger(st: dict, heute: date) -> list[dict]:
     return out
 
 
-_FALSCH = ("Du bist gar nicht mehr Mitglied beim HSVInside oder hast diese Mail aus einem anderen Grund bekommen, obwohl sie "
+_FALSCH = ("Du bist gar nicht mehr Mitglied im Fanclub HSVInside oder hast diese Mail aus einem anderen Grund bekommen, obwohl sie "
            "nicht für dich gedacht ist? Dann gib uns bitte kurz Bescheid – einfach auf diese Mail antworten. Dann ist beim "
            "Umzug in unser neues System etwas durcheinandergeraten, und wir bringen es in Ordnung.\n\n")
 
@@ -773,7 +773,7 @@ def m14(st: dict, e: dict) -> tuple[str, str]:
         return m15(e)
     v = " und ".join(x for x in e["vornamen"] if x) or "zusammen"
     wa = whatsapp(st, "gold" if e["tickets"] else "standard")
-    t = (f"Moin {v},\n\nder HSVInside hat jetzt eine eigene Website und einen Mitgliederbereich:\n\n"
+    t = (f"Moin {v},\n\ndein Fanclub HSVInside hat jetzt eine eigene Website und einen Mitgliederbereich:\n\n"
          f"{WEBSITE} – alles rund um den Fanclub\n"
          f"{MITGLIEDERBEREICH} – dein Mitgliederbereich: Tickets, Zahlungen, deine Daten"
          + (" und die Bewerbung auf Karten" if e["tickets"] else "") + ".\n"
@@ -787,23 +787,29 @@ def m14(st: dict, e: dict) -> tuple[str, str]:
     return "HSVInside: Website, Mitgliederbereich und WhatsApp-Gruppen", t + _FALSCH + _GRUSS
 
 
+def _de_datum(x) -> str:
+    x = str(x or "").strip()
+    return f"{x[8:10]}.{x[5:7]}.{x[:4]}" if re.fullmatch(r"\d{4}-\d{2}-\d{2}", x) else x
+
+
 _ANGABEN = (("Name", lambda p: f"{p.get('anrede', '')} {p.get('vorname', '')} {p.get('nachname', '')}".strip()),
             ("E-Mail", lambda p: p.get("email", "")), ("Handy", lambda p: p.get("handy", "")),
-            ("Adresse", lambda p: p.get("adresse", "")), ("Geburtstag", lambda p: p.get("geburtstag", "")),
+            ("Adresse", lambda p: p.get("adresse", "")), ("Geburtstag", lambda p: _de_datum(p.get("geburtstag"))),
             ("Gewünschte Mitgliedschaft", lambda p: {"gold": "Gold", "standard": "Standard", "foerder": "Förder"}.get(
                 p.get("mitgliedschaft") or "", p.get("mitgliedschaft") or "")),
             ("HSV-Mitglied", lambda p: {"ja": "Ja", "nein": "Nein"}.get(str(p.get("hsv_mitglied") or "").lower(), "")),
             ("HSV-Mitgliedsnummer", lambda p: p.get("hsv_nr", "")), ("Anderer Fanclub", lambda p: p.get("anderer_fanclub", "")),
-            ("Angefragt am", lambda p: p.get("anfrage_am", "")))
+            ("Angefragt am", lambda p: _de_datum(p.get("anfrage_am"))))
 
 
 def m15(e: dict) -> tuple[str, str]:
     """M15 (CEO 2026-12-02): offene Anfrage aus dem alten Formular -- gespeicherte Angaben zeigen, drei Wege anbieten."""
     v = " und ".join(x for x in e["vornamen"] if x) or "zusammen"
     angaben = "\n\n".join("\n".join(f"{l}: {f(p)}" for l, f in _ANGABEN if str(f(p) or "").strip()) for p in e["personen"])
-    t = (f"Moin {v},\n\ndu hattest dich beim HSVInside für eine Mitgliedschaft interessiert – danke dafür! Wir haben unser "
-         f"System umgestellt: Anträge laufen ab jetzt über unser neues Online-Formular, und der Fanclub hat eine eigene "
-         f"Website: {WEBSITE}\n\nDiese Angaben haben wir von dir gespeichert:\n\n{angaben}\n\n"
+    t = (f"Moin {v},\n\ndu hattest dich für eine Mitgliedschaft in unserem Fanclub HSVInside interessiert – danke dafür! "
+         "Aufgrund einer internen Umstrukturierung starten wir erst jetzt wieder richtig durch und möchten deshalb "
+         "nachfragen, ob dein Interesse noch besteht. Anträge laufen ab jetzt über unser neues Online-Formular, und der "
+         f"Fanclub HSVInside hat eine eigene Website: {WEBSITE}\n\nDiese Angaben haben wir von dir gespeichert:\n\n{angaben}\n\n"
          "Wie möchtest du weitermachen?\n\n"
          f"1. Du möchtest Mitglied werden: Stell den Antrag bitte einfach neu über {MITGLIEDERBEREICH} – dort liest und "
          "bestätigst du auch unsere Satzung. Deine alte Anfrage erledigen wir dann.\n"
