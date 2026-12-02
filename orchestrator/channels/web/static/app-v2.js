@@ -6399,7 +6399,7 @@ const ofcVName = (p) => `${p.vorname || ""} ${p.nachname || ""}`.trim() || "–"
 async function renderOfcVz(meldung, fehler) {
   OFC_M_AKTIV = true;
   const d = OFC_V.daten = await jget("/api/ofc/verzeichnis");
-  const kopf = secHead("👥 OFC · Mitglieder", `<button class="v2-btn" data-act="ofc-zurueck">← Spiele</button> <button class="v2-btn pri" data-act="ofc-v-form" data-id="">＋ Mitglied</button> <a class="v2-btn" href="/api/ofc/verzeichnis/export.csv?ansicht=${OFC_V.ansicht}">⬇ Export</a> <button class="v2-btn" data-act="ofc-vz">🗂 Abgleich</button> <button class="v2-btn" data-act="ofc-satzung">📜 Satzung</button> <button class="v2-btn" data-act="ofc-bereich">🌐 Mitgliederbereich</button> <button class="v2-btn" data-act="ofc-loe">🧹 Löschfristen</button>`);
+  const kopf = secHead("👥 OFC · Mitglieder", `<button class="v2-btn" data-act="ofc-zurueck">← Spiele</button> <button class="v2-btn pri" data-act="ofc-v-form" data-id="">＋ Mitglied</button> <a class="v2-btn" href="/api/ofc/verzeichnis/export.csv?ansicht=${OFC_V.ansicht}">⬇ Export</a> <button class="v2-btn" data-act="ofc-vz">🗂 Abgleich</button> <button class="v2-btn" data-act="ofc-satzung">📜 Satzung</button> <button class="v2-btn" data-act="ofc-bereich">🌐 Mitgliederbereich</button> <button class="v2-btn" data-act="ofc-loe">🧹 Löschfristen</button> <button class="v2-btn" data-act="ofc-zst">✉️ Zustellfehler prüfen</button>`);
   if (!d || !d.ok) { $("#v2-app").innerHTML = kopf + emptyRow("Verzeichnis nicht erreichbar."); return; }
   const tab = (k, l, n) => `<button class="v2-btn ${OFC_V.ansicht === k ? "pri" : ""}" data-act="ofc-v-ansicht" data-id="${k}">${l} (${n})</button>`;
   const chip = (k, l) => `<button class="v2-btn sm ${OFC_V.filter === k ? "pri" : ""}" data-act="ofc-v-filter" data-id="${k}">${l}</button>`;
@@ -6409,7 +6409,7 @@ async function renderOfcVz(meldung, fehler) {
       ${tile("Standard / Förder", `<div class="v2-kpi">${d.je_art.Standard || 0} / ${d.je_art["Förder"] || 0}</div><div class="v2-sub">${d.je_art.unklar ? d.je_art.unklar + " ohne Mitgliedschaft" : "kostenfrei / freier Betrag"}</div>`, "w3 v2-ofc-kpi")}
       ${tile("Vorstand", `<div class="v2-kpi">${d.vorstand}</div><div class="v2-sub">${d.archiv} im Archiv</div>`, "w3 v2-ofc-kpi")}
       <div class="v2-tile w12"><div class="v2-card-actions" style="margin:0 0 8px">${tab("mitglied", "Mitglieder", d.mitglieder)} ${tab("anfrage", "Anfragen", d.anfragen)} ${tab("archiv", "🗄 Archiv", d.archiv + (d.abgelehnt || 0))}</div>
-        ${OFC_V.ansicht === "mitglied" ? `<div class="v2-card-actions" style="margin:0 0 8px">${chip("", "Alle")} ${chip("gold", "Gold")} ${chip("standard", "Standard")} ${chip("foerder", "Förder")} ${chip("vorstand", "Vorstand")} ${chip("unklar", "ohne Mitgliedschaft")}</div>` : ""}
+        <div class="v2-card-actions" style="margin:0 0 8px">${chip("", "Alle")} ${OFC_V.ansicht === "mitglied" ? `${chip("gold", "Gold")} ${chip("standard", "Standard")} ${chip("foerder", "Förder")} ${chip("vorstand", "Vorstand")} ${chip("unklar", "ohne Mitgliedschaft")} ` : ""}${chip("unzustellbar", `✉️ nicht zustellbar (${d.personen.filter(p => p.zustellung && (p.status === OFC_V.ansicht || (OFC_V.ansicht === "archiv" && p.status === "abgelehnt"))).length})`)}</div>
         <input id="ofc-v-suche" class="v2-inp" style="width:100%;box-sizing:border-box" type="search" autocomplete="off" placeholder="Name, Nummer oder E-Mail suchen" value="${esc(OFC_V.suche)}">
         <div id="ofc-v-liste" style="margin-top:8px"></div></div>
     </div><div class="v2-sub" style="margin-top:8px">Quelle: LUNA-Verzeichnis (Fanclub-Speicher auf der NAS, nur für dich, keine KI). Gekündigte stehen im Archiv und bekommen keine Nachrichten mehr.</div>`;
@@ -6717,14 +6717,15 @@ function ofcVListe() {
   const d = OFC_V.daten, q = OFC_V.suche.trim().toLowerCase(), el = $("#ofc-v-liste"); if (!d || !el) return;
   const f = OFC_V.filter;
   const liste = d.personen.filter(p => p.status === OFC_V.ansicht || (OFC_V.ansicht === "archiv" && p.status === "abgelehnt"))
-    .filter(p => OFC_V.ansicht !== "mitglied" || !f || (f === "vorstand" ? p.vorstand : f === "unklar" ? !p.mitgliedschaft : p.mitgliedschaft === f))
+    .filter(p => !f || (f === "unzustellbar" ? p.zustellung : OFC_V.ansicht !== "mitglied" || (f === "vorstand" ? p.vorstand : f === "unklar" ? !p.mitgliedschaft : p.mitgliedschaft === f)))
     .filter(p => !q || [ofcVName(p), p.nummer, p.email].some(x => String(x || "").toLowerCase().includes(q)));
   el.innerHTML = liste.map(p => `<div class="v2-list-row klick" data-act="ofc-v-person" data-id="${esc(p.id)}">
       <span class="v2-badge ${p.status === "anfrage" ? "wartet" : "neutral"}">${esc(p.nummer || (p.status === "abgelehnt" ? "abgelehnt" : "Anfrage"))}</span>
       <div class="grow"><b class="v2-umbruch">${esc(ofcVName(p))}</b>
         <small>${[OFC_V_ART[p.mitgliedschaft] || (p.status === "mitglied" ? "ohne Mitgliedschaft" : ""), p.vorstand ? "Vorstand" : "", p.seit ? "seit " + p.seit : "",
           p.status === "anfrage" && p.anfrage_am ? "angefragt " + datumDe(p.anfrage_am) : "", p.quelle === "formular" ? "📝 Formular" : "", p.antrag_hinweis ? "⚠ " + p.antrag_hinweis : "",
-          p.status === "abgelehnt" && p.abgelehnt_am ? "abgelehnt " + datumDe(p.abgelehnt_am) : "", p.status === "archiv" && p.gekuendigt_am ? "gekündigt " + datumDe(p.gekuendigt_am) : ""].filter(Boolean).map(esc).join(" · ")}</small></div></div>`).join("")
+          p.status === "abgelehnt" && p.abgelehnt_am ? "abgelehnt " + datumDe(p.abgelehnt_am) : "", p.status === "archiv" && p.gekuendigt_am ? "gekündigt " + datumDe(p.gekuendigt_am) : "",
+          p.zustellung ? "✉️ nicht zustellbar: " + p.zustellung.grund : ""].filter(Boolean).map(esc).join(" · ")}</small></div></div>`).join("")
     || emptyRow(q || f ? "Kein Treffer." : "Keine Einträge.");
 }
 async function ofcVPerson(pid) {
@@ -6737,6 +6738,7 @@ async function ofcVPerson(pid) {
     : `<button class="v2-btn" data-act="ofc-v-wieder" data-id="${esc(pid)}">Wieder aufnehmen</button>`;
   const wunsch = ["anfrage", "abgelehnt", "archiv"].includes(p.status) && !p.geloescht_am ? ` <button class="v2-btn" data-act="ofc-loe-wunsch" data-id="${esc(pid)}">🗑 Auf Wunsch löschen</button>` : "";
   openModal(`👤 ${ofcVName(p)}`, `<div class="v2-sub">${p.status === "mitglied" ? "Mitglied Nr. " + esc(p.nummer) : p.status === "anfrage" ? "Anfrage (noch keine Nummer)" : p.status === "abgelehnt" ? "Anfrage abgelehnt – bleibt zur Nachvollziehbarkeit erhalten" : "Gekündigt – im Archiv, keine Nachrichten mehr"}</div>
+    ${p.zustellung ? `<div class="v2-msg err">✉️ Mail an ${esc(p.email || "")} nicht zustellbar: ${esc(p.zustellung.grund)}${p.zustellung.code ? " (" + esc(p.zustellung.code) + ")" : ""}${p.zustellung.datum ? " · " + esc(datumDe(p.zustellung.datum)) : ""}. Neue Adresse unter „Bearbeiten“ eintragen – dann verschwindet der Hinweis. <button class="v2-btn sm" data-act="ofc-v-zok" data-id="${esc(pid)}">Wieder zustellbar</button></div>` : ""}
     <div class="v2-card-actions"><button class="v2-btn pri" data-act="ofc-v-form" data-id="${esc(pid)}">✏️ Bearbeiten</button> ${knoepfe}${wunsch}</div>
     <div>${OFC_V_FELDER.filter(([k]) => wert(k)).map(([k, l]) => `<div class="v2-kv v2-ofc-feld"><span>${esc(l)}</span><b class="v2-umbruch">${esc(wert(k))}</b></div>`).join("")}</div>
     <h3>🎟 Tickets</h3><div id="ofc-person-tk">${p.nummer ? `<div class="v2-empty">Lade…</div>` : emptyRow("Noch keine Mitgliedsnummer.")}</div>
@@ -7504,6 +7506,8 @@ async function handleAct(act, el) {
     case "ofc-loe": return ofcLoe();
     case "ofc-loe-vor": return ofcLoeVor(id);
     case "ofc-loe-wunsch": return ofcLoeVor(id, true);
+    case "ofc-v-zok": return jpost(`/api/ofc/verzeichnis/${encodeURIComponent(id)}/zustellung_ok`, { bestaetigt: true }).then(() => { closeModal(); renderOfcVz("Als wieder zustellbar markiert."); });
+    case "ofc-zst": el.disabled = true; el.textContent = "⏳ prüft …"; return jpost("/api/ofc/zustellung/pruefen", { bestaetigt: true }).then(r => { OFC_V.filter = "unzustellbar"; renderOfcVz(r && r.ok ? `Postfach geprüft: ${r.neu} neue Zustellfehler.` : "Postfach nicht lesbar.", !(r && r.ok)); });
     case "ofc-loe-ok": return ofcLoeOk(el);
     case "ofc-e18": return ofcE18(el);
     case "ofc-bew-ok": return ofcBewOk(el);
