@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-02 17:13] — Claude Code
+- **Was:** Branch `ai/bewerbung-laut-spiel` in `main` gemergt (Merge f542749), gepusht, Branch lokal und remote geloescht.
+- **Warum:** CEO-Go „Go fuer Merge, Push und Deploy“.
+- **Betroffen:** `main`; Deploy `luna-os` (Cache v209) durch den CEO
+
 ## [2026-12-02 17:12] — Claude Code
 - **Was:** Fenster „👥 Bewerbungen“ (OFC -> HSV-Bewerbungen) belegt offene Bewerbungen laut Spiel vor: Ticket am Spiel -> zugeteilt, sonst abgesagt; ohne eingetragene Tickets kein Vorschlag. Hinweise auf Tickets ohne Bewerbung und auf Abweichungen. Gespeichert wird erst mit „Vergabe speichern“. `ofc_bewerbung.laut_spiel`, 4 neue Tests mit Gegenproben, Cache v209.
 - **Warum:** CEO 2026-12-02: Zuteilung aus den am Spiel eingetragenen Namen erkennen statt doppelt pflegen.
