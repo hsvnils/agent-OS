@@ -6537,7 +6537,7 @@ def ofc_bereich_e18(request: Request):
 
 @app.post("/api/ofc/bereich/e18")
 async def ofc_bereich_e18_aktion(request: Request):
-    """E18: `text_frei` (Freigabe M14), `start` (Versand beginnt, 20 je Stunde), `stop`."""
+    """E18: `text_frei` (Freigabe M14), `start` (Versand beginnt, 30 je Stunde), `stop`."""
     _nur_ceo(request)
     body = await _json(request)
     if body.get("bestaetigt") is not True:
