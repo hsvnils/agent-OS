@@ -86,9 +86,10 @@ class TestVerbinden(_B):
         for i in range(10):
             st.erfassen("ofc_verzeichnis", {"id": f"Q{i}", "status": "mitglied", "nummer": f"10{i}", "vorname": "A",
                                             "email": "a@example.org", "mitgliedschaft": "gold"})
+        jetzt = datetime.now()                                                              # Protokoll nutzt die echte Zeit
         for i in range(1, 6):
-            ob.verbinden(st, "100", f"10{i}", JETZT)
-        self.assertEqual(ob.verbinden(st, "100", "106", JETZT)["grund"], "grenze")          # 5 Anfragen je Tag
+            ob.verbinden(st, "100", f"10{i}", jetzt)
+        self.assertEqual(ob.verbinden(st, "100", "106", jetzt)["grund"], "grenze")          # 5 Anfragen je Tag
 
     def test_mails_nur_mit_freigabe(self):
         r = ob.verbinden(self.st, "0001", "0002", JETZT)
