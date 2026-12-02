@@ -1,5 +1,5 @@
 """OFC_PORTAL MP10 (E28/E29) und E18: Loeschfristen nur nach Bestaetigung, persoenliche Felder im ganzen Protokoll
-unkenntlich, Nummer/Kasse bleiben; Antragskopien; Info-Mail an alle nur nach Freigabe, 20 je Stunde, je Adresse einmal.
+unkenntlich, Nummer/Kasse bleiben; Antragskopien; Info-Mail an alle nur nach Freigabe, 30 je Stunde, je Adresse einmal.
 Erfundene Daten."""
 import json
 import tempfile
@@ -103,7 +103,7 @@ class TestAntragskopien(unittest.TestCase):
 class TestE18(_L):
     def setUp(self):
         super().setUp()
-        for i in range(25):
+        for i in range(35):
             self.st.erfassen("ofc_verzeichnis", {"id": f"Q{i}", "status": "mitglied", "nummer": f"1{i:03d}", "vorname": f"M{i}",
                                                  "email": f"m{i}@example.org", "mitgliedschaft": "standard"})
         self.st.erfassen("ofc_verzeichnis", {"id": "P5", "status": "mitglied", "nummer": "0005", "vorname": "Ute",
@@ -118,10 +118,10 @@ class TestE18(_L):
         self.st.erfassen("ofc_einstellung", {"e18_versand": "an"})
         self.assertEqual(obr.e18_lauf(self.st, self.pf, j)["gesendet"], 0)               # Text nicht frei
         self.st.erfassen("ofc_einstellung", {"texte_e18": True})
-        self.assertEqual(obr.e18_lauf(self.st, self.pf, j)["gesendet"], 20)              # 20 je Stunde
+        self.assertEqual(obr.e18_lauf(self.st, self.pf, j)["gesendet"], 30)              # 30 je Stunde
         self.assertEqual(obr.e18_lauf(self.st, self.pf, j + timedelta(minutes=5))["gesendet"], 0)
-        self.assertEqual(obr.e18_lauf(self.st, self.pf, j + timedelta(hours=2))["gesendet"], 6)   # 26 Adressen
-        self.assertEqual(len({a for a, _b, _t in self.pf.gesendet}), 26)                 # jede Adresse einmal
+        self.assertEqual(obr.e18_lauf(self.st, self.pf, j + timedelta(hours=2))["gesendet"], 6)   # 36 Adressen
+        self.assertEqual(len({a for a, _b, _t in self.pf.gesendet}), 36)                 # jede Adresse einmal
         self.assertEqual((self.st.stand()["einstellungen"]["e18_versand"]), "fertig")
         gemeinsam = next(t for a, _b, t in self.pf.gesendet if a == "p4@example.org")
         self.assertIn("Moin VorP4 und Ute", gemeinsam)                                   # P4 (Gold) + Ute: eine Mail

@@ -726,7 +726,7 @@ def karten_auftrag(store, postfach, ordner: Path, job: dict, jetzt: datetime, *,
 
 
 # -- E18: einmalige Info-Mail an alle Mitglieder (Start mit MP6) ----------------------------------------------------
-E18_JE_STUNDE = 20
+E18_JE_STUNDE = 30                      # CEO 2026-12-02 (vorher 20); Anmelde-Links bleiben bei 60 je Stunde
 WEBSITE = "https://hsvinside.de"
 MITGLIEDERBEREICH = "https://mitglieder.hsvinside.de"
 
@@ -869,7 +869,7 @@ def e18_status(st: dict, heute: date) -> dict:
 
 
 def e18_lauf(store, postfach, jetzt: datetime) -> dict:
-    """Im Portal-Takt: nur wenn Text freigegeben UND Versand gestartet; hoechstens 20 Mails je Stunde, jede Adresse einmal."""
+    """Im Portal-Takt: nur wenn Text freigegeben UND Versand gestartet; hoechstens 30 Mails je Stunde, jede Adresse einmal."""
     import uuid
     st = store.stand()
     e = st.get("einstellungen") or {}

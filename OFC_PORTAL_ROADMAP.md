@@ -292,7 +292,7 @@ Internet ── mitglieder.hsvinside.de ── Synology-Reverse-Proxy (443, Let'
   Schaltern `PORTAL_HINTER_PROXY` (echte Absender-IP aus X-Real-IP/X-Forwarded-For nur, wenn die Verbindung vom Proxy
   kommt) und `PORTAL_NUR_HTTPS` (Cookie Secure, HSTS) -- wirksam erst am Starttag (B0); Impressum/Datenschutz-Links in
   jeder Fusszeile und im Formular (`PORTAL_RECHT_URL`, Standard hsvinside.de); Pruefskript `scripts/ofc_aussenpruefung.py`;
-  E18 Info-Mail M14 an alle (Freigabe + Start in LUNA-OS, 20 je Stunde, je Adresse einmal). Tests (+2 Proxy, +2 Skript,
+  E18 Info-Mail M14 an alle (Freigabe + Start in LUNA-OS, 20 je Stunde -- seit 2026-12-02 auf CEO-Wunsch 30 je Stunde, je Adresse einmal). Tests (+2 Proxy, +2 Skript,
   E18), Gegenproben rot geprueft.
 
 - Ziel: Anleitung fuer den CEO: DNS-Eintrag `mitglieder.hsvinside.de` bei All-Inkl (CNAME auf die NAS-Adresse),
