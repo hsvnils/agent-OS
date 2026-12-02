@@ -4,7 +4,7 @@
 - Stand: 2026-12-01
 - Arbeitsbranch: `ai/ofc-portal-roadmap`
 - Basiscommit: `f6e7961`
-- Naechster Schritt: Start 2026-12-02 laeuft (Branch `ai/ofc-start`): B0-Schalter in `deploy/docker-compose.yml`, Info-Mail E18 um offene Anfragen (M15) und Hinweis fuer Gekuendigte erweitert, Loeschen auf Wunsch; danach CEO-Schritte Teil 2 der Anleitung `strategie/ofc-portal/06-anleitung-ceo.md`.
+- Naechster Schritt: **Start erfolgt 2026-12-02** -- Mitgliederbereich unter `https://mitglieder.hsvinside.de` von aussen erreichbar (Pruefskript 31/31 ok, Live-Test CEO ok, `OFC_PORTAL_URL` umgestellt); offen: Info-Mail E18 (128 Adressen: 119 Mitglieder, 9 offene Anfragen) -- Texte freigeben und Versand starten in LUNA-OS; danach Altes Google-Formular schliessen, Gesamtabnahme.
 - Hinweis: Diese Roadmap ist ein geplanter Ablauf und wird nur durch einen ausdruecklichen CEO-Auftrag zur
   aktuellen Arbeit. Sie aktiviert keine Umsetzung automatisch. Go pro Etappe (`governance/roadmap-workflow.md`).
 

@@ -4,8 +4,7 @@
 - Stand: 2026-12-01
 - Arbeitsbranch: `ai/hsvinside-website-roadmap`
 - Basiscommit: `5d214c0`
-- Naechster Schritt: W4 vorbereitet 2026-12-01 (FTPS-Zugang getestet, Altbestand geloescht, Trockenlauf 19 Dateien);
-  Hochladen am Starttag zusammen mit MP6 (`strategie/ofc-portal/06-anleitung-ceo.md`, Teil 2).
+- Naechster Schritt: **online seit 2026-12-02** (`https://hsvinside.de`, 19 Dateien per FTPS, SSL Let's Encrypt im KAS, Pruefung von aussen ok, Live-Test CEO ok); offen: Gesamtabnahme/Abschluss, spaeter W5 optional.
 - Hinweis: Diese Roadmap ist ein geplanter Ablauf und wird nur durch einen ausdruecklichen CEO-Auftrag zur
   aktuellen Arbeit. Sie aktiviert keine Umsetzung automatisch. Go pro Etappe (`governance/roadmap-workflow.md`).
   Veroeffentlichung ist ein CEO-Tor (`AGENTS.md` 4): LUNA liefert nur Entwuerfe, online geht erst nach Freigabe.

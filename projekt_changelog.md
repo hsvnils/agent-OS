@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-02 09:23] — Claude Code
+- **Was:** **Start von Website und Mitgliederbereich.** Merge `ai/ofc-start`; Website mit Stand 02.12.2026 per FTPS hochgeladen (19 Dateien); Web-Station-Startseite der NAS durch Weiterleitung auf hsvinside.de ersetzt (Original als `index.html.synology-original` gesichert); CEO: SSL fuer hsvinside.de im KAS, Deploy (`ofc-portal` hinter dem Proxy), Reverse-Proxy-Regel mit Zertifikat, `OFC_PORTAL_URL=https://mitglieder.hsvinside.de`; Pruefskript von aussen 31/31 ok (Zertifikate bis Maerz 2027, Header, Weiterleitungen, keine LUNA-OS-Pfade, Bereich gesperrt), Heimnetz-Port 8770 zu; Live-Test des CEO am Handy ok. Info-Mail E18 vorbereitet (128 Adressen: 119 Mitglieder, 9 offene Anfragen), Texte noch nicht freigegeben.
+- **Warum:** CEO 2026-12-02: „Push gemacht, Go fuer Merge, Push und Deploy“, „A, B und C erledigt“, „Schritt 9 erledigt, Live-Test gemacht, sieht alles gut aus“.
+- **Betroffen:** `main`, All-Inkl-Webspace `/hsvinside.de/`, NAS `/volume1/web/index.html`, DSM-Reverse-Proxy und NAS-`.env` (CEO), `OFC_PORTAL_ROADMAP.md`, `HSVINSIDE_WEBSITE_ROADMAP.md`, `ROADMAP.md`
+
 ## [2026-12-02 08:56] — Claude Code
 - **Was:** BF-105: Zeitbombe im Test `test_ofc_bewerbung::test_kein_ausforschen_und_grenzen` (festes Testdatum gegen echte Uhrzeit) behoben; Suite gruen (orchestrator 1933).
 - **Warum:** Beim Start-Lauf am 2026-12-02 rot geworden.
