@@ -6528,8 +6528,8 @@ async function renderOfcBereich(meldung, fehler) {
       ${(d.mailwechsel || []).length ? `<div class="v2-tile w12"><h3>Offene Änderungen der E-Mail-Adresse</h3><div class="v2-sub">Wird übernommen, sobald das Mitglied den Link an die neue Adresse klickt (24 Stunden). Meldet sich jemand auf den Hinweis an die alte Adresse: sperren.</div>${d.mailwechsel.map(w => `<div class="v2-list-row"><div class="grow"><b>Nr. ${esc(w.nr)} → ${esc(w.neu)}</b><small class="v2-sub">${esc(zeit(w.erstellt))}</small></div><button class="v2-btn sm" data-act="ofc-mw-sperren" data-id="${esc(w.hash)}">Sperren</button></div>`).join("")}</div>` : ""}
       <div class="v2-tile w12"><h3>Mitbestellen (verbundene Mitglieder)</h3>${(d.verbindungen || []).map(v => `<div class="v2-list-row"><div class="grow"><b>${esc(v.besteller_name)} (${esc(v.besteller)}) → ${esc(v.mitglied_name)} (${esc(v.mitglied)})</b><small class="v2-sub">${v.status === "aktiv" ? "verbunden" : "angefragt, wartet auf Annahme"}</small></div>${v.status === "aktiv" ? `<button class="v2-btn sm" data-act="ofc-vb-loesen" data-id="${esc(v.vid)}">Lösen</button>` : ""}</div>`).join("") || emptyRow("Noch keine Verbindungen.")}
         <div class="v2-sub" style="margin-top:8px">Mailtexte für Mitbestellen und Bewerbungsergebnis (M10, M11, M13): ${d.texte_mp78 ? "<b>freigegeben</b>" : "<b>noch nicht freigegeben</b> – bis dahin gehen diese Mails nicht raus"} <button class="v2-btn sm" data-act="ofc-texte78" data-val="${d.texte_mp78 ? "0" : "1"}">${d.texte_mp78 ? "Freigabe zurücknehmen" : "Freigeben"}</button></div></div>
-      ${e18 && e18.ok ? `<div class="v2-tile w12"><h3>Info-Mail an alle Mitglieder (E18, zum Start)</h3><div class="v2-sub">${e18.adressen} Adressen · ${e18.gesendet} gesendet · ${e18.offen} offen · Text ${e18.text_frei ? "<b>freigegeben</b>" : "<b>noch nicht freigegeben</b>"} · Versand ${e18.laeuft ? "<b>läuft</b> (20 je Stunde)" : "aus"}</div>
-        ${e18.vorschau && e18.vorschau.text ? `<details style="margin-top:8px"><summary>Vorschau (an ${esc(e18.vorschau.an)})</summary><div class="v2-sub"><b>${esc(e18.vorschau.betreff)}</b></div><pre class="v2-ofc-mailtext">${esc(e18.vorschau.text)}</pre></details>` : ""}
+      ${e18 && e18.ok ? `<div class="v2-tile w12"><h3>Info-Mail an alle (E18, zum Start)</h3><div class="v2-sub">${e18.adressen} Adressen (${e18.mitglieder} Mitglieder, ${e18.anfragen} offene Anfragen) · ${e18.gesendet} gesendet · ${e18.offen} offen · Texte ${e18.text_frei ? "<b>freigegeben</b>" : "<b>noch nicht freigegeben</b>"} · Versand ${e18.laeuft ? "<b>läuft</b> (20 je Stunde)" : "aus"}</div>
+        ${(e18.vorschauen || []).map(v => `<details style="margin-top:8px"><summary>Vorschau ${esc(v.gruppe)} (an ${esc(v.an)})</summary><div class="v2-sub"><b>${esc(v.betreff)}</b></div><pre class="v2-ofc-mailtext">${esc(v.text)}</pre></details>`).join("")}
         <div class="v2-card-actions">${e18.text_frei ? `<button class="v2-btn sm" data-act="ofc-e18" data-val="text_zurueck">Freigabe zurücknehmen</button>` : `<button class="v2-btn sm" data-act="ofc-e18" data-val="text_frei">Text freigeben</button>`}
           ${e18.laeuft ? `<button class="v2-btn sm" data-act="ofc-e18" data-val="stop">Versand anhalten</button>` : e18.text_frei && e18.offen ? `<button class="v2-btn sm pri" data-act="ofc-e18" data-val="start">Versand starten</button>` : ""}</div>
         <div class="v2-sub">Erst senden, wenn Website und Mitgliederbereich von außen erreichbar sind (MP6).</div></div>` : ""}
@@ -6587,17 +6587,17 @@ async function ofcLoe(meldung, fehler) {
     + `<div class="v2-sub">Abgelehnte Anträge nach 3 Monaten, ehemalige Mitglieder ab dem Ende des Folgejahres (Datenschutzerklärung). Gelöscht wird nur nach deiner Bestätigung: Name, Kontakt, Anschrift und Geburtstag werden unkenntlich, Nummer und Beiträge bleiben für Kasse und Statistik.</div>`
     + ((d && d.faellig || []).map(x => `<div class="v2-list-row"><div class="grow"><b>${esc(x.name || "–")}${x.nummer ? " · " + esc(x.nummer) : ""}</b><small class="v2-sub">${esc(x.grund)} · fällig seit ${esc(datumDe(x.faellig_ab))}</small></div><button class="v2-btn sm" data-act="ofc-loe-vor" data-id="${esc(x.id)}">Löschen …</button></div>`).join("") || emptyRow("Gerade ist nichts fällig.")));
 }
-async function ofcLoeVor(pid) {
-  const v = await jget(`/api/ofc/loeschung/${encodeURIComponent(pid)}`);
+async function ofcLoeVor(pid, wunsch) {
+  const v = await jget(`/api/ofc/loeschung/${encodeURIComponent(pid)}${wunsch ? "?auf_wunsch=1" : ""}`);
   if (!v || !v.ok) return ofcLoe((v && v.hinweis) || "Fehler.", true);
   openModal("🧹 Löschen bestätigen", `<div class="v2-sub"><b>${esc(v.name || "–")}${v.nummer ? " · Nr. " + esc(v.nummer) : ""}</b> – ${esc(v.grund)}.</div>
     <div class="v2-sub" style="margin-top:8px">Unkenntlich gemacht werden ${v.ereignisse} Einträge (${esc(v.felder.join(", ") || "–")})${v.antrag_kopien ? ` und ${v.antrag_kopien} Antragskopie(n)` : ""}. Das lässt sich nicht rückgängig machen (nur aus einem Backup der letzten 30 Tage).</div>
-    <div class="v2-card-actions"><button class="v2-btn pri" data-act="ofc-loe-ok" data-id="${esc(pid)}">Endgültig löschen</button> <button class="v2-btn" data-act="ofc-loe">Zurück</button></div>`);
+    <div class="v2-card-actions"><button class="v2-btn pri" data-act="ofc-loe-ok" data-id="${esc(pid)}" data-val="${wunsch ? "1" : ""}">Endgültig löschen</button> <button class="v2-btn" data-act="ofc-loe">Zurück</button></div>`);
 }
 async function ofcLoeOk(el) {
   if (!confirm("Wirklich endgültig löschen?")) return;
   el.disabled = true;
-  const r = await jpost(`/api/ofc/loeschung/${encodeURIComponent(el.dataset.id)}`, { bestaetigt: true });
+  const r = await jpost(`/api/ofc/loeschung/${encodeURIComponent(el.dataset.id)}`, { bestaetigt: true, auf_wunsch: el.dataset.val === "1" });
   ofcLoe(r && r.ok ? `Gelöscht (${r.felder} Felder${r.antrag_kopien ? `, ${r.antrag_kopien} Antragskopie(n)` : ""}).` : (r && r.hinweis) || "Fehler.", !(r && r.ok));
 }
 async function ofcE18(el) {
@@ -6735,8 +6735,9 @@ async function ofcVPerson(pid) {
     : p.status === "anfrage" ? `<button class="v2-btn pri" data-act="ofc-v-aufnehmen" data-id="${esc(pid)}">Als Mitglied aufnehmen</button> <button class="v2-btn" data-act="ofc-v-ablehnen" data-id="${esc(pid)}">Ablehnen</button>`
     : p.status === "abgelehnt" ? ""
     : `<button class="v2-btn" data-act="ofc-v-wieder" data-id="${esc(pid)}">Wieder aufnehmen</button>`;
+  const wunsch = ["anfrage", "abgelehnt", "archiv"].includes(p.status) && !p.geloescht_am ? ` <button class="v2-btn" data-act="ofc-loe-wunsch" data-id="${esc(pid)}">🗑 Auf Wunsch löschen</button>` : "";
   openModal(`👤 ${ofcVName(p)}`, `<div class="v2-sub">${p.status === "mitglied" ? "Mitglied Nr. " + esc(p.nummer) : p.status === "anfrage" ? "Anfrage (noch keine Nummer)" : p.status === "abgelehnt" ? "Anfrage abgelehnt – bleibt zur Nachvollziehbarkeit erhalten" : "Gekündigt – im Archiv, keine Nachrichten mehr"}</div>
-    <div class="v2-card-actions"><button class="v2-btn pri" data-act="ofc-v-form" data-id="${esc(pid)}">✏️ Bearbeiten</button> ${knoepfe}</div>
+    <div class="v2-card-actions"><button class="v2-btn pri" data-act="ofc-v-form" data-id="${esc(pid)}">✏️ Bearbeiten</button> ${knoepfe}${wunsch}</div>
     <div>${OFC_V_FELDER.filter(([k]) => wert(k)).map(([k, l]) => `<div class="v2-kv v2-ofc-feld"><span>${esc(l)}</span><b class="v2-umbruch">${esc(wert(k))}</b></div>`).join("")}</div>
     <h3>🎟 Tickets</h3><div id="ofc-person-tk">${p.nummer ? `<div class="v2-empty">Lade…</div>` : emptyRow("Noch keine Mitgliedsnummer.")}</div>
     <h3>🕘 Verlauf</h3>${r.verlauf.slice().reverse().map(v => `<div class="v2-kv v2-ofc-feld"><span>${esc(zeit(v.ts))}${v.von ? " · " + esc(v.von) : ""}</span><b class="v2-umbruch">${esc(v.felder.join(", "))}</b></div>`).join("") || emptyRow("–")}`);
@@ -7502,6 +7503,7 @@ async function handleAct(act, el) {
     case "ofc-bew": return ofcBew(id);
     case "ofc-loe": return ofcLoe();
     case "ofc-loe-vor": return ofcLoeVor(id);
+    case "ofc-loe-wunsch": return ofcLoeVor(id, true);
     case "ofc-loe-ok": return ofcLoeOk(el);
     case "ofc-e18": return ofcE18(el);
     case "ofc-bew-ok": return ofcBewOk(el);

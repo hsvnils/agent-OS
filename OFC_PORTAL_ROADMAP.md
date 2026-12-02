@@ -4,7 +4,7 @@
 - Stand: 2026-12-01
 - Arbeitsbranch: `ai/ofc-portal-roadmap`
 - Basiscommit: `f6e7961`
-- Naechster Schritt: MP6 Teil A und MP10 live 2026-12-01; CEO arbeitet Teil 1 der Schritt-fuer-Schritt-Anleitung `strategie/ofc-portal/06-anleitung-ceo.md` ab (FTP-Benutzer, DNS, SPF/DKIM/DMARC, Port 80, Zertifikat), danach Starttag (Teil 2) mit LUNA: Website W4 hochladen, Proxy-Schalter B0, Reverse-Proxy, Pruefung, Info-Mail E18. MP9, MP8 und MP7 umgesetzt 2026-12-01 (Branch `ai/ofc-mp8-mp7`, enthaelt MP9); Mailtexte M10/M11/M13 vom CEO freigegeben 2026-12-01; E18-E26 entschieden (wie empfohlen). Danach MP6; Live-Test gesammelt am Ende (CEO 2026-12-01: „zu Ende bauen und dann alles live testen“). MP4 und MP5 live 2026-12-01 (nur im Heimnetz). MP2 live 2026-12-01 (nur im Heimnetz, 123 Mitglieder im Auszug, WhatsApp-Links gesetzt; Sichtabnahme To-do A-273bd7f0 am 02.12.). MP1a, MP1, MP0a, MP3 live (Sichtabnahmen 02.12. offen); MP0: Impressum/Datenschutz warten auf Anschrift und Fachperson. Neu geplant (CEO 2026-12-01): MP7 Kartenbewerbung im Mitgliederbereich, MP8 Mitglieder verbinden, MP9 HSV-OFC-Seite und Bewerbungsstand -- offen E18-E26.
+- Naechster Schritt: Start 2026-12-02 laeuft (Branch `ai/ofc-start`): B0-Schalter in `deploy/docker-compose.yml`, Info-Mail E18 um offene Anfragen (M15) und Hinweis fuer Gekuendigte erweitert, Loeschen auf Wunsch; danach CEO-Schritte Teil 2 der Anleitung `strategie/ofc-portal/06-anleitung-ceo.md`.
 - Hinweis: Diese Roadmap ist ein geplanter Ablauf und wird nur durch einen ausdruecklichen CEO-Auftrag zur
   aktuellen Arbeit. Sie aktiviert keine Umsetzung automatisch. Go pro Etappe (`governance/roadmap-workflow.md`).
 
@@ -282,6 +282,12 @@ Internet ── mitglieder.hsvinside.de ── Synology-Reverse-Proxy (443, Let'
   Impressum/Datenschutz-Seiten, Pruefskript, E18-Mail), Teil B CEO (DNS-CNAME bei All-Inkl, ggf. Port 80, Zertifikat,
   Reverse-Proxy-Regel, `OFC_PORTAL_URL`, SPF/DKIM/DMARC), Teil C CISO-Pruefliste, Teil D Start mit Testmitgliedern,
   Rueckweg. Anschrift (E11a) und E27 entschieden 2026-12-01; Impressum/Datenschutz vom CEO freigegeben (E11b).
+- Start 2026-12-02 (CEO: „Leg los!“): Schalter B0 in `deploy/docker-compose.yml` (Port nur `127.0.0.1:8770`,
+  `PORTAL_HINTER_PROXY=1`, `PORTAL_NUR_HTTPS=1`); Info-Mail E18 erweitert (CEO): offene Anfragen ohne Nummer bekommen M15
+  mit ihren gespeicherten Angaben und drei Wegen (neu beantragen, korrigieren, loeschen lassen), Mitglieder-Mail M14 mit
+  Hinweis fuer faelschlich Angeschriebene (z. B. schon Gekuendigte); Weiterleitungsseite fuer Web Station
+  (`deploy/web_station/index.html`, ersetzt die Synology-Begruessung auf 80/443, A26); Pruefskript: Port 80 des
+  Mitgliederbereichs ohne Portal/Cookie.
 - Teil A umgesetzt 2026-12-01 (CEO-Go „Go fuer W3, MP6 Teil A und MP10“), Branch `ai/ofc-start-w3-mp6a-mp10`: Portal mit
   Schaltern `PORTAL_HINTER_PROXY` (echte Absender-IP aus X-Real-IP/X-Forwarded-For nur, wenn die Verbindung vom Proxy
   kommt) und `PORTAL_NUR_HTTPS` (Cookie Secure, HSTS) -- wirksam erst am Starttag (B0); Impressum/Datenschutz-Links in
@@ -381,6 +387,10 @@ Internet ── mitglieder.hsvinside.de ── Synology-Reverse-Proxy (443, Let'
 - Abhaengig von: nichts (kann vor MP7 gebaut werden); MP7 nutzt das Ergebnis. Aufwand: mittel.
 
 ### Etappe MP10: Loeschfristen umsetzen (E28, E29)
+
+- Ergaenzt 2026-12-02 (CEO): **Loeschen auf Wunsch** der Person fuer Anfragen, abgelehnte Antraege und Gekuendigte
+  (nie fuer aktive Mitglieder), Trockenlauf + CEO-Bestaetigung, Anfrage wird dabei erledigt (`abgelehnt`); LUNA-OS
+  Personenansicht „🗑 Auf Wunsch loeschen“.
 
 - Status: umgesetzt 2026-12-01, Branch `ai/ofc-start-w3-mp6a-mp10`. `core/ofc_loeschung.py`: faellig (abgelehnt +3 Monate,
   ehemalige ab 01.01. des zweiten Jahres), Trockenlauf, Loeschen nur nach CEO-Bestaetigung -- persoenliche Felder in allen

@@ -86,8 +86,10 @@ services:
       - PYTHONDONTWRITEBYTECODE=1
       - PORTAL_DATEN=/daten
       - PORTAL_PORT=8770
+      - PORTAL_HINTER_PROXY=1          # OFC_PORTAL MP6 B0 (Start 2026-12-02): nur noch ueber den Synology-Reverse-Proxy
+      - PORTAL_NUR_HTTPS=1             #   mitglieder.hsvinside.de -- Rueckweg: diese zwei Zeilen raus, Port wieder "8770:8770"
     ports:
-      - "8770:8770"
+      - "127.0.0.1:8770:8770"
     volumes:
       - /volume1/docker/ki-unternehmen/ofc_portal:/app/ofc_portal:ro
       - /volume1/docker/ki-unternehmen/ofc_portal_daten/auszug:/daten/auszug:ro
