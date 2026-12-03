@@ -116,8 +116,10 @@ def loop(*, intervall: float = 20.0, ruhe_sek: float = 30.0, ziel_dauer: float =
          + (" | Telegram: an" if token and chat else ""))
 
     while True:
+        tat = False
         try:
             for job in (bridge.offene_jobs() if bridge.aktiv() else []):
+                tat = True
                 if reel_params(job) is not None:                      # manueller Themen-Reel
                     verarbeite_reel_job(job, source=reel_source, outbox=reel_outbox, state=reel_state,
                                         bridge=bridge, token=token, chat=chat)
@@ -132,9 +134,18 @@ def loop(*, intervall: float = 20.0, ruhe_sek: float = 30.0, ziel_dauer: float =
                 if (projekt / MARKER).exists():
                     continue
                 if _stabil(projekt, ruhe_sek):
+                    tat = True
                     _verarbeite(projekt, outbox, ziel_dauer, token, chat, bridge)
         except Exception as exc:                                      # nie den Worker mitreissen
             _log(f"Schleifen-Fehler: {exc}")
+        else:
+            if not tat and str(env.get("CUTTER_CLIP_TEXTE", "1")).strip().lower() not in ("0", "false", "off", "aus"):
+                try:                                                  # C5: im Leerlauf einen Clip beschreiben
+                    from .clip_texte import weiter
+                    for name in weiter(reel_source, reel_state, max_n=1):
+                        _log(f"Clip beschrieben: {name}")
+                except Exception as exc:
+                    _log(f"Clip-Texte-Fehler: {exc}")
         if einmal:
             return
         time.sleep(intervall)

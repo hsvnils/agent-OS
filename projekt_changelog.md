@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-03 16:31] — Claude Code
+- **Was:** CUTTER_AUSBAU C5 Stufe 1: `cutter/clip_texte.py` beschreibt Clips lokal aus Messwerten (laute Momente, lautester Moment, Szenenwechsel, Bewegung je Sekunde, Sprache sobald Whisper da ist) als Text mit Zeitmarken; Speicher `clip_texte.jsonl` mit geraeteunabhaengigem Schluessel; stetig im Leerlauf des Cutter-Workers (je Runde ein Clip) und im Nachtlauf (bis 20 Clips, ohne Sprache); Ausschnittwahl liest lautesten Moment und Szenen daraus. Befunde: keine Spracherkennung auf dem MACO470 (BF-108, Glossar wirkt dadurch nicht) und Ollama laeuft nicht (Stufe 2 blockiert) -- beides als A27 an den CEO.
+- **Warum:** CEO 2026-12-03: „Go fuer C5“, Weg „Lokal, Geschwindigkeit ist unwichtig -- stetig, aber langsam“.
+- **Betroffen:** `cutter/clip_texte.py` (neu), `cutter/pipeline.py`, `cutter/worker.py`, `cutter/reel_daily.py`, `cutter/tests/test_clip_texte.py` (neu), `cutter/README.md`, `CUTTER_AUSBAU_ROADMAP.md` (C5), `docs/entscheidungs-register.md`, `docs/bekannte-fehler.md` (BF-108, Baseline 2185), `docs/datenfluesse.md`, `strategie/offene-punkte-ceo.md` (A27, C8; nicht im Git)
+
 ## [2026-12-03 15:21] — Claude Code
 - **Was:** Merge `ai/c7-hyperframes-probe` in `main` (Doku und Probe-Vorlage C7), Branch geloescht.
 - **Warum:** CEO-Go fuer Merge und Push.
