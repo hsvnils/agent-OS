@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import shutil
 import subprocess
 import tempfile
@@ -56,11 +57,28 @@ def _wav16k(pfad: Path) -> Path:
     return ziel
 
 
+THREADS = max(1, min(8, os.cpu_count() or 4))     # whisper.cpp nimmt sonst nur 4
+_GERAEUSCH = re.compile(r"^[\W_]*[\[(*♪][^\])*♪]*[\])*♪][\W_]*$")
+
+
+def _nur_geraeusch(text: str) -> bool:
+    """Whisper schreibt Laerm als „*Police*“, „[Musik]“, „(Jubel)“ -- das ist keine Sprache."""
+    return bool(_GERAEUSCH.match(text.strip()))
+
+
 def _whisper_cpp_binary() -> str:
+    """Pfad zu whisper-cli: `WHISPER_CPP_BIN`, dann Systempfad, dann der eigene Bau unter `~/whisper.cpp/build/bin`
+    (MACO470, 2026-12-03: ohne sudo gebaut -- der Dienst `cutter-worker` hat `~/.local/bin` nicht im Pfad)."""
+    env = os.environ.get("WHISPER_CPP_BIN", "")
+    if env and Path(env).is_file() and os.access(env, os.X_OK):
+        return env
     for name in ("whisper-cli", "whisper-cpp", "whisper"):
         p = shutil.which(name)
         if p:
             return p
+    eigen = Path.home() / "whisper.cpp" / "build" / "bin" / "whisper-cli"
+    if eigen.is_file() and os.access(eigen, os.X_OK):
+        return str(eigen)
     return ""
 
 
@@ -86,7 +104,8 @@ def _whisper_cpp(pfad: Path, sprache: str, hinweis: str = "") -> list[dict]:
     wav = _wav16k(pfad)
     out = wav.parent / "out"
     subprocess.run([_whisper_cpp_binary(), "-m", _whisper_cpp_modell(), "-f", str(wav),
-                    "-l", sprache, "-oj", "-of", str(out)] + (["--prompt", hinweis] if hinweis else []),
+                    "-l", sprache, "-oj", "-of", str(out), "-t", str(THREADS), "-sns"]   # 2026-12-03: schneller,
+                   + (["--prompt", hinweis] if hinweis else []),                       # weniger Erfundenes bei Laerm
                    capture_output=True, timeout=900)
     j = out.with_suffix(".json")
     if not j.exists():
@@ -96,7 +115,7 @@ def _whisper_cpp(pfad: Path, sprache: str, hinweis: str = "") -> list[dict]:
     for s in d.get("transcription", []):
         off = s.get("offsets", {})
         text = (s.get("text") or "").strip()
-        if text:
+        if text and not _nur_geraeusch(text):
             segmente.append({"start": off.get("from", 0) / 1000.0,
                              "ende": off.get("to", 0) / 1000.0, "text": text})
     return segmente

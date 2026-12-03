@@ -235,6 +235,7 @@ im NAS-Archiv liegt:
 
 - **M3-Rest — SMB finalisieren** (falls im Sprint nicht geschafft) -> manuelle Themen-Reels
   („Torjubel ueber alle Spiele") voll nutzbar.
+- **Stand 2026-12-03 (CEO-Go inkl. Downloads):** whisper.cpp v1.9.6 (github.com/ggml-org/whisper.cpp, MIT, Klon ohne Verlauf 56 MB) in `~/whisper.cpp` gebaut (nur `whisper-cli`, 33 s, ohne sudo); Modell `ggml-large-v3-turbo-q5_0.bin` (Hugging Face `ggerganov/whisper.cpp`, 574 MB, Pruefsumme ok) in `~/whisper-models`. `cutter/transkription.py` findet das Programm per `WHISPER_CPP_BIN` oder unter `~/whisper.cpp/build/bin` (Dienst hat `~/.local/bin` nicht im Pfad), rechnet mit 8 Threads und `-sns` (weniger Erfundenes bei Stadionlaerm), filtert reine Geraeusch-Segmente. Tempo etwa Echtzeit (14-s-Clip ~9 s). Stapel: C5 holt Sprache in den Clip-Beschreibungen im Leerlauf nach.
 - **M5 — Video-Brain-Schwerarbeit:** whisper.cpp aus Source (`cmake -B build && cmake --build build`),
   Modell `ggml-large-v3-turbo` nach `~/whisper-models` (Deutsch; `cutter/transkription.py` findet Binary im
   PATH + Modell via `WHISPER_CPP_MODEL`/`~/whisper-models`). Neues `cutter/transkript_batch.py` (resumable,
@@ -282,6 +283,6 @@ im NAS-Archiv liegt:
 | M4d | Autostart-Kette (Windows-Aufgabe -> WSL -> systemd) | **TEILWEISE** — Keepalive-Dauersitzung seit 2026-08-17; **offen: unbeaufsichtigter Neustart** (Auto-Login/Passwort = CEO) |
 | M3 | SMB-Mount (nativ CIFS) + erstes echtes Themen-Reel E2E | **ERLEDIGT 2026-08-12** |
 | **M4e** | **clip_brain-Index anzapfen** -> „alle Spiele"-Reels in Sekunden statt Stunden | **NAECHSTER SCHRITT** |
-| M5 | Video-Brain: Stufe 2 (Whisper) / 3 (Gemini, CEO-Tor) / 4-5 (Archiv-App) | OFFEN |
+| M5 | Video-Brain: Stufe 2 (Whisper) / 3 (Gemini, CEO-Tor) / 4-5 (Archiv-App) | **Stufe 2 Whisper EINGERICHTET 2026-12-03** (whisper.cpp v1.9.6 in `~/whisper.cpp`, Modell large-v3-turbo-q5_0 in `~/whisper-models`; Stapellauf ueber C5 `cutter/clip_texte.py` statt eigenem Timer); Rest OFFEN |
 | M6 | Lokales LLM (Ollama laeuft bereits mit qwen3:30b-a3b — Anbindung offen) | OFFEN |
 | **Umzug** | **Werkbank MacBook -> MACO470:** Claude Code, volle `.env` (CEO-Konto), NAS-Deploy + GitHub-Push, Backup-Timer `luna-backup.timer` 03:20, Mac-Watcher aus | **ERLEDIGT 2026-09-25** |
