@@ -3,6 +3,7 @@
 Reihenfolge: (1) whisper.cpp-Binary (offline, gratis) -> (2) faster-whisper (offline) ->
 (3) Deepgram-API (vorhandener Key, kleine Kosten) -> (4) leer (dann keine Untertitel).
 Gibt Segmente [{"start": s, "ende": s, "text": ..}] zurueck. Robuste, fehlertolerante Subprozesse.
+Glossar (CEO 2026-12-03, `cutter/glossar.py`): Namen als Hinweis an jeden Weg, bekannte Hoerfehler danach ersetzt.
 """
 from __future__ import annotations
 
@@ -12,6 +13,9 @@ import shutil
 import subprocess
 import tempfile
 from pathlib import Path
+from urllib.parse import quote
+
+from . import glossar as gl
 
 
 def verfuegbar() -> str:
@@ -28,18 +32,21 @@ def verfuegbar() -> str:
     return ""
 
 
-def transkribiere(pfad: Path, *, sprache: str = "de", deepgram_key: str = "") -> list[dict]:
+def transkribiere(pfad: Path, *, sprache: str = "de", deepgram_key: str = "", glossar: dict | None = None) -> list[dict]:
     weg = verfuegbar()
+    g = glossar if glossar is not None else gl.laden()
     try:
         if weg == "whisper.cpp":
-            return _whisper_cpp(pfad, sprache)
-        if weg == "faster-whisper":
-            return _faster_whisper(pfad, sprache)
-        if weg == "deepgram" and (deepgram_key or os.environ.get("DEEPGRAM_API_KEY")):
-            return _deepgram(pfad, deepgram_key or os.environ["DEEPGRAM_API_KEY"], sprache)
+            segmente = _whisper_cpp(pfad, sprache, gl.prompt(g))
+        elif weg == "faster-whisper":
+            segmente = _faster_whisper(pfad, sprache, gl.prompt(g))
+        elif weg == "deepgram" and (deepgram_key or os.environ.get("DEEPGRAM_API_KEY")):
+            segmente = _deepgram(pfad, deepgram_key or os.environ["DEEPGRAM_API_KEY"], sprache, g.get("begriffe") or [])
+        else:
+            return []
     except Exception:
         return []
-    return []
+    return gl.segmente_korrigieren(segmente, g)
 
 
 def _wav16k(pfad: Path) -> Path:
@@ -75,11 +82,12 @@ def _whisper_cpp_modell() -> str:
     return ""
 
 
-def _whisper_cpp(pfad: Path, sprache: str) -> list[dict]:
+def _whisper_cpp(pfad: Path, sprache: str, hinweis: str = "") -> list[dict]:
     wav = _wav16k(pfad)
     out = wav.parent / "out"
     subprocess.run([_whisper_cpp_binary(), "-m", _whisper_cpp_modell(), "-f", str(wav),
-                    "-l", sprache, "-oj", "-of", str(out)], capture_output=True, timeout=900)
+                    "-l", sprache, "-oj", "-of", str(out)] + (["--prompt", hinweis] if hinweis else []),
+                   capture_output=True, timeout=900)
     j = out.with_suffix(".json")
     if not j.exists():
         return []
@@ -94,20 +102,21 @@ def _whisper_cpp(pfad: Path, sprache: str) -> list[dict]:
     return segmente
 
 
-def _faster_whisper(pfad: Path, sprache: str) -> list[dict]:
+def _faster_whisper(pfad: Path, sprache: str, hinweis: str = "") -> list[dict]:
     from faster_whisper import WhisperModel
     modell = WhisperModel(os.environ.get("FASTER_WHISPER_MODEL", "base"),
                           device="cpu", compute_type="int8")
-    segmente, _ = modell.transcribe(str(pfad), language=sprache)
+    segmente, _ = modell.transcribe(str(pfad), language=sprache, initial_prompt=hinweis or None)
     return [{"start": s.start, "ende": s.end, "text": s.text.strip()}
             for s in segmente if s.text.strip()]
 
 
-def _deepgram(pfad: Path, key: str, sprache: str) -> list[dict]:
+def _deepgram(pfad: Path, key: str, sprache: str, begriffe: list[str] | None = None) -> list[dict]:
     import urllib.request
     wav = _wav16k(pfad)
     url = (f"https://api.deepgram.com/v1/listen?model=nova-2&language={sprache}"
-           f"&smart_format=true&punctuate=true&utterances=true")
+           f"&smart_format=true&punctuate=true&utterances=true"
+           + "".join(f"&keywords={quote(b)}" for b in (begriffe or [])[:50]))
     req = urllib.request.Request(url, data=wav.read_bytes(), method="POST",
                                  headers={"Authorization": f"Token {key}",
                                           "Content-Type": "audio/wav"})

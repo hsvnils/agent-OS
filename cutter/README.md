@@ -30,6 +30,13 @@ ohne externe Dienste. Laeuft lokal auf dem Mac. **Posten bleibt CEO-Tor** (der C
 | **whisper.cpp** + Modell (`~/whisper-models/ggml-*.bin`) | Sprach-Erkennung (intern) | installiert (`base`) |
 | **GEMINI_API_KEY** (in `orchestrator/.env`) | KI-Reihenfolge | vorhanden |
 
+**Glossar (seit 2026-12-03):** `cutter/glossar.json` enthaelt Namen (Marke, Verein, Kader), die Whisper als Hinweis bekommt,
+und bekannte Hoerfehler, die danach ersetzt werden. Pflegen: Datei bearbeiten, committen, auf MACO470/NAS deployen. Eigener Pfad
+per Env `CUTTER_GLOSSAR`. Nur oeffentliche Namen eintragen (Repo ist oeffentlich).
+
+**Nachtlauf (seit 2026-12-03):** sucht ohne `--spiel` ueber alle Spielordner (spieluebergreifend). Frueheres Verhalten
+(ein Spiel je Reel): `--ein-spiel` oder Env `REEL_EIN_SPIEL=1`.
+
 ## Bedienung
 
 **Einmal-Lauf:**

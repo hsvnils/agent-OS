@@ -1,6 +1,11 @@
 """Reel-Pipeline (Stufe A+B, Orchestrator) -- taeglicher Lauf am Mac.
 
-Ablauf: **ein Spielordner pro Reel auswaehlen** (rotierend, am laengsten nicht dran zuerst) -> nur diesen
+**Seit 2026-12-03 (CEO: „generell an den Videoeinsendungen von Spielen bedienen, auch spieluebergreifend“)** sucht der
+automatische Lauf ueber ALLE Spielordner; die Auswahl streut reihum ueber die Spiele (`reel_select.waehle_clips`), der
+Index wird dabei ueber die Datei-Signatur zwischengespeichert. Der fruehere Einzelspiel-Lauf bleibt mit `--ein-spiel`
+(oder Env `REEL_EIN_SPIEL=1`) bzw. gezielt mit `--spiel` erhalten.
+
+Einzelspiel-Ablauf: **ein Spielordner pro Reel auswaehlen** (rotierend, am laengsten nicht dran zuerst) -> nur diesen
 Ordner indizieren -> Tages-Thema + Clip-Auswahl (Anti-Doppel) -> ausgewaehlte Clips in einen Arbeitsordner
 verlinken -> bestehende Cutter-Pipeline schneidet ein 45s-Reel -> Ablage in `outbox/<datum>/reel.mp4` +
 `metadata.json` -> genutzte Clips + Spiel protokollieren (`state/used.jsonl`, `state/used_games.jsonl`).
@@ -148,7 +153,8 @@ def lauf(*, source: Path, outbox: Path, state: Path, tag: date | None = None,
                                            f"Verfuegbar: {', '.join(verfuegbar[:20])}"}
         index_allow, label = {gewaehlt}, gewaehlt
 
-    idx_res = rq.baue_index(source, index_pfad, neu=True, allowlist=index_allow,
+    # Alle Spiele: Index ueber die Datei-Signatur weiterverwenden (sonst jede Nacht das ganze Archiv neu proben).
+    idx_res = rq.baue_index(source, index_pfad, neu=not alle_spiele, allowlist=index_allow,
                             energie_analyse=not schnell_index)
     if not idx_res.get("ok"):
         return idx_res
@@ -289,6 +295,16 @@ def _pfad(cli: str | None, env_key: str, fallback: str) -> Path:
     return Path(cli).expanduser() if cli else Path(os.environ.get(env_key, fallback)).expanduser()
 
 
+def alle_spiele_modus(spiel: str | None, alle: bool, ein_spiel: bool, env) -> bool:
+    """CEO 2026-12-03: Standard ist spieluebergreifend. Einzelspiel nur gezielt (`--spiel`) oder ausdruecklich
+    (`--ein-spiel` / `REEL_EIN_SPIEL=1`)."""
+    if alle:
+        return True
+    if spiel or ein_spiel:
+        return False
+    return str(env.get("REEL_EIN_SPIEL", "")).strip().lower() not in ("1", "true", "ja", "an", "on")
+
+
 def main(argv=None) -> int:
     p = argparse.ArgumentParser(description="Reel-Pipeline -- taegliches themenbasiertes 45s-Reel (kein Upload).")
     p.add_argument("--source", default=None, help="Quell-Verzeichnis (Spiel-Unterordner). Env REEL_SOURCE.")
@@ -303,7 +319,9 @@ def main(argv=None) -> int:
     p.add_argument("--thema", default=None,
                    help="Gezieltes Thema (z. B. 'Torjubel'). Ohne Angabe: Tages-Rotation.")
     p.add_argument("--alle-spiele", action="store_true",
-                   help="Ueber ALLE Spiele hinweg suchen (manueller Themen-Reel) statt aus einem Ordner.")
+                   help="Ueber ALLE Spiele hinweg suchen (seit 2026-12-03 ohnehin Standard ohne --spiel).")
+    p.add_argument("--ein-spiel", action="store_true",
+                   help="Frueherer Lauf: EIN Spiel je Reel (Rotation). Auch per Env REEL_EIN_SPIEL=1.")
     p.add_argument("--min-dauer", type=float, default=15.0,
                    help="Mindestlaenge in Sekunden (Default 15). Kuerzere Reels werden nicht eingereicht.")
     p.add_argument("--mit-gemini", action="store_true", help="Gemini-Reihenfolge zulassen (Default aus).")
@@ -327,7 +345,7 @@ def main(argv=None) -> int:
     res = lauf(source=source, outbox=outbox, state=state, tag=tag, ziel_dauer=a.dauer,
                clip_laenge=a.clip_laenge, gemini=a.mit_gemini, transkribieren=a.mit_transkript,
                schnell_index=a.schnell_index, spiel=a.spiel, thema_name=a.thema,
-               alle_spiele=a.alle_spiele, min_dauer=a.min_dauer)
+               alle_spiele=alle_spiele_modus(a.spiel, a.alle_spiele, a.ein_spiel, os.environ), min_dauer=a.min_dauer)
     if a.einreichen and res.get("ok"):
         res.update(_einreichen(res))
         _melde_qualitaet(res)
