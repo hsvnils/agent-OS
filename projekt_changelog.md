@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-03 17:03] — Claude Code
+- **Was:** Merge `ai/whisper-maco470` in `main` (whisper.cpp nutzbar, BF-108), Branch geloescht.
+- **Warum:** CEO-Go fuer Merge, Push und Deploy.
+- **Betroffen:** `main`; Deploy NAS (Code-Abgleich, kein Neustart) + MACO470 (`cutter-worker` neu starten)
+
 ## [2026-12-03 17:01] — Claude Code
 - **Was:** whisper.cpp auf dem MACO470 eingerichtet (BF-108 behoben): v1.9.6 aus Quellcode in `~/whisper.cpp` gebaut (ohne sudo), Modell `ggml-large-v3-turbo-q5_0.bin` (574 MB, Pruefsumme ok) in `~/whisper-models`. `cutter/transkription.py`: findet den eigenen Bau (`WHISPER_CPP_BIN` bzw. `~/whisper.cpp/build/bin`), 8 Threads, `-sns`, filtert reine Geraeusch-Segmente; Glossar um „Glazler“ -> „Glatzel“ ergaenzt. Probe an Archiv-Clips: echte Sprache gut erkannt, Glossar wirkt.
 - **Warum:** CEO 2026-12-03: „Go fuer whisper.cpp auf dem MACO470“ und „Ja, lade die beiden und richte es ein“.
