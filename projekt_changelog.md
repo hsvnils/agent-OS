@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-03 13:11] — Claude Code
+- **Was:** Merge `ai/akte-anhaenge` in `main` (BF-107: Mail-Anhaenge als eigene Dateien in der Firmenakte), Branch geloescht.
+- **Warum:** CEO-Go fuer Merge, Push und Deploy.
+- **Betroffen:** `main`; Deploy NAS (luna-os + Bot) noetig
+
 ## [2026-12-03 13:10] — Claude Code
 - **Was:** BF-107 behoben: Mail-Anhaenge (PDF, Bilder, Office) landen als eigene Dateien am Akten-Dokument (Reihenfolge Mail-PDF, Anhaenge, `.eml`; Signaturbilder und Dubletten ausgenommen). `akte_ablegen` traegt fehlende Anhaenge bei schon abgelegten Mails nach (neues Ereignis `akte_anhaenge`, nichts ueberschrieben) und meldet die abgelegten Dateien. Download aus der Akte mit Umlaut-Dateinamen und Office-Typen. Hinweis an LUNA im Mail-Auftrag ergaenzt.
 - **Warum:** CEO 2026-12-03: weitergeleitete Mail von Patrick (Alta Seta/OceanTowel) mit Muster-PDFs, „Mail und Dokumente bitte beim richtigen Unternehmen ablegen“ -- in der Akte K-00021 lagen nur Mail-PDF und `.eml`, die Muster waren nicht sichtbar.
