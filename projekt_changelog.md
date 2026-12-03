@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-03 16:38] — Claude Code
+- **Was:** Merge `ai/cutter-clip-texte` in `main` (C5 Clip-Beschreibungen Stufe 1), Branch geloescht.
+- **Warum:** CEO-Go fuer Merge, Push und Deploy.
+- **Betroffen:** `main`; Deploy NAS (Nachtlauf per `docker exec`, kein Neustart) + MACO470 (`cutter-worker` neu starten)
+
 ## [2026-12-03 16:31] — Claude Code
 - **Was:** CUTTER_AUSBAU C5 Stufe 1: `cutter/clip_texte.py` beschreibt Clips lokal aus Messwerten (laute Momente, lautester Moment, Szenenwechsel, Bewegung je Sekunde, Sprache sobald Whisper da ist) als Text mit Zeitmarken; Speicher `clip_texte.jsonl` mit geraeteunabhaengigem Schluessel; stetig im Leerlauf des Cutter-Workers (je Runde ein Clip) und im Nachtlauf (bis 20 Clips, ohne Sprache); Ausschnittwahl liest lautesten Moment und Szenen daraus. Befunde: keine Spracherkennung auf dem MACO470 (BF-108, Glossar wirkt dadurch nicht) und Ollama laeuft nicht (Stufe 2 blockiert) -- beides als A27 an den CEO.
 - **Warum:** CEO 2026-12-03: „Go fuer C5“, Weg „Lokal, Geschwindigkeit ist unwichtig -- stetig, aber langsam“.
