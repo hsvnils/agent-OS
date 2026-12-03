@@ -186,3 +186,108 @@ class EchterClip(unittest.TestCase):
         st = ct.ClipTexte(tmp / "st")
         st.speichern(p, d)
         self.assertEqual(json.loads(st.pfad.read_text().splitlines()[0])["sig"], ct.signatur(p))
+
+
+class Bildbeschreibung(unittest.TestCase):
+    """C5 Stufe 2 (CEO-Go 2026-12-03): Standbilder mit lokalem gemma3:12b ueber Ollama, im Leerlauf nachgeholt."""
+
+    def setUp(self):
+        self.tmp = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, self.tmp, ignore_errors=True)
+        self.clip = self.tmp / "src" / "HSV vs FCB - 28.11.26" / "a.mov"
+        self.clip.parent.mkdir(parents=True)
+        self.clip.write_bytes(b"video")
+
+    def test_zeiten_und_zerlegen(self):
+        self.assertEqual(ct.bild_zeiten({"dauer": 20.0, "lautester": {"t": 11.0}}), [11.0, 16.0])   # Mitte zu nah dran
+        self.assertEqual(ct.bild_zeiten({"dauer": 20.0}), [6.0, 10.0, 16.0])
+        self.assertEqual(ct.bild_zeiten({"dauer": 1.5}), [0.45])
+        self.assertEqual(ct.bild_zeiten({"dauer": 0}), [])
+        text, worte = ct.zerlegen("Fans mit Fahnen.\n\n**Stichworte:** Stadion, Fans, Fahnen.")
+        self.assertEqual((text, worte), ("Fans mit Fahnen.", ["Stadion", "Fans", "Fahnen"]))
+
+    def test_bild_beschreiben(self):
+        gefragt = []
+        with mock.patch.object(ct, "standbild", return_value=b"jpeg"):
+            b = ct.bild_beschreiben(self.clip, {"dauer": 20.0}, frage=lambda j: gefragt.append(j) or
+                                    "Choreo im Block.\nStichworte: Choreo, Fans, fans")
+        self.assertEqual(len(gefragt), 3)
+        self.assertEqual(b["stichworte"], ["Choreo", "Fans"])               # Doppelte (auch Gross/Klein) fallen weg
+        self.assertEqual([x["t"] for x in b["bilder"]], [6.0, 10.0, 16.0])
+        with mock.patch.object(ct, "standbild", return_value=b"jpeg"):
+            self.assertIsNone(ct.bild_beschreiben(self.clip, {"dauer": 20.0}, frage=lambda j: 1 / 0))   # Modell weg
+
+    def _vorhanden(self, **extra):
+        st = ct.ClipTexte(self.tmp / "st")
+        st.speichern(self.clip, {"stand": ct.STAND, "pfad": str(self.clip), "spiel": "HSV vs FCB - 28.11.26", "dauer": 20.0,
+                                 "ton": False, "sprache_geprueft": True, "text": "alt", **extra})
+        return st
+
+    def test_nachholen_nur_bildteil(self):
+        st = self._vorhanden()
+        bild = {"modell": "gemma3:12b", "bilder": [{"t": 6.0, "text": "Fans", "stichworte": ["Fans"]}], "stichworte": ["Fans"]}
+        with mock.patch.object(ct, "bildmodell_bereit", return_value=True), \
+                mock.patch.object(ct, "beschreiben", side_effect=AssertionError("neu gemessen")), \
+                mock.patch.object(ct, "bild_beschreiben", return_value=bild):
+            self.assertEqual(ct.weiter(self.tmp / "src", self.tmp / "st", bild=True), ["a.mov"])
+            self.assertEqual(ct.weiter(self.tmp / "src", self.tmp / "st", bild=True), [])      # einmal reicht
+        e = st.holen(self.clip)
+        self.assertEqual(e["bild"], bild)
+        self.assertIn("Bildinhalt 0:06: Fans", e["text"])
+        self.assertIn("Stichworte: Fans", e["text"])
+
+    def test_ohne_ollama_nichts_und_spaeter(self):
+        self._vorhanden()
+        with mock.patch.object(ct, "bildmodell_bereit", return_value=False), \
+                mock.patch.object(ct, "bild_beschreiben", side_effect=AssertionError("ohne Modell gefragt")):
+            self.assertEqual(ct.weiter(self.tmp / "src", self.tmp / "st", bild=True), [])
+        with mock.patch.object(ct, "bildmodell_bereit", return_value=True), \
+                mock.patch.object(ct, "bild_beschreiben", return_value=None):
+            self.assertEqual(ct.weiter(self.tmp / "src", self.tmp / "st", bild=True), [])      # Fehler -> nicht speichern
+        self.assertNotIn("bild", ct.ClipTexte(self.tmp / "st").holen(self.clip))
+
+    def test_sprache_nachholen_behaelt_bild(self):
+        bild = {"modell": "m", "bilder": [{"t": 1.0, "text": "Choreo", "stichworte": ["Choreo"]}], "stichworte": ["Choreo"]}
+        self._vorhanden(ton=True, sprache_geprueft=False, bild=bild)
+        neu = {"stand": ct.STAND, "pfad": str(self.clip), "spiel": "HSV vs FCB - 28.11.26", "dauer": 20.0, "ton": True,
+               "sprache_geprueft": True, "sprache": [{"start": 1.0, "ende": 2.0, "text": "Tor!"}], "text": "neu"}
+        with mock.patch("cutter.transkription.verfuegbar", return_value="whisper.cpp"), \
+                mock.patch.object(ct, "beschreiben", return_value=dict(neu)), \
+                mock.patch.object(ct, "bildmodell_bereit", return_value=True), \
+                mock.patch.object(ct, "bild_beschreiben", side_effect=AssertionError("Bild neu gefragt")):
+            self.assertEqual(ct.weiter(self.tmp / "src", self.tmp / "st", bild=True), ["a.mov"])
+        e = ct.ClipTexte(self.tmp / "st").holen(self.clip)
+        self.assertEqual(e["bild"], bild)
+        self.assertIn("Bildinhalt 0:01: Choreo", e["text"])
+        self.assertIn("„Tor!“", e["text"])
+
+    def test_worker_reicht_bildschalter_durch(self):
+        gesehen = []
+        env = {"CUTTER_INBOX": str(self.tmp / "in"), "CUTTER_OUTBOX": str(self.tmp / "out"), "REEL_STATE": str(self.tmp / "st"),
+               "REEL_SOURCE": str(self.tmp / "src"), "CUTTER_BILD_MODELL": "gemma3:4b"}
+
+        class Br:
+            def aktiv(self): return True
+            def offene_jobs(self): return []
+
+        for extra, erwartet in (({}, True), ({"CUTTER_BILD": "0"}, False)):
+            with mock.patch.object(wk, "_lade_env", return_value=env | extra), \
+                    mock.patch.object(wk.LunaBridge, "from_env", return_value=Br()), \
+                    mock.patch("cutter.clip_texte.weiter", side_effect=lambda *a, **k: gesehen.append(k) or []):
+                wk.loop(einmal=True)
+            self.assertEqual((gesehen[-1]["bild"], gesehen[-1]["bild_modell"]), (erwartet, "gemma3:4b"))
+
+    def test_nachtlauf_ohne_bild(self):
+        gesehen = []
+        with mock.patch("cutter.clip_texte.weiter", side_effect=lambda s, st, **k: gesehen.append(k) or []):
+            rd.clip_texte_nachts(Path("/x"), Path("/z"), {})
+        self.assertNotIn("bild", gesehen[0])                                 # Standard bild=False: NAS fragt Ollama nicht
+
+
+class ErfundeneSprache(unittest.TestCase):
+    def test_typische_whisper_erfindungen(self):
+        from cutter import transkription as tr
+        for t in ("Musik", "Musik.", "Untertitel im Auftrag des ZDF, 2021", "[Applaus]", "*Police*"):
+            self.assertTrue(tr._nur_geraeusch(t), t)
+        for t in ("Musik ist super heute", "Ja, das ist ein Tor.", "Robert Glatzel"):
+            self.assertFalse(tr._nur_geraeusch(t), t)

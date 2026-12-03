@@ -4,7 +4,10 @@ stetig, aber langsam sein“).
 Stufe 1 (dieses Modul, lokal, ohne KI, kostenlos): je Clip einmal messen und als Text mit Zeitmarken speichern --
 laute Momente (Lautheitsverlauf), Szenenwechsel, Bewegung (Staerke und Lage), Kameraschwenk und Sprache (lokales
 Whisper mit Glossar). Auswahl und Hook-Suche lesen das, statt den Clip neu anzusehen.
-Stufe 2 (spaeter): Bildbeschreibung mit einem lokalen Bildmodell -- haengt am Ollama-Server des MACO470.
+Stufe 2 (CEO-Go 2026-12-03): Bildbeschreibung von 2-3 Standbildern je Clip mit dem lokalen Bildmodell `gemma3:12b`
+ueber Ollama auf dem MACO470 (`CUTTER_BILD_URL`, `CUTTER_BILD_MODELL`; `CUTTER_BILD=0` schaltet ab). Nichts geht nach
+aussen; laeuft Ollama nicht, wird der Bildteil spaeter nachgeholt. Das Modell bleibt nur kurz geladen (`keep_alive`),
+damit das Backoffice-Modell Platz hat.
 
 Speicher: `<REEL_STATE>/clip_texte.jsonl` (append-only), Schluessel = Datei-Signatur (echter Pfad, Groesse,
 Aenderungszeit). Aendert sich eine Datei, wird sie neu beschrieben; die juengste Zeile gilt.
@@ -14,12 +17,14 @@ von Hand: `python -m cutter.clip_texte --max 20`.
 from __future__ import annotations
 
 import argparse
+import base64
 import json
 import os
 import re
 import statistics
 import subprocess
 import time
+import urllib.request
 from pathlib import Path
 
 from . import ffmpeg_ops as fo
@@ -30,7 +35,12 @@ HOEHEPUNKT_LU = 6.0             # laut = mindestens 6 LU ueber dem Median des Cl
 HOEHEPUNKT_ABSTAND = 3.0        # Sekunden zwischen zwei Hoehepunkten
 MAX_HOEHEPUNKTE = 3
 MIN_ABSCHNITT = 2               # Bild-Abschnitte unter 2 s gehen im Nachbarn auf
-RUHIG, VIEL = 1.5, 6.0          # mittlere Pixelaenderung (motiv.schwerpunkte): darunter ruhig, darueber viel Bewegung
+RUHIG, VIEL = 1.5, 6.0
+BILD_URL = "http://192.168.178.184:11434"   # Ollama auf dem MACO470 (aus WSL nur ueber die LAN-Adresse erreichbar)
+BILD_MODELL = "gemma3:12b"                  # gemessen 2026-12-03: ~10 s je Bild; gemma3:27b laedt nicht (zu gross)
+BILD_PROMPT = ("Du siehst ein Standbild aus einem Fan-Video im Fussballstadion (Hamburger SV). Beschreibe in hoechstens "
+               "zwei kurzen deutschen Saetzen, was zu sehen ist (z. B. Spielszene, Tor, Jubel, Choreo, Pyro, Fangesang, "
+               "Spieler, Fahnen). Danach eine Zeile 'Stichworte:' mit 3-6 Stichworten. Keine Namen erfinden.")          # mittlere Pixelaenderung (motiv.schwerpunkte): darunter ruhig, darueber viel Bewegung
 
 
 def signatur(pfad) -> str:
@@ -147,9 +157,84 @@ def beschreiben(pfad, *, sprache: bool = True) -> dict | None:
     return d
 
 
+def bild_zeiten(d: dict) -> list[float]:
+    """2-3 Standbilder: lautester Moment (sonst 30 %), Mitte, 80 % -- mindestens 2 s auseinander."""
+    dauer = float(d.get("dauer") or 0)
+    if dauer <= 0:
+        return []
+    l = (d.get("lautester") or {}).get("t")
+    kand = [l if l is not None else dauer * 0.3, dauer * 0.5, dauer * 0.8]
+    out: list[float] = []
+    for t in kand:
+        t = round(min(max(0.0, t), max(0.0, dauer - 0.1)), 2)
+        if all(abs(t - x) >= 2.0 for x in out):
+            out.append(t)
+    return out
+
+
+def standbild(pfad: Path, t: float, timeout: int = 60) -> bytes:
+    """Ein JPEG (896 px breit, Eingabegroesse von Gemma 3) per ffmpeg. b'' bei Fehler."""
+    try:
+        r = subprocess.run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-ss", f"{t:.2f}", "-i", str(pfad),
+                            "-frames:v", "1", "-vf", "scale=896:-2", "-f", "image2pipe", "-vcodec", "mjpeg", "-"],
+                           capture_output=True, timeout=timeout)
+    except (OSError, subprocess.SubprocessError):
+        return b""
+    return r.stdout if r.returncode == 0 else b""
+
+
+def bildmodell_bereit(url: str = BILD_URL, modell: str = BILD_MODELL, timeout: float = 3.0) -> bool:
+    """Ollama erreichbar und Modell vorhanden?"""
+    try:
+        with urllib.request.urlopen(url.rstrip("/") + "/api/tags", timeout=timeout) as r:
+            namen = {m.get("name") for m in json.loads(r.read()).get("models", [])}
+    except Exception:
+        return False
+    return modell in namen or f"{modell}:latest" in namen
+
+
+def frage_bildmodell(jpeg: bytes, url: str = BILD_URL, modell: str = BILD_MODELL, timeout: int = 600) -> str:
+    body = json.dumps({"model": modell, "prompt": BILD_PROMPT, "images": [base64.b64encode(jpeg).decode()],
+                       "stream": False, "keep_alive": "1m", "options": {"num_predict": 120, "temperature": 0.2}}).encode()
+    req = urllib.request.Request(url.rstrip("/") + "/api/generate", data=body, headers={"Content-Type": "application/json"})
+    with urllib.request.urlopen(req, timeout=timeout) as r:
+        return str(json.loads(r.read()).get("response") or "").strip()
+
+
+def zerlegen(antwort: str) -> tuple[str, list[str]]:
+    """Antwort -> (Beschreibung, Stichworte)."""
+    text, worte = [], []
+    for zeile in antwort.splitlines():
+        z = zeile.strip().strip("*").strip()
+        if z.lower().startswith("stichworte"):
+            worte = [w.strip(" .*") for w in z.split(":", 1)[-1].split(",") if w.strip(" .*")]
+        elif z:
+            text.append(z)
+    return " ".join(text)[:400], worte[:8]
+
+
+def bild_beschreiben(pfad: Path, d: dict, *, url: str = BILD_URL, modell: str = BILD_MODELL, frage=None) -> dict | None:
+    """Stufe 2: Standbilder beschreiben -> {modell, bilder: [{t, text, stichworte}], stichworte}. None bei Fehler."""
+    frage = frage or (lambda jpeg: frage_bildmodell(jpeg, url, modell))
+    bilder, alle = [], []
+    for t in bild_zeiten(d):
+        jpeg = standbild(pfad, t)
+        if not jpeg:
+            continue
+        try:
+            text, worte = zerlegen(frage(jpeg))
+        except Exception:
+            return None                                   # Modell weg -> spaeter erneut versuchen
+        bilder.append({"t": t, "text": text, "stichworte": worte})
+        for w in worte:
+            if w.lower() not in {x.lower() for x in alle}:
+                alle.append(w)
+    return {"modell": modell, "bilder": bilder, "stichworte": alle} if bilder else None
+
+
 def als_text(d: dict) -> str:
     """Lesbare Beschreibung mit Zeitmarken (fuer Menschen und fuer LUNA)."""
-    z = [f"{d.get('spiel', '')}: {Path(d['pfad']).name}, {d['dauer']:.0f} s, {d.get('format', '')}"
+    z = [f"{d.get('spiel', '')}: {Path(str(d.get('pfad', ''))).name}, {float(d.get('dauer') or 0):.0f} s, {d.get('format', '')}"
          + ("" if d.get("ton") else ", ohne Ton")]
     if d.get("hoehepunkte"):
         z.append("Laute Momente: " + ", ".join(
@@ -165,9 +250,13 @@ def als_text(d: dict) -> str:
             schwenk = b["art"] == "viel Bewegung" and b["lage"] == "Mitte" and b["bis"] - b["von"] >= 3
             art = "Kameraschwenk oder Gewusel" if schwenk else b["art"]
             teile.append(f"{zeit(b['von'])}–{zeit(b['bis'])} {art}" + (f" {b['lage']}" if b["lage"] else ""))
-        z.append("Bild: " + "; ".join(teile))
+        z.append("Bewegung: " + "; ".join(teile))
     if d.get("ton") and not d.get("sprache_geprueft"):
         z.append("Sprache: noch nicht geprueft (keine Spracherkennung auf diesem Geraet)")
+    for b in (d.get("bild") or {}).get("bilder") or []:
+        z.append(f"Bildinhalt {zeit(b['t'])}: {b['text']}")
+    if (d.get("bild") or {}).get("stichworte"):
+        z.append("Stichworte: " + ", ".join(d["bild"]["stichworte"]))
     if d.get("sprache"):
         z.append("Sprache: " + " ".join(f"{zeit(w['start'])} „{w['text'].strip()}“" for w in d["sprache"][:6]))
     return "\n".join(z)
@@ -219,16 +308,18 @@ def clips(source) -> list[Path]:
     return out
 
 
-def weiter(source, state_dir, *, max_n: int = 1, sprache: bool = True) -> list[str]:
-    """Bis zu `max_n` noch nicht (aktuell) beschriebene Clips beschreiben. -> Namen. Wirft nie."""
+def weiter(source, state_dir, *, max_n: int = 1, sprache: bool = True, bild: bool = False,
+           bild_url: str = BILD_URL, bild_modell: str = BILD_MODELL) -> list[str]:
+    """Bis zu `max_n` Clips beschreiben oder ergaenzen (Sprache bzw. Bildinhalt nachholen). -> Namen. Wirft nie.
+    Vorhandene Messwerte bleiben, nur fehlende Teile werden nachgerechnet."""
     store = ClipTexte(state_dir)
     nachholen = False
     if sprache:                                   # Sprache nachholen, sobald es eine Spracherkennung gibt
         from . import transkription as tr
         nachholen = bool(tr.verfuegbar())
+    bild = bild and bildmodell_bereit(bild_url, bild_modell)
     try:
-        bekannt = {s for s, e in store.alle().items() if e.get("stand", 0) >= STAND
-                   and not (nachholen and e.get("ton") and not e.get("sprache_geprueft"))}
+        vorhanden = {s: e for s, e in store.alle().items() if e.get("stand", 0) >= STAND}
     except OSError:
         return []
     fertig: list[str] = []
@@ -236,11 +327,28 @@ def weiter(source, state_dir, *, max_n: int = 1, sprache: bool = True) -> list[s
         if len(fertig) >= max_n:
             break
         try:
-            if signatur(p) in bekannt:
+            e = vorhanden.get(signatur(p))
+            neu_messen = e is None or (nachholen and e.get("ton") and not e.get("sprache_geprueft"))
+            bild_fehlt = bild and not (e or {}).get("unlesbar") and not (e or {}).get("bild")
+            if not neu_messen and not bild_fehlt:
                 continue
-            d = beschreiben(p, sprache=sprache)
-            if d is None:
-                d = {"stand": STAND, "pfad": str(p), "unlesbar": True, "text": f"{p.name}: nicht lesbar"}
+            if neu_messen:
+                d = beschreiben(p, sprache=sprache)
+                if d is None:
+                    d = {"stand": STAND, "pfad": str(p), "unlesbar": True, "text": f"{p.name}: nicht lesbar"}
+                if e and e.get("bild"):
+                    d["bild"] = e["bild"]                 # Bildinhalt bleibt beim Nachholen der Sprache
+            else:
+                d = {k: v for k, v in e.items() if k not in ("sig", "ts")}
+            if bild and not d.get("unlesbar") and not d.get("bild"):
+                b = bild_beschreiben(p, d, url=bild_url, modell=bild_modell)
+                if b:
+                    d["bild"] = b
+                    d["text"] = als_text(d)
+                elif not neu_messen:
+                    continue                              # nichts Neues -> nicht speichern, spaeter erneut
+            elif neu_messen and d.get("bild") and not d.get("unlesbar"):
+                d["text"] = als_text(d)                   # uebernommener Bildinhalt gehoert in den Text
             store.speichern(p, d)
             fertig.append(p.name)
         except Exception:

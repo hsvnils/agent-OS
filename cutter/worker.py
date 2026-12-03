@@ -141,8 +141,11 @@ def loop(*, intervall: float = 20.0, ruhe_sek: float = 30.0, ziel_dauer: float =
         else:
             if not tat and str(env.get("CUTTER_CLIP_TEXTE", "1")).strip().lower() not in ("0", "false", "off", "aus"):
                 try:                                                  # C5: im Leerlauf einen Clip beschreiben
-                    from .clip_texte import weiter
-                    for name in weiter(reel_source, reel_state, max_n=1):
+                    from .clip_texte import BILD_MODELL, BILD_URL, weiter
+                    bild = str(env.get("CUTTER_BILD", "1")).strip().lower() not in ("0", "false", "off", "aus")
+                    for name in weiter(reel_source, reel_state, max_n=1, bild=bild,
+                                       bild_url=env.get("CUTTER_BILD_URL") or BILD_URL,
+                                       bild_modell=env.get("CUTTER_BILD_MODELL") or BILD_MODELL):
                         _log(f"Clip beschrieben: {name}")
                 except Exception as exc:
                     _log(f"Clip-Texte-Fehler: {exc}")
