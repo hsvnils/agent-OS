@@ -3,7 +3,7 @@
 - Stand: 2026-12-03
 - Arbeitsbranch: `ai/plan-cutter-ausbau` (Plan); Umsetzung je Etappe auf eigenem `ai/`-Branch
 - Basiscommit: `ea47a7b`
-- Naechster Schritt: CEO sichtet Variante D (Abnahme C2), E (C3a Zuschnitt aufs Motiv), F (C4 Ton) und G (C7 HyperFrames-Probe), alle per Telegram 2026-12-03, und entscheidet, ob Einblendungen in den Nachtlauf kommen. C5 Stufe 1 gebaut, Sprache seit Einrichtung von whisper.cpp (M5) dabei; Stufe 2 wartet auf Ollama (CEO). Danach Rest von C3 (Schnittplan) oder C6. Glossar (C2a) und spieluebergreifender Nachtlauf seit 2026-12-03 gebaut (Branch `ai/cutter-glossar`). HyperFrames-Probe (C7) nur mit eigenem Go.
+- Naechster Schritt: CEO sichtet Variante D (Abnahme C2), E (C3a Zuschnitt aufs Motiv), F (C4 Ton) und G (C7 HyperFrames-Probe), alle per Telegram 2026-12-03, und entscheidet, ob Einblendungen in den Nachtlauf kommen. C5 Stufe 1 gebaut, Sprache seit Einrichtung von whisper.cpp (M5) dabei; Ollama laeuft wieder (CEO 2026-12-03) -> Stufe 2 als Naechstes. C6: CEO importiert die FCPXML-Probe in Resolve Free. Danach Rest von C3 (Schnittplan) oder C6. Glossar (C2a) und spieluebergreifender Nachtlauf seit 2026-12-03 gebaut (Branch `ai/cutter-glossar`). HyperFrames-Probe (C7) nur mit eigenem Go.
 - Hinweis: Diese Roadmap ist ein geplanter Ablauf und wird nur durch einen ausdruecklichen CEO-Auftrag zur
   aktuellen Arbeit. Sie aktiviert keine Umsetzung automatisch.
 
@@ -96,10 +96,12 @@ Reihenfolge: C1 zuerst, weil sie jede weitere Etappe messbar macht. C2 vor C3. C
 - **Befund 2026-12-03:** 12 Archiv-Clips in 48 s (ca. 4 s je Clip). Handyclips zeigen meist „Kameraschwenk oder Gewusel“; laute Momente werden gefunden. Auf dem MACO470 gab es keine Spracherkennung (BF-108) -- **seit 2026-12-03 eingerichtet** (whisper.cpp, M5); der Hintergrundlauf holt die Sprache in den vorhandenen Beschreibungen nach.
 - **Stufe 2 (geplant):** Bildbeschreibung je Clip (Standbilder) mit dem vorhandenen lokalen Bildmodell `gemma3:27b` ueber Ollama auf dem MACO470, stetig im Hintergrund; vorher Laufzeit je Bild messen. **Blocker:** Ollama laeuft am 2026-12-03 nicht (Port 11434 zu) -- Start ist Sache des CEO.
 
-### Etappe C6: Uebergabe an Resolve Free (geplant, klein, Ausgang offen)
+### Etappe C6: Uebergabe an Resolve Free (Probe gebaut 2026-12-03, Import durch CEO offen)
 - **Ziel:** Cutter schreibt zum Reel eine FCPXML-Datei, die der CEO per `File > Import > Timeline` zum Nacharbeiten oeffnet.
 - **Probe zuerst:** Ob Keyframes und Uebergaenge beim Import ankommen, ist nicht dokumentiert. Eine Testdatei entscheidet, was gebaut wird.
 - **Gate:** CEO importiert die Probe in Resolve Free; Schnitte und Zeiten stimmen. Scheitert das Wesentliche, faellt die Etappe weg; erst dann waere ein Kostenvoranschlag fuer Studio (CFO) sinnvoll.
+- **Stand 2026-12-03 (CEO-Go):** `cutter/fcpxml.py` schreibt FCPXML 1.9 aus der `metadata.json` eines Reels: Zeitachse 1080x1920/30, Zeiten auf ganze Bilder, je Clip Quelle + Ausschnitt + „Fuellen“, Cross Dissolve nur beim Spielwechsel, Push-in als Zoom-Keyframes (1,00 -> 1,12, Ease), Lautstaerke je Clip (C4-Korrektur), Marke mit Spielname je Spielwechsel. Pfade fuer Windows per Zuordnung (Standard `/mnt/nas-clips` -> `file://192.168.178.129/SocialMediaTeam`). Noch nicht an den Nachtlauf angebunden -- erst nach dem Import-Ergebnis. CLI `python -m cutter.fcpxml <metadata.json> [-o ziel] [--zuordnung LINUX=URL]`. Tests `cutter/tests/test_fcpxml.py` (7), Gegenprobe rot.
+- **Probe fuer den CEO:** `C:\Users\Nils\Videos\LUNA-Resolve-Probe\probe_c6_variante_F.fcpxml` mit lokalen Kopien der 10 Clips aus Variante F (293 MB). In Resolve: neues Projekt, Projekteinstellungen 1080x1920 / 30 fps, dann `Datei > Importieren > Timeline` und die Datei waehlen. Zu pruefen: Clips und Zeiten, 5 Ueberblendungen, Zoom-Keyframes, Lautstaerken, 6 Marken.
 
 ### Etappe C7: HyperFrames-Probe fuer Einblendungen (Probe gelaufen 2026-12-03, Sichtabnahme offen)
 - **Ziel:** Animierte Einblendungen (z. B. „HSV – Gegner, Datum“, Hook-Text, HSVInside-Abspann) aus HTML/CSS mit `heygen-com/hyperframes` (Apache-2.0) rendern und per ffmpeg ueberlagern.
