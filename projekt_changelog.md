@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-03 14:58] — Claude Code
+- **Was:** Merge `ai/cutter-ton` in `main` (C4 Ton), Branch geloescht.
+- **Warum:** CEO-Go fuer Merge, Push und Deploy.
+- **Betroffen:** `main`; Deploy NAS (Nachtlauf per `docker exec`, kein Neustart) + MACO470 (`cutter-worker` neu starten)
+
 ## [2026-12-03 14:56] — Claude Code
 - **Was:** CUTTER_AUSBAU C4 Ton: Lautheit je Clip messen und angleichen (Atmo -24, Sprache -16 LUFS, max. +-12 dB), Ton-Ketten (Atmo: Hochpass 40 Hz; Sprache: Hochpass 80 Hz, Rauschminderung, De-Esser, Kompressor), Limiter -1 dBFS; Standard in Stil v2, Schalter `CUTTER_TON=0`, Bericht `ton`. Ducking zurueckgestellt (braucht eigene Musik). Variante F gerendert (Streuung 2,4 -> 1,1 LU) und per Telegram an den CEO.
 - **Warum:** CEO 2026-12-03: „Go fuer C4 Ton“.
