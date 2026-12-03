@@ -35,11 +35,13 @@ def schneide_ordner(ordner, ausgabe=None, *, ziel_dauer: float = 45.0,
                     max_sprache: float = 14.0, broll_dauer: float = 3.2,
                     transkribieren: bool = True, gemini: bool = True,
                     untertitel: bool = False, sprache: str = "de", stil: str | None = None,
-                    uebergang: str | None = None) -> dict:
+                    uebergang: str | None = None, gruppen: dict | None = None) -> dict:
     """Schneidet alle Clips eines Ordners zu einem Reel. Gibt einen Bericht (dict) zurueck.
 
-    `stil` v1/v2 und `uebergang` weich/hart: Ohne Angabe gelten `CUTTER_STIL` (Standard v1) und `CUTTER_UEBERGANG`
-    (Standard weich, CEO-Vorgabe 2026-06-27)."""
+    `stil` v1/v2 und `uebergang` weich/hart/spielwechsel: Ohne Angabe gelten `CUTTER_STIL` und `CUTTER_UEBERGANG`,
+    Standard seit CEO-Wahl 2026-12-03 (C2, „Kombi aus B und C“) **v2 + spielwechsel**: harte Schnitte innerhalb
+    eines Spiels, Ueberblenden nur beim Wechsel in ein anderes Spiel; Clips eines Spiels stehen dafuer beieinander.
+    `gruppen` ordnet Dateinamen einem Spiel zu (Nachtlauf); ohne Eintrag zaehlt der echte Ordner der Datei."""
     ordner = Path(ordner)
     if not fo.ffmpeg_vorhanden():
         return {"ok": False, "fehler": "ffmpeg/ffprobe nicht gefunden (brew install ffmpeg)."}
@@ -48,8 +50,11 @@ def schneide_ordner(ordner, ausgabe=None, *, ziel_dauer: float = 45.0,
         return {"ok": False, "fehler": f"Keine Video-Clips in {ordner} gefunden."}
 
     env = _lade_env()
-    stil = _wahl(stil or env.get("CUTTER_STIL"), ("v1", "v2"), "v1")
-    weich = _wahl(uebergang or env.get("CUTTER_UEBERGANG"), ("weich", "hart"), "weich") == "weich"
+    stil = _wahl(stil or env.get("CUTTER_STIL"), ("v1", "v2"), "v2")
+    modus = _wahl(uebergang or env.get("CUTTER_UEBERGANG"), ("weich", "hart", "spielwechsel"), "spielwechsel")
+    if stil == "v1" and modus == "spielwechsel":           # v1 kennt nur Ueberblenden (Vorgabe 2026-06-27)
+        modus = "weich"
+    weich = modus == "weich"
     weg = tr.verfuegbar() if transkribieren else ""
 
     auswahlen: list[Auswahl] = []
@@ -87,18 +92,21 @@ def schneide_ordner(ordner, ausgabe=None, *, ziel_dauer: float = 45.0,
         auswahlen, verschoben = _staerkster_nach_vorn(auswahlen)
         if verschoben:
             reihenfolge_methode = "staerkster-clip-vorn"
+    if modus == "spielwechsel":
+        auswahlen = _spiele_zusammen(auswahlen, gruppen)
 
     auswahlen = _auf_budget(auswahlen, ziel_dauer)
 
     # Segmente normalisieren + Untertitel-Zeiten global aufbauen.
     arbeit = Path(tempfile.mkdtemp(prefix="cutter_"))
-    segmente, ass_events, cursor = [], [], 0.0
+    segmente, ass_events, cursor, spiele_der_segmente = [], [], 0.0, []
     for i, a in enumerate(auswahlen):
         seg = arbeit / f"seg_{i:03d}.mp4"
         if not fo.segment_normalisieren(a.clip.pfad, seg, start=a.start, dauer=a.dauer,
                                         hat_audio=a.clip.hat_audio, zoom=(a.typ == "broll"),
                                         stil=stil, ton_blende=(stil == "v2" and not weich)):
             continue
+        spiele_der_segmente.append(_gruppe(a, gruppen))
         if a.typ == "sprache":
             for t in a.transkript:
                 gs = cursor + max(0.0, t["start"] - a.start)
@@ -126,10 +134,16 @@ def schneide_ordner(ordner, ausgabe=None, *, ziel_dauer: float = 45.0,
     nur_broll = all(a.typ == "broll" for a in auswahlen)
     schnitt_weg, uebergang_fehler = "weich", None
     ton_ziel = fo.ZIEL_LUFS_BROLL if nur_broll else fo.ZIEL_LUFS_V2
+    weich_an = [x != y for x, y in zip(spiele_der_segmente, spiele_der_segmente[1:])]
     if stil == "v2":
-        schnitt_weg = "weich" if (weich and not ass and len(segmente) > 1) else "hart"
-        ok = fo.zusammenfuegen_v2(segmente, ausgabe, weich=(schnitt_weg == "weich"), ziel_lufs=ton_ziel, untertitel_ass=ass)
-        if not ok and schnitt_weg == "weich":
+        if modus == "spielwechsel" and not ass and any(weich_an):
+            schnitt_weg = "spielwechsel"
+            ok = fo.zusammenfuegen_v2(segmente, ausgabe, weich=True, weich_an=weich_an, ziel_lufs=ton_ziel)
+        else:
+            schnitt_weg = "weich" if (weich and not ass and len(segmente) > 1) else "hart"
+            ok = fo.zusammenfuegen_v2(segmente, ausgabe, weich=(schnitt_weg == "weich"), ziel_lufs=ton_ziel,
+                                      untertitel_ass=ass)
+        if not ok and schnitt_weg in ("weich", "spielwechsel"):
             schnitt_weg, uebergang_fehler = "hart_notweg", fo.letzter_fehler
             ok = fo.zusammenfuegen_v2(segmente, ausgabe, weich=False, ziel_lufs=ton_ziel)
     elif untertitel and ass:                       # Untertitel-Einbrennen nur im Hart-Schnitt-Pfad
@@ -172,6 +186,8 @@ def schneide_ordner(ordner, ausgabe=None, *, ziel_dauer: float = 45.0,
         "qualitaet": qualitaets_bericht,
         "stil": stil,
         "schnitt_weg": schnitt_weg,
+        "ueberblendungen": (sum(weich_an) if schnitt_weg == "spielwechsel" else
+                            len(segmente) - 1 if schnitt_weg == "weich" else 0),
         "uebergang_fehler": uebergang_fehler,
         "hinweis": "Fertiges Reel als Datei. Instagram-Posten + Musik machst du in der App (CEO-Tor).",
     }
@@ -206,6 +222,23 @@ def _staerkster_nach_vorn(auswahlen: list) -> tuple[list, bool]:
     if bester is auswahlen[0]:
         return auswahlen, False
     return [bester] + [a for a in auswahlen if a is not bester], True
+
+
+def _gruppe(a, gruppen: dict | None) -> str:
+    """Spiel eines Clips: aus `gruppen` (Dateiname -> Spiel), sonst der echte Ordner (Symlinks aufgeloest)."""
+    name = a.clip.pfad.name
+    if gruppen and name in gruppen:
+        return str(gruppen[name])
+    return str(Path(os.path.realpath(a.clip.pfad)).parent)
+
+
+def _spiele_zusammen(auswahlen: list, gruppen: dict | None) -> list:
+    """Clips desselben Spiels hintereinander (Reihenfolge der Spiele = erstes Auftreten, innerhalb unveraendert),
+    damit harte Schnitte im Spiel und Ueberblenden nur beim Spielwechsel einen Rhythmus ergeben."""
+    reihen: dict[str, list] = {}
+    for a in auswahlen:
+        reihen.setdefault(_gruppe(a, gruppen), []).append(a)
+    return [a for liste in reihen.values() for a in liste]
 
 
 def _clip_auswaehlen(info, weg, max_sprache, broll_dauer, sprache, env, stil: str = "v1") -> Auswahl:

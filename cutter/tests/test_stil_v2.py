@@ -126,6 +126,60 @@ class UeberblendKette(unittest.TestCase):
         self.assertEqual((vlabel, alabel), ("[v2]", "[a2]"))
 
 
+class Spielwechsel(unittest.TestCase):
+    """CEO-Wahl 2026-12-03 (C2, „Kombi aus B und C“): hart im Spiel, Ueberblenden nur beim Spielwechsel."""
+
+    @staticmethod
+    def _a(name):
+        return pl.Auswahl(fo.ClipInfo(Path(name), 10.0, True, 1080, 1920), "broll", 0.0, 3.0, [])
+
+    def test_ist_jetzt_standard(self):
+        with mock.patch.object(pl, "_lade_env", return_value={}), mock.patch.object(fo, "ffmpeg_vorhanden", return_value=False):
+            pl.schneide_ordner("/gibt/es/nicht")                       # bricht frueh ab, Standard steht im Code:
+        quelle = Path(pl.__file__).read_text(encoding="utf-8")
+        self.assertIn('("v1", "v2"), "v2")', quelle)
+        self.assertIn('("weich", "hart", "spielwechsel"), "spielwechsel")', quelle)
+
+    def test_graph_hart_im_spiel_weich_beim_wechsel(self):
+        segs = [Path(x) for x in "abcd"]                               # Spiele: X X Y Y
+        with mock.patch.object(fo, "dauer_von", return_value=4.0):
+            f, v, a = fo._uebergang_graph(segs, [False, True, False], 0.35)
+        concat = [x for x in f if "concat=" in x]
+        self.assertEqual(concat, ["[0:v][0:a][1:v][1:a]concat=n=2:v=1:a=1[bc0][ba0];[bc0]settb=AVTB[bv0]",
+                                  "[2:v][2:a][3:v][3:a]concat=n=2:v=1:a=1[bc1][ba1];[bc1]settb=AVTB[bv1]"])
+        xf = [x for x in f if "xfade=" in x]
+        self.assertEqual(len(xf), 1)
+        self.assertIn("offset=7.650", xf[0])                          # Block 1 = 8 s, minus Blende
+        self.assertEqual(sum("acrossfade" in x for x in f), 1)
+        self.assertEqual((v, a), ("[v1]", "[a1]"))
+
+    def test_graph_alles_weich_wie_bisher(self):
+        segs = [Path(x) for x in "abc"]
+        with mock.patch.object(fo, "dauer_von", return_value=4.0):
+            self.assertEqual(fo._xfade_graph(segs, 0.35), fo._uebergang_graph(segs, [True, True], 0.35))
+            f, _, _ = fo._xfade_graph(segs, 0.35)
+        self.assertFalse([x for x in f if "concat" in x])
+
+    def test_falsche_laenge_wird_abgewiesen(self):
+        with self.assertRaises(ValueError):
+            fo.zusammenfuegen_v2([Path("a"), Path("b")], Path("z.mp4"), weich=True, ziel_lufs=-14, weich_an=[True, True])
+
+    def test_clips_eines_spiels_kommen_zusammen(self):
+        x1, y1, x2, z1, y2 = (self._a(n) for n in ("x1", "y1", "x2", "z1", "y2"))
+        g = {"x1": "X", "x2": "X", "y1": "Y", "y2": "Y", "z1": "Z"}
+        self.assertEqual(pl._spiele_zusammen([x1, y1, x2, z1, y2], g), [x1, x2, y1, y2, z1])
+
+    def test_spiel_ohne_zuordnung_ist_der_echte_ordner(self):
+        with tempfile.TemporaryDirectory() as d:
+            spiel = Path(d) / "HSV vs FCB"
+            spiel.mkdir()
+            (spiel / "clip.mp4").write_bytes(b"x")
+            link = Path(d) / "000_clip.mp4"
+            link.symlink_to(spiel / "clip.mp4")
+            self.assertEqual(pl._gruppe(self._a(str(link)), None), str(spiel.resolve()))
+            self.assertEqual(pl._gruppe(self._a(str(link)), {"000_clip.mp4": "HSV-FCB"}), "HSV-FCB")
+
+
 class FehlerGrund(unittest.TestCase):
     def test_grund_bleibt_erhalten(self):
         """BF-92: Der Grund eines gescheiterten Aufrufs darf nicht mehr verschwinden."""
@@ -177,6 +231,33 @@ class EchtesVideo(unittest.TestCase):
 
     def test_ueberblenden_kuerzt_um_die_blende(self):
         self._pruefe(True, fo.ZIEL_LUFS_V2, 3.65)
+
+    def test_spielwechsel_echt(self):
+        """Drei Segmente, Spielwechsel nur nach dem zweiten: 6 s minus eine Blende."""
+        segs = [self._segment(f"{n}.mp4", hz, ton_blende=True) for n, hz in (("a", 440), ("b", 550), ("c", 660))]
+        ziel = self.ordner / "reel.mp4"
+        self.assertTrue(fo.zusammenfuegen_v2(segs, ziel, weich=True, weich_an=[False, True], ziel_lufs=fo.ZIEL_LUFS_V2),
+                        fo.letzter_fehler)
+        q = qualitaet.pruefe_video(ziel, ziel_lufs=fo.ZIEL_LUFS_V2)
+        self.assertAlmostEqual(q["werte"]["dauer"], 5.65, delta=0.15)
+        self.assertEqual((q["werte"]["breite"], q["werte"]["hoehe"], q["werte"]["ton_hz"]), (1080, 1920, 48000))
+
+    def test_pipeline_standard_spielwechsel(self):
+        """Ganze Pipeline mit Standard-Schaltern: Clips aus zwei Spielordnern, abwechselnd verlinkt (wie der
+        Nachtlauf) -> nach Spiel gruppiert, genau eine Ueberblendung."""
+        x, y = self.ordner / "Spiel X", self.ordner / "Spiel Y"
+        x.mkdir(), y.mkdir()
+        arbeit = self.ordner / "arbeit"
+        arbeit.mkdir()
+        for i, (spiel, hz) in enumerate(((x, 440), (y, 550), (x, 660), (y, 770))):
+            quelle = self._clip(f"c{i}.mp4", hz, dauer=3.0).rename(spiel / f"c{i}.mp4")
+            (arbeit / f"{i:03d}_c{i}.mp4").symlink_to(quelle)
+        with mock.patch.object(pl, "_lade_env", return_value={}):
+            r = pl.schneide_ordner(arbeit, self.ordner / "reel.mp4", transkribieren=False, gemini=False, broll_dauer=2.0)
+        self.assertTrue(r["ok"], r)
+        self.assertEqual((r["stil"], r["schnitt_weg"], r["ueberblendungen"]), ("v2", "spielwechsel", 1), r)
+        reihen = [{0: "X", 1: "Y", 2: "X", 3: "Y"}[int(d["datei"][:3])] for d in r["details"]]
+        self.assertIn(reihen, (["X", "X", "Y", "Y"], ["Y", "Y", "X", "X"]))
 
     def test_60_fps_laeuft_in_echtzeit(self):
         """Quelle wird ab 1,5 s weiss. Ohne `fps` vor zoompan zeigt das Segment nur die erste Sekunde und bleibt blau."""

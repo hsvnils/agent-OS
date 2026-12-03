@@ -184,8 +184,9 @@ def lauf(*, source: Path, outbox: Path, state: Path, tag: date | None = None,
             return {"ok": False, "fehler": "Kein Clip konnte bereitgestellt werden (Pfade pruefen)."}
         # Themen-Mix ueber Spiele: unsere Reihenfolge steht schon -> keine Gemini-Umsortierung (Default).
         # Transkription standardmaessig AUS (Fan-Montage mit Originalton -> viel schneller, kein Whisper).
+        gruppen = {f"{i:03d}_{Path(c['pfad']).name}": c["spiel"] for i, c in enumerate(auswahl) if c.get("spiel")}
         bericht = schneide_ordner(arbeit, ausgabe, ziel_dauer=ziel_dauer, broll_dauer=clip_laenge,
-                                  gemini=gemini, transkribieren=transkribieren)
+                                  gemini=gemini, transkribieren=transkribieren, gruppen=gruppen)
     finally:
         shutil.rmtree(arbeit, ignore_errors=True)
 

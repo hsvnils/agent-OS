@@ -3,7 +3,7 @@
 - Stand: 2026-12-03
 - Arbeitsbranch: `ai/plan-cutter-ausbau` (Plan); Umsetzung je Etappe auf eigenem `ai/`-Branch
 - Basiscommit: `ea47a7b`
-- Naechster Schritt: CEO sichtet C2 (Stil v2, Varianten A/B/C) und waehlt den Standard; danach C3 inkl. Zuschnitt aufs Motiv oder C4. Glossar (C2a) und spieluebergreifender Nachtlauf seit 2026-12-03 gebaut (Branch `ai/cutter-glossar`). HyperFrames-Probe (C7) nur mit eigenem Go.
+- Naechster Schritt: CEO sichtet Variante D (Kombi B+C, per Telegram 2026-12-03) als Abnahme von C2; danach C3 inkl. Zuschnitt aufs Motiv oder C4. Glossar (C2a) und spieluebergreifender Nachtlauf seit 2026-12-03 gebaut (Branch `ai/cutter-glossar`). HyperFrames-Probe (C7) nur mit eigenem Go.
 - Hinweis: Diese Roadmap ist ein geplanter Ablauf und wird nur durch einen ausdruecklichen CEO-Auftrag zur
   aktuellen Arbeit. Sie aktiviert keine Umsetzung automatisch.
 
@@ -55,12 +55,13 @@ Reihenfolge: C1 zuerst, weil sie jede weitere Etappe messbar macht. C2 vor C3. C
 - **Stand 2026-11-09:** `cutter/qualitaet.py`, eingebunden in `pipeline.py`, `reel_daily.py`, `worker.py`; sechs echte Reels nachgemessen (je ca. 2 s). Reine B-Roll-Reels sind absichtlich leise, dort wird der Tonpegel nicht bewertet.
 - **Befund:** siehe BF-92.
 
-### Etappe C2: Schnitt-Grundlagen (gemergt, Stil v2 aus, Sichtabnahme offen)
+### Etappe C2: Schnitt-Grundlagen (Standard seit 2026-12-03: v2 + Spielwechsel, Sichtabnahme Variante D offen)
 - **Vorab CEO-Entscheidung:** Der CEO hat am 2026-06-27 „immer Ueberblenden als fester Effekt“ vorgegeben; der harte Schnitt als Standard weicht davon ab. Nur nach ausdruecklicher Aenderung, sonst bleibt Ueberblenden.
 - **Ziel:** Harter Schnitt als Standard, Push-in mit S-Kurve statt linear, Schnitt auf Wortgrenzen und Stille, staerkster Moment nach vorne, 48 kHz, Lautheit zweistufig auf -14 LUFS / -1 dBTP.
 - **Gate:** Tests gruen; dasselbe Spiel als `v1` und `v2` nebeneinander, **CEO-Sichtabnahme am iPhone**.
 - **Pruefung:** ffprobe und C1-Bericht je Variante; ein Vergleichspaar liegt dem CEO vor.
 - **Stand 2026-11-09:** Schalter `CUTTER_STIL` (Standard `v1`) und `CUTTER_UEBERGANG` (Standard `weich`, CEO-Vorgabe 2026-06-27). v2: S-Kurve, `fps` vor `zoompan` (BF-93), Tonblende am harten Schnitt, 48 kHz, Lautheit zweistufig -14 LUFS (B-Roll -24 LUFS, Startwert), Sprech-Clips enden an Satzgrenze oder Pause, lauteste Stelle als Ausschnitt, staerkster Clip vorn. Drei Varianten aus HSV gegen BMG gerendert, C1-Bericht ohne Befund.
+- **Stand 2026-12-03:** Varianten A/B/C spieluebergreifend neu gerendert (10 Clips, 8 Spiele) und per Telegram geschickt. **CEO-Wahl: „Kombi aus B und C“** -- auf Rueckfrage: hart innerhalb eines Spiels, Ueberblenden beim Spielwechsel. Gebaut als `CUTTER_UEBERGANG=spielwechsel` (neuer Standard, zusammen mit `CUTTER_STIL=v2`): Clips eines Spiels werden hintereinander gestellt (Spiel des staerksten Clips zuerst), Bloecke per `concat`, dazwischen xfade/acrossfade; der Nachtlauf reicht die Spielzuordnung je Clip durch. Variante D (gleiche Auswahl, 6 Spiele nach Budget, 5 Ueberblendungen, 42,7 s) per Telegram. Tests `cutter/tests/test_stil_v2.py` `Spielwechsel` + echter Pipeline-Lauf, Gegenproben rot. Rueckweg: `CUTTER_UEBERGANG=weich` (= B) bzw. `CUTTER_STIL=v1` (= A).
 
 ### Etappe C2a: Whisper-Glossar (gebaut 2026-12-03)
 - **Auftrag (CEO 2026-12-03):** „trag alle drei ein und bau das Glossar“; Idee aus dem Artikel „The Ultimate Claude Video Editor Map“ (shwetacreates, 2026-12-01).

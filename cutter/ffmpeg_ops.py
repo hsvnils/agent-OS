@@ -250,21 +250,43 @@ def zusammenfuegen_xfade(segmente: list[Path], ziel: Path, *, uebergang: float =
 
 def _xfade_graph(segmente: list[Path], uebergang: float) -> tuple[list[str], str, str]:
     """Filter fuer weiches Ueberblenden aller Schnitte -> (Filter, Video-Label, Ton-Label)."""
+    return _uebergang_graph(segmente, [True] * (len(segmente) - 1), uebergang)
+
+
+def _uebergang_graph(segmente: list[Path], weich_an: list[bool], uebergang: float) -> tuple[list[str], str, str]:
+    """Filter mit Uebergang je Schnitt (CEO 2026-12-03, Kombi B+C): `weich_an[i]` gilt fuer den Schnitt zwischen
+    Segment i und i+1 -- True = Ueberblenden, False = harter Schnitt. Hart verbundene Segmente werden erst per
+    `concat` zu Bloecken, die Bloecke dann per xfade/acrossfade verbunden. -> (Filter, Video-Label, Ton-Label)."""
     T, n = uebergang, len(segmente)
     dauern = [max(0.5, dauer_von(s)) for s in segmente]
+    bloecke: list[list[int]] = [[0]]
+    for i in range(1, n):
+        if weich_an[i - 1]:
+            bloecke.append([i])
+        else:
+            bloecke[-1].append(i)
     filters: list[str] = []
-    # Video: xfade-Kette mit kumulativem Offset.
-    vlabel, cum = "[0:v]", dauern[0]
-    for i in range(1, n):
-        out = f"[v{i}]"
+    labels: list[tuple[str, str, float]] = []
+    gemischt = len(bloecke) < n                         # concat aendert die Zeitbasis -> fuer xfade angleichen
+    for b, glieder in enumerate(bloecke):
+        if len(glieder) == 1:
+            i = glieder[0]
+            if gemischt:
+                filters.append(f"[{i}:v]settb=AVTB[sv{i}]")
+            labels.append((f"[sv{i}]" if gemischt else f"[{i}:v]", f"[{i}:a]", dauern[i]))
+            continue
+        ein = "".join(f"[{i}:v][{i}:a]" for i in glieder)
+        filters.append(f"{ein}concat=n={len(glieder)}:v=1:a=1[bc{b}][ba{b}];[bc{b}]settb=AVTB[bv{b}]")
+        labels.append((f"[bv{b}]", f"[ba{b}]", sum(dauern[i] for i in glieder)))
+    vlabel, alabel, cum = labels[0]
+    for k in range(1, len(labels)):                     # Video: xfade-Kette mit kumulativem Offset
+        out = f"[v{k}]"
         offset = max(0.1, cum - T)
-        filters.append(f"{vlabel}[{i}:v]xfade=transition=fade:duration={T}:offset={offset:.3f}{out}")
-        vlabel, cum = out, cum + dauern[i] - T
-    # Audio: acrossfade-Kette.
-    alabel = "[0:a]"
-    for i in range(1, n):
-        out = f"[a{i}]"
-        filters.append(f"{alabel}[{i}:a]acrossfade=d={T}{out}")
+        filters.append(f"{vlabel}{labels[k][0]}xfade=transition=fade:duration={T}:offset={offset:.3f}{out}")
+        vlabel, cum = out, cum + labels[k][2] - T
+    for k in range(1, len(labels)):                     # Audio: acrossfade-Kette
+        out = f"[a{k}]"
+        filters.append(f"{alabel}{labels[k][1]}acrossfade=d={T}{out}")
         alabel = out
     return filters, vlabel, alabel
 
@@ -308,16 +330,23 @@ def ton_mastern(roh: Path, ziel: Path, *, ziel_lufs: float) -> bool:
 
 
 def zusammenfuegen_v2(segmente: list[Path], ziel: Path, *, weich: bool, ziel_lufs: float,
-                      untertitel_ass: Path | None = None, uebergang: float = 0.35) -> bool:
-    """CUTTER_STIL=v2: Schnitt (hart oder weich), danach Ton in eigenem Schritt auf das Ziel bringen."""
+                      untertitel_ass: Path | None = None, uebergang: float = 0.35,
+                      weich_an: list[bool] | None = None) -> bool:
+    """CUTTER_STIL=v2: Schnitt (hart oder weich), danach Ton in eigenem Schritt auf das Ziel bringen.
+    `weich_an` (je Schnitt True/False) blendet nur an diesen Stellen ueber, sonst hart (Modus `spielwechsel`)."""
     if not segmente:
         return False
     weich = weich and len(segmente) > 1 and untertitel_ass is None
+    if weich:
+        weich_an = list(weich_an) if weich_an is not None else [True] * (len(segmente) - 1)
+        if len(weich_an) != len(segmente) - 1:
+            raise ValueError("weich_an braucht einen Eintrag je Schnitt")
+        weich = any(weich_an)
     roh, liste = ziel.with_suffix(".roh.mkv"), ziel.with_suffix(".concat.txt")
     bild = ["-c:v", "libx264", "-preset", "medium", "-crf", "20", "-pix_fmt", "yuv420p",
             "-c:a", "pcm_s16le", "-ar", str(ZIEL_HZ_V2), "-ac", "2", str(roh)]
     if weich:
-        filters, vlabel, alabel = _xfade_graph(segmente, uebergang)
+        filters, vlabel, alabel = _uebergang_graph(segmente, weich_an, uebergang)
         cmd = ["ffmpeg", "-y"]
         for s in segmente:
             cmd += ["-i", str(s)]
