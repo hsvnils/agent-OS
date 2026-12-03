@@ -51,13 +51,16 @@ def zoom_ausdruck(frames: int, ziel: float = ZOOM_ZIEL_V2) -> str:
     return f"1+{ziel - 1:.4f}*{p}*{p}*(3-2*{p})"
 
 
-def _vertikal_filter_v2(zoom: bool, dauer: float) -> str:
-    """9:16 fuellen, bei B-Roll Push-in. `fps` VOR zoompan, sonst laufen 60-fps-Clips in halber Geschwindigkeit."""
+def _vertikal_filter_v2(zoom: bool, dauer: float, motiv_x: str | None = None) -> str:
+    """9:16 fuellen, bei B-Roll Push-in. `fps` VOR zoompan, sonst laufen 60-fps-Clips in halber Geschwindigkeit.
+    `motiv_x` (C3a): crop-x-Ausdruck aus `cutter/motiv.py` -- Ausschnitt folgt dem Motiv statt der Bildmitte."""
+    x = f":x='{motiv_x}'" if motiv_x else ""
     if not zoom:
-        return f"{_FUELLEN},{_GRADE}"
+        return (f"scale={BREITE}:{HOEHE}:force_original_aspect_ratio=increase,crop={BREITE}:{HOEHE}{x},"
+                f"setsar=1,fps={FPS},{_GRADE}")
     frames = max(2, round(dauer * FPS))
     return (f"fps={FPS},scale={BREITE * 2}:{HOEHE * 2}:force_original_aspect_ratio=increase,"
-            f"crop={BREITE * 2}:{HOEHE * 2},"
+            f"crop={BREITE * 2}:{HOEHE * 2}{x},"
             f"zoompan=z='{zoom_ausdruck(frames)}':d=1:x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':"
             f"s={BREITE}x{HOEHE}:fps={FPS},setsar=1,{_GRADE}")
 
@@ -153,9 +156,26 @@ def _schwarzrand_crop(quelle: Path, start: float, dauer: float) -> str | None:
     return None
 
 
+def _motiv_ausdruck(quelle: Path, start: float, dauer: float, vorfilter: str) -> str | None:
+    """C3a: crop-x-Ausdruck fuer das Motiv, nur wenn der Ausschnitt echten Spielraum hat. Nie ein Fehler."""
+    try:
+        from . import motiv
+        m = re.match(r"crop=(\d+):(\d+):", vorfilter or "")
+        if m:
+            b, h = int(m.group(1)), int(m.group(2))
+        else:
+            info = probe(quelle)
+            b, h = (info.breite, info.hoehe) if info else (0, 0)
+        if not motiv.lohnt(b, h, BREITE, HOEHE):
+            return None
+        return motiv.fuer_segment(quelle, start, dauer, vorfilter)
+    except Exception:
+        return None
+
+
 def segment_normalisieren(quelle: Path, ziel: Path, *, start: float, dauer: float,
                           hat_audio: bool, zoom: bool = False, randschnitt: bool = True,
-                          stil: str = "v1", ton_blende: bool = False) -> bool:
+                          stil: str = "v1", ton_blende: bool = False, motiv: bool = False) -> bool:
     """Schneidet [start, start+dauer], entfernt schwarze Raender, fuellt 9:16 (Crop-to-Fill), graded.
 
     `zoom=True` legt einen sanften Ken-Burns-Zoom drueber (fuer B-Roll). `randschnitt` entfernt
@@ -174,7 +194,8 @@ def segment_normalisieren(quelle: Path, ziel: Path, *, start: float, dauer: floa
     if not hat_audio:
         cmd += ["-f", "lavfi", "-t", f"{max(0.1, dauer):.3f}", "-i",
                 f"anullsrc=channel_layout=stereo:sample_rate={hz}"]
-    bild = _vertikal_filter_v2(zoom, dauer) if v2 else _vertikal_filter(zoom)
+    motiv_x = _motiv_ausdruck(quelle, start, dauer, vorfilter) if (v2 and motiv) else None
+    bild = _vertikal_filter_v2(zoom, dauer, motiv_x) if v2 else _vertikal_filter(zoom)
     cmd += ["-vf", vorfilter + bild, "-r", str(FPS),
             "-map", "0:v:0", "-map", ("1:a:0" if not hat_audio else "0:a:0?")]
     if ton_blende:

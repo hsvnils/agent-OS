@@ -67,7 +67,8 @@ OpenCV/keine Extra-Abhaengigkeit. Abschaltbar mit `--ohne-szenen` bzw. `CUTTER_S
 **Stil-Schalter (CUTTER_AUSBAU C2):** `CUTTER_STIL=v2` (Standard seit 2026-12-03) oder `v1`, `CUTTER_UEBERGANG=spielwechsel` (Standard seit 2026-12-03: hart innerhalb eines Spiels, Ueberblenden beim Spielwechsel), `weich` oder `hart`,
 in `orchestrator/.env` oder der Prozess-Umgebung. `v2`: Push-in mit S-Kurve, richtige Geschwindigkeit bei 25/60 fps, 48 kHz,
 Lautheit zweistufig (-14 LUFS, reine B-Roll -24 LUFS), Sprech-Clips enden an Satzgrenze oder Pause, lauteste Stelle als B-Roll-Ausschnitt,
-staerkster Clip als Hook. Der Bericht nennt `stil`, `schnitt_weg` (`spielwechsel`, `weich`, `hart`, `hart_notweg`), `ueberblendungen` und `uebergang_fehler`.
+staerkster Clip als Hook. Der Bericht nennt `stil`, `motiv`, `schnitt_weg` (`spielwechsel`, `weich`, `hart`, `hart_notweg`), `ueberblendungen` und `uebergang_fehler`.
+**Zuschnitt aufs Motiv (C3a, `cutter/motiv.py`):** In Stil v2 folgt der 9:16-Ausschnitt von Querformat-Clips ruhig dem Bewegungsschwerpunkt statt starr der Bildmitte; `CUTTER_MOTIV=0` schaltet ab.
 
 **Unbeaufsichtigt (Mac anlassen, Clips reinlegen — fertig):**
 ```bash
