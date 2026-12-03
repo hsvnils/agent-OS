@@ -184,7 +184,7 @@ def lauf(*, source: Path, outbox: Path, state: Path, tag: date | None = None,
         # Transkription standardmaessig AUS (Fan-Montage mit Originalton -> viel schneller, kein Whisper).
         gruppen = {f"{i:03d}_{Path(c['pfad']).name}": c["spiel"] for i, c in enumerate(auswahl) if c.get("spiel")}
         bericht = schneide_ordner(arbeit, ausgabe, ziel_dauer=ziel_dauer, broll_dauer=clip_laenge,
-                                  gemini=gemini, transkribieren=transkribieren, gruppen=gruppen)
+                                  gemini=gemini, transkribieren=transkribieren, gruppen=gruppen, clip_texte_dir=state)
     finally:
         shutil.rmtree(arbeit, ignore_errors=True)
 
@@ -309,6 +309,22 @@ def _pfad(cli: str | None, env_key: str, fallback: str) -> Path:
     return Path(cli).expanduser() if cli else Path(os.environ.get(env_key, fallback)).expanduser()
 
 
+CLIP_TEXTE_NACHT = 20
+
+
+def clip_texte_nachts(source: Path, state: Path, env) -> list[str]:
+    """C5: je Lauf bis zu `REEL_CLIP_TEXTE_NACHT` (Standard 20) noch nicht beschriebene Clips beschreiben -- ohne
+    Sprache (auf der NAS kein Whisper). `CUTTER_CLIP_TEXTE=0` schaltet ab. Wirft nie."""
+    if str(env.get("CUTTER_CLIP_TEXTE", "1")).strip().lower() in ("0", "false", "off", "aus"):
+        return []
+    try:
+        n = int(env.get("REEL_CLIP_TEXTE_NACHT") or CLIP_TEXTE_NACHT)
+        from .clip_texte import weiter
+        return weiter(source, state, max_n=max(0, n), sprache=False)
+    except Exception:
+        return []
+
+
 def alle_spiele_modus(spiel: str | None, alle: bool, ein_spiel: bool, env) -> bool:
     """CEO 2026-12-03: Standard ist spieluebergreifend. Einzelspiel nur gezielt (`--spiel`) oder ausdruecklich
     (`--ein-spiel` / `REEL_EIN_SPIEL=1`)."""
@@ -353,6 +369,7 @@ def main(argv=None) -> int:
     state = _pfad(a.state, "REEL_STATE", "~/ReelState")
     tag = date.fromisoformat(a.datum) if a.datum else None
 
+    clip_texte_nachts(source, state, os.environ)          # C5: stetig neue Clips beschreiben (auch bei Bremse)
     if a.einreichen and not (a.spiel or a.thema) and (b := gebremst()):   # nur der automatische Nachtlauf
         print(json.dumps({"ok": True, "uebersprungen": True, "wartet": b.get("wartet")}, ensure_ascii=False))
         return 0

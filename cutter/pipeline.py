@@ -35,7 +35,8 @@ def schneide_ordner(ordner, ausgabe=None, *, ziel_dauer: float = 45.0,
                     max_sprache: float = 14.0, broll_dauer: float = 3.2,
                     transkribieren: bool = True, gemini: bool = True,
                     untertitel: bool = False, sprache: str = "de", stil: str | None = None,
-                    uebergang: str | None = None, gruppen: dict | None = None) -> dict:
+                    uebergang: str | None = None, gruppen: dict | None = None,
+                    clip_texte_dir=None) -> dict:
     """Schneidet alle Clips eines Ordners zu einem Reel. Gibt einen Bericht (dict) zurueck.
 
     `stil` v1/v2 und `uebergang` weich/hart/spielwechsel: Ohne Angabe gelten `CUTTER_STIL` und `CUTTER_UEBERGANG`,
@@ -60,12 +61,14 @@ def schneide_ordner(ordner, ausgabe=None, *, ziel_dauer: float = 45.0,
     ton_c4 = stil == "v2" and str(env.get("CUTTER_TON", "1")).strip().lower() not in aus      # C4
     weg = tr.verfuegbar() if transkribieren else ""
 
+    texte = _clip_texte(env, clip_texte_dir)                # C5: gespeicherte Beschreibungen statt neu messen
     auswahlen: list[Auswahl] = []
     for pfad in clips:
         info = fo.probe(pfad)
         if info is None or info.dauer <= 0:
             continue
-        auswahlen.append(_clip_auswaehlen(info, weg, max_sprache, broll_dauer, sprache, env, stil))
+        auswahlen.append(_clip_auswaehlen(info, weg, max_sprache, broll_dauer, sprache, env, stil,
+                                          beschreibung=_beschreibung(texte, pfad)))
 
     if not auswahlen:
         return {"ok": False, "fehler": "Keine lesbaren Clips."}
@@ -253,8 +256,32 @@ def _spiele_zusammen(auswahlen: list, gruppen: dict | None) -> list:
     return [a for liste in reihen.values() for a in liste]
 
 
-def _clip_auswaehlen(info, weg, max_sprache, broll_dauer, sprache, env, stil: str = "v1") -> Auswahl:
-    """Erkennt Sprache und waehlt den besten Ausschnitt des Clips."""
+def _clip_texte(env: dict, state=None) -> dict:
+    """C5: alle gespeicherten Clip-Beschreibungen (Signatur -> Eintrag); leer ohne Zustandsordner oder bei Fehler."""
+    try:
+        from .clip_texte import STAND, ClipTexte
+        state = state or env.get("REEL_STATE") or os.environ.get("REEL_STATE")
+        if not state or str(env.get("CUTTER_CLIP_TEXTE", "1")).strip().lower() in ("0", "false", "off", "aus"):
+            return {}
+        return {k: v for k, v in ClipTexte(Path(state).expanduser()).alle().items() if v.get("stand", 0) >= STAND}
+    except Exception:
+        return {}
+
+
+def _beschreibung(texte: dict, pfad) -> dict | None:
+    if not texte:
+        return None
+    try:
+        from .clip_texte import signatur
+        return texte.get(signatur(pfad))
+    except OSError:
+        return None
+
+
+def _clip_auswaehlen(info, weg, max_sprache, broll_dauer, sprache, env, stil: str = "v1",
+                     beschreibung: dict | None = None) -> Auswahl:
+    """Erkennt Sprache und waehlt den besten Ausschnitt des Clips. Mit `beschreibung` (C5) werden lautester
+    Moment und Szenenwechsel aus dem Speicher gelesen statt neu gemessen."""
     transkript = []
     if weg and info.hat_audio and info.dauer >= 0.8:
         transkript = tr.transkribiere(info.pfad, sprache=sprache,
@@ -267,17 +294,21 @@ def _clip_auswaehlen(info, weg, max_sprache, broll_dauer, sprache, env, stil: st
             dauer = _dauer_bis_grenze(info, transkript, start, max_sprache)
         return Auswahl(info, "sprache", start, dauer, transkript)
     # B-Roll: szenenbewusst den praegnantesten Ausschnitt waehlen (Fallback: ab ~20 %).
-    moment = fo.lautester_moment(info.pfad) if (stil == "v2" and info.hat_audio) else None
+    if beschreibung and "lautester" in beschreibung:
+        l = beschreibung.get("lautester")
+        moment = (l["t"], l["lufs"]) if (l and stil == "v2" and info.hat_audio) else None
+    else:
+        moment = fo.lautester_moment(info.pfad) if (stil == "v2" and info.hat_audio) else None
     if moment:                                     # v2: lauteste Stelle (Tor, Jubel) liegt bei 40 % des Ausschnitts
         reserve = max(0.0, info.dauer - broll_dauer)   # nicht in die ersten Wackler nach dem Aufnahmestart
         start = max(min(0.5, reserve), min(moment[0] - 0.4 * broll_dauer, reserve))
     else:
-        start = _broll_start(info, broll_dauer, env)
+        start = _broll_start(info, broll_dauer, env, szenen=(beschreibung or {}).get("szenen"))
     dauer = min(broll_dauer, max(0.8, info.dauer - start))
     return Auswahl(info, "broll", start, dauer, [], pegel=moment[1] if moment else None)
 
 
-def _broll_start(info, broll_dauer: float, env: dict) -> float:
+def _broll_start(info, broll_dauer: float, env: dict, szenen: list | None = None) -> float:
     """Waehlt den B-Roll-Start szenenbewusst: laengste zusammenhaengende Szene, kurz nach dem Schnitt.
 
     Fallback (zu kurz / abgeschaltet / keine Szenen erkannt): der bisherige ~20-%-Start. Rein lokal/gratis
@@ -288,7 +319,7 @@ def _broll_start(info, broll_dauer: float, env: dict) -> float:
         return default
     if info.dauer < max(2.0, broll_dauer + 0.5):          # zu kurz -> nichts zu suchen
         return default
-    cuts = fo.szenen_zeiten(info.pfad)
+    cuts = szenen if szenen is not None else fo.szenen_zeiten(info.pfad)
     if not cuts:
         return default
     grenzen = [0.0] + [c for c in cuts if 0.0 < c < info.dauer] + [info.dauer]

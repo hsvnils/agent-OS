@@ -348,7 +348,7 @@ sprache/log.jsonl                   # J2b: Sprachauftraege; Sprechfassung jederz
 ```
 
 **MACO470** (WSL, Benutzer `luna`): `~/CutterInbox`, `~/CutterOutbox`, `~/ReelOutbox/<datum>/`,
-`~/ReelState/` (`clip_index.json`, `used*.jsonl`, `source_allowlist.txt`), `~/whisper-models`,
+`~/ReelState/` (`clip_index.json`, `used*.jsonl`, `source_allowlist.txt`, `clip_texte.jsonl` = C5-Clip-Beschreibungen aus Messwerten, append-only, jederzeit neu erzeugbar; auf der NAS dieselbe Datei im Zustandsordner des Nachtlaufs), `~/whisper-models`,
 `~/LUNA-Backups/<stamp>/`, `~/env-backups/`, Clip-Archiv read-only unter `/mnt/nas-clips`, `~/luna-sprache/` (J2b:
 eigene Python-Umgebung `.venv` + Stimmordner `stimme_c/` mit `referenz.wav`/`referenz.txt` = festgehaltene LUNA-Stimme C,
 nicht im Git), Qwen3-TTS-Modelle in `~/.cache/huggingface/`.
