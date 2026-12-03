@@ -220,5 +220,42 @@ class TestSpieluebergreifend(unittest.TestCase):
             shutil.rmtree(tmp, ignore_errors=True)
 
 
+class TestPostingText(unittest.TestCase):
+    """CEO 2026-12-03: nur #hsv #hanserautisch #Volksparkstadion + Hashtags der enthaltenen Spiele, sonst nichts."""
+    def test_nur_hashtags(self):
+        self.assertEqual(rd.posting_text(["HSV vs FCB - 28.11.26", "SVW vs HSV - 22.11.2026", "HSV vs FCB - 01.05.2026",
+                                          "29. Spieltag - Fotos", "?"]),
+                         "#hsv #hanserautisch #Volksparkstadion #HSVFCB #SVWHSV")
+        self.assertEqual(rd.posting_text([]), "#hsv #hanserautisch #Volksparkstadion")
+
+    def test_lauf_setzt_posting_text_ohne_thementext(self):
+        from unittest import mock
+        tmp = Path(tempfile.mkdtemp())
+        try:
+            clips = []
+            for spiel in ("HSV vs BMG - 06.11.2026", "TSG vs HSV - 10.10.2026"):
+                (tmp / "src" / spiel).mkdir(parents=True)
+                f = tmp / "src" / spiel / "a.mp4"
+                f.write_bytes(b"x")
+                clips.append(_clip(str(f), spiel, 0.9))
+
+            def schnitt(ordner, ausgabe, **k):
+                Path(ausgabe).write_bytes(b"v")
+                return {"ok": True, "dauer_sek": 30.0, "details": [{"datei": p.name} for p in sorted(Path(ordner).iterdir())]}
+
+            with mock.patch.object(rd, "_spielordner", return_value=[c["spiel"] for c in clips]), \
+                    mock.patch.object(rq, "baue_index", return_value={"ok": True}), \
+                    mock.patch.object(rq, "lade_index", return_value=clips), \
+                    mock.patch.object(rs, "waehle_clips", return_value=clips), \
+                    mock.patch.object(rd, "schneide_ordner", side_effect=schnitt):
+                r = rd.lauf(source=tmp / "src", outbox=tmp / "out", state=tmp / "st", alle_spiele=True)
+            self.assertTrue(r["ok"], r)
+            self.assertEqual(r["caption"], "#hsv #hanserautisch #Volksparkstadion #HSVBMG #TSGHSV")
+            meta = json.loads(Path(r["metadata"]).read_text("utf-8"))
+            self.assertEqual(meta["caption"], r["caption"])
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -163,8 +163,6 @@ def lauf(*, source: Path, outbox: Path, state: Path, tag: date | None = None,
         return {"ok": False, "fehler": f"Keine Clips gefunden ({label})."}
 
     thema = rs.thema_by_name(thema_name) or rs.thema_fuer_tag(tag)
-    spiel_tag = "" if alle_spiele else rq.spiel_hashtag(gewaehlt)   # z. B. "#HSVFCB" -> an die Caption
-    caption = f"{thema[2]} {spiel_tag}" if spiel_tag else thema[2]
     genutzt = rs.lade_genutzte(used_pfad)
     # Nur so viele Clips waehlen (+ kleiner Puffer), wie ins Budget passen -> keine unnoetige Clip-Analyse.
     max_clips = int(ziel_dauer / max(1.0, clip_laenge)) + 3
@@ -205,6 +203,7 @@ def lauf(*, source: Path, outbox: Path, state: Path, tag: date | None = None,
     verwendet = [c for c, s in zip(auswahl, staged) if s.name in verwendet_namen] or auswahl
 
     spiele = sorted({c.get("spiel", "?") for c in verwendet}) or ([gewaehlt] if gewaehlt else [])
+    caption = posting_text(spiele)
     meta = {"datum": tag.isoformat(), "thema": thema[0], "caption": caption,
             "status": "fertig_wartet_auf_freigabe", "fb_video_id": None,
             "ziel_dauer": ziel_dauer, "dauer_sek": bericht.get("dauer_sek"), "reel": str(ausgabe),
@@ -290,6 +289,20 @@ def _melde_qualitaet(res: dict) -> bool:
         return melden.sende_text(token, chat, f"🎬 Reel {res.get('spiel') or res.get('thema') or ''}\n{text}")
     except Exception:
         return False
+
+
+POSTING_HASHTAGS = ("#hsv", "#hanserautisch", "#Volksparkstadion")
+
+
+def posting_text(spiele: list[str]) -> str:
+    """CEO 2026-12-03: Posting-Text = ausschliesslich `#hsv #hanserautisch #Volksparkstadion` und die Hashtags der
+    enthaltenen Spiele (z. B. `#HSVFCB`), sonst kein Text. Doppelte (auch in anderer Schreibweise) fallen weg."""
+    tags = list(POSTING_HASHTAGS)
+    for s in spiele or []:
+        t = rq.spiel_hashtag(s)
+        if t and t.lower() not in {x.lower() for x in tags}:
+            tags.append(t)
+    return " ".join(tags)
 
 
 def _pfad(cli: str | None, env_key: str, fallback: str) -> Path:

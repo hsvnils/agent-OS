@@ -12,6 +12,7 @@ import json
 import re
 import sys
 import time
+import threading
 import tomllib
 import urllib.parse
 import urllib.request
@@ -195,6 +196,54 @@ def _api(token: str, method: str, params: dict, timeout: int = 60) -> dict:
         return {"ok": False, "error": str(exc)}
 
 
+def _reel_store():
+    from ...core.reel_store import ReelStore
+    return ReelStore(ROOT / "reel_freigabe" / "log.jsonl")
+
+
+_REEL_THREAD: dict = {}
+
+
+def _reels_anbieten(token: str, chat_id) -> None:
+    """Neu eingereichte Reels als Video mit „✅ Freigeben“/„❌ Ablehnen“ schicken (CEO 2026-12-03). Upload im
+    eigenen Thread, damit die Abfrageschleife nicht haengt; je Zeitpunkt hoechstens ein Lauf."""
+    t = _REEL_THREAD.get("t")
+    if t is not None and t.is_alive():
+        return
+
+    def lauf():
+        try:
+            from ...core.reel_telegram import anbieten, video_felder
+
+            def senden(tok, chat, video, text, kb, dauer):
+                return _send_document(tok, chat, video.name, video.read_bytes(), text, methode="sendVideo",
+                                      feldname="video", content_type="video/mp4",
+                                      extra=video_felder(kb, dauer), timeout=180)
+            ids = anbieten(_reel_store(), token, str(chat_id), senden=senden)
+            if ids:
+                print(f"[reel] per Telegram angeboten: {ids}", flush=True)
+        except Exception as exc:
+            print(f"[reel] Anbieten: {exc}", flush=True)
+
+    _REEL_THREAD["t"] = threading.Thread(target=lauf, daemon=True, name="reel-telegram")
+    _REEL_THREAD["t"].start()
+
+
+def _reel_posten_im_hintergrund(token: str, chat_id, rid: str, ctx) -> None:
+    """Nach „✅ Freigeben“: Facebook-Upload im Thread, Ergebnis als Nachricht."""
+    def lauf():
+        try:
+            from ...core.reel_posten import posten
+            res = posten(_reel_store(), rid, ctx.secret_dict or {})
+            msg = (f"📤 Reel auf Facebook gepostet (video_id {res.get('video_id')})." if res.get("ok") else
+                   f"⚠️ Posten fehlgeschlagen: {res.get('fehler') or 'unbekannt'} – in LUNA-OS (Reels) erneut versuchen.")
+        except Exception as exc:
+            msg = f"⚠️ Posten fehlgeschlagen: {str(exc)[:150]}"
+        _api(token, "sendMessage", {"chat_id": chat_id, "text": msg})
+
+    threading.Thread(target=lauf, daemon=True, name="reel-posten").start()
+
+
 def _send_approval(token: str, chat_id, apv: dict) -> dict:
     """Schickt eine Freigabe mit Inline-Keyboard (Ja / Nein / Andere Summe). Klick kommt als callback_query."""
     kb = {"inline_keyboard": [[{"text": "✅ Ja", "callback_data": f"apv:{apv['id']}:yes"},
@@ -284,8 +333,12 @@ def _approval_ausfuehren(ctx, apv: dict) -> str:
     return "Unbekannter Freigabe-Typ."
 
 
-def _send_document(token: str, chat_id, dateiname: str, inhalt: bytes, caption: str = "") -> dict:
-    """Sendet eine Datei (z. B. SVG-Visualisierung, Phase 14) per multipart/form-data."""
+def _send_document(token: str, chat_id, dateiname: str, inhalt: bytes, caption: str = "", *,
+                   methode: str = "sendDocument", feldname: str = "document", content_type: str = "image/svg+xml",
+                   extra: dict | None = None, timeout: int = 30) -> dict:
+    """Sendet eine Datei (z. B. SVG-Visualisierung, Phase 14) per multipart/form-data. Seit 2026-12-03 auch fuer
+    Reels (`methode="sendVideo"`, `feldname="video"`, `extra` z. B. width/height/reply_markup) -- gleiche
+    Telegram-Schnittstelle, keine neue."""
     boundary = "----luna" + uuid.uuid4().hex
     parts: list[bytes] = []
 
@@ -296,15 +349,17 @@ def _send_document(token: str, chat_id, dateiname: str, inhalt: bytes, caption: 
     feld("chat_id", str(chat_id))
     if caption:
         feld("caption", caption[:1000])
-    parts.append((f"--{boundary}\r\nContent-Disposition: form-data; name=\"document\"; "
-                  f"filename=\"{dateiname}\"\r\nContent-Type: image/svg+xml\r\n\r\n").encode())
+    for k, v in (extra or {}).items():
+        feld(k, v if isinstance(v, str) else json.dumps(v))
+    parts.append((f"--{boundary}\r\nContent-Disposition: form-data; name=\"{feldname}\"; "
+                  f"filename=\"{dateiname}\"\r\nContent-Type: {content_type}\r\n\r\n").encode())
     parts.append(inhalt if isinstance(inhalt, bytes) else str(inhalt).encode())
     parts.append(f"\r\n--{boundary}--\r\n".encode())
     body = b"".join(parts)
-    req = urllib.request.Request(f"{API}/bot{token}/sendDocument", data=body,
+    req = urllib.request.Request(f"{API}/bot{token}/{methode}", data=body,
                                  headers={"Content-Type": f"multipart/form-data; boundary={boundary}"})
     try:
-        with urllib.request.urlopen(req, timeout=30) as r:
+        with urllib.request.urlopen(req, timeout=timeout) as r:
             return json.loads(r.read())
     except Exception as exc:
         return {"ok": False, "error": str(exc)}
@@ -2759,6 +2814,7 @@ def main() -> None:
         # Offene 1-Tap-Freigaben als Ja/Nein-Buttons zustellen (Schritt 5).
         if allowed:
             _deliver_approvals(token, allowed, ctx)
+            _reels_anbieten(token, allowed)              # CEO 2026-12-03: neue Reels als Video mit Knoepfen
         for u in upd.get("result", []):
             offset = u["update_id"] + 1
             # Button-Klick (callback_query) auf eine Freigabe-Anfrage
@@ -2797,6 +2853,22 @@ def main() -> None:
                             _api(token, "editMessageReplyMarkup", {"chat_id": cbchat, "message_id": mid,
                                                                    "reply_markup": json.dumps({"inline_keyboard": []})})
                         _api(token, "sendMessage", {"chat_id": cbchat, "text": fuer_telegram(res)})
+                    elif data.startswith("rel:"):                  # Reel freigeben/ablehnen (CEO 2026-12-03)
+                        mid = (cb.get("message") or {}).get("message_id")
+                        try:
+                            from ...core.reel_telegram import knopf as _relknopf
+                            _, _relid, _relakt = data.split(":", 2)
+                            res, _relposten = _relknopf(_reel_store(), _relid, _relakt)
+                        except Exception as exc:
+                            res, _relposten = "⚠️ Fehler", False
+                            print(f"[reel] Knopf: {exc}", flush=True)
+                        _api(token, "answerCallbackQuery", {"callback_query_id": cb["id"], "text": res[:180]})
+                        if mid:
+                            _api(token, "editMessageReplyMarkup", {"chat_id": cbchat, "message_id": mid,
+                                                                   "reply_markup": json.dumps({"inline_keyboard": []})})
+                        _api(token, "sendMessage", {"chat_id": cbchat, "text": res})
+                        if _relposten:
+                            _reel_posten_im_hintergrund(token, cbchat, _relid, ctx)
                     elif data.startswith("rgl:"):                  # JARVIS J7: feste Regel bestaetigen / ablehnen
                         mid = (cb.get("message") or {}).get("message_id")
                         try:

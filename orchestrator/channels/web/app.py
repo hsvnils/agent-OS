@@ -5916,28 +5916,15 @@ def reel_video(rid: str):
 
 def _reel_posten(rid: str) -> None:
     """Stufe D: freigegebenes Reel als Facebook-Reel veroeffentlichen (Hintergrund). Status -> gepostet|fehler.
-    Braucht einen Seiten-Token mit pages_manage_posts (Token-Scope). Bis dahin schlaegt es sauber fehl."""
-    r = reel_store.holen(rid)
-    if not r or not r.get("video"):
-        return
-    try:
-        from ...governance.facebook_reels import poste_reel
-        from ...governance.instagram_token import InstagramTokenManager
-        sec = _secrets_dict()
-        mgr = InstagramTokenManager.from_env(sec)
-        page_id, token = mgr.page_info(ig_user_id=sec.get("INSTAGRAM_IG_USER_ID", ""))
-        res = poste_reel(page_id, token, r["video"], r.get("caption", ""))
-    except Exception as exc:
-        res = {"ok": False, "fehler": str(exc)[:200]}
+    Gemeinsamer Weg mit dem Telegram-Knopf: `core/reel_posten.py`."""
+    from ...core.reel_posten import posten
+    res = posten(reel_store, rid, _secrets_dict())
     if res.get("ok"):
-        reel_store.status_setzen(rid, "gepostet", fb_video_id=res.get("video_id"))
         try:
             notifications.enqueue(f"Reel auf Facebook veroeffentlicht (video_id {res.get('video_id')}).",
                                   abteilung="CBO", kategorie="info")
         except Exception:
             pass
-    else:
-        reel_store.status_setzen(rid, "fehler", fehler=(res.get("fehler") or "Upload fehlgeschlagen")[:300])
 
 
 @app.post("/api/reel/{rid}/freigeben")
