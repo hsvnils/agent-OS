@@ -1,0 +1,43 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  @font-face { font-family: "Probe Sans"; src: url("fonts/DejaVuSans.ttf"); font-weight: 400 600; }
+  @font-face { font-family: "Probe Sans"; src: url("fonts/DejaVuSans-Bold.ttf"); font-weight: 700 900; }
+  html, body { margin: 0; background: transparent; }
+  #root { position: relative; width: 1080px; height: 1920px; overflow: hidden; background: transparent;
+          font-family: "Probe Sans"; }
+  .bauchbinde { position: absolute; left: 80px; top: 1260px; padding: 26px 40px 24px 36px;
+                 background: rgba(10, 61, 145, 0.92); border-left: 12px solid #ffffff; color: #fff;
+                 opacity: 0; transform: translateX(-120px);
+                 animation: binde 2.4s cubic-bezier(.2,.8,.2,1) both; }
+  .spiel { font-size: 72px; font-weight: 800; letter-spacing: 1px; line-height: 1; }
+  .datum { font-size: 36px; font-weight: 600; margin-top: 12px; opacity: .85; }
+  @keyframes binde {
+    0%   { opacity: 0; transform: translateX(-120px); }
+    15%  { opacity: 1; transform: translateX(0); }
+    85%  { opacity: 1; transform: translateX(0); }
+    100% { opacity: 0; transform: translateX(-60px); }
+  }
+  .abspann { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center;
+              justify-content: center; background: rgba(0, 0, 0, 0.55); color: #fff; opacity: 0;
+              animation: abspann 2.2s ease-out both; animation-delay: 40.49s; }
+  .abspann .marke { font-size: 110px; font-weight: 800; letter-spacing: 2px; }
+  .abspann .zeile { font-size: 44px; margin-top: 18px; opacity: .9; }
+  @keyframes abspann { 0% { opacity: 0; transform: scale(1.06); } 30% { opacity: 1; transform: scale(1); }
+                        100% { opacity: 1; transform: scale(1); } }
+</style>
+</head>
+<body>
+  <div id="root" data-composition-id="root" data-no-timeline data-width="1080" data-height="1920" data-start="0" data-duration="42.69" data-fps="30">
+      <div class="bauchbinde" style="animation-delay:0.00s"><div class="spiel">HSV – Köln</div><div class="datum">16.09.2026</div></div>
+      <div class="bauchbinde" style="animation-delay:4.25s"><div class="spiel">HSV – FCB</div><div class="datum">28.11.2026</div></div>
+      <div class="bauchbinde" style="animation-delay:13.10s"><div class="spiel">HSV – BMG</div><div class="datum">06.11.2026</div></div>
+      <div class="bauchbinde" style="animation-delay:20.35s"><div class="spiel">TSG – HSV</div><div class="datum">10.10.2026</div></div>
+      <div class="bauchbinde" style="animation-delay:29.20s"><div class="spiel">HSV – Split</div><div class="datum">15.11.2026</div></div>
+      <div class="bauchbinde" style="animation-delay:38.05s"><div class="spiel">SVW – HSV</div><div class="datum">22.11.2026</div></div>
+      <div class="abspann"><div class="marke">HSVInside</div><div class="zeile">#hanserautisch</div></div>
+  </div>
+</body>
+</html>

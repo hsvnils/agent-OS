@@ -3,7 +3,7 @@
 - Stand: 2026-12-03
 - Arbeitsbranch: `ai/plan-cutter-ausbau` (Plan); Umsetzung je Etappe auf eigenem `ai/`-Branch
 - Basiscommit: `ea47a7b`
-- Naechster Schritt: CEO sichtet Variante D (Abnahme C2), E (Abnahme C3a Zuschnitt aufs Motiv) und F (Abnahme C4 Ton), alle per Telegram 2026-12-03; danach Rest von C3 (Schnittplan), C5/C6 oder C7. Glossar (C2a) und spieluebergreifender Nachtlauf seit 2026-12-03 gebaut (Branch `ai/cutter-glossar`). HyperFrames-Probe (C7) nur mit eigenem Go.
+- Naechster Schritt: CEO sichtet Variante D (Abnahme C2), E (C3a Zuschnitt aufs Motiv), F (C4 Ton) und G (C7 HyperFrames-Probe), alle per Telegram 2026-12-03, und entscheidet, ob Einblendungen in den Nachtlauf kommen; danach Rest von C3 (Schnittplan) oder C5/C6. Glossar (C2a) und spieluebergreifender Nachtlauf seit 2026-12-03 gebaut (Branch `ai/cutter-glossar`). HyperFrames-Probe (C7) nur mit eigenem Go.
 - Hinweis: Diese Roadmap ist ein geplanter Ablauf und wird nur durch einen ausdruecklichen CEO-Auftrag zur
   aktuellen Arbeit. Sie aktiviert keine Umsetzung automatisch.
 
@@ -97,10 +97,14 @@ Reihenfolge: C1 zuerst, weil sie jede weitere Etappe messbar macht. C2 vor C3. C
 - **Probe zuerst:** Ob Keyframes und Uebergaenge beim Import ankommen, ist nicht dokumentiert. Eine Testdatei entscheidet, was gebaut wird.
 - **Gate:** CEO importiert die Probe in Resolve Free; Schnitte und Zeiten stimmen. Scheitert das Wesentliche, faellt die Etappe weg; erst dann waere ein Kostenvoranschlag fuer Studio (CFO) sinnvoll.
 
-### Etappe C7: HyperFrames-Probe fuer Einblendungen (geplant, eigenes Go)
+### Etappe C7: HyperFrames-Probe fuer Einblendungen (Probe gelaufen 2026-12-03, Sichtabnahme offen)
 - **Ziel:** Animierte Einblendungen (z. B. „HSV – Gegner, Datum“, Hook-Text, HSVInside-Abspann) aus HTML/CSS mit `heygen-com/hyperframes` (Apache-2.0) rendern und per ffmpeg ueberlagern.
 - **Vorab:** Register-Eintrag, Lizenz und Abhaengigkeiten pruefen (Node.js und ein Browser ohne Fenster auf dem MACO470 = neue Abhaengigkeit). Untertitel bleiben aus (CEO-Vorgabe); Einblendungen sind etwas anderes und brauchen die Sichtabnahme.
 - **Gate:** Probe-Einblendung auf dem MACO470 gerendert, Laufzeit und Speicher gemessen, CEO-Sichtabnahme am iPhone.
+- **Stand 2026-12-03 (Probe gelaufen, CEO-Go inkl. Downloads):** Probe-Ordner `~/hyperframes-probe` auf dem MACO470, nichts im System und nichts am Cutter. Geladen: Node.js 22.23.5 (nodejs.org, 31 MB, Pruefsumme ok), `hyperframes` 0.10.10 (npm, 79 Pakete, 125 MB, ohne Installationsskripte), Chrome ohne Fenster 158 (283 MB, `~/.cache/hyperframes`). Der CEO hat `libnss3`/`libnspr4` per apt nachinstalliert (Chrome brauchte sie). Komposition `cutter/einblendungen/probe/index.html` (Bauchbinde je Spielwechsel + HSVInside-Abspann, reines CSS, Schrift als Datei).
+- **Messung:** 42,7 s Einblendung (1080x1920, 30 fps) als WebM **mit Alpha** in 66-70 s, Spitze 1,1 GB RAM, ohne GPU (Software-WebGL); Ausgabe 1 MB. Drueberlegen per ffmpeg 15 s. Ergebnis Variante G (47 MB) per Telegram.
+- **Netz/Telemetrie:** Telemetrie an PostHog eingebaut -- mit `HYPERFRAMES_NO_TELEMETRY=1`, `DO_NOT_TRACK=1`, `HF_CLI_TELEMETRY_DISABLED=1` aus (beim Render keine PostHog-Verbindung). Ohne mitgelieferte Schriftdatei holt HyperFrames Schriften bei Google Fonts (beobachtet: 190 Verbindungen zu Google); mit Schrift als Datei **null Verbindungen nach aussen** (Verbindungsprotokoll alle 0,2 s). Eine echte Netzsperre (`unshare -n`) scheitert an der Ordnerpruefung von HyperFrames. Fuer einen Dauerbetrieb waeren das Netz-Agent-Regel (AGENTS.md 5.7) und eine CISO-Freigabe zu klaeren.
+- **Bewertung:** funktioniert, Alpha sauber, Laufzeit fuer den Nachtlauf tragbar (+~1,5 min je Reel). Risiken: Version vor 1.0, Werkzeug mit eingebauter Telemetrie und Cloud-Funktionen, Node + Chrome als neue Abhaengigkeit. Rueckbau: Ordner `~/hyperframes-probe` und `~/.cache/hyperframes` loeschen.
 
 ## Dokumentationspflicht
 

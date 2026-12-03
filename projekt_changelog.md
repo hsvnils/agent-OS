@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-03 15:20] — Claude Code
+- **Was:** CUTTER_AUSBAU C7 HyperFrames-Probe auf dem MACO470 (Probe-Ordner `~/hyperframes-probe`, nichts im System, nicht im Cutter): Node.js 22.23.5, hyperframes 0.10.10 und Chrome ohne Fenster geladen; Einblendungen (Bauchbinde je Spielwechsel, HSVInside-Abspann) als WebM mit Alpha gerendert (66-70 s fuer 42,7 s, 1,1 GB RAM) und per ffmpeg ueber Variante F gelegt -> Variante G per Telegram. Telemetrie (PostHog) abgeschaltet; Schriftabruf bei Google Fonts durch mitgelieferte Schrift vermieden -> null Verbindungen nach aussen. Vorlage `cutter/einblendungen/probe/index.html` + README ins Repo.
+- **Warum:** CEO 2026-12-03: „Go fuer C7 HyperFrames-Probe“ und „Ja, Go, lade die drei und starte die Probe“; CEO hat `libnss3`/`libnspr4` selbst per apt installiert.
+- **Betroffen:** `cutter/einblendungen/` (neu), `CUTTER_AUSBAU_ROADMAP.md` (C7), `docs/entscheidungs-register.md`, `docs/datenfluesse.md`; MACO470: `~/hyperframes-probe`, `~/.cache/hyperframes`
+
 ## [2026-12-03 14:58] — Claude Code
 - **Was:** Merge `ai/cutter-ton` in `main` (C4 Ton), Branch geloescht.
 - **Warum:** CEO-Go fuer Merge, Push und Deploy.
