@@ -56,9 +56,11 @@ def zoom_ausdruck(frames: int, ziel: float = ZOOM_ZIEL_V2) -> str:
     return f"1+{ziel - 1:.4f}*{p}*{p}*(3-2*{p})"
 
 
-def _vertikal_filter_v2(zoom: bool, dauer: float, motiv_x: str | None = None) -> str:
+def _vertikal_filter_v2(zoom: bool, dauer: float, motiv_x: str | None = None, *, z: str | None = None,
+                        zx: str | None = None, zy: str | None = None) -> str:
     """9:16 fuellen, bei B-Roll Push-in. `fps` VOR zoompan, sonst laufen 60-fps-Clips in halber Geschwindigkeit.
-    `motiv_x` (C3a): crop-x-Ausdruck aus `cutter/motiv.py` -- Ausschnitt folgt dem Motiv statt der Bildmitte."""
+    `motiv_x` (C3a): crop-x-Ausdruck aus `cutter/motiv.py` -- Ausschnitt folgt dem Motiv statt der Bildmitte.
+    `z`/`zx`/`zy` (C3 Schnittplan): eigene zoompan-Ausdruecke fuer Bewegung und Shake."""
     x = f":x='{motiv_x}'" if motiv_x else ""
     if not zoom:
         return (f"scale={BREITE}:{HOEHE}:force_original_aspect_ratio=increase,crop={BREITE}:{HOEHE}{x},"
@@ -66,7 +68,7 @@ def _vertikal_filter_v2(zoom: bool, dauer: float, motiv_x: str | None = None) ->
     frames = max(2, round(dauer * FPS))
     return (f"fps={FPS},scale={BREITE * 2}:{HOEHE * 2}:force_original_aspect_ratio=increase,"
             f"crop={BREITE * 2}:{HOEHE * 2}{x},"
-            f"zoompan=z='{zoom_ausdruck(frames)}':d=1:x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':"
+            f"zoompan=z='{z or zoom_ausdruck(frames)}':d=1:x='{zx or 'iw/2-(iw/zoom/2)'}':y='{zy or 'ih/2-(ih/zoom/2)'}':"
             f"s={BREITE}x{HOEHE}:fps={FPS},setsar=1,{_GRADE}")
 
 
@@ -81,6 +83,7 @@ class ClipInfo:
     hat_audio: bool
     breite: int
     hoehe: int
+    fps: float = 30.0          # C3: Speed Ramp nur bei Quellen ab 50 Bildern/s
 
 
 def ffmpeg_vorhanden() -> bool:
@@ -120,8 +123,13 @@ def probe(pfad: Path) -> ClipInfo | None:
         dauer = float(d.get("format", {}).get("duration") or v.get("duration") or 0)
     except (TypeError, ValueError):
         dauer = 0.0
+    try:
+        zaehler, nenner = (v.get("r_frame_rate") or "30/1").split("/")
+        fps = float(zaehler) / float(nenner or 1)
+    except (ValueError, ZeroDivisionError):
+        fps = 30.0
     return ClipInfo(pfad=Path(pfad), dauer=dauer, hat_audio=hat_audio,
-                    breite=int(v.get("width") or 0), hoehe=int(v.get("height") or 0))
+                    breite=int(v.get("width") or 0), hoehe=int(v.get("height") or 0), fps=fps if fps > 0 else 30.0)
 
 
 def clips_im_ordner(ordner: Path) -> list[Path]:
@@ -220,7 +228,7 @@ def ton_kette(art: str, korrektur_db: float = 0.0) -> str:
 def segment_normalisieren(quelle: Path, ziel: Path, *, start: float, dauer: float,
                           hat_audio: bool, zoom: bool = False, randschnitt: bool = True,
                           stil: str = "v1", ton_blende: bool = False, motiv: bool = False,
-                          ton: str | None = None, pegel_db: float = 0.0) -> bool:
+                          ton: str | None = None, pegel_db: float = 0.0, plan: dict | None = None) -> bool:
     """Schneidet [start, start+dauer], entfernt schwarze Raender, fuellt 9:16 (Crop-to-Fill), graded.
 
     `zoom=True` legt einen sanften Ken-Burns-Zoom drueber (fuer B-Roll). `randschnitt` entfernt
@@ -229,26 +237,57 @@ def segment_normalisieren(quelle: Path, ziel: Path, *, start: float, dauer: floa
     """
     v2 = stil == "v2"
     hz = ZIEL_HZ_V2 if v2 else 44100
+    plan = plan if v2 else None                         # C3: Schnittplan nur in Stil v2
+    effekt = (plan or {}).get("effekt")
+    stuecke = None
+    if effekt == "ramp":
+        from . import schnittplan as sp
+        stuecke = sp.ramp_stuecke(float(plan["moment"]), dauer)
+    freeze = 0.0
+    if effekt == "freeze":
+        from . import schnittplan as sp
+        freeze = sp.FREEZE_S
+    ein_dauer = dauer + freeze                           # Freeze: Ton laeuft aus der Quelle weiter
+    aus_dauer = (sp.ramp_dauer(stuecke) if stuecke else ein_dauer)
     vorfilter = ""
     if randschnitt:
         crop = _schwarzrand_crop(quelle, start, dauer)
         if crop:
             vorfilter = crop + ","
-    cmd = ["ffmpeg", "-y", "-ss", f"{max(0.0, start):.3f}", "-t", f"{max(0.1, dauer):.3f}",
+    cmd = ["ffmpeg", "-y", "-ss", f"{max(0.0, start):.3f}", "-t", f"{max(0.1, ein_dauer):.3f}",
            "-i", str(quelle)]
     if not hat_audio:
-        cmd += ["-f", "lavfi", "-t", f"{max(0.1, dauer):.3f}", "-i",
+        cmd += ["-f", "lavfi", "-t", f"{max(0.1, aus_dauer):.3f}", "-i",
                 f"anullsrc=channel_layout=stereo:sample_rate={hz}"]
     motiv_x = _motiv_ausdruck(quelle, start, dauer, vorfilter) if (v2 and motiv) else None
-    bild = _vertikal_filter_v2(zoom, dauer, motiv_x) if v2 else _vertikal_filter(zoom)
-    cmd += ["-vf", vorfilter + bild, "-r", str(FPS),
-            "-map", "0:v:0", "-map", ("1:a:0" if not hat_audio else "0:a:0?")]
+    if plan:
+        from . import schnittplan as sp
+        bild = _vertikal_filter_v2(True, aus_dauer, motiv_x, z=sp.zoom_ausdruck(plan, aus_dauer),
+                                   zx=sp.versatz_ausdruck(plan, "x"), zy=sp.versatz_ausdruck(plan, "y"))
+    else:
+        bild = _vertikal_filter_v2(zoom, dauer, motiv_x) if v2 else _vertikal_filter(zoom)
+    vor = ""
+    if stuecke:
+        vor = f"setpts='{sp.ramp_setpts(stuecke)}',"
+    elif freeze:
+        vor = f"trim=duration={dauer:.3f},setpts=PTS-STARTPTS,"
+    nach = f",tpad=stop_mode=clone:stop_duration={freeze:.3f}" if freeze else ""
+    vf = vorfilter + vor + bild + nach
     af = [ton_kette(ton, pegel_db)] if (ton and hat_audio) else []          # C4: Ton-Kette je Clip
+    if freeze:                                           # Quelle endet evtl. vor dem Standbild: Ton mit Stille fuellen
+        af.append("apad")
     if ton_blende:
-        ende = max(0.0, dauer - TON_BLENDE_V2)
+        ende = max(0.0, aus_dauer - TON_BLENDE_V2)
         af.append(f"afade=t=in:d={TON_BLENDE_V2},afade=t=out:st={ende:.3f}:d={TON_BLENDE_V2}")
-    if af:
-        cmd += ["-af", ",".join(af)]
+    if stuecke and hat_audio:                            # Ramp: Ton stueckweise dehnen -> filter_complex
+        fc = f"[0:v]{vf}[v];" + sp.ramp_ton(stuecke, "[0:a]", "[ra]") + (f";[ra]{','.join(af)}[a]" if af else "")
+        cmd += ["-filter_complex", fc, "-r", str(FPS), "-map", "[v]", "-map", "[a]" if af else "[ra]"]
+    else:
+        cmd += ["-vf", vf, "-r", str(FPS), "-map", "0:v:0", "-map", ("1:a:0" if not hat_audio else "0:a:0?")]
+        if af:
+            cmd += ["-af", ",".join(af)]
+    if freeze:
+        cmd += ["-t", f"{aus_dauer:.3f}"]
     cmd += ["-c:v", "libx264", "-preset", "veryfast", "-crf", "20", "-pix_fmt", "yuv420p",
             "-c:a", "aac", "-ar", str(hz), "-ac", "2",
             "-shortest", "-movflags", "+faststart", str(ziel)]
@@ -322,7 +361,8 @@ def _xfade_graph(segmente: list[Path], uebergang: float) -> tuple[list[str], str
     return _uebergang_graph(segmente, [True] * (len(segmente) - 1), uebergang)
 
 
-def _uebergang_graph(segmente: list[Path], weich_an: list[bool], uebergang: float) -> tuple[list[str], str, str]:
+def _uebergang_graph(segmente: list[Path], weich_an: list[bool], uebergang: float,
+                     arten: list[str] | None = None) -> tuple[list[str], str, str]:
     """Filter mit Uebergang je Schnitt (CEO 2026-12-03, Kombi B+C): `weich_an[i]` gilt fuer den Schnitt zwischen
     Segment i und i+1 -- True = Ueberblenden, False = harter Schnitt. Hart verbundene Segmente werden erst per
     `concat` zu Bloecken, die Bloecke dann per xfade/acrossfade verbunden. -> (Filter, Video-Label, Ton-Label)."""
@@ -347,11 +387,13 @@ def _uebergang_graph(segmente: list[Path], weich_an: list[bool], uebergang: floa
         ein = "".join(f"[{i}:v][{i}:a]" for i in glieder)
         filters.append(f"{ein}concat=n={len(glieder)}:v=1:a=1[bc{b}][ba{b}];[bc{b}]settb=AVTB[bv{b}]")
         labels.append((f"[bv{b}]", f"[ba{b}]", sum(dauern[i] for i in glieder)))
+    weiche = [i for i in range(n - 1) if weich_an[i]]     # Schnitt-Index je weichem Uebergang (C3: Art je Schnitt)
     vlabel, alabel, cum = labels[0]
     for k in range(1, len(labels)):                     # Video: xfade-Kette mit kumulativem Offset
         out = f"[v{k}]"
         offset = max(0.1, cum - T)
-        filters.append(f"{vlabel}{labels[k][0]}xfade=transition=fade:duration={T}:offset={offset:.3f}{out}")
+        art = (arten[weiche[k - 1]] if arten else None) or "fade"
+        filters.append(f"{vlabel}{labels[k][0]}xfade=transition={art}:duration={T}:offset={offset:.3f}{out}")
         vlabel, cum = out, cum + labels[k][2] - T
     for k in range(1, len(labels)):                     # Audio: acrossfade-Kette
         out = f"[a{k}]"
@@ -400,7 +442,7 @@ def ton_mastern(roh: Path, ziel: Path, *, ziel_lufs: float) -> bool:
 
 def zusammenfuegen_v2(segmente: list[Path], ziel: Path, *, weich: bool, ziel_lufs: float,
                       untertitel_ass: Path | None = None, uebergang: float = 0.35,
-                      weich_an: list[bool] | None = None) -> bool:
+                      weich_an: list[bool] | None = None, arten: list[str] | None = None) -> bool:
     """CUTTER_STIL=v2: Schnitt (hart oder weich), danach Ton in eigenem Schritt auf das Ziel bringen.
     `weich_an` (je Schnitt True/False) blendet nur an diesen Stellen ueber, sonst hart (Modus `spielwechsel`)."""
     if not segmente:
@@ -415,7 +457,7 @@ def zusammenfuegen_v2(segmente: list[Path], ziel: Path, *, weich: bool, ziel_luf
     bild = ["-c:v", "libx264", "-preset", "medium", "-crf", "20", "-pix_fmt", "yuv420p",
             "-c:a", "pcm_s16le", "-ar", str(ZIEL_HZ_V2), "-ac", "2", str(roh)]
     if weich:
-        filters, vlabel, alabel = _uebergang_graph(segmente, weich_an, uebergang)
+        filters, vlabel, alabel = _uebergang_graph(segmente, weich_an, uebergang, arten)
         cmd = ["ffmpeg", "-y"]
         for s in segmente:
             cmd += ["-i", str(s)]

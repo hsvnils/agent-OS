@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-03 18:26] — Claude Code
+- **Was:** CUTTER_AUSBAU C3 Schnittplan: `cutter/schnittplan.py` (Plan bauen und pruefen, ffmpeg-Ausdruecke fuer Push-in, Punch-in, Shake, Speed Ramp mit gedehntem Ton, Freeze, Uebergangsarten), eingebunden in `ffmpeg_ops.segment_normalisieren` und die Pipeline (Stil v2, `CUTTER_PLAN`, `CUTTER_UEBERGANG_ART`), Bildrate in `ClipInfo`, Plan im Bericht. Lauter Moment ohne Clip-Beschreibung jetzt gegen den ganzen Clip gemessen (eine Messung). Freeze fuellt fehlenden Ton mit Stille. Variante H gerendert und per Telegram an den CEO.
+- **Warum:** CEO 2026-12-03: „Go fuer den Rest von C3 Schnittplan“.
+- **Betroffen:** `cutter/schnittplan.py` (neu), `cutter/ffmpeg_ops.py`, `cutter/pipeline.py`, `cutter/tests/test_schnittplan.py` (neu), `cutter/tests/test_clip_texte.py`, `cutter/README.md`, `CUTTER_AUSBAU_ROADMAP.md` (C3), `docs/entscheidungs-register.md`, `docs/bekannte-fehler.md` (Baseline 2217), `strategie/offene-punkte-ceo.md` (nicht im Git)
+
 ## [2026-12-03 18:00] — Claude Code
 - **Was:** Merge `ai/cutter-bildbeschreibung` in `main` (C5 Stufe 2 Bildinhalt), Branch geloescht.
 - **Warum:** CEO-Go fuer Merge, Push und Deploy.

@@ -118,11 +118,13 @@ class Nutzung(unittest.TestCase):
             a = pl._clip_auswaehlen(self._info(), "", 14.0, 4.0, "de", {}, "v2", beschreibung=b)
         self.assertEqual((a.start, a.pegel), (12.0 - 0.4 * 4.0, -14.0))
 
-    def test_ohne_beschreibung_wie_bisher(self):
-        with mock.patch.object(fo, "lautester_moment", return_value=(5.0, -20.0)) as m:
+    def test_ohne_beschreibung_eine_messung(self):
+        verlauf = [(i / 10, -30.0) for i in range(200)] + [(5.2, -18.0)]
+        with mock.patch.object(ct, "lautheit_verlauf", return_value=verlauf) as m, \
+                mock.patch.object(fo, "lautester_moment", side_effect=AssertionError("doppelt gemessen")):
             a = pl._clip_auswaehlen(self._info(), "", 14.0, 4.0, "de", {}, "v2")
         m.assert_called_once()
-        self.assertEqual(a.pegel, -20.0)
+        self.assertEqual((a.pegel, a.moment, a.ueber_median), (-18.0, 5.0, 12.0))   # Spitze gegen den ganzen Clip
 
     def test_szenen_aus_beschreibung(self):
         with mock.patch.object(fo, "szenen_zeiten", side_effect=AssertionError("neu gemessen")):

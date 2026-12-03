@@ -29,6 +29,8 @@ class Auswahl:
     dauer: float
     transkript: list = field(default_factory=list)   # [{start,ende,text}] (lokal, nur Sprache)
     pegel: float | None = None                       # v2: Pegel der lautesten Stelle (nur B-Roll)
+    moment: float | None = None                      # C3: lautester Moment (Sekunde im Clip)
+    ueber_median: float | None = None                # C3: wie viel lauter als der Rest des Clips (LU)
 
 
 def schneide_ordner(ordner, ausgabe=None, *, ziel_dauer: float = 45.0,
@@ -58,6 +60,8 @@ def schneide_ordner(ordner, ausgabe=None, *, ziel_dauer: float = 45.0,
     weich = modus == "weich"
     aus = ("0", "false", "nein", "off", "aus")
     motiv = stil == "v2" and str(env.get("CUTTER_MOTIV", "1")).strip().lower() not in aus
+    mit_plan = stil == "v2" and str(env.get("CUTTER_PLAN", "1")).strip().lower() not in aus           # C3
+    uebergang_art = _wahl(env.get("CUTTER_UEBERGANG_ART"), ("weich", "zoom", "whip"), "weich")
     ton_c4 = stil == "v2" and str(env.get("CUTTER_TON", "1")).strip().lower() not in aus      # C4
     weg = tr.verfuegbar() if transkribieren else ""
 
@@ -103,19 +107,30 @@ def schneide_ordner(ordner, ausgabe=None, *, ziel_dauer: float = 45.0,
 
     auswahlen = _auf_budget(auswahlen, ziel_dauer)
 
+    # C4: Lautheit je Ausschnitt einmal messen (auch fuer den Schnittplan: wie stark ragt der Moment heraus)
+    arten_ton = [("sprache" if a.typ == "sprache" else "atmo") if (ton_c4 and a.clip.hat_audio) else None
+                 for a in auswahlen]
+    gemessen_alle = [fo.segment_lautheit(a.clip.pfad, a.start, a.dauer) if art else None
+                     for a, art in zip(auswahlen, arten_ton)]
+    plan, plan_fehler = (_schnittplan(auswahlen, gruppen, gemessen_alle, uebergang_art) if mit_plan else (None, []))
+
     # Segmente normalisieren + Untertitel-Zeiten global aufbauen.
     arbeit = Path(tempfile.mkdtemp(prefix="cutter_"))
     segmente, ass_events, cursor, spiele_der_segmente, ton_bericht = [], [], 0.0, [], []
+    plan_genutzt: list[dict] = []
     for i, a in enumerate(auswahlen):
         seg = arbeit / f"seg_{i:03d}.mp4"
-        art = ("sprache" if a.typ == "sprache" else "atmo") if (ton_c4 and a.clip.hat_audio) else None
-        gemessen = fo.segment_lautheit(a.clip.pfad, a.start, a.dauer) if art else None
+        art = arten_ton[i]
+        gemessen = gemessen_alle[i]
         korrektur = fo.pegel_korrektur(gemessen, art) if art else 0.0
+        eintrag = plan["clips"][i] if plan else None
         if not fo.segment_normalisieren(a.clip.pfad, seg, start=a.start, dauer=a.dauer,
                                         hat_audio=a.clip.hat_audio, zoom=(a.typ == "broll"),
                                         stil=stil, ton_blende=(stil == "v2" and not weich), motiv=motiv,
-                                        ton=art, pegel_db=korrektur):
+                                        ton=art, pegel_db=korrektur, plan=eintrag):
             continue
+        if eintrag:
+            plan_genutzt.append(eintrag)
         if art:
             ton_bericht.append({"datei": a.clip.pfad.name, "art": art, "gemessen_lufs": gemessen,
                                 "korrektur_db": korrektur})
@@ -127,7 +142,7 @@ def schneide_ordner(ordner, ausgabe=None, *, ziel_dauer: float = 45.0,
                 if ge > gs and t.get("text"):
                     ass_events.append((gs, ge, t["text"]))
         segmente.append(seg)
-        cursor += a.dauer
+        cursor += fo.dauer_von(seg) if eintrag and eintrag.get("effekt") in ("ramp", "freeze") else a.dauer
     if not segmente:
         return {"ok": False, "fehler": "Segment-Erzeugung fehlgeschlagen."}
 
@@ -148,10 +163,17 @@ def schneide_ordner(ordner, ausgabe=None, *, ziel_dauer: float = 45.0,
     schnitt_weg, uebergang_fehler = "weich", None
     ton_ziel = fo.ZIEL_LUFS_BROLL if nur_broll else fo.ZIEL_LUFS_V2
     weich_an = [x != y for x, y in zip(spiele_der_segmente, spiele_der_segmente[1:])]
+    arten_xf = None
+    if plan:                                           # C3: Uebergangsart je Schnitt laut Plan
+        from .schnittplan import XFADE
+        plan["clips"] = plan_genutzt
+        plan["uebergaenge"] = [(uebergang_art if w else "hart") for w in weich_an]
+        arten_xf = [XFADE.get(u, "fade") for u in plan["uebergaenge"]]
     if stil == "v2":
         if modus == "spielwechsel" and not ass and any(weich_an):
             schnitt_weg = "spielwechsel"
-            ok = fo.zusammenfuegen_v2(segmente, ausgabe, weich=True, weich_an=weich_an, ziel_lufs=ton_ziel)
+            ok = fo.zusammenfuegen_v2(segmente, ausgabe, weich=True, weich_an=weich_an, ziel_lufs=ton_ziel,
+                                      arten=arten_xf)
         else:
             schnitt_weg = "weich" if (weich and not ass and len(segmente) > 1) else "hart"
             ok = fo.zusammenfuegen_v2(segmente, ausgabe, weich=(schnitt_weg == "weich"), ziel_lufs=ton_ziel,
@@ -190,7 +212,7 @@ def schneide_ordner(ordner, ausgabe=None, *, ziel_dauer: float = 45.0,
         "reihenfolge": reihenfolge_methode,
         "clips_gesamt": len(clips),
         "verwendet": len(segmente),
-        "dauer_sek": round(sum(a.dauer for a in auswahlen[:len(segmente)]), 1),
+        "dauer_sek": round(cursor, 1),
         "untertitel": untertitel_status,
         "srt": str(srt) if (srt and not ass) else None,
         "details": [{"datei": a.clip.pfad.name, "typ": a.typ,
@@ -200,6 +222,8 @@ def schneide_ordner(ordner, ausgabe=None, *, ziel_dauer: float = 45.0,
         "stil": stil,
         "motiv": motiv,
         "ton": ton_bericht if ton_c4 else None,
+        "schnittplan": plan,
+        "schnittplan_abgelehnt": plan_fehler or None,
         "schnitt_weg": schnitt_weg,
         "ueberblendungen": (sum(weich_an) if schnitt_weg == "spielwechsel" else
                             len(segmente) - 1 if schnitt_weg == "weich" else 0),
@@ -256,6 +280,25 @@ def _spiele_zusammen(auswahlen: list, gruppen: dict | None) -> list:
     return [a for liste in reihen.values() for a in liste]
 
 
+def _schnittplan(auswahlen: list, gruppen: dict | None, gemessen: list, uebergang_art: str) -> tuple[dict | None, list]:
+    """C3: Plan aus den Auswahlen bauen und pruefen. Ungueltig -> (None, Fehler) = schneiden wie bisher."""
+    from . import schnittplan as sp
+    clips = []
+    for a, g in zip(auswahlen, gemessen):
+        moment = (a.moment - a.start) if a.moment is not None else None
+        if moment is not None and not 0 <= moment <= a.dauer:
+            moment = None
+        ueber = a.ueber_median
+        if ueber is None and a.pegel is not None and g is not None:
+            ueber = round(a.pegel - g, 1)                 # ohne Beschreibung: Spitze gegen den Mittelwert
+        clips.append({"datei": a.clip.pfad.name, "dauer": a.dauer, "breite": a.clip.breite, "hoehe": a.clip.hoehe,
+                      "fps": getattr(a.clip, "fps", 30.0), "spiel": _gruppe(a, gruppen),
+                      "moment": moment if a.typ == "broll" else None, "ueber_median": ueber})
+    plan = sp.erstellen(clips, uebergang_art=uebergang_art)
+    fehler = sp.pruefen(plan, clips)
+    return (None, fehler) if fehler else (plan, [])
+
+
 def _clip_texte(env: dict, state=None) -> dict:
     """C5: alle gespeicherten Clip-Beschreibungen (Signatur -> Eintrag); leer ohne Zustandsordner oder bei Fehler."""
     try:
@@ -294,6 +337,12 @@ def _clip_auswaehlen(info, weg, max_sprache, broll_dauer, sprache, env, stil: st
             dauer = _dauer_bis_grenze(info, transkript, start, max_sprache)
         return Auswahl(info, "sprache", start, dauer, transkript)
     # B-Roll: szenenbewusst den praegnantesten Ausschnitt waehlen (Fallback: ab ~20 %).
+    if not beschreibung and stil == "v2" and info.hat_audio:     # C3: eine Messung fuer Moment UND Hoehepunkte
+        from . import clip_texte as ct
+        verlauf = ct.lautheit_verlauf(info.pfad)
+        l = ct.lautester_aus(verlauf)
+        beschreibung = {"lautester": {"t": l[0], "lufs": l[1]} if l else None, "hoehepunkte": ct.hoehepunkte(verlauf),
+                        "szenen": None}
     if beschreibung and "lautester" in beschreibung:
         l = beschreibung.get("lautester")
         moment = (l["t"], l["lufs"]) if (l and stil == "v2" and info.hat_audio) else None
@@ -305,7 +354,12 @@ def _clip_auswaehlen(info, weg, max_sprache, broll_dauer, sprache, env, stil: st
     else:
         start = _broll_start(info, broll_dauer, env, szenen=(beschreibung or {}).get("szenen"))
     dauer = min(broll_dauer, max(0.8, info.dauer - start))
-    return Auswahl(info, "broll", start, dauer, [], pegel=moment[1] if moment else None)
+    ueber = None
+    if moment and beschreibung:
+        ueber = max((h.get("ueber_median") or 0 for h in beschreibung.get("hoehepunkte") or []
+                     if abs(h.get("t", -99) - moment[0]) < 1.0), default=None)
+    return Auswahl(info, "broll", start, dauer, [], pegel=moment[1] if moment else None,
+                   moment=moment[0] if moment else None, ueber_median=ueber)
 
 
 def _broll_start(info, broll_dauer: float, env: dict, szenen: list | None = None) -> float:
@@ -355,7 +409,8 @@ def _lade_env() -> dict:
                 k, _, v = line.partition("=")
                 env[k.strip()] = v.strip().strip('"').strip("'")
     # Cutter-Schalter duerfen per Prozess-Umgebung (CLI / launchd) gesetzt werden.
-    for k in ("CUTTER_VIDEO_KI", "CUTTER_VIDEO_MODEL", "CUTTER_SZENEN", "CUTTER_STIL", "CUTTER_UEBERGANG", "CUTTER_MOTIV", "CUTTER_TON"):
+    for k in ("CUTTER_VIDEO_KI", "CUTTER_VIDEO_MODEL", "CUTTER_SZENEN", "CUTTER_STIL", "CUTTER_UEBERGANG", "CUTTER_MOTIV", "CUTTER_TON",
+              "CUTTER_PLAN", "CUTTER_UEBERGANG_ART"):
         if os.environ.get(k):
             env[k] = os.environ[k]
     return env
