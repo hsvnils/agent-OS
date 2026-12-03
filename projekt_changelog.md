@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-03 13:36] — Claude Code
+- **Was:** Merge `ai/cutter-spielwechsel` in `main` (Cutter-Standard v2 + Uebergang `spielwechsel`), Branch geloescht.
+- **Warum:** CEO-Go fuer Merge, Push und Deploy.
+- **Betroffen:** `main`; Deploy NAS (Nachtlauf per `docker exec`, kein Neustart) + MACO470 (`cutter-worker` neu starten)
+
 ## [2026-12-03 13:34] — Claude Code
 - **Was:** Cutter-Standard nach CEO-Wahl „Kombi aus B und C“: `CUTTER_STIL=v2` und neuer Uebergang `CUTTER_UEBERGANG=spielwechsel` (Standard) -- harter Schnitt innerhalb eines Spiels, Ueberblenden nur beim Wechsel in ein anderes Spiel; Clips eines Spiels stehen hintereinander. Filtergraph mit Bloecken (`concat`, Zeitbasis angeglichen) und xfade/acrossfade dazwischen; Nachtlauf reicht die Spielzuordnung je Clip durch; Bericht mit `ueberblendungen`. Variante D (gleiche Clips wie A/B/C) gerendert und per Telegram an den CEO.
 - **Warum:** CEO 2026-12-03 nach Sichtung der Varianten A/B/C; Rueckfrage beantwortet: „Hart, beim Spielwechsel weich“. Revidiert die Vorgabe „immer Ueberblenden“ vom 2026-06-27.
