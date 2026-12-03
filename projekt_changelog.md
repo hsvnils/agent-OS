@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-03 13:51] — Claude Code
+- **Was:** Merge `ai/reel-telegram-freigabe` in `main` (Reel-Freigabe per Telegram-Knopf, Posting-Text nur Hashtags), Branch geloescht.
+- **Warum:** CEO-Go fuer Merge, Push und Deploy.
+- **Betroffen:** `main`; Deploy NAS (luna-os + luna-telegram neu starten), MACO470 (cutter-worker neu starten)
+
 ## [2026-12-03 13:49] — Claude Code
 - **Was:** Reel-Freigabe per Telegram: der Bot schickt jedes neu eingereichte Reel (letzte 36 h, je Reel einmal, hoechstens 3 Versuche) als Video mit „✅ Freigeben“/„❌ Ablehnen“; Freigeben postet wie in LUNA-OS auf Facebook (gemeinsamer Weg `core/reel_posten.py`), Ergebnis als Nachricht. Versand ueber die bestehende Telegram-Schnittstelle `_send_document` (erweitert um sendVideo), keine neue feste Schnittstelle. Posting-Text der Reels nur noch `#hsv #hanserautisch #Volksparkstadion` + Hashtags der enthaltenen Spiele.
 - **Warum:** CEO 2026-12-03: „Sende mir das Video auch immer per Telegram und frage mich dort mit Buttons, ob ich freigeben will oder nicht“ und „ausschliesslich folgende Hashtags und sonst keinen weiteren Text“.
