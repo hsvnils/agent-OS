@@ -3,7 +3,7 @@
 - Stand: 2026-12-03
 - Arbeitsbranch: `ai/plan-cutter-ausbau` (Plan); Umsetzung je Etappe auf eigenem `ai/`-Branch
 - Basiscommit: `ea47a7b`
-- Naechster Schritt: CEO sichtet Variante D (Abnahme C2) und Variante E (Abnahme C3a Zuschnitt aufs Motiv), beide per Telegram 2026-12-03; danach Rest von C3 (Schnittplan) oder C4. Glossar (C2a) und spieluebergreifender Nachtlauf seit 2026-12-03 gebaut (Branch `ai/cutter-glossar`). HyperFrames-Probe (C7) nur mit eigenem Go.
+- Naechster Schritt: CEO sichtet Variante D (Abnahme C2), E (Abnahme C3a Zuschnitt aufs Motiv) und F (Abnahme C4 Ton), alle per Telegram 2026-12-03; danach Rest von C3 (Schnittplan), C5/C6 oder C7. Glossar (C2a) und spieluebergreifender Nachtlauf seit 2026-12-03 gebaut (Branch `ai/cutter-glossar`). HyperFrames-Probe (C7) nur mit eigenem Go.
 - Hinweis: Diese Roadmap ist ein geplanter Ablauf und wird nur durch einen ausdruecklichen CEO-Auftrag zur
   aktuellen Arbeit. Sie aktiviert keine Umsetzung automatisch.
 
@@ -82,9 +82,11 @@ Reihenfolge: C1 zuerst, weil sie jede weitere Etappe messbar macht. C2 vor C3. C
 - **Stand:** `cutter/motiv.py`: je Clip-Ausschnitt 4 Bilder/s in 96x54 Graustufen, Bildunterschiede spaltenweise -> waagerechter Bewegungsschwerpunkt; schwache Bewegung zieht zur Mitte, Glaettung ~1,5 s, Schwenk hoechstens 12 % der Bildbreite je Sekunde, kleine Wege (< 4 %) = fester Ausschnitt. Als stueckweise lineare Kurve in `crop=x=` (an den Rand begrenzt). Nur bei echtem Spielraum (Quer-/3:4-Format), Hochformat unveraendert; Analysefehler -> Bildmitte wie bisher. Nur Stil v2, Schalter `CUTTER_MOTIV=0` schaltet ab. Tests `cutter/tests/test_motiv.py` (Kurve nachgerechnet, Tempo-Grenze, echter Render mit Motiv am Rand), Gegenproben rot.
 - **Befund an echten Clips (Variante E, gleiche 10 Clips wie D):** Effekt dezent -- 8 von 9 Querformat-Clips bleiben nahe der Mitte (0,45-0,55), Emily 0,61, Melissa bis 0,61. Grund: Handyclips mit Eigenbewegung der Kamera, die Bewegung verteilt sich uebers ganze Bild. Startwerte (`STAERKE_VOLL`, `MAX_TEMPO`) nach CEO-Sichtung ggf. nachstellen.
 
-### Etappe C4: Ton (geplant, mittel, Risiko niedrig)
+### Etappe C4: Ton (gebaut 2026-12-03, CEO-Go, Hoerabnahme offen)
 - **Ziel:** Dialog-Kette in ffmpeg (Hochpass, Rauschminderung, De-Esser, Kompressor), Ducking per `sidechaincompress`, Stadion-Atmo nach Aktion. Eigene Musik nur, wenn der CEO sie liefert.
 - **Gate:** Messwerte im C1-Bericht im Ziel, CEO hoert Vergleichspaar am Handy.
+- **Stand 2026-12-03:** Je Clip-Ausschnitt wird die Lautheit gemessen (`segment_lautheit`) und auf ein Ziel gebracht -- Stadion-Atmo -24 LUFS, Sprache -16 LUFS, hoechstens +-12 dB, ohne Messung (Stille) keine Korrektur; die Dynamik im Clip bleibt (Jubel bleibt lauter = „Atmo nach Aktion“). Ketten (`ton_kette`): Atmo Hochpass 40 Hz (Wind, Trittschall), keine Rauschminderung (Fangesang ist kein Rauschen); Sprache Hochpass 80 Hz, `afftdn`, `deesser`, Kompressor 3:1; beide Limiter -1 dBFS ohne Auto-Pegel. Danach wie bisher Mastern des ganzen Reels. Nur Stil v2, Schalter `CUTTER_TON=0`. Bericht `ton` je Clip (gemessen, Korrektur). **Ducking nicht gebaut:** braucht eigene Musik, die nur der CEO liefert (Musik kommt bisher in der App dazu). Tests `cutter/tests/test_ton.py` (echte Messung: leiser und lauter Clip gleich laut, Limiter haelt -0,5 dBTP, Stille ohne Korrektur, Pipeline-Bericht und Schalter), Gegenproben rot.
+- **Befund Variante F (gleiche 10 Clips wie D/E):** Clips lagen roh zwischen -20,9 und -12,6 LUFS (8,3 dB Unterschied), Korrekturen -3,1 bis -11,4 dB. Kurzzeit-Lautheit ueber das Reel: Streuung 2,4 -> 1,1 LU, leisester Moment -30,0 -> -27,4 LUFS; C1-Bericht ohne Befund (-24,0 LUFS, -9,8 dBTP).
 
 ### Etappe C5: Clip-Beschreibungen als Text (geplant, mittel; eigene Freigabe)
 - **Ziel:** Textbeschreibung mit Zeitmarken je Clip im Clip-Archiv (eigene Umsetzung der Idee), damit Auswahl und Hook-Suche Clips nicht neu ansehen muessen. Verzahnt mit M4e/M5 in `docs/maco470-roadmap.md`.

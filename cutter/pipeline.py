@@ -55,7 +55,9 @@ def schneide_ordner(ordner, ausgabe=None, *, ziel_dauer: float = 45.0,
     if stil == "v1" and modus == "spielwechsel":           # v1 kennt nur Ueberblenden (Vorgabe 2026-06-27)
         modus = "weich"
     weich = modus == "weich"
-    motiv = stil == "v2" and str(env.get("CUTTER_MOTIV", "1")).strip().lower() not in ("0", "false", "nein", "off", "aus")
+    aus = ("0", "false", "nein", "off", "aus")
+    motiv = stil == "v2" and str(env.get("CUTTER_MOTIV", "1")).strip().lower() not in aus
+    ton_c4 = stil == "v2" and str(env.get("CUTTER_TON", "1")).strip().lower() not in aus      # C4
     weg = tr.verfuegbar() if transkribieren else ""
 
     auswahlen: list[Auswahl] = []
@@ -100,13 +102,20 @@ def schneide_ordner(ordner, ausgabe=None, *, ziel_dauer: float = 45.0,
 
     # Segmente normalisieren + Untertitel-Zeiten global aufbauen.
     arbeit = Path(tempfile.mkdtemp(prefix="cutter_"))
-    segmente, ass_events, cursor, spiele_der_segmente = [], [], 0.0, []
+    segmente, ass_events, cursor, spiele_der_segmente, ton_bericht = [], [], 0.0, [], []
     for i, a in enumerate(auswahlen):
         seg = arbeit / f"seg_{i:03d}.mp4"
+        art = ("sprache" if a.typ == "sprache" else "atmo") if (ton_c4 and a.clip.hat_audio) else None
+        gemessen = fo.segment_lautheit(a.clip.pfad, a.start, a.dauer) if art else None
+        korrektur = fo.pegel_korrektur(gemessen, art) if art else 0.0
         if not fo.segment_normalisieren(a.clip.pfad, seg, start=a.start, dauer=a.dauer,
                                         hat_audio=a.clip.hat_audio, zoom=(a.typ == "broll"),
-                                        stil=stil, ton_blende=(stil == "v2" and not weich), motiv=motiv):
+                                        stil=stil, ton_blende=(stil == "v2" and not weich), motiv=motiv,
+                                        ton=art, pegel_db=korrektur):
             continue
+        if art:
+            ton_bericht.append({"datei": a.clip.pfad.name, "art": art, "gemessen_lufs": gemessen,
+                                "korrektur_db": korrektur})
         spiele_der_segmente.append(_gruppe(a, gruppen))
         if a.typ == "sprache":
             for t in a.transkript:
@@ -187,6 +196,7 @@ def schneide_ordner(ordner, ausgabe=None, *, ziel_dauer: float = 45.0,
         "qualitaet": qualitaets_bericht,
         "stil": stil,
         "motiv": motiv,
+        "ton": ton_bericht if ton_c4 else None,
         "schnitt_weg": schnitt_weg,
         "ueberblendungen": (sum(weich_an) if schnitt_weg == "spielwechsel" else
                             len(segmente) - 1 if schnitt_weg == "weich" else 0),
@@ -314,7 +324,7 @@ def _lade_env() -> dict:
                 k, _, v = line.partition("=")
                 env[k.strip()] = v.strip().strip('"').strip("'")
     # Cutter-Schalter duerfen per Prozess-Umgebung (CLI / launchd) gesetzt werden.
-    for k in ("CUTTER_VIDEO_KI", "CUTTER_VIDEO_MODEL", "CUTTER_SZENEN", "CUTTER_STIL", "CUTTER_UEBERGANG", "CUTTER_MOTIV"):
+    for k in ("CUTTER_VIDEO_KI", "CUTTER_VIDEO_MODEL", "CUTTER_SZENEN", "CUTTER_STIL", "CUTTER_UEBERGANG", "CUTTER_MOTIV", "CUTTER_TON"):
         if os.environ.get(k):
             env[k] = os.environ[k]
     return env
