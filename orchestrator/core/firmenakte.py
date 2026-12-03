@@ -6,16 +6,21 @@
   als `.eml` (Original) + lesbare PDF-Ansicht in der Akte der passenden Firma. Zuordnung ueber Adressen/Domains aus den
   Stammdaten (Rechnungs-Mail, Rechnungs-Absender, Ansprechpartner, Website). Ohne eindeutige Firma: „Mail zuordnen“.
   Der Text des CEO ueber einer Weiterleitung wird Notiz. LUNA liest und legt nur ab -- sie antwortet nie.
+- **Anhaenge** einer Mail (PDF, Bilder, Office-Dateien) liegen als eigene Dateien am Dokument (CEO 2026-12-03:
+  „Mail und Dokumente beim Unternehmen ablegen“) -- vorher steckten sie unsichtbar in der `.eml`.
 
-Ereignisse: `akte_dokument` (abgelegt), `akte_mail_offen` (wartet auf Zuordnung), `akte_mail_zugeordnet`.
+Ereignisse: `akte_dokument` (abgelegt), `akte_mail_offen` (wartet auf Zuordnung), `akte_mail_zugeordnet`,
+`akte_anhaenge` (Anhaenge an ein vorhandenes Dokument nachgetragen).
 """
 from __future__ import annotations
 
 import email
+import hashlib
 import re
 import uuid
 from email import policy
 from email.utils import getaddresses, parseaddr
+from pathlib import PurePath
 
 from .buchhaltung import jetzt
 
@@ -27,6 +32,9 @@ MAX_BYTES = 15 * 1024 * 1024
 FREEMAIL = {"gmail.com", "googlemail.com", "web.de", "gmx.de", "gmx.net", "icloud.com", "me.com", "mac.com", "outlook.com",
             "hotmail.com", "hotmail.de", "live.com", "live.de", "t-online.de", "yahoo.com", "yahoo.de", "aol.com", "freenet.de",
             "posteo.de", "proton.me", "protonmail.com", "mail.de"}
+ANHANG_ENDUNGEN = {".pdf", ".xml", ".jpg", ".jpeg", ".png", ".heic", ".webp", ".tif", ".tiff", ".gif", ".docx", ".doc",
+                   ".xlsx", ".xls", ".pptx", ".ppt", ".odt", ".ods", ".odp", ".txt", ".csv", ".key", ".pages", ".numbers"}
+_BILD = {".jpg", ".jpeg", ".png", ".heic", ".webp", ".tif", ".tiff", ".gif"}
 _BEZUG = re.compile(r"^(RE|AN|AB|RG|MA|ZE|ER|EB)-[A-Z0-9\-]{3,30}$")
 
 
@@ -77,6 +85,37 @@ def _marke(domain: str) -> str:
     return teile[-2].replace("-", "") if len(teile) >= 2 else ""
 
 
+def mail_anhaenge(roh: bytes) -> list[tuple[str, bytes]]:
+    """Anhaenge einer Mail fuer die Akte -- auch inline/verschachtelt (Apple Mail, BF-36) und aus weitergeleiteten
+    Mails. Eingebettete Bilder aus dem HTML (Logos, Signaturen: Content-ID oder < 20 KB) und Dubletten entfallen."""
+    m = email.message_from_bytes(roh, policy=policy.default)
+    out, gesehen = [], set()
+    for teil in m.walk():
+        if teil.is_multipart():
+            continue
+        name = PurePath(str(teil.get_filename() or "").replace("\\", "/")).name
+        endung = PurePath(name).suffix.lower()
+        if endung not in ANHANG_ENDUNGEN:
+            continue
+        daten = teil.get_payload(decode=True) or b""
+        if not daten:
+            continue
+        if endung in _BILD and teil.get_content_disposition() != "attachment" and (teil.get("Content-ID") or len(daten) < 20_000):
+            continue
+        sha = hashlib.sha256(daten).hexdigest()
+        if sha not in gesehen:
+            gesehen.add(sha)
+            out.append((name, daten))
+    return out
+
+
+def _anhaenge_einfuegen(x: dict, neu: list[dict]) -> None:
+    """Nachgetragene Anhaenge vor die `.eml` (Reihenfolge: PDF-Ansicht, Anhaenge, Original)."""
+    alt = list(x.get("dateien") or [])
+    eml = [d for d in alt if str(d.get("name", "")).lower().endswith(".eml")]
+    x["dateien"] = [d for d in alt if d not in eml] + list(neu) + eml
+
+
 def _falte(eintraege: list[dict]) -> tuple[dict, dict]:
     """-> (dokumente {id: doc}, offene Mails {id: mail})."""
     docs, offen = {}, {}
@@ -86,6 +125,8 @@ def _falte(eintraege: list[dict]) -> tuple[dict, dict]:
             docs[d["id"]] = dict(d) | {"ts": e["ts"], "von": e.get("von", "")}
         elif t == "akte_mail_offen":
             offen[d["id"]] = dict(d) | {"ts": e["ts"]}
+        elif t == "akte_anhaenge" and (d.get("id") in docs or d.get("id") in offen):
+            _anhaenge_einfuegen(docs.get(d["id"]) or offen[d["id"]], d.get("dateien") or [])
         elif t == "akte_mail_zugeordnet" and d.get("id") in offen:
             m = offen.pop(d["id"])
             if d.get("firma"):
@@ -101,6 +142,8 @@ def ohne_firma(eintraege: list[dict]) -> dict:
         d, t = e["daten"], e["typ"]
         if t == "akte_mail_offen":
             offen[d["id"]] = dict(d) | {"ts": e["ts"]}
+        elif t == "akte_anhaenge" and d.get("id") in offen:
+            _anhaenge_einfuegen(offen[d["id"]], d.get("dateien") or [])
         elif t == "akte_mail_zugeordnet" and d.get("id") in offen:
             m = offen.pop(d["id"])
             if not d.get("firma"):
@@ -211,15 +254,14 @@ class Firmenakte:
         except Exception:
             pass
         stamm = re.sub(r"[^\w.-]+", "_", betreff, flags=re.UNICODE).strip("_")[:50] or "Mail"
-        dateien = []
-        for inhalt, name in ((roh, f"Mail-{stamm}.eml"), (mail_pdf(orig, rest, parseaddr(str(m.get("From", "")))[1]
-                                                                   if weitergeleitet else ""), f"Mail-{stamm}.pdf")):
-            b = self.bh.beleg_ablegen(inhalt, name, jahr=int(datum[:4]), art="geschaeftsbrief", bezug=mid, von=von)["daten"]
-            dateien.append({"pfad": b["pfad"], "sha256": b["sha256"], "name": name})
+        ablegen = lambda inhalt, name: self._datei(inhalt, name, int(datum[:4]), mid, von)
+        pdf = mail_pdf(orig, rest, parseaddr(str(m.get("From", "")))[1] if weitergeleitet else "")
+        dateien = ([ablegen(pdf, f"Mail-{stamm}.pdf")] + [ablegen(d, n) for n, d in mail_anhaenge(roh)]
+                   + [ablegen(roh, f"Mail-{stamm}.eml")])            # PDF-Ansicht zuerst, Anhaenge, .eml dahinter
         did = "D-" + uuid.uuid4().hex[:8]
         daten = {"id": did, "titel": betreff, "art": "mail", "datum": datum, "bezug": bezug, "notiz": notiz, "quelle": "mail",
                  "mail_id": mid, "mail_von": orig.get("von") or parseaddr(str(m.get("From", "")))[1],
-                 "dateien": list(reversed(dateien))}                      # PDF-Ansicht zuerst, .eml dahinter
+                 "dateien": dateien}
         if ansprechpartner:
             daten["ansprechpartner"] = str(ansprechpartner).upper()               # KONTAKTE K3: Verlauf am Ansprechpartner
         if len(treffer) == 1:
@@ -227,6 +269,25 @@ class Firmenakte:
             return {"id": did, "firma": treffer[0]}
         self.bh.erfassen("akte_mail_offen", daten | {"kandidaten": treffer}, von=von)
         return {"id": did, "firma": ""}
+
+    def _datei(self, inhalt: bytes, name: str, jahr: int, mid: str, von: str) -> dict:
+        b = self.bh.beleg_ablegen(inhalt, name, jahr=jahr, art="geschaeftsbrief", bezug=mid, von=von)["daten"]
+        return {"pfad": b["pfad"], "sha256": b["sha256"], "name": name}
+
+    def anhaenge_nachtragen(self, did: str, roh: bytes, *, von: str = "LUNA-Mail") -> list[str]:
+        """Fehlende Anhaenge einer schon abgelegten (oder wartenden) Mail nachtragen -- fuer Mails, die vor dem
+        2026-12-03 nur als `.eml` abgelegt wurden. Schon vorhandene Dateien (gleicher Hash) bleiben. -> neue Namen."""
+        docs, offen = _falte(self.bh.eintraege())
+        x = docs.get(did) or offen.get(did)
+        if not x:
+            raise KeyError(did)
+        bekannt = {d.get("sha256") for d in x.get("dateien") or []}
+        jahr = int(str(x.get("datum") or jetzt().date().isoformat())[:4])
+        neu = [self._datei(daten, name, jahr, x.get("mail_id", ""), von) for name, daten in mail_anhaenge(roh)
+               if hashlib.sha256(daten).hexdigest() not in bekannt]
+        if neu:
+            self.bh.erfassen("akte_anhaenge", {"id": did, "dateien": neu}, von=von)
+        return [d["name"] for d in neu]
 
     def _beleg_firma(self, text: str) -> tuple[str, str]:
         """„Angebot AN-2026-0002“ -> (AN-2026-0002, Firma des Angebots); auch Auftrag, Rechnung (auch Altrechnung RG-...)."""

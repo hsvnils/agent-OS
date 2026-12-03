@@ -17,6 +17,16 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-03 13:10] — Claude Code
+- **Was:** BF-107 behoben: Mail-Anhaenge (PDF, Bilder, Office) landen als eigene Dateien am Akten-Dokument (Reihenfolge Mail-PDF, Anhaenge, `.eml`; Signaturbilder und Dubletten ausgenommen). `akte_ablegen` traegt fehlende Anhaenge bei schon abgelegten Mails nach (neues Ereignis `akte_anhaenge`, nichts ueberschrieben) und meldet die abgelegten Dateien. Download aus der Akte mit Umlaut-Dateinamen und Office-Typen. Hinweis an LUNA im Mail-Auftrag ergaenzt.
+- **Warum:** CEO 2026-12-03: weitergeleitete Mail von Patrick (Alta Seta/OceanTowel) mit Muster-PDFs, „Mail und Dokumente bitte beim richtigen Unternehmen ablegen“ -- in der Akte K-00021 lagen nur Mail-PDF und `.eml`, die Muster waren nicht sichtbar.
+- **Betroffen:** `orchestrator/core/firmenakte.py`, `orchestrator/core/hoa_tools.py`, `orchestrator/core/mail_auftraege.py`, `orchestrator/channels/web/app.py`, `orchestrator/tests/test_mail_firmenablage.py`, `orchestrator/tests/test_firmenakte.py`, `docs/bekannte-fehler.md` (BF-107, Baseline 2137), `docs/datenfluesse.md`
+
+## [2026-12-03 11:24] — Claude Code
+- **Was:** CUTTER_AUSBAU C2: drei Vergleichsvarianten neu gerendert (A = v1/weich, B = v2/weich, C = v2/hart; gleiche 10 Clips aus 8 Spielen, spieluebergreifend, temporaerer Status, Produktiv-Index und used.jsonl unberuehrt) und per LUNA-Bot an den CEO-Chat geschickt (je 1080x1920).
+- **Warum:** CEO: „Leg mir die drei C2-Varianten zum Ansehen bereit“, „Schick sie mir per Telegram aufs iPhone“.
+- **Betroffen:** keine Repo-Dateien ausser diesem Eintrag; Telegram-Chat des CEO
+
 ## [2026-12-03 10:45] — Claude Code
 - **Was:** Branch `ai/cutter-glossar` in `main` gemergt (Merge df4b7b0), gepusht, Branch lokal und remote geloescht.
 - **Warum:** CEO-Go „Go fuer Merge, Push und Deploy“.
