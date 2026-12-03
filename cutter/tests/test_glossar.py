@@ -1,5 +1,6 @@
 """Whisper-Glossar (CEO 2026-12-03): Namen als Hinweis an die Transkription, bekannte Hoerfehler danach ersetzt."""
 import json
+import os
 import sys
 import tempfile
 import types
@@ -77,6 +78,41 @@ class TestTranskriptionNutztGlossar(unittest.TestCase):
             tr._whisper_cpp(Path("x.mp4"), "de", "")
         self.assertEqual(aufrufe[0][-2:], ["--prompt", "Hanserautisch."])
         self.assertNotIn("--prompt", aufrufe[1])
+
+    def test_whisper_cpp_threads_und_laerm(self):
+        aufrufe = []
+        tmp = Path(tempfile.mkdtemp())
+        (tmp / "out.json").write_text(json.dumps({"transcription": [
+            {"offsets": {"from": 0, "to": 900}, "text": " *Police* "},
+            {"offsets": {"from": 900, "to": 2000}, "text": " Ja, das ist ein Tor. "},
+            {"offsets": {"from": 2000, "to": 2500}, "text": "[Musik]"}]}), encoding="utf-8")
+        with mock.patch.object(tr, "_wav16k", return_value=tmp / "audio.wav"), \
+                mock.patch.object(tr, "_whisper_cpp_binary", return_value="whisper-cli"), \
+                mock.patch.object(tr, "_whisper_cpp_modell", return_value="m.bin"), \
+                mock.patch.object(tr.subprocess, "run", side_effect=lambda cmd, **k: aufrufe.append(cmd)):
+            seg = tr._whisper_cpp(Path("x.mp4"), "de", "")
+        self.assertEqual([x["text"] for x in seg], ["Ja, das ist ein Tor."])          # Laerm-Segmente fallen weg
+        self.assertIn("-sns", aufrufe[0])
+        self.assertEqual(aufrufe[0][aufrufe[0].index("-t") + 1], str(tr.THREADS))
+        self.assertLessEqual(tr.THREADS, 8)
+
+    def test_programm_suche(self):
+        tmp = Path(tempfile.mkdtemp())
+        prog = tmp / "whisper-cli"
+        prog.write_text("#!/bin/sh\n")
+        prog.chmod(0o755)
+        with mock.patch.dict(os.environ, {"WHISPER_CPP_BIN": str(prog)}):
+            self.assertEqual(tr._whisper_cpp_binary(), str(prog))                     # Umgebungsvariable zuerst
+        eigen = tmp / "home" / "whisper.cpp" / "build" / "bin"
+        eigen.mkdir(parents=True)
+        (eigen / "whisper-cli").write_text("#!/bin/sh\n")
+        (eigen / "whisper-cli").chmod(0o755)
+        with mock.patch.dict(os.environ, {"WHISPER_CPP_BIN": ""}), mock.patch.object(tr.shutil, "which", return_value=None), \
+                mock.patch.object(tr.Path, "home", return_value=tmp / "home"):
+            self.assertEqual(tr._whisper_cpp_binary(), str(eigen / "whisper-cli"))   # eigener Bau ohne sudo
+        with mock.patch.dict(os.environ, {"WHISPER_CPP_BIN": ""}), mock.patch.object(tr.shutil, "which", return_value=None), \
+                mock.patch.object(tr.Path, "home", return_value=tmp / "leer"):
+            self.assertEqual(tr._whisper_cpp_binary(), "")
 
     def test_ohne_weg_leer(self):
         with mock.patch.object(tr, "verfuegbar", return_value=""):
