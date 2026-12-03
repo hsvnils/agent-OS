@@ -7,6 +7,7 @@ funktionieren“). Faelle aus dem Live-Betrieb:
 - LUNA-Werkzeug `akte_ablegen`: Ablage beim genannten Kunden, auch bevor der Akten-Abgleich lief; Gegenproben."""
 import tempfile
 import unittest
+import unittest.mock
 from pathlib import Path
 
 from orchestrator.core.eingangsbelege import _kopf_adresse, mail_text, weiterleitung
@@ -149,6 +150,56 @@ class TestWerkzeug(unittest.TestCase):
         r = run_tool("akte_ablegen", {"mail_id": "m2", "firma": "Hands of God"}, ctx)
         self.assertTrue(r["ok"], r)
         self.assertEqual((akte.offene(), [x["mail_id"] for x in akte.akte(hog)]), ([], ["m2"]))
+
+    def test_4_anhaenge_als_eigene_dateien(self):
+        """CEO 2026-12-03: „Mail und Dokumente beim Unternehmen ablegen“ -- Muster-PDFs lagen nur in der .eml."""
+        from orchestrator.core.hoa_tools import run_tool
+        from orchestrator.tests.test_eingangsbelege import _pdf
+        bh, ks, ms, hog, akte = _setup()
+        muster = [("Muster Handtuch.pdf", _pdf("Muster A")), ("Größentabelle.pdf", _pdf("Muster B")),
+                  ("Muster Handtuch.pdf", _pdf("Muster A"))]                             # Dublette faellt weg
+        g = _G({"m5": _mail(f"Nils <{NILS}>", "WG: Muster", text=OUTLOOK, anhaenge=muster)})
+        r = run_tool("akte_ablegen", {"mail_id": "m5", "firma": ms}, self._ctx(bh, g))
+        self.assertTrue(r["ok"], r)
+        namen = [x["name"] for x in akte.akte(ms)[0]["dateien"]]
+        self.assertEqual(namen[1:3], ["Muster Handtuch.pdf", "Größentabelle.pdf"])
+        self.assertTrue(namen[0].endswith(".pdf") and namen[-1].endswith(".eml") and len(namen) == 4)
+        self.assertEqual(r["dateien"], namen)
+        d = akte.akte(ms)[0]["dateien"][2]
+        self.assertEqual(bh.dir.joinpath(d["pfad"]).read_bytes(), _pdf("Muster B"))       # Inhalt unveraendert
+
+    def test_5_alte_ablage_ohne_anhaenge_wird_nachgetragen(self):
+        from orchestrator.core.firmenakte import mail_anhaenge
+        from orchestrator.core.hoa_tools import run_tool
+        from orchestrator.tests.test_eingangsbelege import _pdf
+        bh, ks, ms, hog, akte = _setup()
+        roh = _mail(f"Nils <{NILS}>", "WG: Muster", text=OUTLOOK, anhaenge=[("Muster.pdf", _pdf("Muster"))])
+        with unittest.mock.patch("orchestrator.core.firmenakte.mail_anhaenge", return_value=[]):   # Stand vor dem Fix
+            alt = akte.mail_aufnehmen(roh, "m6", eigene=ABS_ALLE + [LUNA], weitergeleitet=True, firma=ms)
+        self.assertEqual(len(akte.dokument(alt["id"])["dateien"]), 2)
+        self.assertEqual([n for n, _ in mail_anhaenge(roh)], ["Muster.pdf"])
+        ctx = self._ctx(bh, _G({"m6": roh}))
+        r = run_tool("akte_ablegen", {"mail_id": "m6", "firma": ms}, ctx)
+        self.assertTrue(r["ok"], r)
+        self.assertEqual(r["anhaenge_nachgetragen"], ["Muster.pdf"])
+        namen = [x["name"] for x in akte.dokument(alt["id"])["dateien"]]
+        self.assertEqual((namen[1], namen[2][-4:]), ("Muster.pdf", ".eml"))              # vor der .eml eingereiht
+        nochmal = run_tool("akte_ablegen", {"mail_id": "m6", "firma": ms}, ctx)           # idempotent
+        self.assertNotIn("anhaenge_nachgetragen", nochmal)
+        self.assertEqual(len(akte.dokument(alt["id"])["dateien"]), 3)
+
+    def test_6_signaturbilder_bleiben_draussen(self):
+        from email.message import EmailMessage
+        from orchestrator.core.firmenakte import mail_anhaenge
+        m = EmailMessage()
+        m["From"], m["Subject"] = NILS, "x"
+        m.set_content("Text")
+        m.add_alternative("<p>Hallo<img src='cid:logo'></p>", subtype="html")
+        m.get_payload()[1].add_related(b"\x89PNG" + b"0" * 500, maintype="image", subtype="png", cid="<logo>", disposition="inline",
+                                       filename="logo.png")
+        m.add_attachment(b"PK" + b"0" * 100, maintype="application", subtype="octet-stream", filename="Angebot.docx")
+        m.add_attachment(b"MZ", maintype="application", subtype="octet-stream", filename="setup.exe")
+        self.assertEqual([n for n, _ in mail_anhaenge(m.as_bytes())], ["Angebot.docx"])
 
     def test_3_registriert(self):
         from orchestrator.core.hoa_tools import tool_specs

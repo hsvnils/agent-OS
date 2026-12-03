@@ -1830,10 +1830,18 @@ def akte_datei(did: str, i: int = 0):
     d = x["dateien"][i]
     endung = Path(d.get("name") or d["pfad"]).suffix.lower()
     mime = {".pdf": "application/pdf", ".eml": "message/rfc822", ".jpg": "image/jpeg", ".jpeg": "image/jpeg",
-            ".png": "image/png"}.get(endung, "application/octet-stream")
-    art = "inline" if mime in ("application/pdf", "image/jpeg", "image/png") else "attachment"
+            ".png": "image/png", ".webp": "image/webp", ".gif": "image/gif", ".txt": "text/plain; charset=utf-8",
+            ".csv": "text/csv; charset=utf-8",
+            ".docx": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+            ".xlsx": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+            ".pptx": "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+            }.get(endung, "application/octet-stream")
+    art = "inline" if mime in ("application/pdf", "image/jpeg", "image/png", "image/webp", "image/gif") else "attachment"
+    from urllib.parse import quote
+    name = Path(d.get("name") or d["pfad"]).name                  # Anhaenge (2026-12-03) tragen Originalnamen mit Umlauten
+    ascii_name = name.encode("ascii", "replace").decode().replace("?", "_").replace('"', "_")
     return Response((kunden_store.bh.dir / d["pfad"]).read_bytes(), media_type=mime,
-                    headers={"Content-Disposition": f'{art}; filename="{Path(d.get("name") or d["pfad"]).name}"'})
+                    headers={"Content-Disposition": f"{art}; filename=\"{ascii_name}\"; filename*=UTF-8''{quote(name)}"})
 
 
 _RECHERCHE_TEST = None                     # Tests: FirmenRecherche mit Fake-Suche/-Abruf (kein Netz)

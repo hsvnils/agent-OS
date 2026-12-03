@@ -124,6 +124,17 @@ class TestApi(ApiBasis):
         self.assertEqual((f.status_code, f.headers["content-type"]), (200, "application/pdf"))
         self.assertEqual(self.c.get(f"/api/crm/akte/{r['id']}/datei?i=5").status_code, 404)
 
+    def test_a2_anhang_mit_umlaut_und_office(self):
+        """Mail-Anhaenge (2026-12-03) tragen Originalnamen: Umlaute duerfen den Download nicht sprengen."""
+        for name, typ in (("Größentabelle.pdf", "application/pdf"),
+                          ("Angebot „neu“.docx", "application/vnd.openxmlformats-officedocument.wordprocessingml.document")):
+            r = self.c.post(f"/api/crm/kunden/{self.k}/akte", json={
+                "datei": {"name": name, "daten": base64.b64encode(_pdf("X")).decode()}, "titel": name}).json()
+            self.assertTrue(r["ok"], r)
+            f = self.c.get(f"/api/crm/akte/{r['id']}/datei")
+            self.assertEqual((f.status_code, f.headers["content-type"]), (200, typ))
+            self.assertIn("filename*=UTF-8''", f.headers["content-disposition"])
+
 
 if __name__ == "__main__":
     unittest.main()

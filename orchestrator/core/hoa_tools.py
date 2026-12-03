@@ -272,7 +272,8 @@ def tool_specs() -> list[dict]:
                "bestaetigt": _bool("true erst nach CEO-Bestaetigung.")}, ["name"]),
         _spec("akte_ablegen", "Mail in die Firmenakte eines Kunden/Lieferanten/Partners legen (z. B. weitergeleitete Mail "
               "mit „bitte beim Kunden ablegen“). Firma als Nummer (K-/L-/P-) oder Name; ohne Firma ordnet LUNA nach "
-              "Absender/Empfaenger zu. Liegt die Mail schon unter „Mail zuordnen“, wird sie dort zugeordnet.",
+              "Absender/Empfaenger zu. Liegt die Mail schon unter „Mail zuordnen“, wird sie dort zugeordnet. Anhaenge "
+              "(PDF, Bilder, Office) werden als eigene Dateien mit abgelegt -- auch bei schon abgelegten Mails nachgetragen.",
               {"mail_id": _str("Gmail-ID der Mail."), "firma": _str("Firmennummer oder Firmenname (optional).")},
               ["mail_id"]),
         _spec("wochenplan_vorschlagen", "Offene To-dos als Zeitbloecke in freie Kalenderluecken dieser Woche "
@@ -639,24 +640,44 @@ def _akte_ablegen(a: dict, ctx) -> dict:
     akte = Firmenakte(ks.bh, ks)
     docs, offen = _falte(ks.bh.eintraege())
     name = lambda n: (ks.firma(n) or {}).get("name", n)
+    von_chat = "LUNA-Chat (CEO-Auftrag)"
+    _roh: dict = {}
+
+    def roh_holen() -> dict:
+        if not _roh:
+            _roh.update(ctx.google.mail_roh(mid) if ctx.google is not None else
+                        {"ok": False, "hinweis": "Kein Mailzugang auf diesem System."})
+        return _roh
+
+    def nachtragen(did: str) -> dict:
+        """Alt-Ablagen ohne eigene Anhang-Dateien (vor 2026-12-03) beim erneuten Auftrag ergaenzen."""
+        r = roh_holen()
+        if not r.get("ok"):
+            return {}
+        neu = akte.anhaenge_nachtragen(did, r["roh"], von=von_chat)
+        return {"anhaenge_nachgetragen": neu} if neu else {}
+
     schon = [d for d in docs.values() if d.get("mail_id") == mid]
     if schon:
         d = schon[0]
         if not nr or d.get("firma") == nr:
             return {"ok": True, "id": d["id"], "firma": d.get("firma"), "name": name(d.get("firma")),
-                    "hinweis": "Die Mail lag schon in dieser Akte."}
+                    "hinweis": "Die Mail lag schon in dieser Akte.", **nachtragen(d["id"]),
+                    "dateien": [x["name"] for x in (akte.dokument(d["id"]) or d).get("dateien") or []]}
         return {"ok": False, "id": d["id"], "firma": d.get("firma"), "name": name(d.get("firma")),
                 "hinweis": "Die Mail liegt schon in der Akte einer anderen Firma -- umhaengen kann nur der CEO in LUNA-OS."}
     warten = [d for d in offen.values() if d.get("mail_id") == mid]
     if warten:
         if not nr:
             return {"ok": False, "id": warten[0]["id"], "hinweis": "Die Mail wartet unter „Mail zuordnen“ -- welche Firma?"}
-        akte.zuordnen(warten[0]["id"], nr, von="LUNA-Chat (CEO-Auftrag)")
-        return {"ok": True, "id": warten[0]["id"], "firma": nr, "name": name(nr)}
-    if ctx.google is None:
-        return {"ok": False, "hinweis": "Kein Mailzugang auf diesem System."}
-    roh = ctx.google.mail_roh(mid)
+        extra = nachtragen(warten[0]["id"])
+        akte.zuordnen(warten[0]["id"], nr, von=von_chat)
+        return {"ok": True, "id": warten[0]["id"], "firma": nr, "name": name(nr), **extra,
+                "dateien": [x["name"] for x in (akte.dokument(warten[0]["id"]) or {}).get("dateien") or []]}
+    roh = roh_holen()
     if not roh.get("ok"):
+        if ctx.google is None:
+            return {"ok": False, "hinweis": "Kein Mailzugang auf diesem System."}
         return {"ok": False, "hinweis": f"Mail {mid} nicht lesbar: {roh.get('hinweis') or roh.get('fehler') or 'unbekannt'}"}
     sec = ctx.secret_dict or {}
     eigene = [x.strip().lower() for x in str(sec.get("BELEG_ABSENDER") or BELEG_ABSENDER_STANDARD).split(",") if "@" in x]
@@ -670,7 +691,8 @@ def _akte_ablegen(a: dict, ctx) -> dict:
     if not r["firma"]:
         return {"ok": False, "id": r["id"], "hinweis": "Keine eindeutige Firma -- die Mail wartet jetzt unter „Mail "
                                                       "zuordnen“. Frag den CEO, zu welcher Firma sie gehoert."}
-    return {"ok": True, "id": r["id"], "firma": r["firma"], "name": name(r["firma"])}
+    return {"ok": True, "id": r["id"], "firma": r["firma"], "name": name(r["firma"]),
+            "dateien": [x["name"] for x in (akte.dokument(r["id"]) or {}).get("dateien") or []]}
 
 
 def _regel_vorschlagen(a: dict, ctx) -> dict:
