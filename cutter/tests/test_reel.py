@@ -191,5 +191,34 @@ class TestSpielordnerFilter(unittest.TestCase):
             shutil.rmtree(d, ignore_errors=True)
 
 
+class TestSpieluebergreifend(unittest.TestCase):
+    """CEO 2026-12-03: Standard ist ueber alle Spiele; Einzelspiel nur gezielt oder ausdruecklich."""
+    def test_modus(self):
+        self.assertTrue(rd.alle_spiele_modus(None, False, False, {}))                       # Nachtlauf: alle
+        self.assertFalse(rd.alle_spiele_modus("HSV vs FCB - 2026-05-01", False, False, {}))   # gezielt ein Spiel
+        self.assertFalse(rd.alle_spiele_modus(None, False, True, {}))                       # --ein-spiel
+        self.assertFalse(rd.alle_spiele_modus(None, False, False, {"REEL_EIN_SPIEL": "1"}))
+        self.assertTrue(rd.alle_spiele_modus(None, True, False, {"REEL_EIN_SPIEL": "1"}))   # --alle-spiele gewinnt
+
+    def test_main_reicht_modus_durch_und_index_bleibt_zwischengespeichert(self):
+        from unittest import mock
+        gesehen = []
+        with mock.patch.object(rd, "lauf", side_effect=lambda **k: gesehen.append(k["alle_spiele"]) or {"ok": False}):
+            rd.main(["--source", "/x", "--outbox", "/y", "--state", "/z"])
+            rd.main(["--source", "/x", "--outbox", "/y", "--state", "/z", "--ein-spiel"])
+        self.assertEqual(gesehen, [True, False])
+        tmp = Path(tempfile.mkdtemp())
+        try:
+            (tmp / "src" / "HSV vs FCB - 2026-05-01").mkdir(parents=True)
+            idx = []
+            with mock.patch.object(rd, "_spielordner", return_value=["HSV vs FCB - 2026-05-01"]), \
+                    mock.patch.object(rq, "baue_index", side_effect=lambda *a, **k: idx.append(k["neu"]) or {"ok": False}):
+                rd.lauf(source=tmp / "src", outbox=tmp / "out", state=tmp / "st", alle_spiele=True)
+                rd.lauf(source=tmp / "src", outbox=tmp / "out", state=tmp / "st", alle_spiele=False)
+            self.assertEqual(idx, [False, True])
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+
+
 if __name__ == "__main__":
     unittest.main()

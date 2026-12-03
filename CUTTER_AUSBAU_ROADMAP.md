@@ -1,9 +1,9 @@
 # Roadmap: Cutter-Ausbau (Schnittwissen ins echte Video)
 - Status: in Umsetzung
-- Stand: 2026-11-15
+- Stand: 2026-12-03
 - Arbeitsbranch: `ai/plan-cutter-ausbau` (Plan); Umsetzung je Etappe auf eigenem `ai/`-Branch
 - Basiscommit: `ea47a7b`
-- Naechster Schritt: Pruefung 2026-11-15: CEO sichtet die 10 wartenden Reels (To-do 20.11., aeltestes verfaellt 27.11.) und waehlt die Variante (To-do 22.11.); B-Roll-Lautheit bleibt -24 LUFS (CEO 2026-11-15); Umzug des Nachtlaufs auf den MACO470 erst nach BF-98 (CEO 2026-11-15).
+- Naechster Schritt: CEO sichtet C2 (Stil v2, Varianten A/B/C) und waehlt den Standard; danach C3 inkl. Zuschnitt aufs Motiv oder C4. Glossar (C2a) und spieluebergreifender Nachtlauf seit 2026-12-03 gebaut (Branch `ai/cutter-glossar`). HyperFrames-Probe (C7) nur mit eigenem Go.
 - Hinweis: Diese Roadmap ist ein geplanter Ablauf und wird nur durch einen ausdruecklichen CEO-Auftrag zur
   aktuellen Arbeit. Sie aktiviert keine Umsetzung automatisch.
 
@@ -62,8 +62,19 @@ Reihenfolge: C1 zuerst, weil sie jede weitere Etappe messbar macht. C2 vor C3. C
 - **Pruefung:** ffprobe und C1-Bericht je Variante; ein Vergleichspaar liegt dem CEO vor.
 - **Stand 2026-11-09:** Schalter `CUTTER_STIL` (Standard `v1`) und `CUTTER_UEBERGANG` (Standard `weich`, CEO-Vorgabe 2026-06-27). v2: S-Kurve, `fps` vor `zoompan` (BF-93), Tonblende am harten Schnitt, 48 kHz, Lautheit zweistufig -14 LUFS (B-Roll -24 LUFS, Startwert), Sprech-Clips enden an Satzgrenze oder Pause, lauteste Stelle als Ausschnitt, staerkster Clip vorn. Drei Varianten aus HSV gegen BMG gerendert, C1-Bericht ohne Befund.
 
+### Etappe C2a: Whisper-Glossar (gebaut 2026-12-03)
+- **Auftrag (CEO 2026-12-03):** „trag alle drei ein und bau das Glossar“; Idee aus dem Artikel „The Ultimate Claude Video Editor Map“ (shwetacreates, 2026-12-01).
+- **Stand:** `cutter/glossar.json` (Marke, Verein, Kader-Startliste von Claude Code, bekannte Hoerfehler) und `cutter/glossar.py`. Die Begriffe gehen als Hinweis an whisper.cpp (`--prompt`), faster-whisper (`initial_prompt`) und Deepgram (`keywords`); danach werden bekannte Hoerfehler als ganze Woerter ersetzt. Eigene Datei per Env `CUTTER_GLOSSAR`. Kaputte oder fehlende Datei: Transkription laeuft unveraendert. Tests `cutter/tests/test_glossar.py` mit Gegenproben.
+- **Wirkung:** nur wo transkribiert wird (Ordner-Jobs, Reels mit `--mit-transkript`); der Nachtlauf transkribiert weiter nicht (Standard).
+- **Offen:** Kader-Startliste pruefen und pflegen (CEO).
+
+### Nachtrag 2026-12-03: Nachtlauf spieluebergreifend
+- **Auftrag (CEO 2026-12-03):** „Du musst nicht mehr stumpf Videos aus nur einem Spiel schneiden, sondern kannst dich generell an den Videoeinsendungen von Spielen bedienen. Also auch spieluebergreifend.“
+- **Stand:** `reel_daily` sucht ohne `--spiel` ueber alle Spielordner (Auswahl reihum ueber die Spiele, Anti-Doppel 14 Tage), der Index wird dabei ueber die Datei-Signatur weiterverwendet (Gemini-Tags bleiben erhalten). Rueckweg: `--ein-spiel` oder Env `REEL_EIN_SPIEL=1`. Caption ohne Spiel-Hashtag, nur Themen-Caption. Erster Lauf nach dem Deploy probt das ganze Archiv einmal (laenger).
+
 ### Etappe C3: Bewegung aus dem Schnittplan (geplant, gross, Risiko mittel)
 - **Ziel:** JSON-Schnittplan je Reel (Clip, Zeiten, Bewegung, Uebergang). Bausteine: Punch-in-Stufen 100/110/120 %, Speed Ramp, Freeze, kurzer Impact-Shake, Whip- und Zoom-Uebergang, Dosierregel „hoechstens eine Hauptbewegung“. Regeln und Grenzen aus dem Skill, Zoom nur innerhalb der Pixelreserve.
+- **Neu (CEO 2026-12-03):** Zuschnitt auf 9:16 um das Motiv statt starr aus der Bildmitte (`ffmpeg_ops._FUELLEN`): Bewegungsschwerpunkt je Clip bestimmen, Ausschnitt dorthin legen, ruhig gefuehrt (keine Spruenge). Nur ffmpeg-Mittel.
 - **Gate:** Tests rechnen Kurven nach (Anfang, Ende, keine Spruenge); Plan ohne gueltige Reserve wird abgelehnt; CEO-Sichtabnahme.
 
 ### Etappe C4: Ton (geplant, mittel, Risiko niedrig)
@@ -78,6 +89,11 @@ Reihenfolge: C1 zuerst, weil sie jede weitere Etappe messbar macht. C2 vor C3. C
 - **Ziel:** Cutter schreibt zum Reel eine FCPXML-Datei, die der CEO per `File > Import > Timeline` zum Nacharbeiten oeffnet.
 - **Probe zuerst:** Ob Keyframes und Uebergaenge beim Import ankommen, ist nicht dokumentiert. Eine Testdatei entscheidet, was gebaut wird.
 - **Gate:** CEO importiert die Probe in Resolve Free; Schnitte und Zeiten stimmen. Scheitert das Wesentliche, faellt die Etappe weg; erst dann waere ein Kostenvoranschlag fuer Studio (CFO) sinnvoll.
+
+### Etappe C7: HyperFrames-Probe fuer Einblendungen (geplant, eigenes Go)
+- **Ziel:** Animierte Einblendungen (z. B. „HSV – Gegner, Datum“, Hook-Text, HSVInside-Abspann) aus HTML/CSS mit `heygen-com/hyperframes` (Apache-2.0) rendern und per ffmpeg ueberlagern.
+- **Vorab:** Register-Eintrag, Lizenz und Abhaengigkeiten pruefen (Node.js und ein Browser ohne Fenster auf dem MACO470 = neue Abhaengigkeit). Untertitel bleiben aus (CEO-Vorgabe); Einblendungen sind etwas anderes und brauchen die Sichtabnahme.
+- **Gate:** Probe-Einblendung auf dem MACO470 gerendert, Laufzeit und Speicher gemessen, CEO-Sichtabnahme am iPhone.
 
 ## Dokumentationspflicht
 

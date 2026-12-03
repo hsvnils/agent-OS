@@ -1,0 +1,20 @@
+{
+  "_hinweis": "Whisper-Glossar fuer den Cutter (CEO 2026-12-03). 'begriffe' gehen als Hinweis an die Transkription (Schreibweise von Namen), 'ersetzen' korrigiert bekannte Hoerfehler danach (ganzes Wort, Gross/Klein egal). Startliste von Claude Code: Kader bitte pruefen und pflegen. Nur oeffentliche Namen, keine privaten Daten (Repo ist oeffentlich).",
+  "begriffe": [
+    "Hanserautisch", "HSVInside", "HSV", "Hamburger SV", "Volksparkstadion", "Nordtribüne", "Nur der HSV", "Rothosen", "Dino",
+    "Merlin Polzin",
+    "Daniel Heuer Fernandes", "Sander Tangvik",
+    "Miro Muheim", "Jordan Torunarigha", "Warmed Omari", "Luka Vušković", "William Mikelbrencis", "Giorgi Gocholeishvili",
+    "Jonas Meffert", "Nicolai Remberg", "Daniel Elfadli", "Albert Sambi Lokonga", "Nicolás Capaldo", "Fábio Vieira", "Immanuel Pherai",
+    "Jean-Luc Dompé", "Ransford Königsdörffer", "Bakery Jatta", "Robert Glatzel", "Yussuf Poulsen", "Rayan Philippe", "Emir Sahiti"
+  ],
+  "ersetzen": {
+    "HSV Inside": "HSVInside",
+    "Hanser Autisch": "Hanserautisch",
+    "Hansa Autisch": "Hanserautisch",
+    "Volkspark Stadion": "Volksparkstadion",
+    "Königsdörfer": "Königsdörffer",
+    "Glatzl": "Glatzel",
+    "Dompe": "Dompé"
+  }
+}
