@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-03 14:56] — Claude Code
+- **Was:** CUTTER_AUSBAU C4 Ton: Lautheit je Clip messen und angleichen (Atmo -24, Sprache -16 LUFS, max. +-12 dB), Ton-Ketten (Atmo: Hochpass 40 Hz; Sprache: Hochpass 80 Hz, Rauschminderung, De-Esser, Kompressor), Limiter -1 dBFS; Standard in Stil v2, Schalter `CUTTER_TON=0`, Bericht `ton`. Ducking zurueckgestellt (braucht eigene Musik). Variante F gerendert (Streuung 2,4 -> 1,1 LU) und per Telegram an den CEO.
+- **Warum:** CEO 2026-12-03: „Go fuer C4 Ton“.
+- **Betroffen:** `cutter/ffmpeg_ops.py`, `cutter/pipeline.py`, `cutter/tests/test_ton.py` (neu), `cutter/README.md`, `CUTTER_AUSBAU_ROADMAP.md` (C4), `docs/entscheidungs-register.md`, `docs/bekannte-fehler.md` (Baseline 2173)
+
 ## [2026-12-03 14:45] — Claude Code
 - **Was:** Merge `ai/cutter-motiv` in `main` (C3a Zuschnitt aufs Motiv), Branch geloescht.
 - **Warum:** CEO-Go fuer Merge, Push und Deploy.

@@ -34,6 +34,11 @@ ZIEL_TP_V2 = -1.5           # 0,5 dB Reserve, damit nach dem AAC-Encoding -1 dBT
 ZIEL_HZ_V2 = 48000
 ZOOM_ZIEL_V2 = 1.12
 TON_BLENDE_V2 = 0.05        # kurze Tonblende je Clip gegen Knackser am harten Schnitt
+# CUTTER_AUSBAU C4 (CEO-Go 2026-12-03): Pegel je Clip angleichen + Ton-Ketten. Startwerte aus dem Skill.
+ZIEL_SEGMENT_ATMO = -24.0       # Stadion-Ton je Clip vor dem Mastern (Dynamik im Clip bleibt)
+ZIEL_SEGMENT_SPRACHE = -16.0    # Sprache 8 dB ueber der Atmo
+MAX_PEGEL_KORREKTUR = 12.0      # nie mehr als +-12 dB je Clip (Rauschen leiser Clips nicht hochziehen)
+LIMIT_SEGMENT = 0.891           # -1 dBFS: Limiter gegen Uebersteuern bei lauten Gesaengen
 
 letzter_fehler = ""         # Grund des letzten gescheiterten ffmpeg-Aufrufs (BF-92: wurde frueher verworfen)
 
@@ -173,9 +178,49 @@ def _motiv_ausdruck(quelle: Path, start: float, dauer: float, vorfilter: str) ->
         return None
 
 
+def segment_lautheit(quelle: Path, start: float, dauer: float, timeout: int = 120) -> float | None:
+    """C4: integrierte Lautheit (LUFS) des Ausschnitts. None bei Stille (< -70), zu kurz oder Fehler."""
+    try:
+        r = subprocess.run(["ffmpeg", "-hide_banner", "-nostats", "-ss", f"{max(0.0, start):.3f}", "-t",
+                            f"{max(0.1, dauer):.3f}", "-i", str(quelle), "-vn", "-af",
+                            "loudnorm=I=-24:TP=-1.5:LRA=11:print_format=json", "-f", "null", "-"],
+                           capture_output=True, text=True, timeout=timeout)
+    except (OSError, subprocess.SubprocessError):
+        return None
+    text = r.stderr or ""
+    i, j = text.rfind("{"), text.rfind("}")
+    if r.returncode != 0 or i < 0 or j <= i:
+        return None
+    try:
+        wert = float(json.loads(text[i:j + 1])["input_i"])
+    except (ValueError, KeyError, TypeError):
+        return None
+    return wert if math.isfinite(wert) and wert > -70 else None
+
+
+def pegel_korrektur(gemessen: float | None, art: str) -> float:
+    """dB, um den Clip auf das Ziel seiner Art zu bringen; begrenzt. Ohne Messung keine Korrektur."""
+    if gemessen is None:
+        return 0.0
+    ziel = ZIEL_SEGMENT_SPRACHE if art == "sprache" else ZIEL_SEGMENT_ATMO
+    return round(max(-MAX_PEGEL_KORREKTUR, min(MAX_PEGEL_KORREKTUR, ziel - gemessen)), 2)
+
+
+def ton_kette(art: str, korrektur_db: float = 0.0) -> str:
+    """C4: Sprache = Hochpass 80 Hz, Rauschminderung, De-Esser, Kompressor 3:1; Atmo = Hochpass 40 Hz (Wind,
+    Trittschall). Beide: Pegel angleichen, Limiter -1 dBFS (ohne Auto-Pegel)."""
+    pegel = f"volume={korrektur_db:.2f}dB"
+    grenze = f"alimiter=limit={LIMIT_SEGMENT}:level=false"
+    if art == "sprache":
+        return (f"highpass=f=80,afftdn=nf=-25,deesser,{pegel},"
+                f"acompressor=threshold=-20dB:ratio=3:attack=10:release=150,{grenze}")
+    return f"highpass=f=40,{pegel},{grenze}"
+
+
 def segment_normalisieren(quelle: Path, ziel: Path, *, start: float, dauer: float,
                           hat_audio: bool, zoom: bool = False, randschnitt: bool = True,
-                          stil: str = "v1", ton_blende: bool = False, motiv: bool = False) -> bool:
+                          stil: str = "v1", ton_blende: bool = False, motiv: bool = False,
+                          ton: str | None = None, pegel_db: float = 0.0) -> bool:
     """Schneidet [start, start+dauer], entfernt schwarze Raender, fuellt 9:16 (Crop-to-Fill), graded.
 
     `zoom=True` legt einen sanften Ken-Burns-Zoom drueber (fuer B-Roll). `randschnitt` entfernt
@@ -198,9 +243,12 @@ def segment_normalisieren(quelle: Path, ziel: Path, *, start: float, dauer: floa
     bild = _vertikal_filter_v2(zoom, dauer, motiv_x) if v2 else _vertikal_filter(zoom)
     cmd += ["-vf", vorfilter + bild, "-r", str(FPS),
             "-map", "0:v:0", "-map", ("1:a:0" if not hat_audio else "0:a:0?")]
+    af = [ton_kette(ton, pegel_db)] if (ton and hat_audio) else []          # C4: Ton-Kette je Clip
     if ton_blende:
         ende = max(0.0, dauer - TON_BLENDE_V2)
-        cmd += ["-af", f"afade=t=in:d={TON_BLENDE_V2},afade=t=out:st={ende:.3f}:d={TON_BLENDE_V2}"]
+        af.append(f"afade=t=in:d={TON_BLENDE_V2},afade=t=out:st={ende:.3f}:d={TON_BLENDE_V2}")
+    if af:
+        cmd += ["-af", ",".join(af)]
     cmd += ["-c:v", "libx264", "-preset", "veryfast", "-crf", "20", "-pix_fmt", "yuv420p",
             "-c:a", "aac", "-ar", str(hz), "-ac", "2",
             "-shortest", "-movflags", "+faststart", str(ziel)]
