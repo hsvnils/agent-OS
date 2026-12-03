@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-03 14:45] — Claude Code
+- **Was:** Merge `ai/cutter-motiv` in `main` (C3a Zuschnitt aufs Motiv), Branch geloescht.
+- **Warum:** CEO-Go fuer Merge, Push und Deploy.
+- **Betroffen:** `main`; Deploy NAS (Nachtlauf per `docker exec`, kein Neustart) + MACO470 (`cutter-worker` neu starten)
+
 ## [2026-12-03 14:17] — Claude Code
 - **Was:** CUTTER_AUSBAU C3a Zuschnitt aufs Motiv: neuer Baustein `cutter/motiv.py` (Bewegungsschwerpunkt per ffmpeg-Bildunterschied, ruhige Fuehrung mit Tempo-Grenze, Kurve als `crop=x=`-Ausdruck); in Stil v2 Standard, Schalter `CUTTER_MOTIV=0`; Hochformat und Analysefehler -> Bildmitte wie bisher. Variante E (gleiche Clips wie D) gerendert und per Telegram an den CEO.
 - **Warum:** CEO 2026-12-03: „Go fuer C3 Zuschnitt aufs Motiv“.
