@@ -61,9 +61,15 @@ THREADS = max(1, min(8, os.cpu_count() or 4))     # whisper.cpp nimmt sonst nur 
 _GERAEUSCH = re.compile(r"^[\W_]*[\[(*♪][^\])*♪]*[\])*♪][\W_]*$")
 
 
+_ERFUNDEN = {"musik", "applaus", "jubel", "gelächter", "lachen", "stille", "vielen dank", "danke", "music", "applause"}
+
+
 def _nur_geraeusch(text: str) -> bool:
-    """Whisper schreibt Laerm als „*Police*“, „[Musik]“, „(Jubel)“ -- das ist keine Sprache."""
-    return bool(_GERAEUSCH.match(text.strip()))
+    """Whisper schreibt Laerm als „*Police*“, „[Musik]“, „(Jubel)“ oder schlicht „Musik“, bei Stille auch
+    Abspann-Saetze wie „Untertitel im Auftrag des ZDF“ -- das ist keine Sprache."""
+    t = text.strip()
+    rein = t.lower().strip(" .!,-–")
+    return bool(_GERAEUSCH.match(t)) or rein in _ERFUNDEN or rein.startswith("untertitel")
 
 
 def _whisper_cpp_binary() -> str:

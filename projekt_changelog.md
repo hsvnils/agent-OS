@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-03 17:56] — Claude Code
+- **Was:** CUTTER_AUSBAU C5 Stufe 2: Bildinhalt je Clip mit lokalem `gemma3:12b` (Ollama, MACO470) -- 2-3 Standbilder, Beschreibung + Stichworte in der Clip-Beschreibung, im Leerlauf des Cutter-Workers nachgeholt (ohne neu zu messen), nichts gespeichert, wenn Ollama fehlt; Schalter `CUTTER_BILD`, `CUTTER_BILD_URL`, `CUTTER_BILD_MODELL`. Vorher gemessen: `gemma3:27b` laedt nicht, `gemma3:12b` ~10 s je Bild. Dazu typische Whisper-Erfindungen („Musik“, „Untertitel im Auftrag des ZDF“) gefiltert; doppelte Stichworte zusammengefasst.
+- **Warum:** CEO 2026-12-03: „Ja, nimm gemma3:12b“ (selbst geladen) und „Go, bau Stufe 2 so“.
+- **Betroffen:** `cutter/clip_texte.py`, `cutter/worker.py`, `cutter/transkription.py`, `cutter/tests/test_clip_texte.py`, `cutter/README.md`, `CUTTER_AUSBAU_ROADMAP.md` (C5), `docs/entscheidungs-register.md`, `docs/datenfluesse.md`, `docs/bekannte-fehler.md` (Baseline 2202), `strategie/offene-punkte-ceo.md` (A27 erledigt; nicht im Git)
+
 ## [2026-12-03 17:19] — Claude Code
 - **Was:** Merge `ai/cutter-fcpxml` in `main` (C6 FCPXML-Probe), Branch geloescht.
 - **Warum:** CEO-Go fuer Merge und Push.
