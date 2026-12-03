@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-03 17:19] — Claude Code
+- **Was:** Merge `ai/cutter-fcpxml` in `main` (C6 FCPXML-Probe), Branch geloescht.
+- **Warum:** CEO-Go fuer Merge und Push.
+- **Betroffen:** `main`; kein Deploy noetig (Modul nicht an Nachtlauf/Worker angebunden)
+
 ## [2026-12-03 17:09] — Claude Code
 - **Was:** CUTTER_AUSBAU C6 FCPXML-Probe: `cutter/fcpxml.py` schreibt aus der `metadata.json` eines Reels eine FCPXML 1.9 fuer Resolve Free (Schnitte auf Bildgrenzen, Fuellen 9:16, Cross Dissolve nur beim Spielwechsel, Zoom-Keyframes, Lautstaerke je Clip, Spielmarken, Windows-Pfade per Zuordnung). Probe aus Variante F mit lokalen Clip-Kopien unter `C:\Users\Nils\Videos\LUNA-Resolve-Probe` angelegt. Noch nicht an den Nachtlauf angebunden.
 - **Warum:** CEO 2026-12-03: „Go fuer C6“.
