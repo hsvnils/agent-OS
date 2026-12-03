@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-03 13:34] — Claude Code
+- **Was:** Cutter-Standard nach CEO-Wahl „Kombi aus B und C“: `CUTTER_STIL=v2` und neuer Uebergang `CUTTER_UEBERGANG=spielwechsel` (Standard) -- harter Schnitt innerhalb eines Spiels, Ueberblenden nur beim Wechsel in ein anderes Spiel; Clips eines Spiels stehen hintereinander. Filtergraph mit Bloecken (`concat`, Zeitbasis angeglichen) und xfade/acrossfade dazwischen; Nachtlauf reicht die Spielzuordnung je Clip durch; Bericht mit `ueberblendungen`. Variante D (gleiche Clips wie A/B/C) gerendert und per Telegram an den CEO.
+- **Warum:** CEO 2026-12-03 nach Sichtung der Varianten A/B/C; Rueckfrage beantwortet: „Hart, beim Spielwechsel weich“. Revidiert die Vorgabe „immer Ueberblenden“ vom 2026-06-27.
+- **Betroffen:** `cutter/pipeline.py`, `cutter/ffmpeg_ops.py`, `cutter/reel_daily.py`, `cutter/tests/test_stil_v2.py`, `cutter/README.md`, `CUTTER_AUSBAU_ROADMAP.md` (C2), `docs/entscheidungs-register.md`, `docs/bekannte-fehler.md` (Baseline 2145)
+
 ## [2026-12-03 13:11] — Claude Code
 - **Was:** Merge `ai/akte-anhaenge` in `main` (BF-107: Mail-Anhaenge als eigene Dateien in der Firmenakte), Branch geloescht.
 - **Warum:** CEO-Go fuer Merge, Push und Deploy.
