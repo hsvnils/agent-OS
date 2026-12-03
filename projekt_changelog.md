@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-03 14:07] — Claude Code
+- **Was:** Posting-Text der zwei wartenden Reels `5f54dc4b32a7` (HSV vs Split) und `497cfc9c344a` (BVB vs HSV) auf das neue Format umgestellt: nur `#hsv #hanserautisch #Volksparkstadion` + Spiel-Hashtag, ohne Text (Status-Ereignis mit `caption`, Status bleibt `wartet`).
+- **Warum:** CEO 2026-12-03: „Stell bei beiden den Posting-Text aufs neue Format um. Es sollen keine Texte sondern nur die Hashtags drin sein.“
+- **Betroffen:** `reel_freigabe/log.jsonl` (NAS, nicht im Git)
+
 ## [2026-12-03 13:51] — Claude Code
 - **Was:** Merge `ai/reel-telegram-freigabe` in `main` (Reel-Freigabe per Telegram-Knopf, Posting-Text nur Hashtags), Branch geloescht.
 - **Warum:** CEO-Go fuer Merge, Push und Deploy.
