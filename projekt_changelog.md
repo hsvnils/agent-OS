@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-03 14:17] — Claude Code
+- **Was:** CUTTER_AUSBAU C3a Zuschnitt aufs Motiv: neuer Baustein `cutter/motiv.py` (Bewegungsschwerpunkt per ffmpeg-Bildunterschied, ruhige Fuehrung mit Tempo-Grenze, Kurve als `crop=x=`-Ausdruck); in Stil v2 Standard, Schalter `CUTTER_MOTIV=0`; Hochformat und Analysefehler -> Bildmitte wie bisher. Variante E (gleiche Clips wie D) gerendert und per Telegram an den CEO.
+- **Warum:** CEO 2026-12-03: „Go fuer C3 Zuschnitt aufs Motiv“.
+- **Betroffen:** `cutter/motiv.py` (neu), `cutter/ffmpeg_ops.py`, `cutter/pipeline.py`, `cutter/tests/test_motiv.py` (neu), `cutter/README.md`, `CUTTER_AUSBAU_ROADMAP.md` (C3a), `docs/entscheidungs-register.md`, `docs/bekannte-fehler.md` (Baseline 2166)
+
 ## [2026-12-03 14:07] — Claude Code
 - **Was:** Posting-Text der zwei wartenden Reels `5f54dc4b32a7` (HSV vs Split) und `497cfc9c344a` (BVB vs HSV) auf das neue Format umgestellt: nur `#hsv #hanserautisch #Volksparkstadion` + Spiel-Hashtag, ohne Text (Status-Ereignis mit `caption`, Status bleibt `wartet`).
 - **Warum:** CEO 2026-12-03: „Stell bei beiden den Posting-Text aufs neue Format um. Es sollen keine Texte sondern nur die Hashtags drin sein.“

@@ -3,7 +3,7 @@
 - Stand: 2026-12-03
 - Arbeitsbranch: `ai/plan-cutter-ausbau` (Plan); Umsetzung je Etappe auf eigenem `ai/`-Branch
 - Basiscommit: `ea47a7b`
-- Naechster Schritt: CEO sichtet Variante D (Kombi B+C, per Telegram 2026-12-03) als Abnahme von C2; danach C3 inkl. Zuschnitt aufs Motiv oder C4. Glossar (C2a) und spieluebergreifender Nachtlauf seit 2026-12-03 gebaut (Branch `ai/cutter-glossar`). HyperFrames-Probe (C7) nur mit eigenem Go.
+- Naechster Schritt: CEO sichtet Variante D (Abnahme C2) und Variante E (Abnahme C3a Zuschnitt aufs Motiv), beide per Telegram 2026-12-03; danach Rest von C3 (Schnittplan) oder C4. Glossar (C2a) und spieluebergreifender Nachtlauf seit 2026-12-03 gebaut (Branch `ai/cutter-glossar`). HyperFrames-Probe (C7) nur mit eigenem Go.
 - Hinweis: Diese Roadmap ist ein geplanter Ablauf und wird nur durch einen ausdruecklichen CEO-Auftrag zur
   aktuellen Arbeit. Sie aktiviert keine Umsetzung automatisch.
 
@@ -77,6 +77,10 @@ Reihenfolge: C1 zuerst, weil sie jede weitere Etappe messbar macht. C2 vor C3. C
 - **Ziel:** JSON-Schnittplan je Reel (Clip, Zeiten, Bewegung, Uebergang). Bausteine: Punch-in-Stufen 100/110/120 %, Speed Ramp, Freeze, kurzer Impact-Shake, Whip- und Zoom-Uebergang, Dosierregel „hoechstens eine Hauptbewegung“. Regeln und Grenzen aus dem Skill, Zoom nur innerhalb der Pixelreserve.
 - **Neu (CEO 2026-12-03):** Zuschnitt auf 9:16 um das Motiv statt starr aus der Bildmitte (`ffmpeg_ops._FUELLEN`): Bewegungsschwerpunkt je Clip bestimmen, Ausschnitt dorthin legen, ruhig gefuehrt (keine Spruenge). Nur ffmpeg-Mittel.
 - **Gate:** Tests rechnen Kurven nach (Anfang, Ende, keine Spruenge); Plan ohne gueltige Reserve wird abgelehnt; CEO-Sichtabnahme.
+
+### Etappe C3a: Zuschnitt aufs Motiv (gebaut 2026-12-03, CEO-Go, Sichtabnahme offen)
+- **Stand:** `cutter/motiv.py`: je Clip-Ausschnitt 4 Bilder/s in 96x54 Graustufen, Bildunterschiede spaltenweise -> waagerechter Bewegungsschwerpunkt; schwache Bewegung zieht zur Mitte, Glaettung ~1,5 s, Schwenk hoechstens 12 % der Bildbreite je Sekunde, kleine Wege (< 4 %) = fester Ausschnitt. Als stueckweise lineare Kurve in `crop=x=` (an den Rand begrenzt). Nur bei echtem Spielraum (Quer-/3:4-Format), Hochformat unveraendert; Analysefehler -> Bildmitte wie bisher. Nur Stil v2, Schalter `CUTTER_MOTIV=0` schaltet ab. Tests `cutter/tests/test_motiv.py` (Kurve nachgerechnet, Tempo-Grenze, echter Render mit Motiv am Rand), Gegenproben rot.
+- **Befund an echten Clips (Variante E, gleiche 10 Clips wie D):** Effekt dezent -- 8 von 9 Querformat-Clips bleiben nahe der Mitte (0,45-0,55), Emily 0,61, Melissa bis 0,61. Grund: Handyclips mit Eigenbewegung der Kamera, die Bewegung verteilt sich uebers ganze Bild. Startwerte (`STAERKE_VOLL`, `MAX_TEMPO`) nach CEO-Sichtung ggf. nachstellen.
 
 ### Etappe C4: Ton (geplant, mittel, Risiko niedrig)
 - **Ziel:** Dialog-Kette in ffmpeg (Hochpass, Rauschminderung, De-Esser, Kompressor), Ducking per `sidechaincompress`, Stadion-Atmo nach Aktion. Eigene Musik nur, wenn der CEO sie liefert.

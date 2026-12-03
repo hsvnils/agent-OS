@@ -55,6 +55,7 @@ def schneide_ordner(ordner, ausgabe=None, *, ziel_dauer: float = 45.0,
     if stil == "v1" and modus == "spielwechsel":           # v1 kennt nur Ueberblenden (Vorgabe 2026-06-27)
         modus = "weich"
     weich = modus == "weich"
+    motiv = stil == "v2" and str(env.get("CUTTER_MOTIV", "1")).strip().lower() not in ("0", "false", "nein", "off", "aus")
     weg = tr.verfuegbar() if transkribieren else ""
 
     auswahlen: list[Auswahl] = []
@@ -104,7 +105,7 @@ def schneide_ordner(ordner, ausgabe=None, *, ziel_dauer: float = 45.0,
         seg = arbeit / f"seg_{i:03d}.mp4"
         if not fo.segment_normalisieren(a.clip.pfad, seg, start=a.start, dauer=a.dauer,
                                         hat_audio=a.clip.hat_audio, zoom=(a.typ == "broll"),
-                                        stil=stil, ton_blende=(stil == "v2" and not weich)):
+                                        stil=stil, ton_blende=(stil == "v2" and not weich), motiv=motiv):
             continue
         spiele_der_segmente.append(_gruppe(a, gruppen))
         if a.typ == "sprache":
@@ -185,6 +186,7 @@ def schneide_ordner(ordner, ausgabe=None, *, ziel_dauer: float = 45.0,
                     for a in auswahlen[:len(segmente)]],
         "qualitaet": qualitaets_bericht,
         "stil": stil,
+        "motiv": motiv,
         "schnitt_weg": schnitt_weg,
         "ueberblendungen": (sum(weich_an) if schnitt_weg == "spielwechsel" else
                             len(segmente) - 1 if schnitt_weg == "weich" else 0),
@@ -312,7 +314,7 @@ def _lade_env() -> dict:
                 k, _, v = line.partition("=")
                 env[k.strip()] = v.strip().strip('"').strip("'")
     # Cutter-Schalter duerfen per Prozess-Umgebung (CLI / launchd) gesetzt werden.
-    for k in ("CUTTER_VIDEO_KI", "CUTTER_VIDEO_MODEL", "CUTTER_SZENEN", "CUTTER_STIL", "CUTTER_UEBERGANG"):
+    for k in ("CUTTER_VIDEO_KI", "CUTTER_VIDEO_MODEL", "CUTTER_SZENEN", "CUTTER_STIL", "CUTTER_UEBERGANG", "CUTTER_MOTIV"):
         if os.environ.get(k):
             env[k] = os.environ[k]
     return env
