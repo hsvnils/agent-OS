@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-03 10:45] — Claude Code
+- **Was:** Branch `ai/cutter-glossar` in `main` gemergt (Merge df4b7b0), gepusht, Branch lokal und remote geloescht.
+- **Warum:** CEO-Go „Go fuer Merge, Push und Deploy“.
+- **Betroffen:** `main`; Deploy NAS (Nachtlauf, kein Container-Neustart noetig) und MACO470 (`cutter-worker` neu starten) durch den CEO
+
 ## [2026-12-03 10:42] — Claude Code
 - **Was:** Cutter: Whisper-Glossar gebaut (`cutter/glossar.json`, `cutter/glossar.py`; Hinweis an whisper.cpp/faster-whisper/Deepgram, Hoerfehler-Korrektur danach). Nachtlauf `reel_daily` standardmaessig spieluebergreifend (Index zwischengespeichert, Rueckweg `--ein-spiel`/`REEL_EIN_SPIEL=1`). Cutter-Roadmap um C2a (Glossar), Zuschnitt aufs Motiv (C3) und C7 (HyperFrames-Probe) ergaenzt; Artikel „The Ultimate Claude Video Editor Map“ bewertet. 9 neue Tests mit Gegenproben.
 - **Warum:** CEO 2026-12-03: „trag alle drei ein und bau das Glossar“ und „auch spieluebergreifend“.
