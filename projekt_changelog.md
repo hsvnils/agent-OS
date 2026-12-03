@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-03 15:21] — Claude Code
+- **Was:** Merge `ai/c7-hyperframes-probe` in `main` (Doku und Probe-Vorlage C7), Branch geloescht.
+- **Warum:** CEO-Go fuer Merge und Push.
+- **Betroffen:** `main`; kein Deploy noetig (nur Doku und HTML-Vorlage, nicht an den Cutter angebunden)
+
 ## [2026-12-03 15:20] — Claude Code
 - **Was:** CUTTER_AUSBAU C7 HyperFrames-Probe auf dem MACO470 (Probe-Ordner `~/hyperframes-probe`, nichts im System, nicht im Cutter): Node.js 22.23.5, hyperframes 0.10.10 und Chrome ohne Fenster geladen; Einblendungen (Bauchbinde je Spielwechsel, HSVInside-Abspann) als WebM mit Alpha gerendert (66-70 s fuer 42,7 s, 1,1 GB RAM) und per ffmpeg ueber Variante F gelegt -> Variante G per Telegram. Telemetrie (PostHog) abgeschaltet; Schriftabruf bei Google Fonts durch mitgelieferte Schrift vermieden -> null Verbindungen nach aussen. Vorlage `cutter/einblendungen/probe/index.html` + README ins Repo.
 - **Warum:** CEO 2026-12-03: „Go fuer C7 HyperFrames-Probe“ und „Ja, Go, lade die drei und starte die Probe“; CEO hat `libnss3`/`libnspr4` selbst per apt installiert.
