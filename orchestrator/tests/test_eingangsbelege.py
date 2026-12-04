@@ -43,7 +43,9 @@ Zahlbar bis 26.09.2026"""
 
 def _pdf(text: str, anhang: bytes | None = None) -> bytes:
     from fpdf import FPDF
+    from datetime import datetime, timezone
     p = FPDF(); p.add_page(); p.set_font("Helvetica", size=11)
+    p.set_creation_date(datetime(2026, 1, 1, tzinfo=timezone.utc))   # BF-114: gleiche Texte = gleiche Bytes (sonst Sekunden-Wackler)
     for z in text.splitlines():
         p.cell(0, 6, z, new_x="LMARGIN", new_y="NEXT")
     roh = bytes(p.output())

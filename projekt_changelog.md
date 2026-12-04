@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-04 15:50] — Claude Code
+- **Was:** BF-114 behoben: Test-Wackler in `test_mail_firmenablage` (Testhilfe `_pdf` schrieb das Erstellungsdatum sekundengenau ins PDF) -> festes Datum; vermutlich auch Ursache der BF-38-Einzelausfaelle. Aufgefallen, weil ein Commit trotz eines roten Testlaufs durchging (Befehlskette pruefte nur `tail`) -- Testlauf danach dreimal gruen.
+- **Warum:** Test-Gate muss verlaesslich sein.
+- **Betroffen:** `orchestrator/tests/test_eingangsbelege.py`, `docs/bekannte-fehler.md`, `projekt_changelog.md`
+
 ## [2026-12-04 15:45] — Claude Code
 - **Was:** (1) Fantastic Frames (K-00016) per Korrektur: Briefing_Hanserautisch_Nils_HSV_FanBox.pdf auf „erhalten“, attachment.png ausgeblendet (2 Ereignisse `unterlage_korrigiert`, NAS). (2) Firmenseite nutzt am breiten Bildschirm die Breite: Dokumente als Kacheln je Art (kleine Gruppen nebeneinander, ab 3 Dateien volle Breite, Untertitel einzeilig mit Tooltip), Mails/Projekte/Verlauf in Spalten; iPhone unveraendert einspaltig. Headless 1805/820/402 px ohne seitliches Scrollen.
 - **Warum:** CEO 2026-12-04: „erledige beides bei Fantastic Frames“ und „dass wir nicht so viel weissen Platz haben … obwohl da so viel Space ist“.
