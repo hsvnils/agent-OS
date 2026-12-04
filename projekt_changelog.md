@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-04 15:54] — Claude Code
+- **Was:** Branch `ai/firmenseite-platz` nach `main` gemergt (Firmenseite nutzt die Breite, BF-114); UNTERLAGEN_ROADMAP auf abgeschlossen gesetzt (U3 vom CEO abgenommen).
+- **Warum:** CEO-Go fuer Merge, Push und Deploy; „Sichtabnahme passt“.
+- **Betroffen:** `orchestrator/channels/web/static/*`, `orchestrator/tests/test_eingangsbelege.py`, `UNTERLAGEN_ROADMAP.md`, `ROADMAP.md`, `projekt_changelog.md`
+
 ## [2026-12-04 15:50] — Claude Code
 - **Was:** BF-114 behoben: Test-Wackler in `test_mail_firmenablage` (Testhilfe `_pdf` schrieb das Erstellungsdatum sekundengenau ins PDF) -> festes Datum; vermutlich auch Ursache der BF-38-Einzelausfaelle. Aufgefallen, weil ein Commit trotz eines roten Testlaufs durchging (Befehlskette pruefte nur `tail`) -- Testlauf danach dreimal gruen.
 - **Warum:** Test-Gate muss verlaesslich sein.

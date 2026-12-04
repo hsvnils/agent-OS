@@ -1,10 +1,10 @@
 # Roadmap: Unterlagen je Firma (erhalten / gesendet, nach Art sortiert)
 
-- Status: in Umsetzung
+- Status: abgeschlossen
 - Stand: 2026-12-04
 - Arbeitsbranch: `ai/plan-unterlagen` (Plan); Umsetzung je Etappe auf eigenem `ai/`-Branch
 - Basiscommit: `d84a5ec`
-- Naechster Schritt: CEO-Sichtabnahme U3 (✎ am iPhone, nachgeholte Dateien bei MAIL-SPORTS/HSV/Transgourmet/Fantastic Frames); danach Roadmap abschliessen.
+- Naechster Schritt: keiner -- U1-U6 live, CEO-Sichtabnahme U3 am 2026-12-04 bestanden („Sichtabnahme passt“).
 - Hinweis: Diese Roadmap ist ein geplanter Ablauf und wird nur durch einen ausdruecklichen CEO-Auftrag zur
   aktuellen Arbeit. Sie aktiviert keine Umsetzung automatisch.
 
