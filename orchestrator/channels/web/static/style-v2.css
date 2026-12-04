@@ -1477,3 +1477,28 @@ i.v2-ak-fdash { background: transparent !important; border: 2px dashed var(--v2-
 }
 .v2-kd-haupt, .v2-kd-seite { min-width: 0; }
 .v2-kd { margin-top: 10px; }
+
+/* FIRMENSEITE F1: Kopf mit Kennzahlen */
+.v2-fk-kopf { display: flex; flex-wrap: wrap; gap: 14px 20px; align-items: flex-start; background: var(--v2-card-solid);
+  border: 1px solid var(--v2-line-soft); border-radius: var(--v2-radius); box-shadow: var(--v2-shadow); padding: 18px 20px; }
+.v2-fk-name { flex: 1 1 260px; min-width: 0; }
+.v2-fk-name h2 { margin: 0 0 6px; font-size: 24px; line-height: 1.2; overflow-wrap: anywhere; }
+.v2-fk-knoepfe { display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-start; }
+.v2-fk-mehr { position: relative; }
+.v2-fk-mehr > summary { list-style: none; cursor: pointer; display: inline-flex; width: auto; }
+.v2-fk-mehr > summary::-webkit-details-marker { display: none; }
+.v2-fk-menue { position: absolute; right: 0; top: calc(100% + 6px); z-index: 5; display: grid; gap: 6px; min-width: 220px;
+  background: var(--v2-card-solid); border: 1px solid var(--v2-line); border-radius: var(--v2-radius-sm); box-shadow: var(--v2-shadow-hi); padding: 8px; }
+.v2-fk-menue .v2-btn { justify-content: flex-start; text-align: left; width: 100%; }
+.v2-fk-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin: 14px 0 6px; }
+.v2-fk-kpis:empty { display: none; }
+.v2-fk-kpi { background: var(--v2-card-solid); border: 1px solid var(--v2-line-soft); border-radius: var(--v2-radius-sm);
+  box-shadow: var(--v2-shadow); padding: 12px 14px; min-width: 0; }
+.v2-fk-kpi small { display: block; color: var(--v2-muted); font-size: 12px; }
+.v2-fk-kpi b { display: block; font-size: 20px; margin-top: 2px; }
+.v2-fk-kpi b.rot { color: var(--v2-red); }
+.v2-fk-kpi span { display: block; color: var(--v2-muted); font-size: 12px; overflow-wrap: anywhere; }
+@media (max-width: 1100px) { .v2-fk-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 700px) { .v2-fk-name h2 { font-size: 21px; }
+  .v2-fk-mehr[open] { flex-basis: 100%; }                   /* Menue klappt am iPhone unter den Knoepfen auf, nie aus dem Bild */
+  .v2-fk-menue { position: static; margin-top: 6px; box-shadow: none; min-width: 0; } }
