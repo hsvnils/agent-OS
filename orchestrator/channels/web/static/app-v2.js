@@ -1348,7 +1348,7 @@ function kundeRecherche(f, d) {
 }
 // UNTERLAGEN U1: jede Datei der Akte einzeln -- erhalten/gesendet, gruppiert nach Art (Angebot, Info, Entwurf ...)
 let UL = { nr: "", daten: null, reiter: "erhalten" };
-const UL_ICON = { angebot: "🏷️", info: "ℹ️", entwurf: "🎨", zertifikat: "🏅", vertrag: "📜", praesentation: "📊", rechnung: "🧾", bild: "🖼️", sonstiges: "📎", offen: "⏳" };
+const UL_ICON = { angebot: "🏷️", info: "ℹ️", entwurf: "🎨", zertifikat: "🏅", vertrag: "📜", praesentation: "📊", rechnung: "🧾", schreiben: "✉️", bericht: "📝", bild: "🖼️", sonstiges: "📎", offen: "⏳" };
 async function ulLaden(nr) {
   if (!$("#ul-box")) return;
   const d = await jget(`/api/crm/kunden/${encodeURIComponent(nr)}/unterlagen`);
