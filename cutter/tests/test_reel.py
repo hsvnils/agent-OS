@@ -49,6 +49,23 @@ class TestAuswahl(unittest.TestCase):
         self.assertTrue(all(c["pfad"] not in genutzt for c in aus))
 
 
+class TestOhneTon(unittest.TestCase):
+    """CEO 2026-12-04: Clips ohne Tonspur meiden (sonst Stille im Reel)."""
+    def test_clips_ohne_ton_werden_nie_gewaehlt(self):
+        index = [_clip(f"g{i % 3}/{i}.mp4", f"Spiel{i % 3}", 0.9) for i in range(9)]
+        for c in index[::2]:
+            c["hat_audio"] = False
+        aus = rs.waehle_clips(index, ("Tore & Highlights", "hoch", "x"), seed="fix", max_clips=9)
+        self.assertEqual(len(aus), 4)
+        self.assertTrue(all(c["hat_audio"] for c in aus))
+
+    def test_alter_index_ohne_angabe_bleibt_und_nur_stumme_bleiben_auch(self):
+        alt = [{"pfad": "a.mp4", "spiel": "S"}]
+        self.assertEqual(rs.mit_ton(alt), alt)
+        stumm = [dict(_clip("a.mp4", "S", 0.5), hat_audio=False)]
+        self.assertEqual(rs.mit_ton(stumm), stumm)
+
+
 class TestSpielordnerErkennung(unittest.TestCase):
     def test_erkennt_spiele_und_meidet_nicht_spiele(self):
         spiele = ["B04 vs HSV - 16.05.2026", "BMG vs. HSV - 24.08.2025", "HSV 2vs1 Stuttgart - 30.11.2025",

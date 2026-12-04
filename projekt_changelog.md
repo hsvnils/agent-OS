@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-04 08:59] — Claude Code
+- **Was:** Cutter meidet Clips ohne Tonspur (Nachtlauf-Auswahl `reel_select.mit_ton`, Ordner-Schnitt Stil v2 mit Bericht `ohne_ton_ausgelassen`) und verlangsamt den Ton nie mehr: bei Speed Ramp und Freeze laeuft der Ton in Echtzeit aus der Quelle weiter (`atempo_kette`/`ramp_ton` entfernt). Tests +3 (Baseline 2220), Gegenproben rot. Doku: Roadmap C3, Entscheidungsregister, Test-Baseline.
+- **Warum:** CEO-Go nach Pruefung des ersten Nachtlaufs (04.12.: 3,8 s Stille durch einen Clip ohne Tonspur): „Clips ohne Ton und Temporeduzierung/Slow Motion von Ton kuenftig meiden“.
+- **Betroffen:** `cutter/reel_select.py`, `cutter/pipeline.py`, `cutter/ffmpeg_ops.py`, `cutter/schnittplan.py`, `cutter/tests/test_reel.py`, `cutter/tests/test_cutter.py`, `cutter/tests/test_schnittplan.py`, `CUTTER_AUSBAU_ROADMAP.md`, `docs/entscheidungs-register.md`, `docs/bekannte-fehler.md`
+
 ## [2026-12-03 18:34] — Claude Code
 - **Was:** Merge `ai/cutter-schnittplan` in `main` (C3 Schnittplan), Branch geloescht.
 - **Warum:** CEO-Go fuer Merge, Push und Deploy.

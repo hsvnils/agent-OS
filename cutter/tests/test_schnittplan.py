@@ -121,12 +121,6 @@ class Kurven(unittest.TestCase):
         self.assertEqual(sp.ramp_stuecke(0.1, 4.0)[0][0], 0.0)                               # Moment am Anfang
         self.assertAlmostEqual(sp.ramp_stuecke(3.9, 4.0)[-1][1], 4.0)
 
-    def test_atempo_kette(self):
-        k = sp.atempo_kette(0.4)
-        faktoren = [float(x.split("=")[1]) for x in k.split(",")]
-        self.assertAlmostEqual(math.prod(faktoren), 0.4)
-        self.assertTrue(all(0.5 <= x <= 2.0 for x in faktoren))
-
     def test_uebergangsart_im_graph(self):
         with mock.patch.object(fo, "dauer_von", return_value=4.0):
             f, _, _ = fo._uebergang_graph([Path(x) for x in "abc"], [True, True], 0.35, ["zoomin", "smoothleft"])
@@ -186,6 +180,20 @@ class EchteRenders(unittest.TestCase):
         soll = sp.ramp_dauer(sp.ramp_stuecke(1.5, 3.0))
         self.assertAlmostEqual(v, soll, delta=0.1)
         self.assertAlmostEqual(a, soll, delta=0.1)
+
+    def test_ramp_ton_laeuft_in_echtzeit(self):
+        """CEO 2026-12-04: keine Zeitlupe im Ton. Ein Ton-Einsatz bei Quelle 3,0 s (Ausschnitt ab 0,5 s) muss im
+        Segment bei 2,5 s liegen -- gedehnter Ton laege deutlich spaeter."""
+        q = self.tmp / "einsatz.mp4"
+        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "lavfi", "-i", "testsrc2=s=1280x720:r=60:d=6",
+                        "-f", "lavfi", "-i", "aevalsrc='if(gte(t,3),0.5*sin(2*PI*440*t),0)':s=48000:d=6",
+                        "-c:v", "libx264", "-preset", "ultrafast", "-c:a", "aac", "-shortest", str(q)], check=True)
+        seg = self._segment(q, {"bewegung": "statisch", "effekt": "ramp", "moment": 1.5})
+        r = subprocess.run(["ffmpeg", "-hide_banner", "-nostats", "-i", str(seg), "-af", "silencedetect=n=-40dB:d=0.3",
+                            "-f", "null", "-"], capture_output=True, text=True)
+        ende = [float(z.split("silence_end:")[1].split()[0]) for z in r.stderr.splitlines() if "silence_end:" in z]
+        self.assertTrue(ende, r.stderr[-500:])
+        self.assertAlmostEqual(ende[0], 2.5, delta=0.15)
 
     def test_freeze_haengt_standbild_an(self):
         v, a = self._dauern(self._segment(self._quelle(30), {"bewegung": "statisch", "effekt": "freeze"}))

@@ -120,6 +120,11 @@ def lade_genutzte(used_pfad, *, tage: int = 14) -> set:
     return genutzt
 
 
+def mit_ton(clips: list[dict]) -> list[dict]:
+    """Clips ohne Tonspur meiden (CEO 2026-12-04: sonst Stille im Reel). Nur wenn gar keiner Ton hat, bleiben alle."""
+    return [c for c in clips if c.get("hat_audio", True)] or list(clips)
+
+
 def waehle_clips(index: list[dict], thema: tuple, *, genutzt: set | None = None,
                  max_clips: int = 16, seed: str | None = None) -> list[dict]:
     """Themenbasierte, gemischte Auswahl ueber Spiele hinweg.
@@ -132,6 +137,7 @@ def waehle_clips(index: list[dict], thema: tuple, *, genutzt: set | None = None,
     _, praeferenz, _ = thema
     passend = [c for c in index if _passt_energie(c, praeferenz)] or list(index)
     passend = filter_qualitaet(passend)                  # Ausreisser mit schlechter Aufloesung aussortieren
+    passend = mit_ton(passend)                           # Clips ohne Tonspur meiden (CEO 2026-12-04)
     rnd = random.Random(seed or datetime.now().strftime("%Y-%m-%d"))
 
     frisch = [c for c in passend if c["pfad"] not in genutzt]

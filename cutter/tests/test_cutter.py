@@ -2,6 +2,7 @@
 
 Lauf:  python -m unittest discover -s cutter/tests
 """
+import shutil
 import subprocess
 import tempfile
 import unittest
@@ -57,6 +58,20 @@ class TestFFmpeg(unittest.TestCase):
         self.assertTrue(bericht["ok"], bericht)
         info = fo.probe(Path(bericht["ausgabe"]))
         self.assertEqual((info.breite, info.hoehe), (fo.BREITE, fo.HOEHE))   # 1080x1920
+
+    def test_7_clip_ohne_ton_wird_ausgelassen(self):
+        """CEO 2026-12-04: Clips ohne Tonspur meiden, sobald es Clips mit Ton gibt (sonst Stille im Reel)."""
+        d = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, d, ignore_errors=True)
+        subprocess.run(["ffmpeg", "-y", "-f", "lavfi", "-i", "testsrc=size=1280x720:rate=30:duration=3",
+                        "-f", "lavfi", "-i", "sine=f=440:duration=3", "-c:v", "libx264", "-c:a", "aac", "-shortest",
+                        str(d / "0_mit.mp4")], capture_output=True, check=True)
+        subprocess.run(["ffmpeg", "-y", "-f", "lavfi", "-i", "testsrc=size=1280x720:rate=30:duration=3",
+                        "-c:v", "libx264", str(d / "1_ohne.mp4")], capture_output=True, check=True)
+        bericht = pl.schneide_ordner(d, d / "reel.mp4", transkribieren=False, gemini=False, stil="v2")
+        self.assertTrue(bericht["ok"], bericht)
+        self.assertEqual(bericht["ohne_ton_ausgelassen"], ["1_ohne.mp4"])
+        self.assertEqual([x["datei"] for x in bericht["details"]], ["0_mit.mp4"])
 
 
 if __name__ == "__main__":

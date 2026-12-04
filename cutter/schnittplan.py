@@ -7,7 +7,8 @@ Startwerte aus dem Skill `davinci-resolve-schnitt` (Werte am Material pruefen, k
   zum Schnitt), `statisch`.
 - Effekte (genau einer je Reel, auf dem lautesten Moment): `shake` (Impact, 0,4 s abklingend), `ramp` (Speed Ramp
   100 -> 40 -> 100 %, nur bei Quellen ab 50 Bildern/s -- sonst ruckelt die Zeitlupe), `freeze` (Standbild am Clip-Ende,
-  Baustein, im Standardplan nicht genutzt).
+  Baustein, im Standardplan nicht genutzt). Der Ton wird nie verlangsamt: bei Ramp und Freeze laeuft er in Echtzeit
+  aus der Quelle weiter (CEO 2026-12-04).
 - Uebergaenge: `hart`, `weich` (Cross Dissolve), `zoom`, `whip` -- Standard: weich nur beim Spielwechsel (CEO 2026-12-03).
 - Dosierregel: hoechstens eine Hauptbewegung je Einstellung; Zoom und Shake/Ramp nie zugleich.
 - Zoom nur innerhalb der Pixelreserve der Quelle (4K quer in 9:16 ~12 %, 1080p quer praktisch keine; 5 % sind immer
@@ -165,24 +166,3 @@ def ramp_setpts(stuecke: list[tuple[float, float, float]]) -> str:
 
 def ramp_dauer(stuecke: list[tuple[float, float, float]]) -> float:
     return sum((bis - von) / tempo for von, bis, tempo in stuecke)
-
-
-def atempo_kette(tempo: float) -> str:
-    """atempo kann nur 0,5-2,0 je Stufe -> 0,4 = 0,5 x 0,8."""
-    teile, rest = [], tempo
-    while rest < 0.5:
-        teile.append("atempo=0.5")
-        rest /= 0.5
-    teile.append(f"atempo={rest:.4f}")
-    return ",".join(teile)
-
-
-def ramp_ton(stuecke: list[tuple[float, float, float]], eingang: str = "[0:a]", ausgang: str = "[ra]") -> str:
-    """filter_complex-Teil: Ton je Stueck schneiden, Zeitlupenstuecke mit atempo dehnen, wieder zusammensetzen."""
-    n = len(stuecke)
-    teile = [f"{eingang}asplit={n}" + "".join(f"[rs{i}]" for i in range(n))]
-    for i, (von, bis, tempo) in enumerate(stuecke):
-        tempo_teil = "" if tempo == 1.0 else "," + atempo_kette(tempo)
-        teile.append(f"[rs{i}]atrim={von:.4f}:{bis:.4f},asetpts=PTS-STARTPTS{tempo_teil}[rt{i}]")
-    teile.append("".join(f"[rt{i}]" for i in range(n)) + f"concat=n={n}:v=0:a=1{ausgang}")
-    return ";".join(teile)
