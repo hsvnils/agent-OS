@@ -76,6 +76,10 @@ def schneide_ordner(ordner, ausgabe=None, *, ziel_dauer: float = 45.0,
 
     if not auswahlen:
         return {"ok": False, "fehler": "Keine lesbaren Clips."}
+    ohne_ton = []
+    if stil == "v2" and any(a.clip.hat_audio for a in auswahlen):     # Clips ohne Tonspur meiden (CEO 2026-12-04)
+        ohne_ton = [a.clip.pfad.name for a in auswahlen if not a.clip.hat_audio]
+        auswahlen = [a for a in auswahlen if a.clip.hat_audio]
 
     reihenfolge_methode = "dateiname"
     if gemini and env.get("GEMINI_API_KEY") and len(auswahlen) > 1:
@@ -212,6 +216,7 @@ def schneide_ordner(ordner, ausgabe=None, *, ziel_dauer: float = 45.0,
         "reihenfolge": reihenfolge_methode,
         "clips_gesamt": len(clips),
         "verwendet": len(segmente),
+        "ohne_ton_ausgelassen": ohne_ton,
         "dauer_sek": round(cursor, 1),
         "untertitel": untertitel_status,
         "srt": str(srt) if (srt and not ass) else None,

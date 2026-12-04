@@ -247,8 +247,9 @@ def segment_normalisieren(quelle: Path, ziel: Path, *, start: float, dauer: floa
     if effekt == "freeze":
         from . import schnittplan as sp
         freeze = sp.FREEZE_S
-    ein_dauer = dauer + freeze                           # Freeze: Ton laeuft aus der Quelle weiter
-    aus_dauer = (sp.ramp_dauer(stuecke) if stuecke else ein_dauer)
+    aus_dauer = (sp.ramp_dauer(stuecke) if stuecke else dauer + freeze)
+    # Freeze und Ramp: der Ton laeuft in Echtzeit aus der Quelle weiter (nie gedehnt, CEO 2026-12-04)
+    ein_dauer = max(dauer, aus_dauer)
     vorfilter = ""
     if randschnitt:
         crop = _schwarzrand_crop(quelle, start, dauer)
@@ -268,25 +269,21 @@ def segment_normalisieren(quelle: Path, ziel: Path, *, start: float, dauer: floa
         bild = _vertikal_filter_v2(zoom, dauer, motiv_x) if v2 else _vertikal_filter(zoom)
     vor = ""
     if stuecke:
-        vor = f"setpts='{sp.ramp_setpts(stuecke)}',"
+        vor = f"trim=duration={dauer:.3f},setpts=PTS-STARTPTS,setpts='{sp.ramp_setpts(stuecke)}',"
     elif freeze:
         vor = f"trim=duration={dauer:.3f},setpts=PTS-STARTPTS,"
     nach = f",tpad=stop_mode=clone:stop_duration={freeze:.3f}" if freeze else ""
     vf = vorfilter + vor + bild + nach
     af = [ton_kette(ton, pegel_db)] if (ton and hat_audio) else []          # C4: Ton-Kette je Clip
-    if freeze:                                           # Quelle endet evtl. vor dem Standbild: Ton mit Stille fuellen
+    if (freeze or stuecke) and hat_audio:                # Quelle endet evtl. vorher: Rest mit Stille fuellen
         af.append("apad")
     if ton_blende:
         ende = max(0.0, aus_dauer - TON_BLENDE_V2)
         af.append(f"afade=t=in:d={TON_BLENDE_V2},afade=t=out:st={ende:.3f}:d={TON_BLENDE_V2}")
-    if stuecke and hat_audio:                            # Ramp: Ton stueckweise dehnen -> filter_complex
-        fc = f"[0:v]{vf}[v];" + sp.ramp_ton(stuecke, "[0:a]", "[ra]") + (f";[ra]{','.join(af)}[a]" if af else "")
-        cmd += ["-filter_complex", fc, "-r", str(FPS), "-map", "[v]", "-map", "[a]" if af else "[ra]"]
-    else:
-        cmd += ["-vf", vf, "-r", str(FPS), "-map", "0:v:0", "-map", ("1:a:0" if not hat_audio else "0:a:0?")]
-        if af:
-            cmd += ["-af", ",".join(af)]
-    if freeze:
+    cmd += ["-vf", vf, "-r", str(FPS), "-map", "0:v:0", "-map", ("1:a:0" if not hat_audio else "0:a:0?")]
+    if af:
+        cmd += ["-af", ",".join(af)]
+    if freeze or stuecke:
         cmd += ["-t", f"{aus_dauer:.3f}"]
     cmd += ["-c:v", "libx264", "-preset", "veryfast", "-crf", "20", "-pix_fmt", "yuv420p",
             "-c:a", "aac", "-ar", str(hz), "-ac", "2",
