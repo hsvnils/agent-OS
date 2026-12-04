@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-04 15:08] — Claude Code
+- **Was:** Produktiver Nachhol-Lauf UNTERLAGEN U3 ueber `POST /api/crm/akte/nachholen` (bestaetigt): 30 Anhaenge aus 5 alten Akten-Mails als Einzeldateien abgelegt (Ereignisse `akte_anhaenge`: K-00016 2, K-00018 3, L-00019 2, L-00031 17 + 6); Live-Trockenlauf vorher identisch mit dem Plan, danach 0. Korrektur `unterlage_korrigiert`: IK_HRTS2026_1_HT.pdf (K-00021, D-58111f93 Datei 1) von Sonstiges auf Entwurf. Nichts geloescht oder geaendert.
+- **Warum:** CEO-Go „Go für den Nachhol-Lauf und IK_HRTS2026_1 auf Entwurf“.
+- **Betroffen:** NAS `buchhaltung/log.jsonl` (+5 `akte_anhaenge`, +1 `unterlage_korrigiert`), `buchhaltung/belege/2026/` (+30 Dateien), `UNTERLAGEN_ROADMAP.md`, `ROADMAP.md`, `projekt_changelog.md`
+
 ## [2026-12-04 14:57] — Claude Code
 - **Was:** Branch `ai/unterlagen-u3` nach `main` gemergt (Korrektur je Datei, Nachholen alter Anhaenge -- nur Trockenlauf, kein produktiver Lauf).
 - **Warum:** CEO-Go fuer Merge, Push und Deploy.

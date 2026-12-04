@@ -4,7 +4,7 @@
 - Stand: 2026-12-04
 - Arbeitsbranch: `ai/plan-unterlagen` (Plan); Umsetzung je Etappe auf eigenem `ai/`-Branch
 - Basiscommit: `d84a5ec`
-- Naechster Schritt: U3 mergen und deployen (CEO-Go), Trockenlauf live wiederholen, dann eigenes CEO-Go fuer den produktiven Nachhol-Lauf (30 Dateien); IK_HRTS2026_1 per ✎ auf Entwurf korrigieren lassen.
+- Naechster Schritt: CEO-Sichtabnahme U3 (✎ am iPhone, nachgeholte Dateien bei MAIL-SPORTS/HSV/Transgourmet/Fantastic Frames); danach Roadmap abschliessen.
 - Hinweis: Diese Roadmap ist ein geplanter Ablauf und wird nur durch einen ausdruecklichen CEO-Auftrag zur
   aktuellen Arbeit. Sie aktiviert keine Umsetzung automatisch.
 
@@ -95,7 +95,7 @@ An jeder Firma (Kunde `K-`, Lieferant `L-`, Partner `P-`) ein Bereich **„🗂 
 
 ### Etappe U3: Korrigieren und Nachholen
 
-- Status: gebaut 2026-12-04 (`ai/unterlagen-u3`): (a) Korrektur je Datei (✎ in den Unterlagen: Art, Richtung, Ausblenden; Ereignis `unterlage_korrigiert`, je Feld gilt die letzte; Ausgeblendete eingeklappt mit „Einblenden“, auch aus der Suche raus); (b) Nachholen: `GET /api/crm/akte/nachholen` (Trockenlauf) und `POST` mit `bestaetigt` -- je Firma jede Datei nur einmal (an der neuesten Mail). Trockenlauf NAS 2026-12-04: 30 Dateien aus 5 Mails (L-00031 MAIL-SPORTS 23 Produktbilder, K-00018 HSV 3 PDFs, L-00019 Transgourmet 2 PDFs, K-00016 Fantastic Frames 2). Produktiver Lauf erst nach CEO-Go.
+- Status: umgesetzt 2026-12-04 (`ai/unterlagen-u3`): (a) Korrektur je Datei (✎ in den Unterlagen: Art, Richtung, Ausblenden; Ereignis `unterlage_korrigiert`, je Feld gilt die letzte; Ausgeblendete eingeklappt mit „Einblenden“, auch aus der Suche raus); (b) Nachholen: `GET /api/crm/akte/nachholen` (Trockenlauf) und `POST` mit `bestaetigt` -- je Firma jede Datei nur einmal (an der neuesten Mail). Trockenlauf NAS 2026-12-04: 30 Dateien aus 5 Mails (L-00031 MAIL-SPORTS 23 Produktbilder, K-00018 HSV 3 PDFs, L-00019 Transgourmet 2 PDFs, K-00016 Fantastic Frames 2). Produktiver Lauf nach CEO-Go am 2026-12-04: 30 Dateien abgelegt (K-00016 2, K-00018 3, L-00019 2, L-00031 17 + 6), Trockenlauf danach 0; IK_HRTS2026_1 (K-00021) per Korrektur auf Entwurf.
 - Ziel / Scope: (a) Art und Richtung je Datei aenderbar (Ereignis `unterlage_korrigiert`, letzte Korrektur gilt, Verlauf
   bleibt). (b) Einmaliges Nachholen: Anhaenge der 22 alten Akten-Mails aus der `.eml` als Einzeldateien ablegen
   (`akte_anhaenge`, wie BF-107; Signatur-Bilder wie dort ausgelassen), idempotent ueber den SHA-256.
