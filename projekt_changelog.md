@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-04 14:57] — Claude Code
+- **Was:** Branch `ai/unterlagen-u3` nach `main` gemergt (Korrektur je Datei, Nachholen alter Anhaenge -- nur Trockenlauf, kein produktiver Lauf).
+- **Warum:** CEO-Go fuer Merge, Push und Deploy.
+- **Betroffen:** `orchestrator/core/unterlagen.py`, `orchestrator/core/firmenakte.py`, `orchestrator/core/suche.py`, `orchestrator/channels/web/*`, `projekt_changelog.md`
+
 ## [2026-12-04 14:51] — Claude Code
 - **Was:** UNTERLAGEN U3 gebaut: Korrektur je Datei (✎: Art, Richtung, Ausblenden; Ereignis `unterlage_korrigiert`; Ausgeblendete eingeklappt und nicht in der Suche) und Nachholen alter Mail-Anhaenge aus der gespeicherten `.eml` (`GET /api/crm/akte/nachholen` Trockenlauf, `POST` nur mit `bestaetigt`; je Firma jede Datei nur einmal). Trockenlauf gegen die NAS: 30 Dateien aus 5 Mails (ohne Doppel-Regel waeren es 44 gewesen). Kein produktiver Lauf. Tests +6 (7 Gegenproben rot). Headless Rechner/iPhone: Korrigieren, Ausblenden, Einblenden funktionieren; Korrektur-Zeile im Formularstil nachgezogen. FIRMENSEITE_ROADMAP auf abgeschlossen gesetzt (CEO-Sichtabnahme bestanden).
 - **Warum:** CEO „Sichtabnahme passt, Go für U3".
