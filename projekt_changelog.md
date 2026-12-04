@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-04 13:53] — Claude Code
+- **Was:** UNTERLAGEN U6: Karte „Projekte“ oben auf der Firmenseite -- je Vorgang Angebot -> Auftrag -> Rechnung(en) -> Mahnung(en) mit Status und Betrag, jede Nummer oeffnet den Beleg; Auftraege/Rechnungen ohne Vorgaenger als eigene Vorgaenge; nur lesend, Teile je Nutzerrecht. Neu `orchestrator/core/projekte.py`, `GET /api/crm/kunden/<nr>/projekte`. Tests +4 (6 Gegenproben rot, Testdaten fuer die Sortierung nachgeschaerft); headless 1440/820/402 px ohne seitliches Scrollen; Baseline 2256.
+- **Warum:** CEO 2026-12-04: „Wenn man dann das Unternehmen anklickt, sollen da die dazugehoerigen Projekte usw. drin sein und auch die Dokumente.“
+- **Betroffen:** `orchestrator/core/projekte.py`, `orchestrator/channels/web/app.py`, `orchestrator/channels/web/static/app-v2.js`, `style-v2.css`, `index-v2.html`, `orchestrator/tests/test_projekte.py`, `UNTERLAGEN_ROADMAP.md`, `docs/datenfluesse.md`, `docs/bekannte-fehler.md`
+
 ## [2026-12-04 13:45] — Claude Code
 - **Was:** UNTERLAGEN U4+U5 und Roadmap-Erweiterung U4-U6: globale Suche zeigt verworfene Eingangsbelege (Nicht-Belege) nur noch bei exakter ER-Nummer; neue Suchgruppe „Unterlagen“ findet jede Akten-Datei nach Name, Art und Firma (Klick oeffnet die Firma). Tests +3 (4 Gegenproben rot).
 - **Warum:** CEO 2026-12-04: keine ER-Nummer fuer Dokumente, die keine Belege sind; globale Suche soll die Akte ausspucken.

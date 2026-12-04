@@ -1700,6 +1700,19 @@ def kunden_akte(nummer: str):
         raise HTTPException(status.HTTP_404_NOT_FOUND, "unbekannte Firma") from None
 
 
+@app.get("/api/crm/kunden/{nummer}/projekte")
+def kunden_projekte(nummer: str, request: Request):
+    """UNTERLAGEN U6: Vorgaenge der Firma (Angebot -> Auftrag -> Rechnung -> Mahnung), nur lesend, je Nutzerrecht."""
+    from ...core.projekte import projekte
+    e = kunden_store.bh.eintraege()
+    firmen = kunden_store._falte(e)[0]
+    haupt = kunden_store.haupt(firmen, nummer)
+    if not haupt:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "unbekannte Firma")
+    u = getattr(request.state, "user", None) or _ceo_user()
+    return {"projekte": projekte(e, firmen, haupt, apps=erlaubte_apps(u))}
+
+
 @app.get("/api/crm/kunden/{nummer}/unterlagen")
 def kunden_unterlagen(nummer: str, request: Request):
     """UNTERLAGEN U1: jede Datei der Akte einzeln, erhalten/gesendet, nach Art sortiert (Regeln, keine KI)."""

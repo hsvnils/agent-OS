@@ -133,8 +133,7 @@ An jeder Firma (Kunde `K-`, Lieferant `L-`, Partner `P-`) ein Bereich **„🗂 
 
 ### Etappe U6: Projekte auf der Firmenseite
 
-- Status: geplant (CEO-Auftrag 2026-12-04: „Wenn man das Unternehmen anklickt, sollen da die dazugehoerigen Projekte usw.
-  drin sein und auch die Dokumente“)
+- Status: umgesetzt 2026-12-04 (`ai/unterlagen-u2`): Karte „Projekte“ oben auf der Firmenseite, `core/projekte.py`, `GET /api/crm/kunden/<nr>/projekte`; Dry-Run NAS: 11 Vorgaenge bei 7 Firmen (z. B. K-00001: AN-2026-0001 -> AB-2026-0001 -> RE-2026-0001 -> ZE-2026-0001). Headless geprueft (1440/820/402 px, kein seitliches Scrollen).
 - Ziel / Scope: Neue Karte „Projekte“ oben auf der Firmenseite: je Vorgang eine Zeile Angebot -> Auftrag -> Rechnung(en)
   -> Mahnung(en) mit Titel, Betrag und Status, jede Nummer anklickbar (oeffnet den Beleg); dazu Auftraege und Rechnungen
   ohne Angebot. Neuer Endpunkt `GET /api/crm/kunden/<nr>/projekte` (nur lesend, Teile je Nutzerrecht). Dokumente stehen
