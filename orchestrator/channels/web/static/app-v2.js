@@ -1466,9 +1466,9 @@ async function pjLaden(nr) {
   const box = $("#pj-box"); if (!box) return;
   const d = await jget(`/api/crm/kunden/${encodeURIComponent(nr)}/projekte`);
   if (!d || !d.projekte) { box.innerHTML = `<div class="v2-sub">Projekte konnten nicht geladen werden.</div>`; return; }
-  box.innerHTML = d.projekte.length ? d.projekte.map(p => `<div class="v2-list-row v2-pj"><div class="grow"><b class="v2-umbruch">${esc(p.titel)}</b>
+  box.innerHTML = d.projekte.length ? `<div class="v2-spalten v2-spalten-breit">` + d.projekte.map(p => `<div class="v2-list-row v2-pj v2-block"><div class="grow"><b class="v2-umbruch">${esc(p.titel)}</b>
     <div class="v2-pj-kette">${p.teile.map(t => `<button class="v2-btn sm ${pjFarbe(t)}" data-act="${esc(t.act)}" data-id="${esc(t.nummer)}" title="${esc(datumDe(t.datum))}">${PJ_ICON[t.art] || "📄"} ${esc(t.nummer)}${t.status ? ` · ${esc(t.status)}` : ""}${t.summe_cent != null && t.art !== "erinnerung" && t.art !== "mahnung" ? ` · ${esc(cent2eur(t.summe_cent))}` : ""}</button>`).join(`<span class="v2-pj-pfeil" aria-hidden="true">→</span>`)}</div>
-    <small>${esc(datumDe(p.datum))}</small></div></div>`).join("")
+    <small>${esc(datumDe(p.datum))}</small></div></div>`).join("") + `</div>`
     : `<div class="v2-sub">Noch kein Angebot, Auftrag oder Rechnung für diese Firma.</div>`;
   if (FK.typ !== "lieferant") fkAnzahl("projekte", d.projekte.length || "");
   const ov = $("#ov-pj"); if (!ov) return;
@@ -1499,7 +1499,7 @@ async function zlLaden(nr, gruppe, mehr) {
     const titel = x.url ? `<a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.titel)}</a>` : esc(x.titel);
     html += `<div class="v2-zl-zeile${x.act ? " klick" : ""}"${x.act ? ` data-act="${esc(x.act)}" data-id="${esc(x.id)}"` : ""}><div class="v2-zl-tag">${esc(tag)}</div><span class="v2-zl-icon" aria-hidden="true">${ZL_ICON[x.art] || "•"}</span><div class="grow"><b class="v2-umbruch">${titel}</b>${x.text ? `<small>${esc(x.text)}</small>` : ""}</div></div>`;
   }
-  box.innerHTML = filter + (html || `<div class="v2-sub">Noch nichts passiert.</div>`)
+  box.innerHTML = filter + (html ? `<div class="v2-spalten v2-spalten-breit v2-zl-liste">${html}</div>` : `<div class="v2-sub">Noch nichts passiert.</div>`)
     + (FK.zl.weiter ? `<button class="v2-btn" data-act="zl-mehr" style="margin-top:10px">Ältere laden</button>` : "");
 }
 // gleiche Regel wie `firma_kennzahlen._laufend`: offen ist, wer auf Zahlung, Rechnung, Arbeit oder Auftrag wartet
@@ -1529,11 +1529,11 @@ function ulZeigen() {
   const knopf = r => `<button class="${UL.reiter === r ? "active" : ""}" data-act="ul-reiter" data-val="${r}" aria-pressed="${UL.reiter === r}">${r === "erhalten" ? "📥 Erhalten" : "📤 Gesendet"} · ${(d[r] || []).length}</button>`;
   const gruppen = Object.keys(arten).map(a => [a, liste.filter(x => x.art === a)]).filter(([, l]) => l.length);
   box.innerHTML = `<div class="v2-tabs" role="group" aria-label="Richtung">${knopf("erhalten")}${knopf("gesendet")}</div>`
-    + (gruppen.length ? gruppen.map(([a, l]) => `<div class="v2-ul-art">${UL_ICON[a] || "📎"} ${esc(arten[a])} <small class="v2-sub">${l.length}</small></div>`
+    + (gruppen.length ? `<div class="v2-ul-raster">` + gruppen.map(([a, l]) => `<section class="v2-ul-gruppe${l.length >= 3 ? " breit" : ""}"><div class="v2-ul-art">${UL_ICON[a] || "📎"} ${esc(arten[a])} <small class="v2-sub">${l.length}</small></div>`
       + (a === "offen" ? `<div class="v2-sub">Wird im Hintergrund gelesen – beim nächsten Öffnen einsortiert.</div>` : "")
-      + l.map(x => `<div class="v2-list-row"><div class="grow"><b class="v2-ul-name"><a href="${x.url ? esc(x.url) : `/api/crm/akte/${encodeURIComponent(x.id)}/datei?i=${x.i}`}" target="_blank" rel="noopener">${esc(x.name)}</a></b>
+      + `<div class="v2-ul-kacheln">` + l.map(x => `<div class="v2-ul-kachel" title="${esc([x.name, x.titel ? "aus „" + x.titel + "“" : "", x.an ? "an " + x.an : ""].filter(Boolean).join(" · "))}"><div class="v2-list-row"><div class="grow"><b class="v2-ul-name"><a href="${x.url ? esc(x.url) : `/api/crm/akte/${encodeURIComponent(x.id)}/datei?i=${x.i}`}" target="_blank" rel="noopener">${esc(x.name)}</a></b>
         <small>${esc(datumDe(x.datum))}${x.url ? `${x.titel ? " · " + esc(x.titel) : ""}${x.an ? " · an " + esc(x.an) : ""}` : x.quelle === "mail" && x.titel ? ` · aus Mail <a href="/api/crm/akte/${encodeURIComponent(x.id)}/datei" target="_blank" rel="noopener">„${esc(x.titel)}“</a>` : x.titel && x.titel !== x.name ? " · " + esc(x.titel) : ""}${x.korrigiert ? " · ✎ korrigiert" : ""}</small></div>${x.url ? "" : `<button class="v2-btn sm" data-act="ul-korr" data-id="${esc(x.id)}" data-val="${x.i}" title="Art oder Richtung ändern, ausblenden" aria-label="Korrigieren">✎</button>`}</div>
-        ${x.url ? "" : `<div class="v2-ul-korr" id="ulk-${esc(x.id)}-${x.i}"></div>`}`).join("")).join("")
+        ${x.url ? "" : `<div class="v2-ul-korr" id="ulk-${esc(x.id)}-${x.i}"></div>`}</div>`).join("") + `</div></section>`).join("") + `</div>`
     : `<div class="v2-sub">${UL.reiter === "erhalten" ? "Noch keine Unterlagen von dieser Firma. Anhänge aus Mails, die du an LUNA weiterleitest oder in denen LUNA in CC steht, landen hier einzeln." : "Noch keine Dateien an diese Firma gesendet."}</div>`)
     + ((d.ausgeblendet || []).length ? `<details class="v2-ul-aus"><summary><small>${d.ausgeblendet.length} ausgeblendet</small></summary>${d.ausgeblendet.map(x => `<div class="v2-list-row"><div class="grow"><b class="v2-ul-name">${esc(x.name)}</b><small>${esc(datumDe(x.datum))} · ${esc(arten[x.art] || x.art)}</small></div><button class="v2-btn sm" data-act="ul-einblenden" data-id="${esc(x.id)}" data-val="${x.i}">Einblenden</button></div>`).join("")}</details>` : "");
 }
@@ -1544,10 +1544,10 @@ async function akteLaden(nr) {   // FIRMENSEITE F3: Mails im Reiter „Mails“,
   const docs = (d && d.dokumente) || [], arten = (d && d.arten) || {}, lief = (d && d.lieferungen) || [];
   const mails = docs.filter(x => x.art === "mail");
   fkAnzahl("mails", mails.length || "");
-  box.innerHTML = mails.length ? mails.map(x => {
+  box.innerHTML = mails.length ? `<div class="v2-spalten v2-spalten-breit">` + mails.map(x => {
       const anh = Math.max(0, (x.dateien || []).length - 2);
       return `<div class="v2-list-row"><span>✉️</span><div class="grow"><b class="v2-umbruch"><a href="/api/crm/akte/${encodeURIComponent(x.id)}/datei" target="_blank" rel="noopener">${esc(x.titel)}</a></b>
-      <small>${esc(datumDe(x.datum))}${x.mail_von ? " · von " + esc(x.mail_von) : ""}${x.bezug ? " · zu " + esc(x.bezug) : ""}${x.notiz ? " · " + esc(x.notiz) : ""}${anh ? ` · <button class="v2-link inline" data-act="fk-reiter" data-val="dokumente">📎 ${anh} ${anh === 1 ? "Anhang" : "Anhänge"}</button>` : ""}${(x.dateien || []).length > 1 ? ` · <a href="/api/crm/akte/${encodeURIComponent(x.id)}/datei?i=${(x.dateien || []).length - 1}">Original (.eml)</a>` : ""}</small></div></div>`; }).join("")
+      <small>${esc(datumDe(x.datum))}${x.mail_von ? " · von " + esc(x.mail_von) : ""}${x.bezug ? " · zu " + esc(x.bezug) : ""}${x.notiz ? " · " + esc(x.notiz) : ""}${anh ? ` · <button class="v2-link inline" data-act="fk-reiter" data-val="dokumente">📎 ${anh} ${anh === 1 ? "Anhang" : "Anhänge"}</button>` : ""}${(x.dateien || []).length > 1 ? ` · <a href="/api/crm/akte/${encodeURIComponent(x.id)}/datei?i=${(x.dateien || []).length - 1}">Original (.eml)</a>` : ""}</small></div></div>`; }).join("") + `</div>`
     : `<div class="v2-sub">Noch keine Mails. Sie landen hier automatisch, wenn du sie an LUNA weiterleitest oder LUNA in CC/BCC nimmst.</div>`;
   const ex = $("#pj-extra"); if (ex) ex.innerHTML = (lief.length ? `<h3 class="v2-h3">📦 Geliefert</h3>${lief.map(x => lfAnzeige(x, false)).join("")}` : "")
     + ((d && d.kampagnen || []).length ? `<h3 class="v2-h3">📣 Kampagnen</h3>${d.kampagnen.map(k => `<div class="v2-list-row klick" data-act="ab-detail" data-id="${esc(k.nummer)}"><span>${k.abgeschlossen ? "✅" : "📣"}</span><div class="grow"><b>${esc(k.nummer)}${k.titel ? " · " + esc(k.titel) : ""}</b>

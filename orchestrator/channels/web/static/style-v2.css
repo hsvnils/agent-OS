@@ -1543,3 +1543,19 @@ i.v2-ak-fdash { background: transparent !important; border: 2px dashed var(--v2-
 .v2-ul-korr { margin: 2px 0 10px; padding: 10px 12px; border-radius: var(--v2-radius-sm); background: var(--v2-accent-soft); }
 .v2-ul-aus { margin-top: 12px; }
 .v2-ul-aus summary { cursor: pointer; color: var(--v2-muted); }
+
+/* Firmenseite: Listen am breiten Bildschirm in Spalten statt einer langen Liste (CEO 2026-12-04 „nicht so viel weisser Platz“) */
+.v2-spalten { column-width: 340px; column-gap: 28px; }
+.v2-spalten-breit { column-width: 460px; }
+.v2-spalten > .v2-block, .v2-spalten > .v2-list-row { break-inside: avoid; }
+.v2-ul-raster { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); column-gap: 28px; grid-auto-flow: row dense; align-items: start; }
+.v2-ul-gruppe { margin-bottom: 6px; min-width: 0; }
+.v2-ul-gruppe.breit { grid-column: 1 / -1; }
+.v2-ul-kachel small { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.v2-ul-kacheln { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); column-gap: 28px; }
+.v2-ul-kachel { min-width: 0; border-top: 1px solid var(--v2-line-soft); }
+.v2-ul-kachel > .v2-list-row { border-top: none; }
+.v2-spalten-breit > .v2-list-row:first-child, .v2-spalten-breit > .v2-block:first-child { border-top: none; }
+.v2-zl-liste .v2-zl-monat { break-after: avoid; }
+.v2-zl-liste .v2-zl-zeile { break-inside: avoid; }
+@media (max-width: 700px) { .v2-spalten, .v2-spalten-breit { column-width: auto; column-count: 1; } }
