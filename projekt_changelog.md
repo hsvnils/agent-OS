@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-04 09:35] — Claude Code
+- **Was:** Merge `ai/cutter-folge-g4` in `main` (Test-Einblendung G4), Branch geloescht.
+- **Warum:** CEO-Go „Push gemacht, Go fuer Merge, Push und Einbau in den Nachtlauf“.
+- **Betroffen:** `main`, Branch `ai/cutter-folge-g4`
+
 ## [2026-12-04 09:20] — Claude Code
 - **Was:** C7 Variante G4: Folge-Pille „Folge @hanserautisch fuer mehr“ direkt am Anfang (ab 0,3 s) + Abspann, gerendert (0 Verbindungen nach aussen), auf das Reel vom 04.12. gelegt und per Telegram an den CEO (Test, nicht gepostet).
 - **Warum:** CEO 2026-12-04: „Ich will den Hinweis wie in G3, aber der muss direkt am Anfang des Videos sein.“
