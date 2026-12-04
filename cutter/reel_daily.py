@@ -198,6 +198,12 @@ def lauf(*, source: Path, outbox: Path, state: Path, tag: date | None = None,
                 "fehler": f"Reel nur {dauer:.0f}s (Mindestlaenge {min_dauer:.0f}s) — nicht eingereicht. "
                           f"Zu wenige/zu kurze passende Clips ({label})."}
 
+    # C7 (CEO 2026-12-04): Folge-Hinweis am Anfang + Abspann; scheitert es, bleibt das Reel ohne Hinweis.
+    from . import folge_hinweis
+    from .pipeline import _lade_env
+    env_fh = {**_lade_env(), **{k: v for k, v in os.environ.items() if k == "CUTTER_FOLGE_HINWEIS"}}
+    bericht["folge_hinweis"] = folge_hinweis.ueber_reel(ausgabe, env_fh)
+
     # Welche Clips wurden tatsaechlich verwendet (Pipeline kann am Budget kuerzen)? -> ueber Staging-Namen.
     verwendet_namen = {d["datei"] for d in bericht.get("details", [])}
     verwendet = [c for c, s in zip(auswahl, staged) if s.name in verwendet_namen] or auswahl
