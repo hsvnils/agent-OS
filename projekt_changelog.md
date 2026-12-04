@@ -17,6 +17,21 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-04 13:53] — Claude Code
+- **Was:** UNTERLAGEN U6: Karte „Projekte“ oben auf der Firmenseite -- je Vorgang Angebot -> Auftrag -> Rechnung(en) -> Mahnung(en) mit Status und Betrag, jede Nummer oeffnet den Beleg; Auftraege/Rechnungen ohne Vorgaenger als eigene Vorgaenge; nur lesend, Teile je Nutzerrecht. Neu `orchestrator/core/projekte.py`, `GET /api/crm/kunden/<nr>/projekte`. Tests +4 (6 Gegenproben rot, Testdaten fuer die Sortierung nachgeschaerft); headless 1440/820/402 px ohne seitliches Scrollen; Baseline 2256.
+- **Warum:** CEO 2026-12-04: „Wenn man dann das Unternehmen anklickt, sollen da die dazugehoerigen Projekte usw. drin sein und auch die Dokumente.“
+- **Betroffen:** `orchestrator/core/projekte.py`, `orchestrator/channels/web/app.py`, `orchestrator/channels/web/static/app-v2.js`, `style-v2.css`, `index-v2.html`, `orchestrator/tests/test_projekte.py`, `UNTERLAGEN_ROADMAP.md`, `docs/datenfluesse.md`, `docs/bekannte-fehler.md`
+
+## [2026-12-04 13:45] — Claude Code
+- **Was:** UNTERLAGEN U4+U5 und Roadmap-Erweiterung U4-U6: globale Suche zeigt verworfene Eingangsbelege (Nicht-Belege) nur noch bei exakter ER-Nummer; neue Suchgruppe „Unterlagen“ findet jede Akten-Datei nach Name, Art und Firma (Klick oeffnet die Firma). Tests +3 (4 Gegenproben rot).
+- **Warum:** CEO 2026-12-04: keine ER-Nummer fuer Dokumente, die keine Belege sind; globale Suche soll die Akte ausspucken.
+- **Betroffen:** `orchestrator/core/suche.py`, `orchestrator/channels/web/static/app-v2.js`, `orchestrator/tests/test_suche_unterlagen.py`, `UNTERLAGEN_ROADMAP.md`, `ROADMAP.md`, `docs/datenfluesse.md`
+
+## [2026-12-04 13:43] — Claude Code
+- **Was:** UNTERLAGEN U2: Unter „Gesendet“ stehen zusaetzlich versendete Angebote, festgeschriebene Rechnungen und Mahnungen/Zahlungserinnerungen der Firma (Links auf die PDF-Endpunkte, nur mit Recht auf Angebote/Rechnungen); neue Art „Mahnung/Zahlungserinnerung“. Tests +3 (4 Gegenproben rot), Dry-Run gegen das NAS-Log: 7 Firmen.
+- **Warum:** CEO-Go „Go für U2".
+- **Betroffen:** `orchestrator/core/unterlagen.py`, `orchestrator/channels/web/app.py`, `orchestrator/channels/web/static/app-v2.js`, `index-v2.html`, `orchestrator/tests/test_unterlagen.py`, `docs/datenfluesse.md`, `UNTERLAGEN_ROADMAP.md`
+
 ## [2026-12-04 13:30] — Claude Code
 - **Was:** Branch `ai/bf-113-gemischte-mails` nach `main` gemergt (Mahnungen/Anwaltsschreiben nie Beleg, Dokumente aus Beleg-Mails in die Firmenakte).
 - **Warum:** CEO-Go fuer Merge, Push und Deploy.

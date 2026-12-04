@@ -214,7 +214,7 @@ function ladeAuf() {
 }
 function ladeZu() { const l = $("#v2-lade"); if (!l || l.hidden) return; l.hidden = true; $("#v2-schleier").hidden = true; document.body.classList.remove("v2-lade-offen"); }
 /* KOPFZEILE K1/K2: Suchleiste mit Vorschlaegen beim Tippen (nutzt die globale Suche /api/suche) */
-const SUCH_ICON = { kunden: "🏢", angebote: "📄", auftraege: "📋", rechnungen: "🧾", mahnungen: "⚠️", ausgaben: "📥", eigenbelege: "🧾", contentplan: "🗓", konzepte: "🎬", akte: "📎" };
+const SUCH_ICON = { kunden: "🏢", angebote: "📄", auftraege: "📋", rechnungen: "🧾", mahnungen: "⚠️", ausgaben: "📥", eigenbelege: "🧾", contentplan: "🗓", konzepte: "🎬", akte: "📎", unterlagen: "📑" };
 const KS = { timer: null, nr: 0, treffer: [], aktiv: -1 };
 function ksMarkiere(text, q) {
   const t = String(text || ""), w = q.trim().split(/\s+/).filter(x => x.length > 1).map(x => x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
@@ -1322,6 +1322,7 @@ async function kundeDetail(nr, meldung) {
     ${f.typ !== "lieferant" ? `<div class="v2-card-actions">${d.kontakt_mail ? `<button class="v2-btn" data-act="km-neu" data-id="${esc(f.nummer)}">✉️ Mail schreiben</button>` : ""}<button class="v2-btn" data-act="vs-neu" data-id="${esc(f.nummer)}">📣 Vorstellung / Nachfassen</button></div>` : ""}
     ${(f.luecken || []).length && f.typ !== "kunde" ? `<div class="v2-msg err">Es fehlt noch: ${esc(f.luecken.join(", "))} – steht meist auf der Rechnung.</div>` : ""}
     ${todos.length ? `<h3>📝 Offene To-dos (${todos.length})</h3>${todos.map(t => `<div class="v2-list-row klick" data-act="auf-bearbeiten" data-id="${esc(t.id)}"><div class="grow"><b>${esc(t.titel)}</b><small>${esc([t.faellig ? datumDe(t.faellig) : "ohne Datum", t.ansprechpartner_name ? "👤 " + t.ansprechpartner_name : ""].filter(Boolean).join(" · "))}</small></div></div>`).join("")}` : ""}
+    <h3>🧩 Projekte <small class="v2-sub">Angebot → Auftrag → Rechnung</small></h3><div id="pj-box"><div class="v2-empty">Lade…</div></div>
     ${f.typ !== "kunde" || (bu.belege || []).length ? `<h3>Belege & Zahlungen</h3>${buHtml}` : ""}
     <h3>Stammdaten</h3>${kundeRecherche(f, d)}<div class="v2-form">${f.verbraucher ? "" : impressumSuche("ke")}${formFelder("ke", FIRMA_FORM, f)}
     <label class="v2-modlbl"><input type="checkbox" id="ke-aktiv" ${f.aktiv ? "checked" : ""}> Aktiv (inaktive Firmen bleiben erhalten, nur ausgeblendet)</label>
@@ -1334,7 +1335,7 @@ async function kundeDetail(nr, meldung) {
     <h3>Angebote</h3><button class="v2-btn" data-act="an-neu" data-id="${esc(f.nummer)}">+ Angebot für ${esc(f.name)}</button>
     <h3>Collab-CRM</h3>${collab}
     <h3>Verlauf</h3>${verlauf}`);
-  akteLaden(f.nummer); ulLaden(f.nummer); koLaden(f.nummer); glListe(f.nummer);
+  pjLaden(f.nummer); akteLaden(f.nummer); ulLaden(f.nummer); koLaden(f.nummer); glListe(f.nummer);
 }
 // Etappe 22: oeffentliche Firmendaten (Impressum) vorschlagen -- uebernommen wird nur per Klick
 function kundeRecherche(f, d) {
@@ -1348,7 +1349,18 @@ function kundeRecherche(f, d) {
 }
 // UNTERLAGEN U1: jede Datei der Akte einzeln -- erhalten/gesendet, gruppiert nach Art (Angebot, Info, Entwurf ...)
 let UL = { nr: "", daten: null, reiter: "erhalten" };
-const UL_ICON = { angebot: "🏷️", info: "ℹ️", entwurf: "🎨", zertifikat: "🏅", vertrag: "📜", praesentation: "📊", rechnung: "🧾", schreiben: "✉️", bericht: "📝", bild: "🖼️", sonstiges: "📎", offen: "⏳" };
+const UL_ICON = { angebot: "🏷️", info: "ℹ️", entwurf: "🎨", zertifikat: "🏅", vertrag: "📜", praesentation: "📊", rechnung: "🧾", mahnung: "⏰", schreiben: "✉️", bericht: "📝", bild: "🖼️", sonstiges: "📎", offen: "⏳" };
+// UNTERLAGEN U6: Projekte der Firma -- je Vorgang Angebot -> Auftrag -> Rechnung(en) -> Mahnung(en), jede Nummer anklickbar
+const PJ_ICON = { angebot: "📄", auftrag: "📋", rechnung: "🧾", erinnerung: "⏰", mahnung: "⚠️" };
+async function pjLaden(nr) {
+  const box = $("#pj-box"); if (!box) return;
+  const d = await jget(`/api/crm/kunden/${encodeURIComponent(nr)}/projekte`);
+  if (!d || !d.projekte) { box.innerHTML = `<div class="v2-sub">Projekte konnten nicht geladen werden.</div>`; return; }
+  box.innerHTML = d.projekte.length ? d.projekte.map(p => `<div class="v2-list-row v2-pj"><div class="grow"><b class="v2-umbruch">${esc(p.titel)}</b>
+    <div class="v2-pj-kette">${p.teile.map(t => `<button class="v2-btn sm" data-act="${esc(t.act)}" data-id="${esc(t.nummer)}" title="${esc(datumDe(t.datum))}">${PJ_ICON[t.art] || "📄"} ${esc(t.nummer)}${t.status ? ` · ${esc(t.status)}` : ""}${t.summe_cent != null && t.art !== "erinnerung" && t.art !== "mahnung" ? ` · ${esc(cent2eur(t.summe_cent))}` : ""}</button>`).join(`<span class="v2-pj-pfeil" aria-hidden="true">→</span>`)}</div>
+    <small>${esc(datumDe(p.datum))}</small></div></div>`).join("")
+    : `<div class="v2-sub">Noch kein Angebot, Auftrag oder Rechnung für diese Firma.</div>`;
+}
 async function ulLaden(nr) {
   if (!$("#ul-box")) return;
   const d = await jget(`/api/crm/kunden/${encodeURIComponent(nr)}/unterlagen`);
@@ -1364,8 +1376,8 @@ function ulZeigen() {
   box.innerHTML = `<div class="v2-tabs" role="group" aria-label="Richtung">${knopf("erhalten")}${knopf("gesendet")}</div>`
     + (gruppen.length ? gruppen.map(([a, l]) => `<div class="v2-ul-art">${UL_ICON[a] || "📎"} ${esc(arten[a])} <small class="v2-sub">${l.length}</small></div>`
       + (a === "offen" ? `<div class="v2-sub">Wird im Hintergrund gelesen – beim nächsten Öffnen einsortiert.</div>` : "")
-      + l.map(x => `<div class="v2-list-row"><div class="grow"><b class="v2-ul-name"><a href="/api/crm/akte/${encodeURIComponent(x.id)}/datei?i=${x.i}" target="_blank" rel="noopener">${esc(x.name)}</a></b>
-        <small>${esc(datumDe(x.datum))}${x.quelle === "mail" && x.titel ? ` · aus Mail <a href="/api/crm/akte/${encodeURIComponent(x.id)}/datei" target="_blank" rel="noopener">„${esc(x.titel)}“</a>` : x.titel && x.titel !== x.name ? " · " + esc(x.titel) : ""}</small></div></div>`).join("")).join("")
+      + l.map(x => `<div class="v2-list-row"><div class="grow"><b class="v2-ul-name"><a href="${x.url ? esc(x.url) : `/api/crm/akte/${encodeURIComponent(x.id)}/datei?i=${x.i}`}" target="_blank" rel="noopener">${esc(x.name)}</a></b>
+        <small>${esc(datumDe(x.datum))}${x.url ? `${x.titel ? " · " + esc(x.titel) : ""}${x.an ? " · an " + esc(x.an) : ""}` : x.quelle === "mail" && x.titel ? ` · aus Mail <a href="/api/crm/akte/${encodeURIComponent(x.id)}/datei" target="_blank" rel="noopener">„${esc(x.titel)}“</a>` : x.titel && x.titel !== x.name ? " · " + esc(x.titel) : ""}</small></div></div>`).join("")).join("")
     : `<div class="v2-sub">${UL.reiter === "erhalten" ? "Noch keine Unterlagen von dieser Firma. Anhänge aus Mails, die du an LUNA weiterleitest oder in denen LUNA in CC steht, landen hier einzeln." : "Noch keine Dateien an diese Firma gesendet."}</div>`);
 }
 // Etappe 24: Firmenakte -- Dokumente hochladen, Mails (weitergeleitet / LUNA in CC) chronologisch

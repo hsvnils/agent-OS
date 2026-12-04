@@ -4,7 +4,7 @@
 - Stand: 2026-12-04
 - Arbeitsbranch: `ai/plan-unterlagen` (Plan); Umsetzung je Etappe auf eigenem `ai/`-Branch
 - Basiscommit: `d84a5ec`
-- Naechster Schritt: BF-112 (Art hochgeladener Dokumente) mergen und deployen (CEO-Go), dann K-00009/K-00001 pruefen und CEO-Sichtabnahme am iPhone; danach Go fuer U2.
+- Naechster Schritt: U2, U4, U5, U6 am Stueck bauen (CEO-Go 2026-12-04), dann ein Merge + Deploy, CEO-Sichtabnahme; U3 wartet auf eigenes Go.
 - Hinweis: Diese Roadmap ist ein geplanter Ablauf und wird nur durch einen ausdruecklichen CEO-Auftrag zur
   aktuellen Arbeit. Sie aktiviert keine Umsetzung automatisch.
 
@@ -80,7 +80,7 @@ An jeder Firma (Kunde `K-`, Lieferant `L-`, Partner `P-`) ein Bereich **„🗂 
 
 ### Etappe U2: Gesendete Unterlagen aus Angeboten, Rechnungen, Berichten
 
-- Status: geplant
+- Status: umgesetzt 2026-12-04 (`ai/unterlagen-u2`): versendete Angebote (abgelegtes PDF), festgeschriebene Rechnungen und Mahnungen/Zahlungserinnerungen mit PDF; Berichte, Konzepte, Vorstellungs- und Kontaktmails stehen schon als Akten-Dokumente unter „Gesendet“. Neue Art „Mahnung/Zahlungserinnerung“. Nur fuer Nutzer mit Recht auf Angebote bzw. Rechnungen. Dry-Run NAS: 7 Firmen mit gesendeten Belegen (u. a. Kiez Alm: Rechnung + 3 Mahnungen).
 - Ziel / Scope: Unter „Gesendet“ zusaetzlich die versendeten eigenen Dokumente der Firma aus den Fach-Stores verlinken:
   Angebote (`angebot_mail_archiviert`, PDF), Rechnungen (`rechnung_versendet`), Mahnungen (`mahnung_versendet`),
   Projektberichte (`auftrag_bericht_versendet`), Vorstellungsmails mit Mediadaten (`vorstellung_gesendet`), Kontaktmails
@@ -108,6 +108,41 @@ An jeder Firma (Kunde `K-`, Lieferant `L-`, Partner `P-`) ein Bereich **„🗂 
   Ausblenden per Korrektur „Sonstiges/ausblenden“.
 - Abhaengig von / Aufwand / Risiko: U1 / mittel / mittel (produktiver Write im Buchhaltungs-Log).
 
+### Etappe U4: Keine ER-Nummer fuer Dokumente, die keine Belege sind
+
+- Status: umgesetzt 2026-12-04 (`ai/unterlagen-u2`): verworfene Eingangsbelege nur noch bei Suche nach der exakten ER-Nummer
+- Ziel / Scope: Verworfene Eingangsbelege (z. B. die 8 Alta-Seta-Dokumente vom 2026-12-03) erscheinen in der globalen Suche
+  nicht mehr als „ER-… · Ausgaben“; die Dateien sind ueber die Unterlagen der Firma zu finden. Nur bei Suche nach der
+  exakten ER-Nummer bleibt der verworfene Eintrag auffindbar (Nachvollziehbarkeit). Die Nummer selbst bleibt in der
+  Hash-Kette (GoBD: lueckenlos, kein Loeschen); neue Nicht-Belege bekommen seit BF-109/BF-113 gar keine ER-Nummer mehr.
+- Gate: Test-Gate; Test „verworfen nicht in der Suche, ausser exakte Nummer“; Gegenprobe.
+- Verifikation: `GET /api/suche?q=Alta` -> erwartet: keine Gruppe „Ausgaben“ mehr.
+- Risiko / Rueckweg: reine Anzeige.
+- Abhaengig von / Aufwand / Risiko: – / klein / niedrig.
+
+### Etappe U5: Globale Suche findet Akte und Unterlagen
+
+- Status: umgesetzt 2026-12-04 (`ai/unterlagen-u2`): Suchgruppe „Unterlagen“ (Name, Art, Firma, Mail-Betreff); Art aus dem Zwischenspeicher, sonst aus dem Dateinamen
+- Ziel / Scope: Neue Suchgruppe „Unterlagen“: jede Akten-Datei einzeln, durchsuchbar nach Dateiname, Art (z. B.
+  „Zertifikat“, „Entwurf“), Firma und Mail-Betreff; Treffer zeigt Datei · Firma · Art, Klick oeffnet die Firma. Die Art
+  kommt aus dem Zwischenspeicher der Unterlagen (kein Auslesen waehrend der Suche).
+- Gate: Test-Gate; Tests fuer Treffer nach Name, Art und Firma, Rechte (nur Modul Kunden); Gegenprobe.
+- Verifikation: `GET /api/suche?q=Zertifikat` -> erwartet: `25.HDE.38269-de.pdf · ALTA SETA`.
+- Risiko / Rueckweg: reine Anzeige.
+- Abhaengig von / Aufwand / Risiko: U1 / klein / niedrig.
+
+### Etappe U6: Projekte auf der Firmenseite
+
+- Status: umgesetzt 2026-12-04 (`ai/unterlagen-u2`): Karte „Projekte“ oben auf der Firmenseite, `core/projekte.py`, `GET /api/crm/kunden/<nr>/projekte`; Dry-Run NAS: 11 Vorgaenge bei 7 Firmen (z. B. K-00001: AN-2026-0001 -> AB-2026-0001 -> RE-2026-0001 -> ZE-2026-0001). Headless geprueft (1440/820/402 px, kein seitliches Scrollen).
+- Ziel / Scope: Neue Karte „Projekte“ oben auf der Firmenseite: je Vorgang eine Zeile Angebot -> Auftrag -> Rechnung(en)
+  -> Mahnung(en) mit Titel, Betrag und Status, jede Nummer anklickbar (oeffnet den Beleg); dazu Auftraege und Rechnungen
+  ohne Angebot. Neuer Endpunkt `GET /api/crm/kunden/<nr>/projekte` (nur lesend, Teile je Nutzerrecht). Dokumente stehen
+  darunter in „Unterlagen“ und „Akte“.
+- Gate: Test-Gate; Tests fuer Kette, Firma mit alter Nummer, Rechte; Gegenproben; Sichtpruefung Rechner/iPad/iPhone.
+- Verifikation: `GET /api/crm/kunden/K-00001/projekte` -> erwartet: AN-2026-0001 -> Auftrag -> RE-2026-0001 -> ZE-2026-0001.
+- Risiko / Rueckweg: reine Anzeige.
+- Abhaengig von / Aufwand / Risiko: – / mittel / niedrig.
+
 ## Dokumentationspflicht
 
 `projekt_changelog.md` (immer), Etappen-Status hier, `ROADMAP.md` (Verzeichnis/Status), `docs/datenfluesse.md` (neue API,
@@ -116,6 +151,6 @@ Absender), `docs/bekannte-fehler.md` (Befunde), `AGENTS.md` Abschnitt 7 nur, fal
 
 ## Definition of Done
 
-Alle drei Etappen verifiziert, CEO-Sichtabnahme am iPhone und am Rechner, Alta Seta und eine Firma mit versendeten
+Alle Etappen (U1-U6) verifiziert, CEO-Sichtabnahme am iPhone und am Rechner, Alta Seta und eine Firma mit versendeten
 Rechnungen zeigen erhaltene und gesendete Unterlagen richtig sortiert. Der CEO nimmt ab, der ausfuehrende Agent traegt
 `abgeschlossen` ein.

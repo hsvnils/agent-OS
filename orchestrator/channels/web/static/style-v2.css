@@ -1464,3 +1464,8 @@ i.v2-ak-fdash { background: transparent !important; border: 2px dashed var(--v2-
 @media (max-width:600px){.v2-ofc-felder{grid-template-columns:1fr}}
 .v2-ofc-haken{display:flex;gap:8px;align-items:flex-start;margin:10px 0;font-size:.9rem;line-height:1.35}
 .v2-ofc-haken input{margin-top:3px;flex:none}
+
+/* UNTERLAGEN U6: Projekte auf der Firmenseite */
+.v2-pj-kette { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; margin: 6px 0 2px; }
+.v2-pj-kette .v2-btn { max-width: 100%; white-space: normal; text-align: left; }
+.v2-pj-pfeil { color: var(--v2-muted, #8a94a6); }
