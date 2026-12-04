@@ -1,0 +1,52 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  @font-face { font-family: "Probe Sans"; src: url("fonts/DejaVuSans.ttf"); font-weight: 400 600; }
+  @font-face { font-family: "Probe Sans"; src: url("fonts/DejaVuSans-Bold.ttf"); font-weight: 700 900; }
+  html, body { margin: 0; background: transparent; }
+  #root { position: relative; width: 1080px; height: 1920px; overflow: hidden; background: transparent;
+          font-family: "Probe Sans"; }
+  .bauchbinde { position: absolute; left: 80px; top: 1260px; padding: 26px 40px 24px 36px;
+                 background: rgba(10, 61, 145, 0.92); border-left: 12px solid #ffffff; color: #fff;
+                 opacity: 0; transform: translateX(-120px);
+                 animation: binde 2.4s cubic-bezier(.2,.8,.2,1) both; }
+  .spiel { font-size: 72px; font-weight: 800; letter-spacing: 1px; line-height: 1; }
+  .datum { font-size: 36px; font-weight: 600; margin-top: 12px; opacity: .85; }
+  @keyframes binde {
+    0%   { opacity: 0; transform: translateX(-120px); }
+    15%  { opacity: 1; transform: translateX(0); }
+    85%  { opacity: 1; transform: translateX(0); }
+    100% { opacity: 0; transform: translateX(-60px); }
+  }
+  /* Hinweis in der Mitte: kleine Pille oben, ausserhalb der Bedienelemente von Reels */
+  .pille { position: absolute; left: 50%; top: 300px; padding: 22px 44px; border-radius: 60px;
+           background: rgba(10, 61, 145, 0.92); color: #fff; font-size: 50px; font-weight: 700; white-space: nowrap;
+           opacity: 0; transform: translate(-50%, -30px); animation: pille 3.6s cubic-bezier(.2,.8,.2,1) both; }
+  .pille b { font-weight: 900; }
+  @keyframes pille {
+    0%   { opacity: 0; transform: translate(-50%, -30px); }
+    12%  { opacity: 1; transform: translate(-50%, 0); }
+    88%  { opacity: 1; transform: translate(-50%, 0); }
+    100% { opacity: 0; transform: translate(-50%, -20px); }
+  }
+  /* Abspann: Aufforderung zum Folgen */
+  .abspann { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center;
+              justify-content: center; background: rgba(0, 0, 0, 0.6); color: #fff; opacity: 0;
+              animation: abspann 2.8s ease-out both; animation-delay: 37.58s; }
+  .abspann .vor { font-size: 52px; font-weight: 600; opacity: .9; }
+  .abspann .folge { font-size: 96px; font-weight: 900; margin-top: 26px; }
+  .abspann .handle { font-size: 96px; font-weight: 900; margin-top: 8px; padding: 10px 36px; border-radius: 24px;
+                     background: rgba(10, 61, 145, 0.95); }
+  @keyframes abspann { 0% { opacity: 0; transform: scale(1.06); } 25% { opacity: 1; transform: scale(1); }
+                        100% { opacity: 1; transform: scale(1); } }
+</style>
+</head>
+<body>
+  <div id="root" data-composition-id="root" data-no-timeline data-width="1080" data-height="1920" data-start="0" data-duration="40.38" data-fps="30">
+      <div class="pille" style="animation-delay:0.30s">Folge <b>@hanserautisch</b> für mehr</div>
+      <div class="abspann"><div class="vor">Mehr Stadion-Momente?</div><div class="folge">Folge</div><div class="handle">@hanserautisch</div></div>
+  </div>
+</body>
+</html>
