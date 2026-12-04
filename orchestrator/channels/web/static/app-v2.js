@@ -1305,9 +1305,9 @@ async function kundeAnlegen(collab, trotz) {
   await renderKunden(); return kundeDetail(r.nummer, `${r.nummer} angelegt.`);
 }
 async function kundeDetail(nr, meldung) {
-  openModal(nr, `<div class="v2-empty">Lade…</div>`);
+  openModal(nr, `<div class="v2-empty">Lade…</div>`, true);   // ganze Seite am Rechner (CEO 2026-12-04)
   const d = await jget("/api/crm/kunden/" + encodeURIComponent(nr));
-  const f = d && d.firma; if (!f) return openModal(nr, emptyRow("Firma nicht gefunden."));
+  const f = d && d.firma; if (!f) return openModal(nr, emptyRow("Firma nicht gefunden."), true);
   const todos = (d && d.todos) || [], apTodos = (nrAp) => todos.filter(t => t.ansprechpartner === nrAp).length;   // KONTAKTE K2
   const aps = (f.ansprechpartner_liste || []).map(a => `<div class="v2-list-row"><span class="v2-badge ${a.aktiv ? "aktiv" : "neutral"}">${esc(a.nummer)}</span><div class="grow"><b>${esc([a.vorname, a.nachname].filter(Boolean).join(" "))}</b><small>${esc([a.rolle, a.mail, a.telefon, apTodos(a.nummer) ? `📝 ${apTodos(a.nummer)} offene(s) To-do(s)` : ""].filter(Boolean).join(" · "))}</small></div><div class="v2-ap-knoepfe">${d.kontakt_mail && a.aktiv && a.mail && f.typ !== "lieferant" ? `<button class="v2-btn sm" data-act="km-neu" data-id="${esc(f.nummer)}" data-val="${esc(a.nummer)}" title="Mail an ${esc(a.mail)}">✉️ Mail</button>` : ""}${(d.ap_mails || {})[a.nummer] ? `<button class="v2-btn sm" data-act="km-verlauf" data-id="${esc(f.nummer)}" data-val="${esc(a.nummer)}" data-name="${esc([a.vorname, a.nachname].filter(Boolean).join(" "))}">Verlauf (${d.ap_mails[a.nummer]})</button>` : ""}<button class="v2-btn sm" data-act="kunde-ap-edit" data-id="${esc(a.nummer)}" data-val="${esc(f.nummer)}">Bearbeiten</button></div></div>`).join("") || emptyRow("Noch kein Ansprechpartner.");
   const collab = (f.collab || []).map(c => `<div class="v2-list-row"><span>🤝</span><div class="grow"><b>${esc(c)}</b></div><button class="v2-btn" data-act="kunde-collab-los" data-id="${esc(f.nummer)}" data-val="${esc(c)}">Lösen</button></div>`).join("") || emptyRow("Keine Collab-Firma verknüpft.");
@@ -1321,20 +1321,22 @@ async function kundeDetail(nr, meldung) {
     ${nummern.length ? `<div class="v2-sub">Auch gültig: ${esc(nummern.join(", "))}</div>` : ""}
     ${f.typ !== "lieferant" ? `<div class="v2-card-actions">${d.kontakt_mail ? `<button class="v2-btn" data-act="km-neu" data-id="${esc(f.nummer)}">✉️ Mail schreiben</button>` : ""}<button class="v2-btn" data-act="vs-neu" data-id="${esc(f.nummer)}">📣 Vorstellung / Nachfassen</button></div>` : ""}
     ${(f.luecken || []).length && f.typ !== "kunde" ? `<div class="v2-msg err">Es fehlt noch: ${esc(f.luecken.join(", "))} – steht meist auf der Rechnung.</div>` : ""}
+    <div class="v2-kd"><div class="v2-kd-haupt">
     ${todos.length ? `<h3>📝 Offene To-dos (${todos.length})</h3>${todos.map(t => `<div class="v2-list-row klick" data-act="auf-bearbeiten" data-id="${esc(t.id)}"><div class="grow"><b>${esc(t.titel)}</b><small>${esc([t.faellig ? datumDe(t.faellig) : "ohne Datum", t.ansprechpartner_name ? "👤 " + t.ansprechpartner_name : ""].filter(Boolean).join(" · "))}</small></div></div>`).join("")}` : ""}
     <h3>🧩 Projekte <small class="v2-sub">Angebot → Auftrag → Rechnung</small></h3><div id="pj-box"><div class="v2-empty">Lade…</div></div>
     ${f.typ !== "kunde" || (bu.belege || []).length ? `<h3>Belege & Zahlungen</h3>${buHtml}` : ""}
-    <h3>Stammdaten</h3>${kundeRecherche(f, d)}<div class="v2-form">${f.verbraucher ? "" : impressumSuche("ke")}${formFelder("ke", FIRMA_FORM, f)}
-    <label class="v2-modlbl"><input type="checkbox" id="ke-aktiv" ${f.aktiv ? "checked" : ""}> Aktiv (inaktive Firmen bleiben erhalten, nur ausgeblendet)</label>
-    <button class="v2-btn pri" data-act="kunde-speichern" data-id="${esc(f.nummer)}">Änderungen speichern</button><div id="ke-msg" class="v2-msg"></div></div>
     <h3>📑 Unterlagen <small class="v2-sub">jede Datei einzeln, nach Art sortiert</small></h3><div id="ul-box"><div class="v2-empty">Lade…</div></div>
     <h3>📁 Akte <small class="v2-sub">Dokumente &amp; Mails</small></h3><div id="akte-box"><div class="v2-empty">Lade…</div></div>
     ${f.typ !== "lieferant" ? `<h3>📋 Gesprächsleitfaden <small class="v2-sub">im Telefonat/Meeting ausfüllen, danach Konzept</small></h3><div id="gl-box"><div class="v2-empty">Lade…</div></div>` : ""}
     ${f.typ !== "lieferant" ? `<h3>🗂️ Kundenordner <small class="v2-sub">Dateien für den Kunden, auf der NAS</small></h3><div id="ko-box"><div class="v2-empty">Lade…</div></div>` : ""}
+    </div><div class="v2-kd-seite">
     <h3>Ansprechpartner</h3>${aps}<button class="v2-btn" data-act="kunde-ap-neu" data-id="${esc(f.nummer)}" style="margin-top:8px">+ Ansprechpartner</button><div id="kap-box"></div>
     <h3>Angebote</h3><button class="v2-btn" data-act="an-neu" data-id="${esc(f.nummer)}">+ Angebot für ${esc(f.name)}</button>
+    <h3>Stammdaten</h3>${kundeRecherche(f, d)}<div class="v2-form">${f.verbraucher ? "" : impressumSuche("ke")}${formFelder("ke", FIRMA_FORM, f)}
+    <label class="v2-modlbl"><input type="checkbox" id="ke-aktiv" ${f.aktiv ? "checked" : ""}> Aktiv (inaktive Firmen bleiben erhalten, nur ausgeblendet)</label>
+    <button class="v2-btn pri" data-act="kunde-speichern" data-id="${esc(f.nummer)}">Änderungen speichern</button><div id="ke-msg" class="v2-msg"></div></div>
     <h3>Collab-CRM</h3>${collab}
-    <h3>Verlauf</h3>${verlauf}`);
+    <h3>Verlauf</h3>${verlauf}</div></div>`, true);
   pjLaden(f.nummer); akteLaden(f.nummer); ulLaden(f.nummer); koLaden(f.nummer); glListe(f.nummer);
 }
 // Etappe 22: oeffentliche Firmendaten (Impressum) vorschlagen -- uebernommen wird nur per Klick
