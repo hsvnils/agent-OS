@@ -7872,10 +7872,10 @@ async function handleAct(act, el) {
       const box = $(`#ulk-${CSS.escape(id)}-${val}`); if (!box) return;
       if (box.innerHTML) { box.innerHTML = ""; return; }
       const d = UL.daten || {}, x = [...(d.erhalten || []), ...(d.gesendet || [])].find(y => y.id === id && String(y.i) === String(val)) || {};
-      box.innerHTML = `<div class="v2-an-zeile"><label class="v2-feld"><small>Art</small><select id="ulk-art">${Object.entries(d.arten || {}).filter(([k]) => k !== "offen").map(([k, l]) => `<option value="${esc(k)}" ${x.art === k ? "selected" : ""}>${esc(l)}</option>`).join("")}</select></label>
+      box.innerHTML = `<div class="v2-form"><div class="v2-an-zeile"><label class="v2-feld"><small>Art</small><select id="ulk-art">${Object.entries(d.arten || {}).filter(([k]) => k !== "offen").map(([k, l]) => `<option value="${esc(k)}" ${x.art === k ? "selected" : ""}>${esc(l)}</option>`).join("")}</select></label>
         <label class="v2-feld"><small>Richtung</small><select id="ulk-ri"><option value="erhalten" ${x.richtung !== "gesendet" ? "selected" : ""}>📥 von der Firma erhalten</option><option value="gesendet" ${x.richtung === "gesendet" ? "selected" : ""}>📤 an die Firma gesendet</option></select></label></div>
         <label class="v2-modlbl"><input type="checkbox" id="ulk-aus"> Ausblenden (z. B. Logo, Signatur, Doppel)</label>
-        <div class="v2-card-actions"><button class="v2-btn pri sm" data-act="ul-korr-speichern" data-id="${esc(id)}" data-val="${esc(val)}">Speichern</button><button class="v2-btn sm" data-act="ul-korr" data-id="${esc(id)}" data-val="${esc(val)}">Abbrechen</button></div><div id="ulk-msg" class="v2-msg"></div>`;
+        <div class="v2-card-actions"><button class="v2-btn pri sm" data-act="ul-korr-speichern" data-id="${esc(id)}" data-val="${esc(val)}">Speichern</button><button class="v2-btn sm" data-act="ul-korr" data-id="${esc(id)}" data-val="${esc(val)}">Abbrechen</button></div><div id="ulk-msg" class="v2-msg"></div></div>`;
       return;
     }
     case "ul-korr-speichern": case "ul-einblenden": {
