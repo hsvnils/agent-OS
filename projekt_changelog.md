@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-04 10:10] — Claude Code
+- **Was:** Roadmap `UNTERLAGEN_ROADMAP.md` angelegt (U1 erhaltene Unterlagen einzeln nach Art, U2 gesendete aus Angeboten/Rechnungen/Berichten, U3 Korrigieren und Nachholen der Anhaenge aus 22 alten Akten-Mails) und im Roadmap-Verzeichnis registriert. Nur Plan, nichts umgesetzt.
+- **Warum:** CEO 2026-12-04: Bereich an Kunden/Lieferanten/Partnern fuer Dokumente, die von der Firma kamen oder an sie gingen, aufsortiert anzeigen; Vorschlag bestaetigt („passt so, leg die Roadmap an“).
+- **Betroffen:** `UNTERLAGEN_ROADMAP.md`, `ROADMAP.md`
+
 ## [2026-12-04 10:04] — Claude Code
 - **Was:** Merge `ai/beleg-art-erkennen` in `main` (BF-109), Branch geloescht.
 - **Warum:** CEO-Go „Push gemacht, Go fuer Merge, Push und Deploy“.
