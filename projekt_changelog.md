@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-04 14:12] — Claude Code
+- **Was:** Roadmap `FIRMENSEITE_ROADMAP.md` angelegt (F1 Kopf + Kennzahlen, F2 Reiter + Uebersicht, F3 Dokumente/Mails getrennt, F4 Stammdaten lesend mit Bearbeiten, F5 Verlauf als Zeitachse); im Verzeichnis `ROADMAP.md` und im Entscheidungs-Register eingetragen; Naechster Schritt der Unterlagen-Roadmap aktualisiert (U1/U2/U4-U6 abgenommen). Entwuerfe A/B/C als Bilder/HTML in `strategie/entwuerfe/firmenseite/` (nicht im Git). Kein Code geaendert.
+- **Warum:** CEO 2026-12-04: Entwuerfe vor dem Bauen; Wahl „A mit Zeitachse von C als Verlauf, Roadmap anlegen“.
+- **Betroffen:** `FIRMENSEITE_ROADMAP.md`, `ROADMAP.md`, `UNTERLAGEN_ROADMAP.md`, `docs/entscheidungs-register.md`, `projekt_changelog.md`
+
 ## [2026-12-04 14:03] — Claude Code
 - **Was:** Branch `ai/firmenseite-ganz` nach `main` gemergt (Firmenseite ganzseitig, am Rechner zweispaltig).
 - **Warum:** CEO-Go fuer Merge, Push und Deploy.

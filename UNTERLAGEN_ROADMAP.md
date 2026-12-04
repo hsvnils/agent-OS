@@ -4,7 +4,7 @@
 - Stand: 2026-12-04
 - Arbeitsbranch: `ai/plan-unterlagen` (Plan); Umsetzung je Etappe auf eigenem `ai/`-Branch
 - Basiscommit: `d84a5ec`
-- Naechster Schritt: U2, U4, U5, U6 am Stueck bauen (CEO-Go 2026-12-04), dann ein Merge + Deploy, CEO-Sichtabnahme; U3 wartet auf eigenes Go.
+- Naechster Schritt: U1, U2, U4-U6 live und vom CEO abgenommen (2026-12-04); offen nur U3 (Korrigieren/Nachholen) nach eigenem CEO-Go, zuerst Dry-Run-Liste.
 - Hinweis: Diese Roadmap ist ein geplanter Ablauf und wird nur durch einen ausdruecklichen CEO-Auftrag zur
   aktuellen Arbeit. Sie aktiviert keine Umsetzung automatisch.
 
