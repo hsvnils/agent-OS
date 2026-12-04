@@ -1366,6 +1366,34 @@ _BELEG_WORT = re.compile(r"(?i)rechnung|beleg|quittung|receipt|invoice|zahlung|p
 _EUR_BETRAG = re.compile(r"(\d{1,3}(?:\.\d{3})*,\d{2}|\d+[.,]\d{2})\s*(?:€|EUR)|(?:€|\bEUR)\s?(\d{1,3}(?:[.,]\d{3})*[.,]\d{2})")   # auch „EUR 39,99“ (Buhl/WISO)
 _FREMD_BETRAG = re.compile(r"(?:\$|USD|US\$)\s?\d+[.,]\d{2}|\d+[.,]\d{2}\s?(?:USD|\$)")
 _QUITTUNG = re.compile(r"(?i)receipt|quittung|zahlungsbest[äa]tigung|payment[_ -]?confirmation")
+# BF-109: Anhang einer Mail an LUNA ist nur dann ein Beleg, wenn er wie eine Rechnung aussieht (Merkmal + Geldbetrag).
+# „Rechnung“ auch zusammengeklebt (PDF-Text „RechnungBelegnummer“, „Kassenrechnung“), aber nicht „Berechnung“/„Verrechnung“.
+_RECHNUNG_MERKMAL = re.compile(
+    r"(?i)(?<!be)(?<!ver)rechnung|\b(?:invoice|tax invoice|"
+    r"quittung|receipt|kassenbon|kassenbeleg|bon-?nr|beleg-?nr|gutschrift|abrechnung|zahlungsbest[äa]tigung|"
+    r"payment confirmation|order confirmation|auftragsbest[äa]tigung|bestellbest[äa]tigung|kaufbest[äa]tigung|"
+    r"kartenzahlung|kundenbeleg|betrag dankend erhalten|summe|gesamtbetrag|total|auszahlung\w*|ausgezah\w*|payout)\b")
+_RECHNUNG_KENNUNG = re.compile(r"(?i)\brechnungs-?(?:nummer|nr|datum)|\binvoice\s*(?:no|nr|number|date|#)|\brechnung\s*(?:nr|nummer)\b")
+_KEIN_BELEG = re.compile(r"(?i)\bangebot\b|\bkostenvoranschlag\b|\bpreis(?:liste|[üu]bersicht|uebersicht)\b|\bentwurf\b|"
+                         r"\bdessin\b|\bzertifikat\b|\bcertificate\b|\bdatenblatt\b|\bmerkblatt\b|\bproduktinformation\b")
+MAIL_KEIN_BELEG = "eingang_mail_kein_beleg"
+
+
+def anhang_ist_rechnung(gelesen: dict | None) -> bool:
+    """BF-109: Sieht ein ausgelesener Mail-Anhang wie eine Rechnung aus? E-Rechnung immer; sonst Rechnungsmerkmal und
+    Geldbetrag, aber nicht bei Angebot/Preisliste/Entwurf/Zertifikat ohne Rechnungsnummer. Ohne lesbaren Text (z. B. ein
+    Foto ohne Schrift) kein Beleg -- der CEO bekommt eine Meldung und kann die Datei von Hand hochladen.
+    Nicht auslesbar (`None`) = wie bisher aufnehmen."""
+    if gelesen is None:
+        return True
+    if gelesen.get("e_rechnung"):
+        return True
+    t = str(gelesen.get("text") or "").strip()
+    if len(t) < 40:
+        return False
+    if _KEIN_BELEG.search(t[:4000]) and not _RECHNUNG_KENNUNG.search(t):
+        return False
+    return bool(_RECHNUNG_MERKMAL.search(t) and (_EUR_BETRAG.search(t) or _FREMD_BETRAG.search(t)))
 
 
 def _zahlungsbeleg(text: str) -> bool:
@@ -1713,9 +1741,10 @@ def mail_eingang_pruefen(st: EingangStore, google, *, absender: list[str], backo
     if not r.get("ok"):
         return []
     eintraege = st.bh.eintraege()
-    bekannt = {x.get("mail_id") for x in st._falte(eintraege).values() if x.get("mail_id")} | _abgelegt(eintraege)
+    bekannt = ({x.get("mail_id") for x in st._falte(eintraege).values() if x.get("mail_id")} | _abgelegt(eintraege)
+               | {e["daten"].get("mail_id") for e in eintraege if e["typ"] == MAIL_KEIN_BELEG})
     gesehen = gesehen if gesehen is not None else set()
-    neu = []
+    neu, keine = [], []
     for m in r.get("mails", []):
         mid = m.get("id", "")
         if not mid or mid in bekannt or mid in gesehen:
@@ -1749,6 +1778,14 @@ def mail_eingang_pruefen(st: EingangStore, google, *, absender: list[str], backo
                       if len(dateien) > 1 else [])
         if len(quittungen) == len(dateien):
             quittungen = []
+        ohne = [n for n, d in dateien if (n, d) not in quittungen and not anhang_ist_rechnung(gelesen.get(n))]
+        if ohne:                                            # BF-109: Entwurf, Angebot, Zertifikat, Foto -> kein Beleg
+            dateien = [(n, d) for n, d in dateien if n not in ohne]
+            quittungen = [q for q in quittungen if q in dateien] if dateien else []
+            keine += ohne
+            if not dateien:
+                st.bh.erfassen(MAIL_KEIN_BELEG, {"mail_id": mid, "dateien": ohne}, von="LUNA-Mail")
+                continue
         ergebnisse = []
         if dateien:
             absender_orig = weiterleitung(roh, mail_text(roh))[0].get("von", "")   # Stammdaten: Rechnungs-Absender
@@ -1799,6 +1836,14 @@ def mail_eingang_pruefen(st: EingangStore, google, *, absender: list[str], backo
         try:
             notify(f"📥 {len(neu)} Beleg(e) aus deiner Mail an LUNA übernommen: {', '.join(neu)} -- in LUNA-OS prüfen "
                    "und buchen.", abteilung="CFO", kategorie="finanzen", quelle="belege", detail="LUNA-OS -> Belege")
+        except Exception:
+            pass
+    if keine and notify:
+        try:
+            notify(f"📎 Nicht als Rechnung übernommen (keine Rechnungsmerkmale): {', '.join(keine[:8])}"
+                   + (f" und {len(keine) - 8} weitere" if len(keine) > 8 else "")
+                   + ". Falls doch eine Rechnung dabei ist: in LUNA-OS unter Belege hochladen.",
+                   abteilung="CFO", kategorie="finanzen", quelle="belege", detail="LUNA-OS -> Belege")
         except Exception:
             pass
     return neu

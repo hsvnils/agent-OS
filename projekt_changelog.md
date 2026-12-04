@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-04 09:52] — Claude Code
+- **Was:** BF-109 behoben: Mail-Anhaenge vom CEO werden nur noch Eingangsbelege, wenn sie wie eine Rechnung aussehen (`anhang_ist_rechnung`: Rechnungsmerkmal + Geldbetrag, E-Rechnung immer; Angebot/Preisliste/Entwurf/Zertifikat ohne Rechnungsnummer und Dateien ohne lesbaren Text nicht). Uebersprungene Anhaenge meldet LUNA dem CEO; Mails ganz ohne Rechnung werden gemerkt (`eingang_mail_kein_beleg`). An allen 184 bisherigen Belegen gemessen. Tests +4 (Baseline 2229), Gegenproben rot.
+- **Warum:** CEO 2026-12-04: Die Alta-Seta-„Eingangsrechnungen“ ER-2026-0177 bis 0184 sind keine Rechnungen, sondern Muster-PDFs -- „Du musst die Art der Anhaenge und Inhalte von Mails schon erkennen koennen.“
+- **Betroffen:** `orchestrator/core/eingangsbelege.py`, `orchestrator/tests/test_beleg_art.py`, `docs/bekannte-fehler.md`
+
 ## [2026-12-04 09:43] — Claude Code
 - **Was:** Merge `ai/cutter-folge-nachtlauf` in `main` (Folge-Hinweis im Nachtlauf), Branch geloescht.
 - **Warum:** CEO-Go „Push gemacht, Go fuer Merge, Push und Deploy“.
