@@ -1382,6 +1382,17 @@ _RECHNUNG_KENNUNG = re.compile(r"(?i)\brechnungs-?(?:nummer|nr|datum)|\binvoice\
 _KEIN_BELEG = re.compile(r"(?i)\bangebot\b|\bkostenvoranschlag\b|\bpreis(?:liste|[üu]bersicht|uebersicht)\b|\bentwurf\b|"
                          r"\bdessin\b|\bzertifikat\b|\bcertificate\b|\bdatenblatt\b|\bmerkblatt\b|\bproduktinformation\b")
 MAIL_KEIN_BELEG = "eingang_mail_kein_beleg"
+# BF-113: Mahnung, Zahlungserinnerung, Anwalts-/Inkassoschreiben nennen Rechnungsnummer und Betrag, sind aber kein Beleg
+# (der Beleg ist die Rechnung selbst). Ausnahme: echte Rechnung mit Rechnungsnummer und Umsatzsteuer-Ausweis (z. B. Kanzlei).
+_SCHREIBEN = re.compile(r"(?i)\bmahnung\b|zahlungserinnerung|zahlungsaufforderung|letzte erinnerung|\binkasso|"
+                        r"wir vertreten|unsere[rn]? mandant|namens und in vollmacht|anwaltlich")
+_UST_AUSWEIS = re.compile(r"(?i)(?:umsatzsteuer|ust\.?|mwst\.?)\s*\d{1,2}(?:[.,]\d+)?\s*%|\d{1,2}(?:[.,]\d+)?\s*%\s*(?:umsatzsteuer|ust|mwst)")
+
+
+def ist_schreiben(text: str) -> bool:
+    """BF-113: Mahnung/Anwaltsschreiben statt Rechnung?"""
+    t = str(text or "")
+    return bool(_SCHREIBEN.search(t[:3000]) and not (_RECHNUNG_KENNUNG.search(t) and _UST_AUSWEIS.search(t)))
 
 
 def anhang_ist_rechnung(gelesen: dict | None) -> bool:
@@ -1397,6 +1408,8 @@ def anhang_ist_rechnung(gelesen: dict | None) -> bool:
     if len(t) < 40:
         return False
     if _KEIN_BELEG.search(t[:4000]) and not _RECHNUNG_KENNUNG.search(t):
+        return False
+    if ist_schreiben(t):                                        # BF-113
         return False
     return bool(_RECHNUNG_MERKMAL.search(t) and (_EUR_BETRAG.search(t) or _FREMD_BETRAG.search(t)))
 
@@ -1732,11 +1745,13 @@ BELEG_ABSENDER_STANDARD = ",".join([
 
 
 def mail_eingang_pruefen(st: EingangStore, google, *, absender: list[str], backoffice=None, notify=None,
-                         gesehen: set | None = None, tage: int = 30) -> list[str]:
+                         gesehen: set | None = None, tage: int = 30, akte=None) -> list[str]:
     """Belege aus LUNAs Postfach aufnehmen: vom CEO weitergeleitet (eigene Absender, DKIM-geprueft) oder automatisch
     ueber ein eigenes Postfach weitergeleitet (`auto_weitergeleitet`). PDF/XML-Anhaenge werden Belege; eine Quittung
     neben der Rechnung wird deren Zahlungsnachweis; ohne Anhang wird die Rechnung im Mailtext zum Beleg (`_mail_beleg`).
-    Idempotent ueber die Mail-ID. Rueckgabe: neue ER-Nummern."""
+    Idempotent ueber die Mail-ID. Rueckgabe: neue ER-Nummern.
+    BF-113: Hat eine vom CEO weitergeleitete Mail Anhaenge, die keine Rechnung sind (Infos, Angebote, Mahnungen ...), geht
+    die ganze Mail zusaetzlich in die Firmenakte -- `akte(roh, mail_id) -> {firma}` (sonst landeten sie nirgends)."""
     absender = [a.strip().lower() for a in absender if a and "@" in a]
     if not absender or google is None or not google.verfuegbar():
         return []
@@ -1749,7 +1764,20 @@ def mail_eingang_pruefen(st: EingangStore, google, *, absender: list[str], backo
     bekannt = ({x.get("mail_id") for x in st._falte(eintraege).values() if x.get("mail_id")} | _abgelegt(eintraege)
                | {e["daten"].get("mail_id") for e in eintraege if e["typ"] == MAIL_KEIN_BELEG})
     gesehen = gesehen if gesehen is not None else set()
-    neu, keine = [], []
+    neu, keine, in_akte = [], [], []
+
+    def _akte(roh: bytes, mid: str, namen: list[str]) -> None:
+        if akte is None:
+            return
+        from .firmenakte import bekannte_mail_ids
+        if mid in bekannte_mail_ids(st.bh.eintraege()):
+            return                                          # schon in der Akte (z. B. ueber CC)
+        try:
+            firma = (akte(roh, mid) or {}).get("firma") or ""
+        except Exception:
+            return
+        in_akte.extend(f"{n} ({firma or 'zuordnen'})" for n in namen)
+
     for m in r.get("mails", []):
         mid = m.get("id", "")
         if not mid or mid in bekannt or mid in gesehen:
@@ -1787,7 +1815,10 @@ def mail_eingang_pruefen(st: EingangStore, google, *, absender: list[str], backo
         if ohne:                                            # BF-109: Entwurf, Angebot, Zertifikat, Foto -> kein Beleg
             dateien = [(n, d) for n, d in dateien if n not in ohne]
             quittungen = [q for q in quittungen if q in dateien] if dateien else []
-            keine += ohne
+            if eigen and akte is not None:
+                _akte(roh, mid, ohne)
+            else:
+                keine += ohne
             if not dateien:
                 st.bh.erfassen(MAIL_KEIN_BELEG, {"mail_id": mid, "dateien": ohne}, von="LUNA-Mail")
                 continue
@@ -1803,6 +1834,11 @@ def mail_eingang_pruefen(st: EingangStore, google, *, absender: list[str], backo
                                                    zweck=zweck_aus_mail(roh) if eigen else "", ausgelesen=gelesen.get(name)))
                 except ValueError:
                     continue
+        elif ist_schreiben(mail_text(roh)):                 # BF-113: Mahnung/Anwaltsschreiben im Mailtext -> kein Beleg
+            st.bh.erfassen(MAIL_KEIN_BELEG, {"mail_id": mid, "dateien": []}, von="LUNA-Mail")
+            if eigen and akte is not None:
+                _akte(roh, mid, ["Mailtext"])
+            continue
         else:
             try:
                 if (res := _mail_beleg(st, roh, mid, eigen=eigen)):
@@ -1849,6 +1885,14 @@ def mail_eingang_pruefen(st: EingangStore, google, *, absender: list[str], backo
                    + (f" und {len(keine) - 8} weitere" if len(keine) > 8 else "")
                    + ". Falls doch eine Rechnung dabei ist: in LUNA-OS unter Belege hochladen.",
                    abteilung="CFO", kategorie="finanzen", quelle="belege", detail="LUNA-OS -> Belege")
+        except Exception:
+            pass
+    if in_akte and notify:
+        try:
+            notify(f"📑 Keine Rechnung, in die Firmenakte gelegt: {', '.join(in_akte[:8])}"
+                   + (f" und {len(in_akte) - 8} weitere" if len(in_akte) > 8 else "")
+                   + ". Zu finden bei der Firma unter Unterlagen; „zuordnen“ = Firma in LUNA-OS unter Akte wählen.",
+                   abteilung="CFO", kategorie="finanzen", quelle="belege", detail="LUNA-OS -> Kunden -> Unterlagen")
         except Exception:
             pass
     return neu

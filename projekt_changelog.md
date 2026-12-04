@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-04 13:29] — Claude Code
+- **Was:** BF-113 behoben: Mahnungen und Anwaltsschreiben werden nie Eingangsbeleg (`ist_schreiben`, Ausnahme echte Rechnung mit USt-Ausweis); Nicht-Rechnungs-Anhaenge einer vom CEO weitergeleiteten Mail landen mit der Mail in der Firmenakte (`akte_ablage`, im Bot an den Beleg-Abruf gehaengt). Unterlagen sortieren solche Schreiben unter „Schreiben“. Tests +7 (5 Gegenproben rot); 0 von 219 echten Belegtexten betroffen.
+- **Warum:** CEO-Frage, ob Dokumente und Rechnungen per Mail sicher unterschieden werden; CEO-Go „Go für BF-113".
+- **Betroffen:** `orchestrator/core/eingangsbelege.py`, `orchestrator/core/firmenakte.py`, `orchestrator/core/unterlagen.py`, `orchestrator/channels/telegram/bot.py`, `orchestrator/tests/test_bf113.py`, `orchestrator/tests/test_unterlagen.py`, `docs/bekannte-fehler.md`, `docs/datenfluesse.md`
+
 ## [2026-12-04 13:23] — Claude Code
 - **Was:** Branch `ai/bf-112-unterlagen-art` nach `main` gemergt (Unterlagen: gewaehlte Akte-Art geht vor, Arten Schreiben und Bericht).
 - **Warum:** CEO-Go fuer Merge, Push und Deploy.
