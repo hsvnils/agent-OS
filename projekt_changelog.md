@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-04 13:54] — Claude Code
+- **Was:** Branch `ai/unterlagen-u2` nach `main` gemergt (Unterlagen U2 gesendete Belege, U4 keine ER-Nummer fuer Nicht-Belege in der Suche, U5 Suchgruppe Unterlagen, U6 Projekte auf der Firmenseite).
+- **Warum:** CEO-Go fuer Merge, Push und Deploy.
+- **Betroffen:** `orchestrator/core/unterlagen.py`, `orchestrator/core/suche.py`, `orchestrator/core/projekte.py`, `orchestrator/channels/web/*`, `projekt_changelog.md`
+
 ## [2026-12-04 13:53] — Claude Code
 - **Was:** UNTERLAGEN U6: Karte „Projekte“ oben auf der Firmenseite -- je Vorgang Angebot -> Auftrag -> Rechnung(en) -> Mahnung(en) mit Status und Betrag, jede Nummer oeffnet den Beleg; Auftraege/Rechnungen ohne Vorgaenger als eigene Vorgaenge; nur lesend, Teile je Nutzerrecht. Neu `orchestrator/core/projekte.py`, `GET /api/crm/kunden/<nr>/projekte`. Tests +4 (6 Gegenproben rot, Testdaten fuer die Sortierung nachgeschaerft); headless 1440/820/402 px ohne seitliches Scrollen; Baseline 2256.
 - **Warum:** CEO 2026-12-04: „Wenn man dann das Unternehmen anklickt, sollen da die dazugehoerigen Projekte usw. drin sein und auch die Dokumente.“
