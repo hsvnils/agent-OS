@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-04 13:23] — Claude Code
+- **Was:** Branch `ai/bf-112-unterlagen-art` nach `main` gemergt (Unterlagen: gewaehlte Akte-Art geht vor, Arten Schreiben und Bericht).
+- **Warum:** CEO-Go fuer Merge, Push und Deploy.
+- **Betroffen:** `orchestrator/core/unterlagen.py`, `orchestrator/channels/web/static/*`, `projekt_changelog.md`
+
 ## [2026-12-04 13:21] — Claude Code
 - **Was:** BF-112 behoben: Unterlagen je Firma uebernehmen bei hochgeladenen Dokumenten die gewaehlte Akte-Art; neue Arten „Schreiben/Korrespondenz“ und „Bericht/Konzept“ mit Namensregeln. Tests +2 (Gegenproben rot; eine ueberfluessige Regel-Einschraenkung entfernt).
 - **Warum:** Anwaltsschreiben und Projektberichte standen unter „Rechnung“; CEO-Go „Go für BF-112".
