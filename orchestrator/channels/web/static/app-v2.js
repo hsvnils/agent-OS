@@ -1532,8 +1532,10 @@ function ulZeigen() {
     + (gruppen.length ? gruppen.map(([a, l]) => `<div class="v2-ul-art">${UL_ICON[a] || "📎"} ${esc(arten[a])} <small class="v2-sub">${l.length}</small></div>`
       + (a === "offen" ? `<div class="v2-sub">Wird im Hintergrund gelesen – beim nächsten Öffnen einsortiert.</div>` : "")
       + l.map(x => `<div class="v2-list-row"><div class="grow"><b class="v2-ul-name"><a href="${x.url ? esc(x.url) : `/api/crm/akte/${encodeURIComponent(x.id)}/datei?i=${x.i}`}" target="_blank" rel="noopener">${esc(x.name)}</a></b>
-        <small>${esc(datumDe(x.datum))}${x.url ? `${x.titel ? " · " + esc(x.titel) : ""}${x.an ? " · an " + esc(x.an) : ""}` : x.quelle === "mail" && x.titel ? ` · aus Mail <a href="/api/crm/akte/${encodeURIComponent(x.id)}/datei" target="_blank" rel="noopener">„${esc(x.titel)}“</a>` : x.titel && x.titel !== x.name ? " · " + esc(x.titel) : ""}</small></div></div>`).join("")).join("")
-    : `<div class="v2-sub">${UL.reiter === "erhalten" ? "Noch keine Unterlagen von dieser Firma. Anhänge aus Mails, die du an LUNA weiterleitest oder in denen LUNA in CC steht, landen hier einzeln." : "Noch keine Dateien an diese Firma gesendet."}</div>`);
+        <small>${esc(datumDe(x.datum))}${x.url ? `${x.titel ? " · " + esc(x.titel) : ""}${x.an ? " · an " + esc(x.an) : ""}` : x.quelle === "mail" && x.titel ? ` · aus Mail <a href="/api/crm/akte/${encodeURIComponent(x.id)}/datei" target="_blank" rel="noopener">„${esc(x.titel)}“</a>` : x.titel && x.titel !== x.name ? " · " + esc(x.titel) : ""}${x.korrigiert ? " · ✎ korrigiert" : ""}</small></div>${x.url ? "" : `<button class="v2-btn sm" data-act="ul-korr" data-id="${esc(x.id)}" data-val="${x.i}" title="Art oder Richtung ändern, ausblenden" aria-label="Korrigieren">✎</button>`}</div>
+        ${x.url ? "" : `<div class="v2-ul-korr" id="ulk-${esc(x.id)}-${x.i}"></div>`}`).join("")).join("")
+    : `<div class="v2-sub">${UL.reiter === "erhalten" ? "Noch keine Unterlagen von dieser Firma. Anhänge aus Mails, die du an LUNA weiterleitest oder in denen LUNA in CC steht, landen hier einzeln." : "Noch keine Dateien an diese Firma gesendet."}</div>`)
+    + ((d.ausgeblendet || []).length ? `<details class="v2-ul-aus"><summary><small>${d.ausgeblendet.length} ausgeblendet</small></summary>${d.ausgeblendet.map(x => `<div class="v2-list-row"><div class="grow"><b class="v2-ul-name">${esc(x.name)}</b><small>${esc(datumDe(x.datum))} · ${esc(arten[x.art] || x.art)}</small></div><button class="v2-btn sm" data-act="ul-einblenden" data-id="${esc(x.id)}" data-val="${x.i}">Einblenden</button></div>`).join("")}</details>` : "");
 }
 // Etappe 24: Firmenakte -- Dokumente hochladen, Mails (weitergeleitet / LUNA in CC) chronologisch
 async function akteLaden(nr) {   // FIRMENSEITE F3: Mails im Reiter „Mails“, Lieferungen/Kampagnen bei den Projekten, Hochladen bei den Dokumenten
@@ -7866,6 +7868,23 @@ async function handleAct(act, el) {
     case "zl-filter": return zlLaden(FK.nr, val || "");
     case "zl-mehr": return zlLaden(FK.nr, undefined, true);
     case "kunde-unterlagen": return kundeDetail(id, null, "dokumente");   // Suchtreffer „Unterlagen“ (U5) -> Reiter Dokumente
+    case "ul-korr": {                              // UNTERLAGEN U3: Art/Richtung korrigieren, ausblenden
+      const box = $(`#ulk-${CSS.escape(id)}-${val}`); if (!box) return;
+      if (box.innerHTML) { box.innerHTML = ""; return; }
+      const d = UL.daten || {}, x = [...(d.erhalten || []), ...(d.gesendet || [])].find(y => y.id === id && String(y.i) === String(val)) || {};
+      box.innerHTML = `<div class="v2-an-zeile"><label class="v2-feld"><small>Art</small><select id="ulk-art">${Object.entries(d.arten || {}).filter(([k]) => k !== "offen").map(([k, l]) => `<option value="${esc(k)}" ${x.art === k ? "selected" : ""}>${esc(l)}</option>`).join("")}</select></label>
+        <label class="v2-feld"><small>Richtung</small><select id="ulk-ri"><option value="erhalten" ${x.richtung !== "gesendet" ? "selected" : ""}>📥 von der Firma erhalten</option><option value="gesendet" ${x.richtung === "gesendet" ? "selected" : ""}>📤 an die Firma gesendet</option></select></label></div>
+        <label class="v2-modlbl"><input type="checkbox" id="ulk-aus"> Ausblenden (z. B. Logo, Signatur, Doppel)</label>
+        <div class="v2-card-actions"><button class="v2-btn pri sm" data-act="ul-korr-speichern" data-id="${esc(id)}" data-val="${esc(val)}">Speichern</button><button class="v2-btn sm" data-act="ul-korr" data-id="${esc(id)}" data-val="${esc(val)}">Abbrechen</button></div><div id="ulk-msg" class="v2-msg"></div>`;
+      return;
+    }
+    case "ul-korr-speichern": case "ul-einblenden": {
+      const body = act === "ul-einblenden" ? { i: Number(val), ausgeblendet: false }
+        : { i: Number(val), art: $("#ulk-art").value, richtung: $("#ulk-ri").value, ausgeblendet: $("#ulk-aus").checked };
+      const r = await jpost(`/api/crm/akte/${encodeURIComponent(id)}/unterlage`, body);
+      if (!r || !r.ok) { const m = $("#ulk-msg"); if (m) { m.textContent = (r && r.hinweis) || "Keine Verbindung."; m.className = "v2-msg err"; } return; }
+      FK.zl = null; return ulLaden(UL.nr);
+    }
     case "ul-reiter": UL.reiter = val === "gesendet" ? "gesendet" : "erhalten"; return ulZeigen();
     case "gl-neu": {
       const r = await jpost(`/api/crm/kunden/${encodeURIComponent(id)}/leitfaeden`, { titel: (($("#gl-titel") || {}).value || "").trim() });

@@ -1700,6 +1700,40 @@ def kunden_akte(nummer: str):
         raise HTTPException(status.HTTP_404_NOT_FOUND, "unbekannte Firma") from None
 
 
+@app.post("/api/crm/akte/{did}/unterlage")
+async def akte_unterlage_korrigieren(did: str, request: Request):
+    """UNTERLAGEN U3: Art/Richtung/Ausblenden einer Akten-Datei korrigieren -- {"i": N, "art"?, "richtung"?, "ausgeblendet"?}."""
+    from ...core.unterlagen import korrigieren
+    body = await _json(request)
+    try:
+        return {"ok": True, "korrektur": korrigieren(kunden_store.bh, did, int(body.get("i", -1)), art=body.get("art"),
+                                                     richtung=body.get("richtung"), ausgeblendet=body.get("ausgeblendet"),
+                                                     von=_von(request))}
+    except KeyError:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "unbekanntes Dokument") from None
+    except (TypeError, ValueError) as exc:
+        return {"ok": False, "hinweis": str(exc)}
+
+
+@app.get("/api/crm/akte/nachholen")
+def akte_nachholen_plan():
+    """UNTERLAGEN U3 Trockenlauf: welche Anhaenge alter Akten-Mails als Einzeldateien abgelegt wuerden (liest nur)."""
+    from ...core.unterlagen import nachhol_plan
+    plan = nachhol_plan(kunden_store.bh)
+    return {"plan": plan, "mails": len(plan), "dateien": sum(len(p["neu"]) for p in plan)}
+
+
+@app.post("/api/crm/akte/nachholen")
+async def akte_nachholen(request: Request):
+    """UNTERLAGEN U3 produktiv: nur mit {"bestaetigt": true} (CEO-Go) -- legt die Anhaenge laut Trockenlauf ab."""
+    from ...core.firmenakte import Firmenakte
+    from ...core.unterlagen import nachholen
+    body = await _json(request)
+    if body.get("bestaetigt") is not True:
+        return {"ok": False, "hinweis": "Nur mit bestaetigt=true (nach Trockenlauf und CEO-Go)."}
+    return {"ok": True, "ergebnis": nachholen(Firmenakte(kunden_store.bh, kunden_store), von=_von(request))}
+
+
 @app.get("/api/crm/kunden/{nummer}/kennzahlen")
 def kunden_kennzahlen(nummer: str, request: Request):
     """FIRMENSEITE F1: vier Kennzahlen fuer den Kopf der Firmenseite, nur lesend, Geldwerte je Nutzerrecht."""
@@ -1759,7 +1793,7 @@ def kunden_projekte(nummer: str, request: Request):
 @app.get("/api/crm/kunden/{nummer}/unterlagen")
 def kunden_unterlagen(nummer: str, request: Request):
     """UNTERLAGEN U1: jede Datei der Akte einzeln, erhalten/gesendet, nach Art sortiert (Regeln, keine KI)."""
-    from ...core.unterlagen import ARTEN, RICHTUNGEN, ArtSpeicher, gesendete_belege, unterlagen
+    from ...core.unterlagen import ARTEN, RICHTUNGEN, ArtSpeicher, gesendete_belege, korrekturen, unterlagen
     try:
         doks = _akte().akte(nummer)
     except KeyError:
@@ -1776,7 +1810,7 @@ def kunden_unterlagen(nummer: str, request: Request):
     u = getattr(request.state, "user", None) or _ceo_user()
     gesendet = gesendete_belege(e, firmen, haupt, apps=erlaubte_apps(u))          # U2
     return unterlagen(doks, basis=bh.dir, eigene=eigene, speicher=ArtSpeicher(bh.dir / "unterlagen_art.json"),
-                      gesendet=gesendet) \
+                      gesendet=gesendet, korr=korrekturen(e)) \
         | {"arten": ARTEN, "richtungen": RICHTUNGEN}
 
 
