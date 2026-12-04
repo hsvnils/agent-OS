@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-04 10:22] — Claude Code
+- **Was:** UNTERLAGEN U1 gebaut: `orchestrator/core/unterlagen.py` (jede Akten-Datei einzeln, erhalten/gesendet, Art per Regeln), API `GET /api/crm/kunden/{nummer}/unterlagen`, Karte „📑 Unterlagen“ an der Firma (Reiter Erhalten/Gesendet, Gruppen je Art), Zwischenspeicher `buchhaltung/unterlagen_art.json`. BF-110 behoben (Link „Original (.eml)“). Tests +6 (Baseline 2235), Gegenproben rot, headless Rechner/iPad/iPhone geprueft.
+- **Warum:** CEO-Go „Go fuer Merge und U1“ (UNTERLAGEN_ROADMAP).
+- **Betroffen:** `orchestrator/core/unterlagen.py`, `orchestrator/channels/web/app.py`, `orchestrator/channels/web/static/app-v2.js`, `style-v2.css`, `index-v2.html`, `orchestrator/tests/test_unterlagen.py`, `UNTERLAGEN_ROADMAP.md`, `ROADMAP.md`, `docs/datenfluesse.md`, `docs/entscheidungs-register.md`, `docs/bekannte-fehler.md`
+
 ## [2026-12-04 10:10] — Claude Code
 - **Was:** Roadmap `UNTERLAGEN_ROADMAP.md` angelegt (U1 erhaltene Unterlagen einzeln nach Art, U2 gesendete aus Angeboten/Rechnungen/Berichten, U3 Korrigieren und Nachholen der Anhaenge aus 22 alten Akten-Mails) und im Roadmap-Verzeichnis registriert. Nur Plan, nichts umgesetzt.
 - **Warum:** CEO 2026-12-04: Bereich an Kunden/Lieferanten/Partnern fuer Dokumente, die von der Firma kamen oder an sie gingen, aufsortiert anzeigen; Vorschlag bestaetigt („passt so, leg die Roadmap an“).

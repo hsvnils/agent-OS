@@ -169,6 +169,9 @@ button.v2-badge-knopf:hover { filter: brightness(.95); text-decoration: underlin
 .v2-list-row { display: flex; align-items: center; gap: 12px; padding: 13px 4px; border-top: 1px solid var(--v2-line-soft); }
 .v2-list-row:first-child { border-top: none; }
 .v2-list-row .grow { flex: 1; min-width: 0; }
+/* UNTERLAGEN U1: Gruppen je Art, lange Dateinamen umbrechen (iPhone) */
+.v2-ul-art { margin: 14px 0 2px; font-weight: 600; font-size: 13px; color: var(--v2-muted); }
+.v2-ul-name, .v2-ul-name a { overflow-wrap: anywhere; word-break: break-word; }
 .v2-list-row .grow b { display: block; }
 .v2-list-row .grow small { color: var(--v2-muted); }
 

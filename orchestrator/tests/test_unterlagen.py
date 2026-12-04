@@ -1,0 +1,93 @@
+"""UNTERLAGEN_ROADMAP U1 (CEO-Go 2026-12-04): jede Datei der Firmenakte einzeln, erhalten/gesendet, nach Art sortiert --
+Regeln statt KI, Art je Datei zwischengespeichert. Nachgebaute Texte, keine echten Kundendaten."""
+import tempfile
+import unittest
+from pathlib import Path
+
+from orchestrator.core.firmenakte import Firmenakte
+from orchestrator.core.unterlagen import ArtSpeicher, art_erkennen, richtung, unterlagen
+from orchestrator.tests.test_angebote import ApiBasis
+from orchestrator.tests.test_beleg_art import ANGEBOT, ENTWURF, ZERTIFIKAT
+from orchestrator.tests.test_eingangsbelege import TEXT, _pdf
+from orchestrator.tests.test_mail_belege import MOIN, _mail
+
+EIGENE = ["moin@hanserautisch.de", "luna@hanserautisch.de", "hsvnils@icloud.com"]
+
+
+class Art(unittest.TestCase):
+    def test_aus_dem_text(self):
+        self.assertEqual(art_erkennen("IK_HRTS2026_1_HT.pdf", ENTWURF), "entwurf")
+        self.assertEqual(art_erkennen("25.HDE.38269-de.pdf", ZERTIFIKAT), "zertifikat")
+        self.assertEqual(art_erkennen("Sonderproduktion.pdf", ANGEBOT), "angebot")
+        self.assertEqual(art_erkennen("DN-2026-0815.pdf", TEXT), "rechnung")
+        self.assertEqual(art_erkennen("x.pdf", "Rahmenvertrag zwischen den Vertragspartnern A und B"), "vertrag")
+        self.assertEqual(art_erkennen("x.pdf", "Produktinformation Strandtuch, Pflegehinweise, Masse 100 x 180"), "info")
+
+    def test_aus_name_und_endung(self):
+        self.assertEqual(art_erkennen("Preisübersicht OceanTowel 03-2026.pdf", ""), "angebot")
+        self.assertEqual(art_erkennen("Mediadaten_2026.pdf", ""), "info")
+        self.assertEqual(art_erkennen("logo.ai", ""), "entwurf")
+        self.assertEqual(art_erkennen("Pitch.pptx", ""), "praesentation")
+        self.assertEqual(art_erkennen("OceanTowel Banderole.jpg", ""), "bild")
+        self.assertEqual(art_erkennen("scan.pdf", ""), "sonstiges")
+        self.assertEqual(art_erkennen("Rechnung_4711.pdf", ANGEBOT), "rechnung")        # Name schlaegt Text
+
+    def test_angebot_mit_preisen_ist_keine_rechnung(self):
+        self.assertEqual(art_erkennen("x.pdf", ANGEBOT + "\nGesamtbetrag 4.770,00 EUR"), "angebot")
+
+
+class Richtung(unittest.TestCase):
+    def test_absender_entscheidet(self):
+        self.assertEqual(richtung({"quelle": "mail", "mail_von": "Patrick <patrick@muster-textil.example>"}, EIGENE), "erhalten")
+        self.assertEqual(richtung({"quelle": "mail", "mail_von": "moin@hanserautisch.de"}, EIGENE), "gesendet")
+        self.assertEqual(richtung({"quelle": "mail", "mail_von": "nils@hanserautisch.de"}, EIGENE), "gesendet")  # eigene Domain
+        self.assertEqual(richtung({"quelle": "mail", "mail_von": "fremd@icloud.com"}, EIGENE), "erhalten")       # Freemail nie per Domain
+        self.assertEqual(richtung({"quelle": "upload", "art": "bericht"}, EIGENE), "gesendet")
+        self.assertEqual(richtung({"quelle": "upload", "art": "anwalt"}, EIGENE), "erhalten")
+
+
+class Liste(unittest.TestCase):
+    def test_einzeldateien_ohne_mail_pdf_und_eml_mit_zwischenspeicher(self):
+        basis = Path(tempfile.mkdtemp())
+        for n in ("m.pdf", "a.pdf", "b.jpg", "m.eml"):
+            (basis / n).write_bytes(n.encode())
+        doc = {"id": "D-1", "quelle": "mail", "mail_von": "p@muster-textil.example", "datum": "2026-12-03", "titel": "Muster",
+               "dateien": [{"pfad": n, "name": n, "sha256": "h-" + n} for n in ("m.pdf", "a.pdf", "b.jpg", "m.eml")]}
+        gelesen = []
+        lesen = lambda daten, name: gelesen.append(name) or {"text": ENTWURF if name == "a.pdf" else ""}
+        sp = ArtSpeicher(basis / "art.json")
+        r = unterlagen([doc], basis=basis, eigene=EIGENE, speicher=sp, lesen=lesen)
+        self.assertEqual(r["gesendet"], [])
+        self.assertEqual([(x["name"], x["art"], x["i"]) for x in r["erhalten"]], [("b.jpg", "bild", 2), ("a.pdf", "entwurf", 1)])
+        self.assertEqual(sorted(gelesen), ["a.pdf", "b.jpg"])
+        unterlagen([doc], basis=basis, eigene=EIGENE, speicher=sp, lesen=lesen)
+        self.assertEqual(len(gelesen), 2)                         # zweiter Aufruf liest nichts neu
+        self.assertEqual(sp.laden(), {"h-a.pdf": "entwurf", "h-b.jpg": "bild"})
+
+
+class Api(ApiBasis):
+    def test_erhalten_und_gesendet_nur_bei_der_eigenen_firma(self):
+        akte = Firmenakte(self.w.kunden_store.bh, self.w.kunden_store)
+        rein = _mail("Anna <anna@brandx.de>", "Unterlagen zur Kampagne", text="Hallo, anbei die Unterlagen.",
+                     anhaenge=[("Entwurf_Plakat.pdf", _pdf(ENTWURF)), ("Preisliste_2027.pdf", _pdf(ANGEBOT))])
+        self.assertEqual(akte.mail_aufnehmen(rein, "m1", eigene=EIGENE, weitergeleitet=False)["firma"], self.k)
+        raus = _mail(MOIN, "Unser Konzept", text="Hallo Anna, anbei.", anhaenge=[("Pitch_Brand_X.pptx", b"PK\x03\x04folien")],
+                     koepfe={"To": "anna@brandx.de"})
+        self.assertEqual(akte.mail_aufnehmen(raus, "m2", eigene=EIGENE, weitergeleitet=False)["firma"], self.k)
+        r = self.c.get(f"/api/crm/kunden/{self.k}/unterlagen").json()
+        self.assertEqual(sorted((x["name"], x["art"]) for x in r["erhalten"]),
+                         [("Entwurf_Plakat.pdf", "entwurf"), ("Preisliste_2027.pdf", "angebot")])
+        self.assertEqual([(x["name"], x["art"]) for x in r["gesendet"]], [("Pitch_Brand_X.pptx", "praesentation")])
+        self.assertEqual(set(r["arten"]), {"angebot", "info", "entwurf", "zertifikat", "vertrag", "praesentation", "rechnung",
+                                           "bild", "sonstiges"})
+        x = next(x for x in r["erhalten"] if x["name"] == "Entwurf_Plakat.pdf")
+        f = self.c.get(f"/api/crm/akte/{x['id']}/datei?i={x['i']}")
+        self.assertEqual((f.status_code, f.headers["content-type"]), (200, "application/pdf"))
+        andere = self.w.kunden_store.firma_anlegen({"name": "Andere GmbH"})["nummer"]
+        a = self.c.get(f"/api/crm/kunden/{andere}/unterlagen").json()
+        self.assertEqual((a["erhalten"], a["gesendet"]), ([], []))
+        self.assertEqual(self.c.get("/api/crm/kunden/K-99999/unterlagen").status_code, 404)
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -1700,6 +1700,24 @@ def kunden_akte(nummer: str):
         raise HTTPException(status.HTTP_404_NOT_FOUND, "unbekannte Firma") from None
 
 
+@app.get("/api/crm/kunden/{nummer}/unterlagen")
+def kunden_unterlagen(nummer: str):
+    """UNTERLAGEN U1: jede Datei der Akte einzeln, erhalten/gesendet, nach Art sortiert (Regeln, keine KI)."""
+    from ...core.unterlagen import ARTEN, RICHTUNGEN, ArtSpeicher, unterlagen
+    try:
+        doks = _akte().akte(nummer)
+    except KeyError:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "unbekannte Firma") from None
+    try:
+        eigene = _eigene_adressen()
+    except Exception:
+        from ...core.eingangsbelege import BELEG_ABSENDER_STANDARD
+        eigene = BELEG_ABSENDER_STANDARD.split(",")
+    bh = kunden_store.bh
+    return unterlagen(doks, basis=bh.dir, eigene=eigene, speicher=ArtSpeicher(bh.dir / "unterlagen_art.json")) \
+        | {"arten": ARTEN, "richtungen": RICHTUNGEN}
+
+
 @app.post("/api/crm/kunden/{nummer}/akte")
 async def kunden_akte_hochladen(nummer: str, request: Request):
     body = await _json(request)
