@@ -36,7 +36,7 @@ class SucheUnterlagen(unittest.TestCase):
 
     def test_u5_datei_nach_name_art_und_firma(self):
         u = self._gruppen("Zertifikat")["unterlagen"]
-        self.assertEqual([(t["titel"], t["act"], t["act_id"]) for t in u], [("25.HDE.1234-de.pdf", "kunde-detail", self.k)])
+        self.assertEqual([(t["titel"], t["act"], t["act_id"]) for t in u], [("25.HDE.1234-de.pdf", "kunde-unterlagen", self.k)])
         self.assertIn("Muster Textil GmbH", u[0]["info"])
         self.assertEqual(sorted(t["titel"] for t in self._gruppen("muster textil")["unterlagen"]),
                          ["25.HDE.1234-de.pdf", "IK_2026_1.pdf"])
