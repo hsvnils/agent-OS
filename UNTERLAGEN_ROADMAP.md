@@ -4,7 +4,7 @@
 - Stand: 2026-12-04
 - Arbeitsbranch: `ai/plan-unterlagen` (Plan); Umsetzung je Etappe auf eigenem `ai/`-Branch
 - Basiscommit: `d84a5ec`
-- Naechster Schritt: BF-112 (Art hochgeladener Dokumente) mergen und deployen (CEO-Go), dann K-00009/K-00001 pruefen und CEO-Sichtabnahme am iPhone; danach Go fuer U2.
+- Naechster Schritt: U2, U4, U5, U6 am Stueck bauen (CEO-Go 2026-12-04), dann ein Merge + Deploy, CEO-Sichtabnahme; U3 wartet auf eigenes Go.
 - Hinweis: Diese Roadmap ist ein geplanter Ablauf und wird nur durch einen ausdruecklichen CEO-Auftrag zur
   aktuellen Arbeit. Sie aktiviert keine Umsetzung automatisch.
 
@@ -80,7 +80,7 @@ An jeder Firma (Kunde `K-`, Lieferant `L-`, Partner `P-`) ein Bereich **„🗂 
 
 ### Etappe U2: Gesendete Unterlagen aus Angeboten, Rechnungen, Berichten
 
-- Status: geplant
+- Status: umgesetzt 2026-12-04 (`ai/unterlagen-u2`): versendete Angebote (abgelegtes PDF), festgeschriebene Rechnungen und Mahnungen/Zahlungserinnerungen mit PDF; Berichte, Konzepte, Vorstellungs- und Kontaktmails stehen schon als Akten-Dokumente unter „Gesendet“. Neue Art „Mahnung/Zahlungserinnerung“. Nur fuer Nutzer mit Recht auf Angebote bzw. Rechnungen. Dry-Run NAS: 7 Firmen mit gesendeten Belegen (u. a. Kiez Alm: Rechnung + 3 Mahnungen).
 - Ziel / Scope: Unter „Gesendet“ zusaetzlich die versendeten eigenen Dokumente der Firma aus den Fach-Stores verlinken:
   Angebote (`angebot_mail_archiviert`, PDF), Rechnungen (`rechnung_versendet`), Mahnungen (`mahnung_versendet`),
   Projektberichte (`auftrag_bericht_versendet`), Vorstellungsmails mit Mediadaten (`vorstellung_gesendet`), Kontaktmails

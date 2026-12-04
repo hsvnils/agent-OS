@@ -6,7 +6,7 @@ from pathlib import Path
 
 from orchestrator.core.firmenakte import Firmenakte
 from orchestrator.core.eingangsbelege import auslesen
-from orchestrator.core.unterlagen import ArtSpeicher, Nachleser, art_erkennen, richtung, unterlagen
+from orchestrator.core.unterlagen import ArtSpeicher, Nachleser, art_erkennen, gesendete_belege, richtung, unterlagen
 from orchestrator.tests.test_angebote import ApiBasis
 from orchestrator.tests.test_beleg_art import ANGEBOT, ENTWURF, ZERTIFIKAT
 from orchestrator.tests.test_eingangsbelege import TEXT, _pdf
@@ -96,6 +96,50 @@ class HochgeladeneArt(unittest.TestCase):
         self.assertEqual(gelesen, ["c.pdf"])                                            # gewaehlte Art: nichts lesen
 
 
+def _ev(typ, ts, **daten):
+    return {"typ": typ, "ts": ts, "von": "test", "daten": daten}
+
+
+FIRMEN = {"K-00001": {"nummer": "K-00001", "nummern": ["K-00001", "L-00007"]}, "K-00002": {"nummer": "K-00002", "nummern": ["K-00002"]}}
+BELEG_EV = [
+    _ev("angebot_angelegt", "2026-11-01T10:00:00+01:00", nummer="AN-2026-0001", firma="K-00001", titel="Kampagne", positionen=[]),
+    _ev("angebot_pdf_abgelegt", "2026-11-01T10:05:00+01:00", nummer="AN-2026-0001", pfad="b/an1.pdf", sha256="x"),
+    _ev("angebot_status", "2026-11-02T09:00:00+01:00", nummer="AN-2026-0001", status="versendet", mail={"an": "anna@brandx.de"}),
+    _ev("angebot_angelegt", "2026-11-03T10:00:00+01:00", nummer="AN-2026-0002", firma="K-00001", positionen=[]),   # Entwurf
+    _ev("rechnung_festgeschrieben", "2026-11-10T10:00:00+01:00", nummer="RE-2026-0001", firma="L-00007", titel="Kampagne",
+        rechnungsdatum="2026-11-10", belege=[{"pfad": "b/re1.pdf"}], summe_cent=100),
+    _ev("rechnung_versendet", "2026-11-11T08:00:00+01:00", nummer="RE-2026-0001", mail={"an": "buchhaltung@brandx.de"}),
+    _ev("mahnung_erstellt", "2026-12-01T08:00:00+01:00", nummer="ZE-2026-0001", firma="K-00001", rechnung="RE-2026-0001",
+        stufe=0, datum="2026-12-01", belege=[{"pfad": "b/ze1.pdf"}]),
+    _ev("rechnung_festgeschrieben", "2026-11-12T10:00:00+01:00", nummer="RE-2026-0002", firma="K-00002",
+        rechnungsdatum="2026-11-12", belege=[{"pfad": "b/re2.pdf"}], summe_cent=100),
+]
+
+
+class Gesendet(unittest.TestCase):
+    """U2: versendete Angebote, festgeschriebene Rechnungen und Mahnungen der Firma unter „Gesendet“."""
+
+    def test_eigene_belege_nur_bei_der_richtigen_firma(self):
+        r = gesendete_belege(BELEG_EV, FIRMEN, "K-00001")
+        self.assertEqual(sorted((x["name"], x["art"], x["datum"], x["an"]) for x in r),
+                         [("Angebot_AN-2026-0001.pdf", "angebot", "2026-11-02", "anna@brandx.de"),
+                          ("Rechnung_RE-2026-0001.pdf", "rechnung", "2026-11-11", "buchhaltung@brandx.de"),   # alte L-Nummer
+                          ("Zahlungserinnerung_ZE-2026-0001.pdf", "mahnung", "2026-12-01", "")])
+        self.assertEqual({x["url"] for x in r}, {"/api/crm/angebote/AN-2026-0001/pdf?archiv=1",
+                                                  "/api/finanzen/rechnungen/RE-2026-0001/pdf",
+                                                  "/api/finanzen/mahnungen/ZE-2026-0001/pdf"})
+        self.assertEqual([x["name"] for x in gesendete_belege(BELEG_EV, FIRMEN, "K-00002")], ["Rechnung_RE-2026-0002.pdf"])
+
+    def test_nur_mit_recht(self):
+        self.assertEqual([x["art"] for x in gesendete_belege(BELEG_EV, FIRMEN, "K-00001", apps=["kunden", "angebote"])],
+                         ["angebot"])
+        self.assertEqual(gesendete_belege(BELEG_EV, FIRMEN, "K-00001", apps=["kunden"]), [])
+
+    def test_in_der_liste_nach_datum(self):
+        r = unterlagen([], basis=Path(tempfile.mkdtemp()), eigene=EIGENE, gesendet=gesendete_belege(BELEG_EV, FIRMEN, "K-00001"))
+        self.assertEqual([x["datum"] for x in r["gesendet"]], ["2026-12-01", "2026-11-11", "2026-11-02"])
+
+
 class OhneWartezeit(unittest.TestCase):
     """BF-111: Abruf ohne OCR; Scan-PDFs und Fotos ohne Treffer werden im Hintergrund nachgelesen."""
 
@@ -139,7 +183,7 @@ class Api(ApiBasis):
         self.assertEqual(sorted((x["name"], x["art"]) for x in r["erhalten"]),
                          [("Entwurf_Plakat.pdf", "entwurf"), ("Preisliste_2027.pdf", "angebot")])
         self.assertEqual([(x["name"], x["art"]) for x in r["gesendet"]], [("Pitch_Brand_X.pptx", "praesentation")])
-        self.assertEqual(set(r["arten"]), {"angebot", "info", "entwurf", "zertifikat", "vertrag", "praesentation", "rechnung",
+        self.assertEqual(set(r["arten"]), {"angebot", "info", "entwurf", "zertifikat", "vertrag", "praesentation", "rechnung", "mahnung",
                                            "schreiben", "bericht", "bild", "sonstiges", "offen"})
         x = next(x for x in r["erhalten"] if x["name"] == "Entwurf_Plakat.pdf")
         f = self.c.get(f"/api/crm/akte/{x['id']}/datei?i={x['i']}")

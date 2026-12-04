@@ -1701,9 +1701,9 @@ def kunden_akte(nummer: str):
 
 
 @app.get("/api/crm/kunden/{nummer}/unterlagen")
-def kunden_unterlagen(nummer: str):
+def kunden_unterlagen(nummer: str, request: Request):
     """UNTERLAGEN U1: jede Datei der Akte einzeln, erhalten/gesendet, nach Art sortiert (Regeln, keine KI)."""
-    from ...core.unterlagen import ARTEN, RICHTUNGEN, ArtSpeicher, unterlagen
+    from ...core.unterlagen import ARTEN, RICHTUNGEN, ArtSpeicher, gesendete_belege, unterlagen
     try:
         doks = _akte().akte(nummer)
     except KeyError:
@@ -1714,7 +1714,13 @@ def kunden_unterlagen(nummer: str):
         from ...core.eingangsbelege import BELEG_ABSENDER_STANDARD
         eigene = BELEG_ABSENDER_STANDARD.split(",")
     bh = kunden_store.bh
-    return unterlagen(doks, basis=bh.dir, eigene=eigene, speicher=ArtSpeicher(bh.dir / "unterlagen_art.json")) \
+    e = bh.eintraege()
+    firmen = kunden_store._falte(e)[0]
+    haupt = kunden_store.haupt(firmen, nummer)
+    u = getattr(request.state, "user", None) or _ceo_user()
+    gesendet = gesendete_belege(e, firmen, haupt, apps=erlaubte_apps(u))          # U2
+    return unterlagen(doks, basis=bh.dir, eigene=eigene, speicher=ArtSpeicher(bh.dir / "unterlagen_art.json"),
+                      gesendet=gesendet) \
         | {"arten": ARTEN, "richtungen": RICHTUNGEN}
 
 

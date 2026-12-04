@@ -16,6 +16,9 @@ und sortiert nach **Art** (Angebot, Info, Entwurf, Zertifikat, Vertrag, Praesent
   erkannt“ (PDF) bzw. „Bild/Foto“ und wird von einem einzelnen Hintergrund-Faden (`Nachleser`) mit OCR nachgelesen; die
   endgueltige Art erscheint beim naechsten Oeffnen.
 
+U2: Unter „Gesendet“ stehen zusaetzlich versendete Angebote, festgeschriebene Rechnungen und Mahnungen der Firma
+(`gesendete_belege`, Link auf den PDF-Endpunkt; nur fuer Nutzer mit Recht auf Angebote bzw. Rechnungen).
+
 Reine Anzeige: nichts wird veraendert oder geloescht. Abruf der Dateien ueber `/api/crm/akte/{id}/datei?i=N`.
 """
 from __future__ import annotations
@@ -28,7 +31,7 @@ from pathlib import Path, PurePath
 
 ARTEN = {"angebot": "Angebot/Preisliste", "info": "Info-/Produktunterlagen", "entwurf": "Entwurf/Design",
          "zertifikat": "Zertifikat", "vertrag": "Vertrag", "praesentation": "Präsentation", "rechnung": "Rechnung",
-         "schreiben": "Schreiben/Korrespondenz", "bericht": "Bericht/Konzept", "bild": "Bild/Foto", "sonstiges": "Sonstiges",
+         "mahnung": "Mahnung/Zahlungserinnerung", "schreiben": "Schreiben/Korrespondenz", "bericht": "Bericht/Konzept", "bild": "Bild/Foto", "sonstiges": "Sonstiges",
          "offen": "Wird erkannt …"}
 RICHTUNGEN = {"erhalten": "Erhalten", "gesendet": "Gesendet"}
 
@@ -217,8 +220,43 @@ class Nachleser:
 NACHLESER = Nachleser()
 
 
+def gesendete_belege(eintraege: list[dict], firmen: dict, firma: str, *, apps: list[str] | None = None) -> list[dict]:
+    """U2: eigene Belege, die an die Firma gingen -- Angebote (versendet, abgelegtes PDF), festgeschriebene Rechnungen,
+    Mahnungen/Zahlungserinnerungen mit PDF. Nur Verweise auf die vorhandenen PDF-Endpunkte; Zuordnung ueber die
+    Firmennummer des Belegs (auch alte K-/L-/P-Nummern). `apps`: nur Bereiche, die der Nutzer sehen darf (None = alle)."""
+    from .angebote import AngebotStore
+    from .kunden import KundenStore
+    from .mahnungen import MahnStore
+    from .rechnungen import RechnungStore
+    darf = lambda a: apps is None or a in apps
+    passt = lambda nr: bool(nr) and KundenStore.haupt(firmen, nr) == firma
+    tag = lambda *w: str(next((x for x in w if x), ""))[:10]
+    out = []
+    if darf("angebote"):
+        for nr, a in AngebotStore._falte(eintraege).items():
+            if passt(a.get("firma")) and a.get("versendet_am") and a.get("pdfs"):
+                out.append({"name": f"Angebot_{nr}.pdf", "art": "angebot", "datum": tag(a.get("versendet_am")),
+                            "titel": a.get("titel") or "", "quelle": "angebot", "nummer": nr,
+                            "an": (a.get("versendet_mail") or {}).get("an", ""), "url": f"/api/crm/angebote/{nr}/pdf?archiv=1"})
+    if darf("rechnungen"):
+        for nr, r in RechnungStore._falte(eintraege)[1].items():
+            if passt(r.get("firma")) and r.get("belege"):
+                out.append({"name": f"Rechnung_{nr}.pdf", "art": "rechnung",
+                            "datum": tag(r.get("versendet_am"), r.get("rechnungsdatum"), r.get("datum"), r.get("festgeschrieben_am")),
+                            "titel": (r.get("titel") or "") + (" (storniert)" if r.get("status") == "storniert" else ""),
+                            "quelle": "rechnung", "nummer": nr, "an": (r.get("versendet_mail") or {}).get("an", ""),
+                            "url": f"/api/finanzen/rechnungen/{nr}/pdf"})
+        for nr, m in MahnStore._falte(eintraege).items():
+            if passt(m.get("firma")) and m.get("belege"):
+                wort = "Zahlungserinnerung" if m.get("erinnerung") or m.get("stufe") == 0 else "Mahnung"
+                out.append({"name": f"{wort}_{nr}.pdf", "art": "mahnung", "datum": tag(m.get("versendet_am"), m.get("datum")),
+                            "titel": f"zu {m.get('rechnung')}" if m.get("rechnung") else "", "quelle": "mahnung", "nummer": nr,
+                            "an": (m.get("mail") or {}).get("an", ""), "url": f"/api/finanzen/mahnungen/{nr}/pdf"})
+    return out
+
+
 def unterlagen(docs: list[dict], *, basis: Path, eigene: list[str], speicher: ArtSpeicher | None = None,
-               lesen=None, nachleser: Nachleser | None = None) -> dict:
+               lesen=None, nachleser: Nachleser | None = None, gesendet: list[dict] | None = None) -> dict:
     """Akten-Dokumente einer Firma -> {"erhalten": [...], "gesendet": [...]} je Datei, neueste zuerst.
     `lesen(daten, name) -> {text, text_quelle}` ist austauschbar (Tests); Standard: schnell, ohne OCR. Liefert der schnelle
     Lauf `text_quelle == "ohne-ocr"` und keinen Treffer, wird die Datei dem `nachleser` (Standard `NACHLESER`) gegeben."""
@@ -254,6 +292,7 @@ def unterlagen(docs: list[dict], *, basis: Path, eigene: list[str], speicher: Ar
                            "von": doc.get("mail_von") or ""})
     if speicher:
         speicher.speichern(neu)
+    out["gesendet"] += list(gesendet or [])                        # U2: eigene Belege aus den Fach-Stores
     for liste in out.values():
         liste.sort(key=lambda x: (x["datum"], x["name"]), reverse=True)
     return out

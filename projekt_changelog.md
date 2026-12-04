@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-04 13:43] — Claude Code
+- **Was:** UNTERLAGEN U2: Unter „Gesendet“ stehen zusaetzlich versendete Angebote, festgeschriebene Rechnungen und Mahnungen/Zahlungserinnerungen der Firma (Links auf die PDF-Endpunkte, nur mit Recht auf Angebote/Rechnungen); neue Art „Mahnung/Zahlungserinnerung“. Tests +3 (4 Gegenproben rot), Dry-Run gegen das NAS-Log: 7 Firmen.
+- **Warum:** CEO-Go „Go für U2".
+- **Betroffen:** `orchestrator/core/unterlagen.py`, `orchestrator/channels/web/app.py`, `orchestrator/channels/web/static/app-v2.js`, `index-v2.html`, `orchestrator/tests/test_unterlagen.py`, `docs/datenfluesse.md`, `UNTERLAGEN_ROADMAP.md`
+
 ## [2026-12-04 13:30] — Claude Code
 - **Was:** Branch `ai/bf-113-gemischte-mails` nach `main` gemergt (Mahnungen/Anwaltsschreiben nie Beleg, Dokumente aus Beleg-Mails in die Firmenakte).
 - **Warum:** CEO-Go fuer Merge, Push und Deploy.
