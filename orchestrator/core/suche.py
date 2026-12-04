@@ -4,7 +4,8 @@ Durchsucht die Buchhaltungs-Kette (nur lesend): Firmen + Ansprechpartner, Angebo
 Mahnungen, Eingangsbelege (Ausgaben), Eigenbelege, Content-Plan, Konzept-Mappen und die Firmenakte. Jeder Datensatz wird
 zu einem normalisierten Suchtext (klein, Umlaute -> ae/oe/ue/ss) inkl. Betraegen in deutscher Schreibweise („1.600,00“,
 „1600“) und Daten („03.10.2026“, „oktober 2026“); alle Suchwoerter muessen vorkommen (UND). Kategorien nur, wenn der Nutzer
-die zugehoerige App sehen darf.
+die zugehoerige App sehen darf. UNTERLAGEN U4: verworfene Eingangsbelege nur bei exakter Nummer; U5: Gruppe „Unterlagen“
+(jede Akten-Datei nach Name, Art, Firma).
 """
 from __future__ import annotations
 
@@ -18,7 +19,8 @@ GRUPPEN = {"kunden": ("Kunden & Interessenten", "kunden"), "angebote": ("Angebot
            "auftraege": ("Aufträge", "angebote"), "rechnungen": ("Rechnungen", "rechnungen"),
            "mahnungen": ("Mahnungen", "rechnungen"), "ausgaben": ("Ausgaben (Belege)", "belege"),
            "eigenbelege": ("Eigenbelege", "belege"), "contentplan": ("Content-Plan", "trends"),
-           "konzepte": ("Konzepte", "angebote"), "akte": ("Akte & Mails", "kunden")}
+           "konzepte": ("Konzepte", "angebote"), "akte": ("Akte & Mails", "kunden"),
+           "unterlagen": ("Unterlagen", "kunden")}
 
 
 STATUS = {"entwurf": "Entwurf", "versendet": "Versendet", "angenommen": "Angenommen", "abgelehnt": "Abgelehnt",
@@ -138,6 +140,8 @@ def suchen(bh, kunden, q: str, *, apps: list[str] | None = None) -> dict:
             _suchtext(nr, m.get("rechnung"), fname((rechnungen.get(m.get("rechnung")) or {}).get("firma")), "mahnung",
                       betraege=[m.get("summe_cent")], daten=[m.get("datum"), m.get("frist")]))
     for nr, b in EingangStore._falte(e).items():
+        if b.get("status") == "verworfen" and norm(nr) not in woerter:
+            continue                                        # UNTERLAGEN U4: verworfen = kein Beleg; nur ueber die exakte Nummer
         f = b.get("felder") or {}
         v = b.get("vorschlag") or {}
         wer = f.get("lieferant") or v.get("lieferant") or b.get("dateiname", "")
@@ -179,6 +183,16 @@ def suchen(bh, kunden, q: str, *, apps: list[str] | None = None) -> dict:
     for d, info in [(m, "wartet auf Zuordnung") for m in offen.values()] + [(m, "keiner Firma zugeordnet") for m in ohne_firma(e).values()]:
         add("akte", 2, d.get("datum"), d.get("titel", ""), " · ".join(x for x in (d.get("mail_von"), info) if x), "akte-datei", d["id"],
             _suchtext(d.get("titel"), d.get("mail_von"), d.get("notiz"), info, daten=[d.get("datum")]))
+    if darf("unterlagen"):                                  # UNTERLAGEN U5: jede Akten-Datei einzeln
+        from .unterlagen import ARTEN, ArtSpeicher, art_erkennen, einzeldateien
+        bekannt = ArtSpeicher(bh.dir / "unterlagen_art.json").laden()
+        for d in docs.values():
+            for _i, x in einzeldateien(d):
+                name = str(x.get("name") or "")
+                art = ARTEN.get(bekannt.get(x.get("sha256") or "") or art_erkennen(name, ""), "")
+                add("unterlagen", 1, d.get("datum"), name, " · ".join(v for v in (fname(d.get("firma")), art) if v),
+                    "kunde-detail", d.get("firma", ""), _suchtext(name, art, fname(d.get("firma")), d.get("titel"),
+                                                                 d.get("mail_von"), daten=[d.get("datum")]))
     out = []
     for g, (titel, _) in GRUPPEN.items():
         liste = sorted(gruppen[g], key=lambda x: (x[0], [-ord(c) for c in x[1]]))

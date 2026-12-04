@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-04 13:45] — Claude Code
+- **Was:** UNTERLAGEN U4+U5 und Roadmap-Erweiterung U4-U6: globale Suche zeigt verworfene Eingangsbelege (Nicht-Belege) nur noch bei exakter ER-Nummer; neue Suchgruppe „Unterlagen“ findet jede Akten-Datei nach Name, Art und Firma (Klick oeffnet die Firma). Tests +3 (4 Gegenproben rot).
+- **Warum:** CEO 2026-12-04: keine ER-Nummer fuer Dokumente, die keine Belege sind; globale Suche soll die Akte ausspucken.
+- **Betroffen:** `orchestrator/core/suche.py`, `orchestrator/channels/web/static/app-v2.js`, `orchestrator/tests/test_suche_unterlagen.py`, `UNTERLAGEN_ROADMAP.md`, `ROADMAP.md`, `docs/datenfluesse.md`
+
 ## [2026-12-04 13:43] — Claude Code
 - **Was:** UNTERLAGEN U2: Unter „Gesendet“ stehen zusaetzlich versendete Angebote, festgeschriebene Rechnungen und Mahnungen/Zahlungserinnerungen der Firma (Links auf die PDF-Endpunkte, nur mit Recht auf Angebote/Rechnungen); neue Art „Mahnung/Zahlungserinnerung“. Tests +3 (4 Gegenproben rot), Dry-Run gegen das NAS-Log: 7 Firmen.
 - **Warum:** CEO-Go „Go für U2".

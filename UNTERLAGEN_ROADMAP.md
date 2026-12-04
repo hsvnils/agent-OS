@@ -108,6 +108,42 @@ An jeder Firma (Kunde `K-`, Lieferant `L-`, Partner `P-`) ein Bereich **„🗂 
   Ausblenden per Korrektur „Sonstiges/ausblenden“.
 - Abhaengig von / Aufwand / Risiko: U1 / mittel / mittel (produktiver Write im Buchhaltungs-Log).
 
+### Etappe U4: Keine ER-Nummer fuer Dokumente, die keine Belege sind
+
+- Status: umgesetzt 2026-12-04 (`ai/unterlagen-u2`): verworfene Eingangsbelege nur noch bei Suche nach der exakten ER-Nummer
+- Ziel / Scope: Verworfene Eingangsbelege (z. B. die 8 Alta-Seta-Dokumente vom 2026-12-03) erscheinen in der globalen Suche
+  nicht mehr als „ER-… · Ausgaben“; die Dateien sind ueber die Unterlagen der Firma zu finden. Nur bei Suche nach der
+  exakten ER-Nummer bleibt der verworfene Eintrag auffindbar (Nachvollziehbarkeit). Die Nummer selbst bleibt in der
+  Hash-Kette (GoBD: lueckenlos, kein Loeschen); neue Nicht-Belege bekommen seit BF-109/BF-113 gar keine ER-Nummer mehr.
+- Gate: Test-Gate; Test „verworfen nicht in der Suche, ausser exakte Nummer“; Gegenprobe.
+- Verifikation: `GET /api/suche?q=Alta` -> erwartet: keine Gruppe „Ausgaben“ mehr.
+- Risiko / Rueckweg: reine Anzeige.
+- Abhaengig von / Aufwand / Risiko: – / klein / niedrig.
+
+### Etappe U5: Globale Suche findet Akte und Unterlagen
+
+- Status: umgesetzt 2026-12-04 (`ai/unterlagen-u2`): Suchgruppe „Unterlagen“ (Name, Art, Firma, Mail-Betreff); Art aus dem Zwischenspeicher, sonst aus dem Dateinamen
+- Ziel / Scope: Neue Suchgruppe „Unterlagen“: jede Akten-Datei einzeln, durchsuchbar nach Dateiname, Art (z. B.
+  „Zertifikat“, „Entwurf“), Firma und Mail-Betreff; Treffer zeigt Datei · Firma · Art, Klick oeffnet die Firma. Die Art
+  kommt aus dem Zwischenspeicher der Unterlagen (kein Auslesen waehrend der Suche).
+- Gate: Test-Gate; Tests fuer Treffer nach Name, Art und Firma, Rechte (nur Modul Kunden); Gegenprobe.
+- Verifikation: `GET /api/suche?q=Zertifikat` -> erwartet: `25.HDE.38269-de.pdf · ALTA SETA`.
+- Risiko / Rueckweg: reine Anzeige.
+- Abhaengig von / Aufwand / Risiko: U1 / klein / niedrig.
+
+### Etappe U6: Projekte auf der Firmenseite
+
+- Status: geplant (CEO-Auftrag 2026-12-04: „Wenn man das Unternehmen anklickt, sollen da die dazugehoerigen Projekte usw.
+  drin sein und auch die Dokumente“)
+- Ziel / Scope: Neue Karte „Projekte“ oben auf der Firmenseite: je Vorgang eine Zeile Angebot -> Auftrag -> Rechnung(en)
+  -> Mahnung(en) mit Titel, Betrag und Status, jede Nummer anklickbar (oeffnet den Beleg); dazu Auftraege und Rechnungen
+  ohne Angebot. Neuer Endpunkt `GET /api/crm/kunden/<nr>/projekte` (nur lesend, Teile je Nutzerrecht). Dokumente stehen
+  darunter in „Unterlagen“ und „Akte“.
+- Gate: Test-Gate; Tests fuer Kette, Firma mit alter Nummer, Rechte; Gegenproben; Sichtpruefung Rechner/iPad/iPhone.
+- Verifikation: `GET /api/crm/kunden/K-00001/projekte` -> erwartet: AN-2026-0001 -> Auftrag -> RE-2026-0001 -> ZE-2026-0001.
+- Risiko / Rueckweg: reine Anzeige.
+- Abhaengig von / Aufwand / Risiko: – / mittel / niedrig.
+
 ## Dokumentationspflicht
 
 `projekt_changelog.md` (immer), Etappen-Status hier, `ROADMAP.md` (Verzeichnis/Status), `docs/datenfluesse.md` (neue API,
@@ -116,6 +152,6 @@ Absender), `docs/bekannte-fehler.md` (Befunde), `AGENTS.md` Abschnitt 7 nur, fal
 
 ## Definition of Done
 
-Alle drei Etappen verifiziert, CEO-Sichtabnahme am iPhone und am Rechner, Alta Seta und eine Firma mit versendeten
+Alle Etappen (U1-U6) verifiziert, CEO-Sichtabnahme am iPhone und am Rechner, Alta Seta und eine Firma mit versendeten
 Rechnungen zeigen erhaltene und gesendete Unterlagen richtig sortiert. Der CEO nimmt ab, der ausfuehrende Agent traegt
 `abgeschlossen` ein.

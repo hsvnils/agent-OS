@@ -214,7 +214,7 @@ function ladeAuf() {
 }
 function ladeZu() { const l = $("#v2-lade"); if (!l || l.hidden) return; l.hidden = true; $("#v2-schleier").hidden = true; document.body.classList.remove("v2-lade-offen"); }
 /* KOPFZEILE K1/K2: Suchleiste mit Vorschlaegen beim Tippen (nutzt die globale Suche /api/suche) */
-const SUCH_ICON = { kunden: "🏢", angebote: "📄", auftraege: "📋", rechnungen: "🧾", mahnungen: "⚠️", ausgaben: "📥", eigenbelege: "🧾", contentplan: "🗓", konzepte: "🎬", akte: "📎" };
+const SUCH_ICON = { kunden: "🏢", angebote: "📄", auftraege: "📋", rechnungen: "🧾", mahnungen: "⚠️", ausgaben: "📥", eigenbelege: "🧾", contentplan: "🗓", konzepte: "🎬", akte: "📎", unterlagen: "📑" };
 const KS = { timer: null, nr: 0, treffer: [], aktiv: -1 };
 function ksMarkiere(text, q) {
   const t = String(text || ""), w = q.trim().split(/\s+/).filter(x => x.length > 1).map(x => x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
