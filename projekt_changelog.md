@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-04 15:59] — Claude Code
+- **Was:** CEO-Sichtabnahme der breiteren Firmenseite (Dokumente als Kacheln, Listen in Spalten) bestanden; live geprueft (Assets v=221/116, L-00031 23 Dateien, K-00016 1 erhalten/2 gesendet/1 ausgeblendet). Keine offenen Punkte aus UNTERLAGEN_ROADMAP und FIRMENSEITE_ROADMAP.
+- **Warum:** CEO „Sichtabnahme passt“.
+- **Betroffen:** `projekt_changelog.md`
+
 ## [2026-12-04 15:54] — Claude Code
 - **Was:** Branch `ai/firmenseite-platz` nach `main` gemergt (Firmenseite nutzt die Breite, BF-114); UNTERLAGEN_ROADMAP auf abgeschlossen gesetzt (U3 vom CEO abgenommen).
 - **Warum:** CEO-Go fuer Merge, Push und Deploy; „Sichtabnahme passt“.
