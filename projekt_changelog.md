@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-04 14:03] — Claude Code
+- **Was:** Branch `ai/firmenseite-ganz` nach `main` gemergt (Firmenseite ganzseitig, am Rechner zweispaltig).
+- **Warum:** CEO-Go fuer Merge, Push und Deploy.
+- **Betroffen:** `orchestrator/channels/web/static/*`, `UI.md`, `docs/entscheidungs-register.md`, `projekt_changelog.md`
+
 ## [2026-12-04 14:02] — Claude Code
 - **Was:** Firmenseite (Kunden/Lieferanten/Partner) oeffnet ganzseitig statt im Seitenfenster; am Rechner (ab 1100 px) zwei Spalten: links Projekte, Belege & Zahlungen, Unterlagen, Akte, Leitfaden, Kundenordner; rechts Ansprechpartner, Angebote, Stammdaten, Collab, Verlauf. iPad/iPhone eine Spalte. Headless geprueft (1440/820/402 px, kein seitliches Scrollen); Tests gruen (orchestrator 1990).
 - **Warum:** CEO 2026-12-04: „Mach die Seiten der Kunden/Lieferanten usw. auf dem Rechner bitte mal auf eine ganze Seite statt im Seitenmenue.“
