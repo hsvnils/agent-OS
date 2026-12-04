@@ -4,7 +4,7 @@
 - Stand: 2026-12-04
 - Arbeitsbranch: `ai/plan-unterlagen` (Plan); Umsetzung je Etappe auf eigenem `ai/`-Branch
 - Basiscommit: `d84a5ec`
-- Naechster Schritt: U1 mergen und deployen (CEO-Go), dann `GET /api/crm/kunden/K-00021/unterlagen` pruefen (8 Dateien erhalten: 5x Entwurf, Zertifikat, Angebot, Bild) und CEO-Sichtabnahme am iPhone; danach Go fuer U2.
+- Naechster Schritt: BF-111 (erstes Oeffnen ohne Wartezeit, OCR im Hintergrund) mergen und deployen (CEO-Go), dann Abruf ueber den externen Zugang messen und CEO-Sichtabnahme am iPhone; danach Go fuer U2.
 - Hinweis: Diese Roadmap ist ein geplanter Ablauf und wird nur durch einen ausdruecklichen CEO-Auftrag zur
   aktuellen Arbeit. Sie aktiviert keine Umsetzung automatisch.
 

@@ -9,19 +9,24 @@ und sortiert nach **Art** (Angebot, Info, Entwurf, Zertifikat, Vertrag, Praesent
 - Art: Regeln auf Dateiendung, Dateiname und ausgelesenem Text (`eingangsbelege.auslesen`, PDF-Text bzw. OCR) -- keine KI.
   Das Ergebnis wird je Datei (SHA-256) in `<Buchhaltung>/unterlagen_art.json` zwischengespeichert, damit nicht jedes
   Oeffnen neu ausliest. Der Zwischenspeicher enthaelt nur Hash -> Art, keinen Text.
+- BF-111: Beim Abruf wird nur schnell gelesen (Endung, Name, eingebetteter PDF-Text) -- keine Texterkennung, die auf der NAS
+  Minuten dauert. Bleibt eine Datei ohne Treffer und braucht OCR (Scan-PDF, Foto), steht sie vorlaeufig unter „Wird
+  erkannt“ (PDF) bzw. „Bild/Foto“ und wird von einem einzelnen Hintergrund-Faden (`Nachleser`) mit OCR nachgelesen; die
+  endgueltige Art erscheint beim naechsten Oeffnen.
 
 Reine Anzeige: nichts wird veraendert oder geloescht. Abruf der Dateien ueber `/api/crm/akte/{id}/datei?i=N`.
 """
 from __future__ import annotations
 
 import json
+import queue
 import re
 import threading
 from pathlib import Path, PurePath
 
 ARTEN = {"angebot": "Angebot/Preisliste", "info": "Info-/Produktunterlagen", "entwurf": "Entwurf/Design",
          "zertifikat": "Zertifikat", "vertrag": "Vertrag", "praesentation": "Präsentation", "rechnung": "Rechnung",
-         "bild": "Bild/Foto", "sonstiges": "Sonstiges"}
+         "bild": "Bild/Foto", "sonstiges": "Sonstiges", "offen": "Wird erkannt …"}
 RICHTUNGEN = {"erhalten": "Erhalten", "gesendet": "Gesendet"}
 
 _GRAFIK = {".ai", ".psd", ".eps", ".svg", ".indd", ".sketch", ".fig", ".cdr"}
@@ -131,12 +136,86 @@ class ArtSpeicher:
             tmp.replace(self.pfad)
 
 
+def _voll_lesen(daten: bytes, name: str) -> dict:
+    from .eingangsbelege import auslesen
+    return auslesen(daten, name)
+
+
+def _schnell_lesen(daten: bytes, name: str) -> dict:
+    from .eingangsbelege import auslesen
+    return auslesen(daten, name, ocr=False)
+
+
+class Nachleser:
+    """Ein Hintergrund-Faden, der Dateien mit OCR nachliest und die Art in den Zwischenspeicher schreibt (BF-111).
+    Immer nur eine Datei zugleich (schont die NAS); jede Datei steht hoechstens einmal in der Schlange."""
+
+    def __init__(self, lesen=_voll_lesen):
+        self.lesen = lesen
+        self._schlange: queue.Queue = queue.Queue()
+        self._offen: set[str] = set()
+        self._sperre = threading.Lock()
+        self._faden: threading.Thread | None = None
+
+    def einreihen(self, sha: str, pfad: Path, name: str, speicher: ArtSpeicher) -> None:
+        with self._sperre:
+            if not sha or sha in self._offen:
+                return
+            self._offen.add(sha)
+            self._schlange.put((sha, Path(pfad), name, speicher))
+            if self._faden is None or not self._faden.is_alive():
+                self._faden = threading.Thread(target=self._lauf, name="unterlagen-ocr", daemon=True)
+                self._faden.start()
+
+    def eins(self, sha: str, pfad: Path, name: str, speicher: ArtSpeicher) -> str:
+        try:
+            text = (self.lesen(pfad.read_bytes(), name) or {}).get("text") or ""
+        except Exception:
+            text = ""
+        art = art_erkennen(name, text)
+        speicher.speichern({sha: art})
+        return art
+
+    def _lauf(self) -> None:
+        while True:
+            try:
+                auftrag = self._schlange.get(timeout=30)
+            except queue.Empty:
+                with self._sperre:
+                    if self._schlange.empty():
+                        self._faden = None
+                        return
+                continue
+            try:
+                self.eins(*auftrag)
+            finally:
+                with self._sperre:
+                    self._offen.discard(auftrag[0])
+
+    def leer(self, timeout: float = 30) -> bool:
+        """Fuer Tests: wartet, bis die Schlange abgearbeitet ist."""
+        import time
+        ende = time.monotonic() + timeout
+        while time.monotonic() < ende:
+            with self._sperre:
+                if not self._offen:
+                    return True
+            time.sleep(0.02)
+        return False
+
+
+NACHLESER = Nachleser()
+
+
 def unterlagen(docs: list[dict], *, basis: Path, eigene: list[str], speicher: ArtSpeicher | None = None,
-               lesen=None) -> dict:
+               lesen=None, nachleser: Nachleser | None = None) -> dict:
     """Akten-Dokumente einer Firma -> {"erhalten": [...], "gesendet": [...]} je Datei, neueste zuerst.
-    `lesen(daten, name) -> {text}` ist austauschbar (Tests); Standard `eingangsbelege.auslesen`."""
+    `lesen(daten, name) -> {text, text_quelle}` ist austauschbar (Tests); Standard: schnell, ohne OCR. Liefert der schnelle
+    Lauf `text_quelle == "ohne-ocr"` und keinen Treffer, wird die Datei dem `nachleser` (Standard `NACHLESER`) gegeben."""
     if lesen is None:
-        from .eingangsbelege import auslesen as lesen
+        lesen = _schnell_lesen
+    if nachleser is None:
+        nachleser = NACHLESER
     bekannt = speicher.laden() if speicher else {}
     neu, out = {}, {"erhalten": [], "gesendet": []}
     for doc in docs:
@@ -146,14 +225,18 @@ def unterlagen(docs: list[dict], *, basis: Path, eigene: list[str], speicher: Ar
             sha = d.get("sha256") or ""
             art = bekannt.get(sha) or neu.get(sha)
             if not art:
-                text = ""
+                gelesen: dict = {}
                 if PurePath(name).suffix.lower() not in _GRAFIK | _FOLIEN:
                     try:
-                        text = (lesen((Path(basis) / d["pfad"]).read_bytes(), name) or {}).get("text") or ""
+                        gelesen = lesen((Path(basis) / d["pfad"]).read_bytes(), name) or {}
                     except Exception:
-                        text = ""
-                art = art_erkennen(name, text)
-                if sha:
+                        gelesen = {}
+                art = art_erkennen(name, gelesen.get("text") or "")
+                if gelesen.get("text_quelle") == "ohne-ocr" and art in ("sonstiges", "bild"):
+                    if speicher and sha:                              # vorlaeufig; OCR im Hintergrund, nicht merken
+                        nachleser.einreihen(sha, Path(basis) / d["pfad"], name, speicher)
+                    art = "bild" if art == "bild" else "offen"
+                elif sha:
                     neu[sha] = art
             out[r].append({"id": doc["id"], "i": i, "name": name, "art": art, "datum": doc.get("datum") or "",
                            "titel": doc.get("titel") or "", "quelle": doc.get("quelle") or "",
