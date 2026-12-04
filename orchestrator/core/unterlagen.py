@@ -19,7 +19,11 @@ und sortiert nach **Art** (Angebot, Info, Entwurf, Zertifikat, Vertrag, Praesent
 U2: Unter „Gesendet“ stehen zusaetzlich versendete Angebote, festgeschriebene Rechnungen und Mahnungen der Firma
 (`gesendete_belege`, Link auf den PDF-Endpunkt; nur fuer Nutzer mit Recht auf Angebote bzw. Rechnungen).
 
-Reine Anzeige: nichts wird veraendert oder geloescht. Abruf der Dateien ueber `/api/crm/akte/{id}/datei?i=N`.
+U3: Art, Richtung und Ausblenden je Datei korrigierbar (Ereignis `unterlage_korrigiert`, Schluessel Dokument-ID + Index,
+letzte Korrektur je Feld gilt, Verlauf bleibt in der Kette). Nachholen: Anhaenge alter Akten-Mails aus der gespeicherten
+`.eml` als Einzeldateien ablegen (`nachhol_plan` = Trockenlauf, `nachholen` nur nach CEO-Go), idempotent ueber SHA-256.
+
+Anzeige ansonsten: nichts wird veraendert oder geloescht. Abruf der Dateien ueber `/api/crm/akte/{id}/datei?i=N`.
 """
 from __future__ import annotations
 
@@ -255,8 +259,101 @@ def gesendete_belege(eintraege: list[dict], firmen: dict, firma: str, *, apps: l
     return out
 
 
+KORREKTUR = "unterlage_korrigiert"
+
+
+def korrekturen(eintraege: list[dict]) -> dict[str, dict]:
+    """U3: „<Dokument-ID>:<Index>“ -> {art?, richtung?, ausgeblendet?}; je Feld gilt die letzte Korrektur."""
+    out: dict[str, dict] = {}
+    for e in eintraege:
+        if e["typ"] == KORREKTUR:
+            d = e["daten"]
+            out.setdefault(f"{d['id']}:{d['i']}", {}).update({k: d[k] for k in ("art", "richtung", "ausgeblendet") if k in d})
+    return out
+
+
+def korrigieren(bh, did: str, i: int, *, art: str | None = None, richtung: str | None = None,
+                ausgeblendet: bool | None = None, von: str = "") -> dict:
+    """U3: Korrektur einer Akten-Datei protokollieren (additiv, nichts wird geaendert oder geloescht)."""
+    from .firmenakte import _falte as akte_falte
+    docs, offen = akte_falte(bh.eintraege())
+    doc = docs.get(did) or offen.get(did)
+    if not doc:
+        raise KeyError(did)
+    if int(i) not in {k for k, _ in einzeldateien(doc)}:
+        raise ValueError("Diese Datei gibt es in dem Dokument nicht.")
+    daten: dict = {"id": did, "i": int(i)}
+    if art is not None:
+        if art not in ARTEN or art == "offen":
+            raise ValueError(f"Unbekannte Art: {art}")
+        daten["art"] = art
+    if richtung is not None:
+        if richtung not in RICHTUNGEN:
+            raise ValueError(f"Unbekannte Richtung: {richtung}")
+        daten["richtung"] = richtung
+    if ausgeblendet is not None:
+        daten["ausgeblendet"] = bool(ausgeblendet)
+    if len(daten) == 2:
+        raise ValueError("Nichts zu korrigieren.")
+    bh.erfassen(KORREKTUR, daten, von=von)
+    return daten
+
+
+def nachhol_plan(bh) -> list[dict]:
+    """U3 Trockenlauf: je Akten-Mail die Anhaenge, die in der gespeicherten `.eml` stecken, aber bei dieser Firma noch nicht
+    als Einzeldatei liegen (gleiche Regeln wie beim Eingang: Signatur-/Logo-Bilder entfallen; dieselbe Datei aus mehreren
+    Mails nur einmal, an der neuesten Mail). Liest nur."""
+    import hashlib
+    from .firmenakte import _falte as akte_falte, mail_anhaenge
+    docs, offen = akte_falte(bh.eintraege())
+    plan = []
+    # je Firma (bzw. je wartender Mail) jede Datei nur einmal: schon abgelegte und schon geplante Hashes zaehlen
+    schon: dict[str, set] = {}
+    for d in list(docs.values()) + list(offen.values()):
+        schon.setdefault(d.get("firma") or d["id"], set()).update(x.get("sha256") for x in d.get("dateien") or [])
+    for d in sorted(list(docs.values()) + list(offen.values()), key=lambda x: (x.get("datum") or "", x.get("ts") or ""), reverse=True):
+        dateien = d.get("dateien") or []
+        eml = next((x for x in reversed(dateien) if str(x.get("name") or x.get("pfad") or "").lower().endswith(".eml")), None)
+        if d.get("quelle") != "mail" or not eml:
+            continue
+        try:
+            roh = (Path(bh.dir) / eml["pfad"]).read_bytes()
+        except OSError:
+            plan.append({"id": d["id"], "firma": d.get("firma", ""), "titel": d.get("titel", ""), "datum": d.get("datum", ""),
+                         "neu": [], "fehler": "Original (.eml) nicht lesbar"})
+            continue
+        bekannt = schon[d.get("firma") or d["id"]]
+        neu, shas = [], []
+        for n, daten in mail_anhaenge(roh):
+            h = hashlib.sha256(daten).hexdigest()
+            if h not in bekannt:
+                bekannt.add(h)
+                neu.append(n)
+                shas.append(h)
+        if neu:
+            plan.append({"id": d["id"], "firma": d.get("firma", ""), "titel": d.get("titel", ""), "datum": d.get("datum", ""),
+                         "neu": neu, "sha256": shas})
+    return sorted(plan, key=lambda x: (x["firma"], x["datum"]))
+
+
+def nachholen(akte, *, von: str = "U3-Nachholen") -> list[dict]:
+    """U3 produktiv (nur nach CEO-Go): Anhaenge laut `nachhol_plan` ablegen; idempotent (bekannte SHA-256 bleiben)."""
+    from .firmenakte import _falte as akte_falte
+    out = []
+    for p in nachhol_plan(akte.bh):
+        if p.get("fehler"):
+            continue
+        docs, offen = akte_falte(akte.bh.eintraege())
+        d = docs.get(p["id"]) or offen.get(p["id"])
+        eml = next(x for x in reversed(d["dateien"]) if str(x.get("name") or x.get("pfad") or "").lower().endswith(".eml"))
+        namen = akte.anhaenge_nachtragen(p["id"], (Path(akte.bh.dir) / eml["pfad"]).read_bytes(), von=von, nur=set(p["sha256"]))
+        out.append({"id": p["id"], "firma": p["firma"], "abgelegt": namen})
+    return out
+
+
 def unterlagen(docs: list[dict], *, basis: Path, eigene: list[str], speicher: ArtSpeicher | None = None,
-               lesen=None, nachleser: Nachleser | None = None, gesendet: list[dict] | None = None) -> dict:
+               lesen=None, nachleser: Nachleser | None = None, gesendet: list[dict] | None = None,
+               korr: dict | None = None) -> dict:
     """Akten-Dokumente einer Firma -> {"erhalten": [...], "gesendet": [...]} je Datei, neueste zuerst.
     `lesen(daten, name) -> {text, text_quelle}` ist austauschbar (Tests); Standard: schnell, ohne OCR. Liefert der schnelle
     Lauf `text_quelle == "ohne-ocr"` und keinen Treffer, wird die Datei dem `nachleser` (Standard `NACHLESER`) gegeben."""
@@ -265,10 +362,13 @@ def unterlagen(docs: list[dict], *, basis: Path, eigene: list[str], speicher: Ar
     if nachleser is None:
         nachleser = NACHLESER
     bekannt = speicher.laden() if speicher else {}
-    neu, out = {}, {"erhalten": [], "gesendet": []}
+    neu, out = {}, {"erhalten": [], "gesendet": [], "ausgeblendet": []}
+    korr = korr or {}
     for doc in docs:
-        r = richtung(doc, eigene)
+        r0 = richtung(doc, eigene)
         for i, d in einzeldateien(doc):
+            k = korr.get(f"{doc['id']}:{i}") or {}
+            r = k.get("richtung") or r0
             name = str(d.get("name") or PurePath(d.get("pfad", "")).name)
             sha = d.get("sha256") or ""
             art = _UPLOAD_ART.get(doc.get("art")) if doc.get("quelle") != "mail" else None
@@ -287,9 +387,12 @@ def unterlagen(docs: list[dict], *, basis: Path, eigene: list[str], speicher: Ar
                     art = "bild" if art == "bild" else "offen"
                 elif sha:
                     neu[sha] = art
-            out[r].append({"id": doc["id"], "i": i, "name": name, "art": art, "datum": doc.get("datum") or "",
-                           "titel": doc.get("titel") or "", "quelle": doc.get("quelle") or "",
-                           "von": doc.get("mail_von") or ""})
+            if k.get("art"):
+                art = k["art"]                                        # U3: Korrektur schlaegt Erkennung
+            eintrag = {"id": doc["id"], "i": i, "name": name, "art": art, "datum": doc.get("datum") or "",
+                       "titel": doc.get("titel") or "", "quelle": doc.get("quelle") or "", "von": doc.get("mail_von") or "",
+                       "richtung": r, "korrigiert": bool(k)}
+            out["ausgeblendet" if k.get("ausgeblendet") else r].append(eintrag)
     if speicher:
         speicher.speichern(neu)
     out["gesendet"] += list(gesendet or [])                        # U2: eigene Belege aus den Fach-Stores

@@ -184,12 +184,16 @@ def suchen(bh, kunden, q: str, *, apps: list[str] | None = None) -> dict:
         add("akte", 2, d.get("datum"), d.get("titel", ""), " · ".join(x for x in (d.get("mail_von"), info) if x), "akte-datei", d["id"],
             _suchtext(d.get("titel"), d.get("mail_von"), d.get("notiz"), info, daten=[d.get("datum")]))
     if darf("unterlagen"):                                  # UNTERLAGEN U5: jede Akten-Datei einzeln
-        from .unterlagen import ARTEN, ArtSpeicher, art_erkennen, einzeldateien
+        from .unterlagen import ARTEN, ArtSpeicher, art_erkennen, einzeldateien, korrekturen
         bekannt = ArtSpeicher(bh.dir / "unterlagen_art.json").laden()
+        korr = korrekturen(e)
         for d in docs.values():
             for _i, x in einzeldateien(d):
+                k = korr.get(f"{d['id']}:{_i}") or {}
+                if k.get("ausgeblendet"):
+                    continue                                    # U3: ausgeblendete Dateien nicht in der Suche
                 name = str(x.get("name") or "")
-                art = ARTEN.get(bekannt.get(x.get("sha256") or "") or art_erkennen(name, ""), "")
+                art = ARTEN.get(k.get("art") or bekannt.get(x.get("sha256") or "") or art_erkennen(name, ""), "")
                 add("unterlagen", 1, d.get("datum"), name, " · ".join(v for v in (fname(d.get("firma")), art) if v),
                     "kunde-unterlagen", d.get("firma", ""), _suchtext(name, art, fname(d.get("firma")), d.get("titel"),
                                                                  d.get("mail_von"), daten=[d.get("datum")]))

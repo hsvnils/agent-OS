@@ -1,10 +1,10 @@
 # Roadmap: Firmenseite neu gestalten (Kopf, Kennzahlen, Reiter, Zeitachse)
 
-- Status: in Umsetzung
+- Status: abgeschlossen
 - Stand: 2026-12-04
 - Arbeitsbranch: `ai/plan-firmenseite` (Plan); Umsetzung je Etappe auf eigenem `ai/`-Branch
 - Basiscommit: `21601cf`
-- Naechster Schritt: F2-F5 mergen und deployen (CEO-Go), live pruefen (Kennzahlen, Als Naechstes, Zeitachse je ein Kunde und ein Lieferant), dann CEO-Sichtabnahme am Rechner und iPhone.
+- Naechster Schritt: keiner -- F1-F5 live, CEO-Sichtabnahme am 2026-12-04 bestanden („Sichtabnahme passt“).
 - Hinweis: Diese Roadmap ist ein geplanter Ablauf und wird nur durch einen ausdruecklichen CEO-Auftrag zur
   aktuellen Arbeit. Sie aktiviert keine Umsetzung automatisch.
 

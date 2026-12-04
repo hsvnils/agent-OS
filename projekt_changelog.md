@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-04 14:51] — Claude Code
+- **Was:** UNTERLAGEN U3 gebaut: Korrektur je Datei (✎: Art, Richtung, Ausblenden; Ereignis `unterlage_korrigiert`; Ausgeblendete eingeklappt und nicht in der Suche) und Nachholen alter Mail-Anhaenge aus der gespeicherten `.eml` (`GET /api/crm/akte/nachholen` Trockenlauf, `POST` nur mit `bestaetigt`; je Firma jede Datei nur einmal). Trockenlauf gegen die NAS: 30 Dateien aus 5 Mails (ohne Doppel-Regel waeren es 44 gewesen). Kein produktiver Lauf. Tests +6 (7 Gegenproben rot). Headless Rechner/iPhone: Korrigieren, Ausblenden, Einblenden funktionieren; Korrektur-Zeile im Formularstil nachgezogen. FIRMENSEITE_ROADMAP auf abgeschlossen gesetzt (CEO-Sichtabnahme bestanden).
+- **Warum:** CEO „Sichtabnahme passt, Go für U3".
+- **Betroffen:** `orchestrator/core/unterlagen.py`, `orchestrator/core/firmenakte.py`, `orchestrator/core/suche.py`, `orchestrator/channels/web/app.py`, `orchestrator/channels/web/static/app-v2.js`, `style-v2.css`, `index-v2.html`, `orchestrator/tests/test_unterlagen_u3.py`, `UNTERLAGEN_ROADMAP.md`, `FIRMENSEITE_ROADMAP.md`, `ROADMAP.md`, `docs/datenfluesse.md`, `docs/bekannte-fehler.md`, `docs/entscheidungs-register.md`
+
 ## [2026-12-04 14:41] — Claude Code
 - **Was:** Branch `ai/firmenseite-f2-f5` nach `main` gemergt (Firmenseite F2-F5).
 - **Warum:** CEO-Go fuer Merge, Push und Deploy.

@@ -274,7 +274,7 @@ class Firmenakte:
         b = self.bh.beleg_ablegen(inhalt, name, jahr=jahr, art="geschaeftsbrief", bezug=mid, von=von)["daten"]
         return {"pfad": b["pfad"], "sha256": b["sha256"], "name": name}
 
-    def anhaenge_nachtragen(self, did: str, roh: bytes, *, von: str = "LUNA-Mail") -> list[str]:
+    def anhaenge_nachtragen(self, did: str, roh: bytes, *, von: str = "LUNA-Mail", nur: set[str] | None = None) -> list[str]:
         """Fehlende Anhaenge einer schon abgelegten (oder wartenden) Mail nachtragen -- fuer Mails, die vor dem
         2026-12-03 nur als `.eml` abgelegt wurden. Schon vorhandene Dateien (gleicher Hash) bleiben. -> neue Namen."""
         docs, offen = _falte(self.bh.eintraege())
@@ -284,7 +284,8 @@ class Firmenakte:
         bekannt = {d.get("sha256") for d in x.get("dateien") or []}
         jahr = int(str(x.get("datum") or jetzt().date().isoformat())[:4])
         neu = [self._datei(daten, name, jahr, x.get("mail_id", ""), von) for name, daten in mail_anhaenge(roh)
-               if hashlib.sha256(daten).hexdigest() not in bekannt]
+               if hashlib.sha256(daten).hexdigest() not in bekannt
+               and (nur is None or hashlib.sha256(daten).hexdigest() in nur)]   # UNTERLAGEN U3: nur geplante
         if neu:
             self.bh.erfassen("akte_anhaenge", {"id": did, "dateien": neu}, von=von)
         return [d["name"] for d in neu]
