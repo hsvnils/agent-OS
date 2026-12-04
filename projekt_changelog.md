@@ -18,6 +18,11 @@ Eintragsformat:
 ## Eintraege
 
 ## [2026-12-04 13:12] — Claude Code
+- **Was:** Branch `ai/bf-111-unterlagen-schnell` nach `main` gemergt (Unterlagen: Abruf ohne OCR, Texterkennung im Hintergrund).
+- **Warum:** CEO-Go fuer Merge, Push und Deploy.
+- **Betroffen:** `orchestrator/core/unterlagen.py`, `orchestrator/core/eingangsbelege.py`, `orchestrator/channels/web/static/*`, `projekt_changelog.md`
+
+## [2026-12-04 13:12] — Claude Code
 - **Was:** BF-111 behoben: Unterlagen je Firma lesen beim Abruf nur noch schnell (Endung, Name, eingebetteter PDF-Text); Scan-PDFs und Fotos ohne Treffer stehen vorlaeufig unter „Wird erkannt“ und werden im Hintergrund per OCR nachgelesen. `auslesen` hat dafuer den Schalter `ocr`. Tests +2 (Gegenproben rot).
 - **Warum:** Erstes Oeffnen dauerte auf der NAS 7:41 min, extern 504 Gateway Time-out; CEO-Go „Go für BF-111".
 - **Betroffen:** `orchestrator/core/unterlagen.py`, `orchestrator/core/eingangsbelege.py`, `orchestrator/channels/web/static/app-v2.js`, `index-v2.html`, `orchestrator/tests/test_unterlagen.py`, `docs/bekannte-fehler.md`, `UNTERLAGEN_ROADMAP.md`
