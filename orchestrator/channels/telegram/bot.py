@@ -2666,11 +2666,13 @@ def main() -> None:
                         # KUNDEN_FINANZEN Etappe 6: vom CEO an LUNA weitergeleitete Belege uebernehmen
                         from ...core.eingangsbelege import EingangStore, mail_eingang_pruefen
                         from ...core.auftraege import AuftragStore
+                        from ...core.firmenakte import akte_ablage          # BF-113
                         _abs = [x for x in str(secrets.get("BELEG_ABSENDER", BELEG_ABSENDER_STANDARD)).split(",") if x.strip()]
                         mail_eingang_pruefen(EingangStore(_bh), ctx.google, absender=_abs,
                                              backoffice=AuftragStore(ROOT / "backoffice" / "log.jsonl", secrets=ctx.leak_secrets),
                                              notify=(ctx.notifications.enqueue if ctx.notifications else None),
-                                             gesehen=_BELEG_MAILS_GESEHEN)
+                                             gesehen=_BELEG_MAILS_GESEHEN, akte=akte_ablage(_bh, ceo=_abs, luna=secrets.get("GOOGLE_ACCOUNT_EMAIL",
+                                                                                          "luna.hanserautisch@gmail.com")))
                         try:                                          # Etappe 25: Zeit laeuft seit >= 10 h -> einmal nachfragen
                             from ...core.zeiterfassung import erinnerung_faellig
                             _lz = _zeiterfassung().laufend()

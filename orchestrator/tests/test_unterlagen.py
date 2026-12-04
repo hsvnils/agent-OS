@@ -77,6 +77,7 @@ class HochgeladeneArt(unittest.TestCase):
         self.assertEqual(art_erkennen("Projektbericht_AB-2026-0001.pdf", RECHNUNGSBEZUG), "bericht")
         self.assertEqual(art_erkennen("Anwaltsschreiben_Muster_2026-09-08.pdf", RECHNUNGSBEZUG), "schreiben")
         self.assertEqual(art_erkennen("Mahnung_4711.pdf", RECHNUNGSBEZUG), "schreiben")
+        self.assertEqual(art_erkennen("scan_0815.pdf", RECHNUNGSBEZUG), "schreiben")     # BF-113: aus dem Text
         self.assertEqual(art_erkennen("Briefing_Kampagne.pdf", ""), "info")              # Briefing bleibt Info
         self.assertEqual(art_erkennen("Produktbeschreibung.pdf", ""), "info")
 
@@ -90,7 +91,7 @@ class HochgeladeneArt(unittest.TestCase):
         gelesen = []
         lesen = lambda daten, name: gelesen.append(name) or {"text": RECHNUNGSBEZUG}
         r = unterlagen(docs, basis=basis, eigene=EIGENE, speicher=ArtSpeicher(basis / "art.json"), lesen=lesen)
-        self.assertEqual([(x["name"], x["art"]) for x in r["erhalten"]], [("c.pdf", "rechnung"), ("a.pdf", "schreiben")])
+        self.assertEqual([(x["name"], x["art"]) for x in r["erhalten"]], [("c.pdf", "schreiben"), ("a.pdf", "schreiben")])
         self.assertEqual([(x["name"], x["art"]) for x in r["gesendet"]], [("b.pdf", "bericht")])
         self.assertEqual(gelesen, ["c.pdf"])                                            # gewaehlte Art: nichts lesen
 

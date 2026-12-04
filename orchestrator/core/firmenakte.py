@@ -368,6 +368,16 @@ def anhang_texte(roh: bytes) -> str:
     return "\n".join(teile)
 
 
+def akte_ablage(bh, *, ceo: list[str], luna: str):
+    """BF-113: Ablage-Funktion fuer den Beleg-Abruf -- weitergeleitete CEO-Mail mit Nicht-Rechnungs-Anhaengen in die Akte."""
+    from .kunden import KundenStore
+    eigene = [a.strip().lower() for a in ceo if "@" in a] + ([luna.strip().lower()] if luna else [])
+
+    def ablegen(roh: bytes, mid: str) -> dict:
+        return Firmenakte(bh, KundenStore(bh)).mail_aufnehmen(roh, mid, eigene=eigene, weitergeleitet=True)
+    return ablegen
+
+
 def mails_pruefen(akte: Firmenakte, google, *, ceo: list[str], luna: str, tage: int = 14, gesehen: set | None = None) -> list[str]:
     """LUNAs Postfach: Mails mit LUNA in CC/BCC oder vom CEO weitergeleitete Nicht-Beleg-Mails in die Akte.
     Beleg-Mails (schon im Kassenbuch) und bereits abgelegte Mails werden uebersprungen. Rueckgabe: neue Dokument-IDs."""

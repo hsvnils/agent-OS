@@ -68,7 +68,7 @@ _TEXT_RX = [(a, re.compile(r, re.I)) for a, r in _TEXT]
 
 def art_erkennen(name: str, text: str | None) -> str:
     """Art einer Datei aus Endung, Name und Text. Ohne Treffer: Bild bei Bildern, sonst Sonstiges."""
-    from .eingangsbelege import _RECHNUNG_KENNUNG, anhang_ist_rechnung
+    from .eingangsbelege import _RECHNUNG_KENNUNG, anhang_ist_rechnung, ist_schreiben
     p = PurePath(str(name or ""))
     endung, stamm = p.suffix.lower(), p.stem.replace("-", "_").replace(" ", "_")
     if endung in _GRAFIK:
@@ -84,6 +84,8 @@ def art_erkennen(name: str, text: str | None) -> str:
         rechnung = anhang_ist_rechnung({"text": t})
         if rechnung and (_RECHNUNG_KENNUNG.search(t) or not _TEXT_RX[0][1].search(kopf)):
             return "rechnung"
+        if ist_schreiben(t):                                          # BF-113: Mahnung, Anwaltsschreiben
+            return "schreiben"
         for art, rx in _TEXT_RX:
             if rx.search(kopf):
                 return art
