@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-04 12:49] — Claude Code
+- **Was:** Branch `ai/unterlagen-u1` nach `main` gemergt (Unterlagen je Firma U1: Karte Unterlagen mit Reitern Erhalten/Gesendet, Art-Erkennung per Regeln, BF-110 eml-Link).
+- **Warum:** CEO-Go fuer Merge, Push und Deploy.
+- **Betroffen:** `orchestrator/core/unterlagen.py`, `orchestrator/channels/web/app.py`, `orchestrator/channels/web/static/*`, `UNTERLAGEN_ROADMAP.md`, `projekt_changelog.md`
+
 ## [2026-12-04 10:22] — Claude Code
 - **Was:** UNTERLAGEN U1 gebaut: `orchestrator/core/unterlagen.py` (jede Akten-Datei einzeln, erhalten/gesendet, Art per Regeln), API `GET /api/crm/kunden/{nummer}/unterlagen`, Karte „📑 Unterlagen“ an der Firma (Reiter Erhalten/Gesendet, Gruppen je Art), Zwischenspeicher `buchhaltung/unterlagen_art.json`. BF-110 behoben (Link „Original (.eml)“). Tests +6 (Baseline 2235), Gegenproben rot, headless Rechner/iPad/iPhone geprueft.
 - **Warum:** CEO-Go „Go fuer Merge und U1“ (UNTERLAGEN_ROADMAP).
