@@ -1,10 +1,10 @@
 # Roadmap: Unterlagen je Firma (erhalten / gesendet, nach Art sortiert)
 
-- Status: geplant
+- Status: in Umsetzung
 - Stand: 2026-12-04
 - Arbeitsbranch: `ai/plan-unterlagen` (Plan); Umsetzung je Etappe auf eigenem `ai/`-Branch
 - Basiscommit: `d84a5ec`
-- Naechster Schritt: CEO gibt Etappe U1 frei (Einsortieren und Anzeigen der erhaltenen Unterlagen); bis dahin wird nichts umgesetzt.
+- Naechster Schritt: U1 mergen und deployen (CEO-Go), dann `GET /api/crm/kunden/K-00021/unterlagen` pruefen (8 Dateien erhalten: 5x Entwurf, Zertifikat, Angebot, Bild) und CEO-Sichtabnahme am iPhone; danach Go fuer U2.
 - Hinweis: Diese Roadmap ist ein geplanter Ablauf und wird nur durch einen ausdruecklichen CEO-Auftrag zur
   aktuellen Arbeit. Sie aktiviert keine Umsetzung automatisch.
 
@@ -57,7 +57,7 @@ An jeder Firma (Kunde `K-`, Lieferant `L-`, Partner `P-`) ein Bereich **„🗂 
 
 ### Etappe U1: Erhaltene Unterlagen einzeln, nach Art sortiert anzeigen
 
-- Status: geplant
+- Status: umgesetzt (2026-12-04, Branch `ai/unterlagen-u1`; Deploy und CEO-Sichtabnahme offen)
 - Ziel / Scope: Neues Modul `orchestrator/core/unterlagen.py`: aus den Akten-Dokumenten eine Liste aller Einzeldateien
   bilden (Mail-Anhaenge aus `dateien` ohne Mail-PDF/`.eml`; Uploads), Richtung „erhalten“ fuer Mails mit Absender bei der
   Firma (Adressen/Domains wie `firma_zu_adresse`), „gesendet“ fuer Mails des CEO an die Firma; Art per Regeln
@@ -76,6 +76,7 @@ An jeder Firma (Kunde `K-`, Lieferant `L-`, Partner `P-`) ein Bereich **„🗂 
 - Risiko / Rueckweg: Fehlsortierung -> U3 bringt die Korrektur; reine Anzeige, keine Daten veraendert; Rueckweg = Karte
   ausblenden (Code-Revert), Akte unveraendert.
 - Abhaengig von / Aufwand / Risiko: keine / mittel / niedrig.
+- **Stand 2026-12-04:** `orchestrator/core/unterlagen.py` (Art per Regeln auf Endung, Dateiname, Text; Richtung aus dem Absender, eigene Adressen und eigene Firmen-Domain = gesendet; Uploads Bericht/Konzept/Leitfaden = gesendet), Zwischenspeicher `buchhaltung/unterlagen_art.json`, API `GET /api/crm/kunden/{nummer}/unterlagen`, Karte „📑 Unterlagen“ ueber der Akte mit Reitern „📥 Erhalten“/„📤 Gesendet“ und Gruppen je Art (`app-v2.js` v210, `style-v2.css` v108). Die 8 echten Alta-Seta-Texte ergeben 5x Entwurf, Zertifikat, Angebot, Bild. Nebenbei behoben: Link „Original (.eml)“ in der Akte zeigte seit BF-107 auf den ersten Anhang statt auf die Originalmail. Tests `test_unterlagen.py` (6, Gegenproben rot), headless Sichtpruefung Rechner/820/402 px ohne seitliches Scrollen.
 
 ### Etappe U2: Gesendete Unterlagen aus Angeboten, Rechnungen, Berichten
 
