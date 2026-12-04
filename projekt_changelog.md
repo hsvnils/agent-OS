@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-04 09:17] — Claude Code
+- **Was:** Merge `ai/cutter-folge-hinweis` in `main` (Abnahmen D/E/F/H, Test-Einblendungen G2/G3), Branch geloescht.
+- **Warum:** CEO-Go „Push gemacht, Go fuer Merge und Push“.
+- **Betroffen:** `main`, Branch `ai/cutter-folge-hinweis`
+
 ## [2026-12-04 09:14] — Claude Code
 - **Was:** Abnahmen D (Uebergaenge), E (Zuschnitt aufs Motiv), F (Ton), H (Schnittplan) eingetragen. C7: zwei Test-Einblendungen mit Folge-Hinweis gebaut (`cutter/einblendungen/folge_g2/` Spielnamen + Abspann „Folge @hanserautisch“, `folge_g3/` nur Folge-Pille + Abspann), auf dem MACO470 gerendert (0 Verbindungen nach aussen), auf das freigegebene Reel vom 04.12. gelegt und per Telegram an den CEO (nur Test, nicht gepostet).
 - **Warum:** CEO 2026-12-04: „D, E, F, H passen, G bitte so testen, dass es einen Hinweis gibt, dass die Leute @hanserautisch fuer mehr folgen sollen.“
