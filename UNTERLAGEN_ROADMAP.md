@@ -4,7 +4,7 @@
 - Stand: 2026-12-04
 - Arbeitsbranch: `ai/plan-unterlagen` (Plan); Umsetzung je Etappe auf eigenem `ai/`-Branch
 - Basiscommit: `d84a5ec`
-- Naechster Schritt: BF-111 (erstes Oeffnen ohne Wartezeit, OCR im Hintergrund) mergen und deployen (CEO-Go), dann Abruf ueber den externen Zugang messen und CEO-Sichtabnahme am iPhone; danach Go fuer U2.
+- Naechster Schritt: BF-112 (Art hochgeladener Dokumente) mergen und deployen (CEO-Go), dann K-00009/K-00001 pruefen und CEO-Sichtabnahme am iPhone; danach Go fuer U2.
 - Hinweis: Diese Roadmap ist ein geplanter Ablauf und wird nur durch einen ausdruecklichen CEO-Auftrag zur
   aktuellen Arbeit. Sie aktiviert keine Umsetzung automatisch.
 

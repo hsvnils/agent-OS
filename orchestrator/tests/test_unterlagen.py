@@ -66,6 +66,35 @@ class Liste(unittest.TestCase):
         self.assertEqual(sp.laden(), {"h-a.pdf": "entwurf", "h-b.jpg": "bild"})
 
 
+RECHNUNGSBEZUG = ("Sehr geehrte Damen und Herren, wir vertreten die Interessen unserer Mandantin. Die Rechnung Nr. 4711 "
+                  "vom 01.08.2026 ueber 1.190,00 EUR ist weiterhin offen. Gesamtbetrag 1.190,00 EUR.")
+
+
+class HochgeladeneArt(unittest.TestCase):
+    """BF-112: Anwaltsschreiben und Projektberichte nennen Rechnungsnummer und Betrag -- trotzdem keine Rechnung."""
+
+    def test_name_bericht_und_schreiben(self):
+        self.assertEqual(art_erkennen("Projektbericht_AB-2026-0001.pdf", RECHNUNGSBEZUG), "bericht")
+        self.assertEqual(art_erkennen("Anwaltsschreiben_Muster_2026-09-08.pdf", RECHNUNGSBEZUG), "schreiben")
+        self.assertEqual(art_erkennen("Mahnung_4711.pdf", RECHNUNGSBEZUG), "schreiben")
+        self.assertEqual(art_erkennen("Briefing_Kampagne.pdf", ""), "info")              # Briefing bleibt Info
+        self.assertEqual(art_erkennen("Produktbeschreibung.pdf", ""), "info")
+
+    def test_gewaehlte_art_geht_vor_dem_text(self):
+        basis = Path(tempfile.mkdtemp())
+        for n in ("a.pdf", "b.pdf", "c.pdf"):
+            (basis / n).write_bytes(n.encode())
+        docs = [{"id": f"D-{n}", "quelle": "upload", "art": art, "datum": "2026-09-08", "titel": n,
+                 "dateien": [{"pfad": n, "name": n, "sha256": "h-" + n}]}
+                for n, art in (("a.pdf", "anwalt"), ("b.pdf", "bericht"), ("c.pdf", "sonstiges"))]
+        gelesen = []
+        lesen = lambda daten, name: gelesen.append(name) or {"text": RECHNUNGSBEZUG}
+        r = unterlagen(docs, basis=basis, eigene=EIGENE, speicher=ArtSpeicher(basis / "art.json"), lesen=lesen)
+        self.assertEqual([(x["name"], x["art"]) for x in r["erhalten"]], [("c.pdf", "rechnung"), ("a.pdf", "schreiben")])
+        self.assertEqual([(x["name"], x["art"]) for x in r["gesendet"]], [("b.pdf", "bericht")])
+        self.assertEqual(gelesen, ["c.pdf"])                                            # gewaehlte Art: nichts lesen
+
+
 class OhneWartezeit(unittest.TestCase):
     """BF-111: Abruf ohne OCR; Scan-PDFs und Fotos ohne Treffer werden im Hintergrund nachgelesen."""
 
@@ -110,7 +139,7 @@ class Api(ApiBasis):
                          [("Entwurf_Plakat.pdf", "entwurf"), ("Preisliste_2027.pdf", "angebot")])
         self.assertEqual([(x["name"], x["art"]) for x in r["gesendet"]], [("Pitch_Brand_X.pptx", "praesentation")])
         self.assertEqual(set(r["arten"]), {"angebot", "info", "entwurf", "zertifikat", "vertrag", "praesentation", "rechnung",
-                                           "bild", "sonstiges", "offen"})
+                                           "schreiben", "bericht", "bild", "sonstiges", "offen"})
         x = next(x for x in r["erhalten"] if x["name"] == "Entwurf_Plakat.pdf")
         f = self.c.get(f"/api/crm/akte/{x['id']}/datei?i={x['i']}")
         self.assertEqual((f.status_code, f.headers["content-type"]), (200, "application/pdf"))

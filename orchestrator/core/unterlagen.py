@@ -9,6 +9,8 @@ und sortiert nach **Art** (Angebot, Info, Entwurf, Zertifikat, Vertrag, Praesent
 - Art: Regeln auf Dateiendung, Dateiname und ausgelesenem Text (`eingangsbelege.auslesen`, PDF-Text bzw. OCR) -- keine KI.
   Das Ergebnis wird je Datei (SHA-256) in `<Buchhaltung>/unterlagen_art.json` zwischengespeichert, damit nicht jedes
   Oeffnen neu ausliest. Der Zwischenspeicher enthaelt nur Hash -> Art, keinen Text.
+- BF-112: Hochgeladene Dokumente behalten die beim Hochladen gewaehlte Art (Anwalt/Schreiben -> Schreiben, Bericht/Konzept/
+  Leitfaden/Notiz -> Bericht, Vertrag -> Vertrag); nur „Sonstiges“ wird erkannt.
 - BF-111: Beim Abruf wird nur schnell gelesen (Endung, Name, eingebetteter PDF-Text) -- keine Texterkennung, die auf der NAS
   Minuten dauert. Bleibt eine Datei ohne Treffer und braucht OCR (Scan-PDF, Foto), steht sie vorlaeufig unter „Wird
   erkannt“ (PDF) bzw. „Bild/Foto“ und wird von einem einzelnen Hintergrund-Faden (`Nachleser`) mit OCR nachgelesen; die
@@ -26,13 +28,17 @@ from pathlib import Path, PurePath
 
 ARTEN = {"angebot": "Angebot/Preisliste", "info": "Info-/Produktunterlagen", "entwurf": "Entwurf/Design",
          "zertifikat": "Zertifikat", "vertrag": "Vertrag", "praesentation": "Präsentation", "rechnung": "Rechnung",
-         "bild": "Bild/Foto", "sonstiges": "Sonstiges", "offen": "Wird erkannt …"}
+         "schreiben": "Schreiben/Korrespondenz", "bericht": "Bericht/Konzept", "bild": "Bild/Foto", "sonstiges": "Sonstiges",
+         "offen": "Wird erkannt …"}
 RICHTUNGEN = {"erhalten": "Erhalten", "gesendet": "Gesendet"}
 
 _GRAFIK = {".ai", ".psd", ".eps", ".svg", ".indd", ".sketch", ".fig", ".cdr"}
 _FOLIEN = {".ppt", ".pptx", ".key", ".odp"}
 _BILD = {".jpg", ".jpeg", ".png", ".heic", ".webp", ".tif", ".tiff", ".gif"}
 _EIGENE_UPLOADS = {"bericht", "konzept", "leitfaden"}          # Firmenakte-Arten, die wir selbst erstellen
+# BF-112: Beim Hochladen gewaehlte Firmenakte-Art geht vor dem Text (ein Anwaltsschreiben nennt oft Rechnungsnummer + Betrag)
+_UPLOAD_ART = {"anwalt": "schreiben", "schreiben": "schreiben", "vertrag": "vertrag", "bericht": "bericht",
+               "konzept": "bericht", "leitfaden": "bericht", "notiz": "bericht"}
 
 # Reihenfolge = Vorrang. Name: Dateiname ohne Endung; Text: Anfang des ausgelesenen Inhalts.
 _NAME = [
@@ -40,6 +46,8 @@ _NAME = [
     ("angebot", r"angebot|offerte?|quote|quotation|kostenvoranschlag|preisliste|preis_?(?:ue|ü)bersicht|price_?list"),
     ("vertrag", r"vertrag|vereinbarung|contract|agreement|\bnda\b|\bagb\b"),
     ("zertifikat", r"zertifikat|certificate|oeko_?tex|zertifizierung"),
+    ("bericht", r"bericht|report|konzept|protokoll"),
+    ("schreiben", r"anwalt|kanzlei|mahnung|schreiben|letter|brief(?!ing)"),
     ("entwurf", r"entwurf|dessin|mock_?up|layout|design|draft|korrektur|proof|scribble|visual"),
     ("praesentation", r"pr(?:ae|ä)sentation|presentation|pitch|deck|slides"),
     ("info", r"mediadaten|media_?kit|datenblatt|data_?sheet|katalog|catalog|brosch|flyer|info|produkt_?(?:info|blatt|beschreibung)|merkblatt|"
@@ -223,7 +231,8 @@ def unterlagen(docs: list[dict], *, basis: Path, eigene: list[str], speicher: Ar
         for i, d in einzeldateien(doc):
             name = str(d.get("name") or PurePath(d.get("pfad", "")).name)
             sha = d.get("sha256") or ""
-            art = bekannt.get(sha) or neu.get(sha)
+            art = _UPLOAD_ART.get(doc.get("art")) if doc.get("quelle") != "mail" else None
+            art = art or bekannt.get(sha) or neu.get(sha)
             if not art:
                 gelesen: dict = {}
                 if PurePath(name).suffix.lower() not in _GRAFIK | _FOLIEN:
