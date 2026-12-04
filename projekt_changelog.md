@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-04 09:43] — Claude Code
+- **Was:** Merge `ai/cutter-folge-nachtlauf` in `main` (Folge-Hinweis im Nachtlauf), Branch geloescht.
+- **Warum:** CEO-Go „Push gemacht, Go fuer Merge, Push und Deploy“.
+- **Betroffen:** `main`, Branch `ai/cutter-folge-nachtlauf`
+
 ## [2026-12-04 09:41] — Claude Code
 - **Was:** Folge-Hinweis (C7, Variante G4) in den Nachtlauf eingebaut: Bausteine `cutter/einblendungen/fertig/folge_pille.webm` und `folge_abspann.webm` (einmalig mit HyperFrames gerendert, 0 Verbindungen nach aussen), `cutter/folge_hinweis.py` legt sie per ffmpeg ueber jedes Reel (Pille ab 0,3 s, Abspann letzte 2,8 s; bei Fehler Reel ohne Hinweis; Schalter `CUTTER_FOLGE_HINWEIS=0`), Aufruf in `cutter/reel_daily.py`. Tests +5 (Baseline 2225), Gegenproben rot (eine Luecke beim Alpha gefunden und Test ergaenzt). Doku: Roadmap C7, Register, README, Baseline.
 - **Warum:** CEO-Go „Push gemacht, Go fuer Merge, Push und Einbau in den Nachtlauf“ nach Sichtung von G4.
