@@ -1304,7 +1304,7 @@ async function kundeAnlegen(collab, trotz) {
   if (!r.ok) return kundenMsg("kf-msg", r.hinweis || "Fehler.", false);
   await renderKunden(); return kundeDetail(r.nummer, `${r.nummer} angelegt.`);
 }
-async function kundeDetail(nr, meldung) {
+async function kundeDetail(nr, meldung, reiter) {   // reiter: FIRMENSEITE F2 (uebersicht|projekte|dokumente|mails|kontakt|verlauf)
   openModal(nr, `<div class="v2-empty">Lade…</div>`, true);   // ganze Seite am Rechner (CEO 2026-12-04)
   const d = await jget("/api/crm/kunden/" + encodeURIComponent(nr));
   const f = d && d.firma; if (!f) return openModal(nr, emptyRow("Firma nicht gefunden."), true);
@@ -1317,27 +1317,51 @@ async function kundeDetail(nr, meldung) {
     ${Object.entries(bu.je_jahr || {}).map(([j, x]) => `<div class="v2-kv"><span>${esc(j)}</span><b>${x.ausgaben_cent ? `bezahlt ${esc(cent2eur(x.ausgaben_cent))}` : ""}${x.ausgaben_cent && x.einnahmen_cent ? " · " : ""}${x.einnahmen_cent ? `erhalten ${esc(cent2eur(x.einnahmen_cent))}` : ""}</b></div>`).join("")}
     ${(bu.belege || []).map(b => `<div class="v2-list-row klick" data-act="${b.quelle === "eigenbeleg" ? "eb-detail" : "bl-detail"}" data-id="${esc(b.nummer)}"><span class="v2-badge ${b.status === "bezahlt" || b.status === "gebucht" ? "ok" : "neutral"}">${esc(b.status)}</span><div class="grow"><b>${esc(b.nummer)} · ${esc(cent2eur(b.betrag_cent))}</b><small>${esc(datumDe(b.datum))} · ${esc(b.text || "")}</small></div></div>`).join("") || emptyRow("Noch keine Belege unter dieser Nummer.")}`;
   const nummern = (f.nummern || [f.nummer]).filter(x => x !== firmaNr(f));
+  const lief = f.typ === "lieferant";
+  if (reiter) FK.reiter = reiter; else if (FK.nr !== f.nummer) FK.reiter = fkReiterGemerkt();
+  Object.assign(FK, { nr: f.nummer, typ: f.typ, todos, naechstes: null, zl: null });
+  const R = [["uebersicht", "Übersicht"], ["projekte", lief ? "Belege & Zahlungen" : "Projekte"], ["dokumente", "Dokumente"], ["mails", "Mails"],
+    ["kontakt", "Kontakt & Stammdaten"], ["verlauf", "Verlauf"]];
+  const tab = (id, html) => `<section class="v2-fk-tab" data-tab="${id}"${FK.reiter === id ? "" : " hidden"}>${html}</section>`;
+  const apsKurz = (f.ansprechpartner_liste || []).filter(a => a.aktiv).slice(0, 3).map(a => `<div class="v2-list-row"><span class="v2-fk-ini">${esc(((a.vorname || " ")[0] + (a.nachname || " ")[0]).trim().toUpperCase() || "?")}</span><div class="grow"><b>${esc([a.vorname, a.nachname].filter(Boolean).join(" "))}</b><small>${esc([a.rolle, a.mail].filter(Boolean).join(" · "))}</small></div>${d.kontakt_mail && a.mail && !lief ? `<button class="v2-btn sm" data-act="km-neu" data-id="${esc(f.nummer)}" data-val="${esc(a.nummer)}">✉️ Mail</button>` : ""}</div>`).join("")
+    || `<div class="v2-sub">Noch kein Ansprechpartner. <button class="v2-btn sm" data-act="fk-reiter" data-val="kontakt">+ anlegen</button></div>`;
   openModal(`${firmaNr(f)} · ${f.name}`, `${meldung ? `<div class="v2-msg ok">${esc(meldung)}</div>` : ""}
     ${nummern.length ? `<div class="v2-sub">Auch gültig: ${esc(nummern.join(", "))}</div>` : ""}
     ${fkKopf(f, d)}
     <div id="kz-box" class="v2-fk-kpis"></div>
     ${(f.luecken || []).length && f.typ !== "kunde" ? `<div class="v2-msg err">Es fehlt noch: ${esc(f.luecken.join(", "))} – steht meist auf der Rechnung.</div>` : ""}
-    <div class="v2-kd"><div class="v2-kd-haupt">
-    ${todos.length ? `<h3>📝 Offene To-dos (${todos.length})</h3>${todos.map(t => `<div class="v2-list-row klick" data-act="auf-bearbeiten" data-id="${esc(t.id)}"><div class="grow"><b>${esc(t.titel)}</b><small>${esc([t.faellig ? datumDe(t.faellig) : "ohne Datum", t.ansprechpartner_name ? "👤 " + t.ansprechpartner_name : ""].filter(Boolean).join(" · "))}</small></div></div>`).join("")}` : ""}
-    <h3>🧩 Projekte <small class="v2-sub">Angebot → Auftrag → Rechnung</small></h3><div id="pj-box"><div class="v2-empty">Lade…</div></div>
-    ${f.typ !== "kunde" || (bu.belege || []).length ? `<h3>Belege & Zahlungen</h3>${buHtml}` : ""}
-    <h3>📑 Unterlagen <small class="v2-sub">jede Datei einzeln, nach Art sortiert</small></h3><div id="ul-box"><div class="v2-empty">Lade…</div></div>
-    <h3>📁 Akte <small class="v2-sub">Dokumente &amp; Mails</small></h3><div id="akte-box"><div class="v2-empty">Lade…</div></div>
-    ${f.typ !== "lieferant" ? `<h3>📋 Gesprächsleitfaden <small class="v2-sub">im Telefonat/Meeting ausfüllen, danach Konzept</small></h3><div id="gl-box"><div class="v2-empty">Lade…</div></div>` : ""}
-    ${f.typ !== "lieferant" ? `<h3>🗂️ Kundenordner <small class="v2-sub">Dateien für den Kunden, auf der NAS</small></h3><div id="ko-box"><div class="v2-empty">Lade…</div></div>` : ""}
+    <div class="v2-fk-reiter" role="tablist" aria-label="Bereiche der Firma">${R.map(([id, l]) => `<button role="tab" data-act="fk-reiter" data-val="${id}" aria-selected="${FK.reiter === id}" class="${FK.reiter === id ? "an" : ""}">${l}<em id="fk-n-${id}"></em></button>`).join("")}</div>
+    ${tab("uebersicht", `<div class="v2-kd"><div class="v2-kd-haupt">
+      ${lief ? `<h3>🧾 Letzte Belege</h3>${(bu.belege || []).slice(0, 5).map(b => `<div class="v2-list-row klick" data-act="${b.quelle === "eigenbeleg" ? "eb-detail" : "bl-detail"}" data-id="${esc(b.nummer)}"><span class="v2-badge ${b.status === "bezahlt" || b.status === "gebucht" ? "ok" : "neutral"}">${esc(b.status)}</span><div class="grow"><b>${esc(b.nummer)} · ${esc(cent2eur(b.betrag_cent))}</b><small>${esc(datumDe(b.datum))} · ${esc(b.text || "")}</small></div></div>`).join("") || emptyRow("Noch keine Belege.")}${(bu.belege || []).length > 5 ? `<button class="v2-link" data-act="fk-reiter" data-val="projekte">Alle ${(bu.belege || []).length} Belege →</button>` : ""}`
+        : `<h3>🧩 Laufende Projekte</h3><div id="ov-pj"><div class="v2-empty">Lade…</div></div>`}
+      <h3>📑 Neueste Dokumente</h3><div id="ov-dok"><div class="v2-empty">Lade…</div></div>
     </div><div class="v2-kd-seite">
-    <h3>Ansprechpartner</h3>${aps}<button class="v2-btn" data-act="kunde-ap-neu" data-id="${esc(f.nummer)}" style="margin-top:8px">+ Ansprechpartner</button><div id="kap-box"></div>
-    <h3>Stammdaten</h3>${kundeRecherche(f, d)}<div class="v2-form">${f.verbraucher ? "" : impressumSuche("ke")}${formFelder("ke", FIRMA_FORM, f)}
-    <label class="v2-modlbl"><input type="checkbox" id="ke-aktiv" ${f.aktiv ? "checked" : ""}> Aktiv (inaktive Firmen bleiben erhalten, nur ausgeblendet)</label>
-    <button class="v2-btn pri" data-act="kunde-speichern" data-id="${esc(f.nummer)}">Änderungen speichern</button><div id="ke-msg" class="v2-msg"></div></div>
-    <h3>Collab-CRM</h3>${collab}
-    <h3>Verlauf</h3>${verlauf}</div></div>`, true);
+      <h3>⏭️ Als Nächstes</h3><div id="ov-next"><div class="v2-empty">Lade…</div></div>
+      <h3>👤 Ansprechpartner</h3>${apsKurz}
+      <h3>🏢 Stammdaten</h3>${fkStammKurz(f)}<button class="v2-link" data-act="fk-reiter" data-val="kontakt">Alle Stammdaten / Bearbeiten →</button>
+    </div></div>`)}
+    ${tab("projekte", `${lief || (bu.belege || []).length ? `${lief ? "" : "<h3>🧾 Belege & Zahlungen</h3>"}${buHtml}` : ""}
+      ${lief ? `<div id="pj-box" hidden></div>` : `<h3>🧩 Projekte <small class="v2-sub">Angebot → Auftrag → Rechnung</small></h3><div id="pj-box"><div class="v2-empty">Lade…</div></div>`}
+      <div id="pj-extra"></div>
+      ${lief ? "" : `<h3>📋 Gesprächsleitfaden <small class="v2-sub">im Telefonat/Meeting ausfüllen, danach Konzept</small></h3><div id="gl-box"><div class="v2-empty">Lade…</div></div>`}`)}
+    ${tab("dokumente", `<h3>📑 Unterlagen <small class="v2-sub">jede Datei einzeln, nach Art sortiert</small></h3><div id="ul-box"><div class="v2-empty">Lade…</div></div>
+      <div id="ak-upload"></div>
+      ${lief ? "" : `<h3>🗂️ Kundenordner <small class="v2-sub">Dateien für den Kunden, auf der NAS</small></h3><div id="ko-box"><div class="v2-empty">Lade…</div></div>`}`)}
+    ${tab("mails", `<div id="akte-box"><div class="v2-empty">Lade…</div></div>`)}
+    ${tab("kontakt", `<div class="v2-kd"><div class="v2-kd-haupt">
+      <h3>🏢 Stammdaten</h3>${kundeRecherche(f, d)}
+      <div id="fk-stamm-lesen">${fkStammLesen(f)}<button class="v2-btn" data-act="fk-bearbeiten" data-val="auf" style="margin-top:10px">✏️ Bearbeiten</button></div>
+      <div id="fk-stamm-form" class="v2-form v2-an-editor gesperrt" hidden>${f.verbraucher ? "" : impressumSuche("ke")}${formFelder("ke", FIRMA_FORM, f)}
+        <label class="v2-modlbl"><input type="checkbox" id="ke-aktiv" ${f.aktiv ? "checked" : ""}> Aktiv (inaktive Firmen bleiben erhalten, nur ausgeblendet)</label>
+        <div class="v2-card-actions"><button class="v2-btn pri" data-act="kunde-speichern" data-id="${esc(f.nummer)}">Änderungen speichern</button><button class="v2-btn" data-act="fk-bearbeiten" data-val="zu">Abbrechen</button></div><div id="ke-msg" class="v2-msg"></div></div>
+    </div><div class="v2-kd-seite">
+      <h3>👤 Ansprechpartner</h3>${aps}<button class="v2-btn" data-act="kunde-ap-neu" data-id="${esc(f.nummer)}" style="margin-top:8px">+ Ansprechpartner</button><div id="kap-box"></div>
+      ${(f.collab || []).length ? `<h3>🤝 Collab-CRM</h3>${collab}` : ""}
+    </div></div>`)}
+    ${tab("verlauf", `<div id="zl-box"><div class="v2-empty">Lade…</div></div>`)}`, true);
+  fkAnzahl("verlauf", "");
   kzLaden(f.nummer); pjLaden(f.nummer); akteLaden(f.nummer); ulLaden(f.nummer); koLaden(f.nummer); glListe(f.nummer);
+  if (FK.reiter === "verlauf") zlLaden(f.nummer);
 }
 // Etappe 22: oeffentliche Firmendaten (Impressum) vorschlagen -- uebernommen wird nur per Klick
 function kundeRecherche(f, d) {
@@ -1352,6 +1376,41 @@ function kundeRecherche(f, d) {
 // UNTERLAGEN U1: jede Datei der Akte einzeln -- erhalten/gesendet, gruppiert nach Art (Angebot, Info, Entwurf ...)
 let UL = { nr: "", daten: null, reiter: "erhalten" };
 const UL_ICON = { angebot: "🏷️", info: "ℹ️", entwurf: "🎨", zertifikat: "🏅", vertrag: "📜", praesentation: "📊", rechnung: "🧾", mahnung: "⏰", schreiben: "✉️", bericht: "📝", bild: "🖼️", sonstiges: "📎", offen: "⏳" };
+// FIRMENSEITE F2-F5: Reiter-Zustand der Firmenseite (Reiter je Browser gemerkt -- nur Komfort, localStorage mit try/catch)
+let FK = { nr: "", typ: "", reiter: "uebersicht", todos: [], naechstes: null, zl: null };
+const FK_REITER = ["uebersicht", "projekte", "dokumente", "mails", "kontakt", "verlauf"];
+function fkReiterGemerkt() { try { const r = localStorage.getItem("luna-fk-reiter"); return FK_REITER.includes(r) ? r : "uebersicht"; } catch (e) { return "uebersicht"; } }
+function fkAnzahl(id, n) { const el = $("#fk-n-" + id); if (el) el.textContent = n === "" || n == null ? "" : String(n); }
+function fkReiter(val) {
+  if (!FK_REITER.includes(val)) return;
+  FK.reiter = val; try { localStorage.setItem("luna-fk-reiter", val); } catch (e) { /* privat/gesperrt: egal */ }
+  document.querySelectorAll(".v2-fk-tab").forEach(t => { t.hidden = t.dataset.tab !== val; });
+  document.querySelectorAll('.v2-fk-reiter [data-act="fk-reiter"]').forEach(b => { const an = b.dataset.val === val; b.classList.toggle("an", an); b.setAttribute("aria-selected", an); });
+  const m = document.querySelector("details.v2-fk-mehr[open]"); if (m) m.open = false;
+  if (val === "verlauf" && !FK.zl) zlLaden(FK.nr);
+  const leiste = $(".v2-fk-reiter"); if (leiste && leiste.getBoundingClientRect().top < 0) leiste.scrollIntoView({ block: "start" });
+}
+// Stammdaten nur lesend (F4): kompakt fuer die Uebersicht, vollstaendig im Reiter; Bearbeiten oeffnet das bisherige Formular
+function fkStammWert(f, k) {
+  const v = f[k];
+  if (k === "verbraucher") return v ? "ja — Privatperson" : "";
+  if (k === "vertraege") return (Array.isArray(v) ? v : []).map(x => [x.bezeichnung, x.nummer, x.notiz].filter(Boolean).join(" · ")).filter(Boolean).join("; ");
+  if (k === "zahlungsziel_tage") return v ? `${v} Tage` : "";
+  if (k === "typ") return KUNDE_TYP[v] || v || "";
+  return v == null ? "" : String(v);
+}
+function fkStammKurz(f) {
+  const adr = [f.strasse, [f.plz, f.ort].filter(Boolean).join(" ")].filter(Boolean).join(", ");
+  const z = [["Adresse", adr], ["Rechnungs-Mail", f.rechnungsmail], ["Telefon", f.telefon], ["Website", f.website], ["Zahlungsziel", fkStammWert(f, "zahlungsziel_tage")]].filter(([, w]) => w);
+  return z.length ? z.map(([k, w]) => `<div class="v2-kv"><span>${esc(k)}</span><b class="v2-umbruch">${esc(w)}</b></div>`).join("") : `<div class="v2-sub">Noch keine Stammdaten eingetragen.</div>`;
+}
+function fkStammLesen(f) {
+  const felder = FIRMA_FORM.filter(([k]) => k !== "name");
+  const voll = felder.filter(([k]) => fkStammWert(f, k)), leer = felder.filter(([k]) => !fkStammWert(f, k) && !["verbraucher", "vertraege", "notiz", "kundennummer_bei", "rechnungs_absender", "zahlungsweg"].includes(k));
+  return voll.map(([k, lbl]) => `<div class="v2-kv"><span>${esc(lbl.replace(/\s*\(.*\)\s*$/, "").replace(/\s*\*$/, ""))}</span><b class="v2-umbruch">${esc(fkStammWert(f, k))}</b></div>`).join("")
+    + (leer.length ? `<div class="v2-sub" style="margin-top:6px">Leer: ${esc(leer.map(([, l]) => l.replace(/\s*\(.*\)\s*$/, "")).join(", "))}</div>` : "")
+    + (f.aktiv === false ? `<div class="v2-msg err" style="margin-top:6px">Firma ist inaktiv (ausgeblendet).</div>` : "");
+}
 // FIRMENSEITE F1: Kopf mit Name, Typ, Hauptkontakt und Knoepfen; darunter vier Kennzahlen (Kunde bzw. Lieferant)
 const FK_TYP = { kunde: "Kunde", interessent: "Interessent", lieferant: "Lieferant", partner: "Partner" };
 function fkKopf(f, d) {
@@ -1362,7 +1421,8 @@ function fkKopf(f, d) {
   const haupt = lief ? "" : (d.kontakt_mail ? knopf("km-neu", "✉️ Mail schreiben", "", "v2-btn pri") : "") + knopf("an-neu", "+ Angebot")
     + knopf("vs-neu", "📣 Vorstellung") + knopf("fk-springe", "📋 Leitfaden", ` data-val="gl-box"`);
   const mehr = `<details class="v2-fk-mehr"><summary class="v2-btn" aria-label="Weitere Aktionen">…</summary><div class="v2-fk-menue">
-    ${knopf("fk-springe", "📎 Dokument hochladen", ` data-val="akte-box"`)}${lief ? "" : knopf("fk-springe", "🗂️ Kundenordner", ` data-val="ko-box"`)}</div></details>`;
+    ${knopf("fk-springe", "📎 Dokument hochladen", ` data-val="akte-box"`)}${lief ? "" : knopf("fk-springe", "🗂️ Kundenordner", ` data-val="ko-box"`)}
+    ${(d.luecken || []).length && !f.verbraucher ? knopf("kunde-recherche", "🔎 Fehlende Daten suchen") : ""}${knopf("fk-reiter", "✏️ Stammdaten bearbeiten", ` data-val="kontakt"`)}</div></details>`;
   return `<div class="v2-fk-kopf"><div class="v2-fk-name"><h2>${esc(f.name)}</h2>
     <div class="v2-sub"><span class="v2-badge ${lief ? "neutral" : "aktiv"}">${esc(FK_TYP[f.typ] || "Firma")}</span> ${esc([firmaNr(f), f.ort, apText].filter(Boolean).join(" · "))}</div></div>
     <div class="v2-fk-knoepfe">${haupt}${mehr}</div></div>`;
@@ -1377,11 +1437,11 @@ async function kzLaden(nr) {
   const kontakt = k.letzter_kontakt ? kachel("Letzter Kontakt", datumDe(k.letzter_kontakt.datum), k.letzter_kontakt.text) : kachel("Letzter Kontakt", "–", "noch nichts in der Akte");
   const teile = [];
   if (k.typ === "lieferant") {
-    if (k.ausgaben_cent != null) teile.push(kachel(`Ausgaben ${k.jahr}`, cent2eur(k.ausgaben_cent), "laut Journal"));
+    if (k.ausgaben_cent != null) teile.push(kachel(`Ausgaben ${k.jahr}`, cent2eur(k.ausgaben_cent), "bezahlt laut Journal"));
     if (k.zu_zahlen_cent != null) teile.push(kachel("Zu zahlen", cent2eur(k.zu_zahlen_cent), k.zu_zahlen_anzahl ? `${k.zu_zahlen_anzahl} offene(r) Beleg(e)` : "alles bezahlt", k.zu_zahlen_cent ? "rot" : ""));
     if (k.belege_jahr != null) teile.push(kachel(`Belege ${k.jahr}`, String(k.belege_jahr), "Eingangsbelege"));
   } else {
-    if (k.umsatz_cent != null) teile.push(kachel(`Umsatz ${k.jahr}`, cent2eur(k.umsatz_cent), "laut Journal"));
+    if (k.umsatz_cent != null) teile.push(kachel(`Umsatz ${k.jahr}`, cent2eur(k.umsatz_cent), "eingegangen laut Journal"));
     if (k.offen_cent != null) teile.push(kachel("Offen", cent2eur(k.offen_cent), !k.offen_cent ? "nichts offen"
       : `${k.offen_anzahl} Rechnung(en)` + (!k.aeltest_faellig ? "" : k.aeltest_faellig < heute ? ` · seit ${tage(k.aeltest_faellig)} Tagen fällig` : ` · fällig ${datumDe(k.aeltest_faellig)}`), k.offen_cent ? "rot" : ""));
     const w = k.warten || {}, WT = { zahlung: ["wartet", "warten"], rechnung: ["geliefert, ohne Rechnung", "geliefert, ohne Rechnung"], arbeit: ["in Arbeit", "in Arbeit"], auftrag: ["Angebot offen", "Angebote offen"] };
@@ -1389,6 +1449,16 @@ async function kzLaden(nr) {
     teile.push(kachel("Laufende Projekte", String(k.projekte_laufend || 0), Object.entries(w).map(([x, n]) => wtxt(x, n)).join(" · ") || "keine"));
   }
   box.innerHTML = teile.join("") + kontakt;
+  FK.naechstes = k.naechstes || []; fkNaechstes();
+}
+// FIRMENSEITE F2: „Als Naechstes“ -- offene To-dos der Firma + was LUNA aus den Belegen ableitet (ueberfaellig, nachfassen ...)
+function fkNaechstes() {
+  const box = $("#ov-next"); if (!box) return;
+  const heute = new Date().toISOString().slice(0, 10);
+  const todos = (FK.todos || []).map(t => ({ dringend: !!t.faellig && t.faellig <= heute, datum: t.faellig || "", html: `<div class="v2-list-row klick" data-act="auf-bearbeiten" data-id="${esc(t.id)}"><span class="v2-badge ${t.faellig && t.faellig <= heute ? "err" : "neutral"}">${t.faellig ? esc(datumDe(t.faellig)) : "To-do"}</span><div class="grow"><b>${esc(t.titel)}</b><small>${esc(["To-do", t.ansprechpartner_name ? "👤 " + t.ansprechpartner_name : ""].filter(Boolean).join(" · "))}</small></div></div>` }));
+  const auto = (FK.naechstes || []).map(x => ({ dringend: x.dringend, datum: x.datum || "", html: `<div class="v2-list-row klick" data-act="${esc(x.act)}" data-id="${esc(x.nummer)}"><span class="v2-badge ${x.dringend ? "err" : "neutral"}">${x.dringend ? "fällig" : esc(datumDe(x.datum) || "offen")}</span><div class="grow"><b>${esc(x.titel)}${x.betrag_cent != null ? " · " + esc(cent2eur(x.betrag_cent)) : ""}</b><small>${esc(x.text || "")}</small></div></div>` }));
+  const alle = [...auto, ...todos].sort((a, b) => (b.dringend - a.dringend) || (a.datum || "9").localeCompare(b.datum || "9"));
+  box.innerHTML = alle.length ? alle.map(x => x.html).join("") : `<div class="v2-sub">Nichts offen bei dieser Firma.</div>`;
 }
 // UNTERLAGEN U6: Projekte der Firma -- je Vorgang Angebot -> Auftrag -> Rechnung(en) -> Mahnung(en), jede Nummer anklickbar
 const PJ_ICON = { angebot: "📄", auftrag: "📋", rechnung: "🧾", erinnerung: "⏰", mahnung: "⚠️" };
@@ -1397,15 +1467,60 @@ async function pjLaden(nr) {
   const d = await jget(`/api/crm/kunden/${encodeURIComponent(nr)}/projekte`);
   if (!d || !d.projekte) { box.innerHTML = `<div class="v2-sub">Projekte konnten nicht geladen werden.</div>`; return; }
   box.innerHTML = d.projekte.length ? d.projekte.map(p => `<div class="v2-list-row v2-pj"><div class="grow"><b class="v2-umbruch">${esc(p.titel)}</b>
-    <div class="v2-pj-kette">${p.teile.map(t => `<button class="v2-btn sm" data-act="${esc(t.act)}" data-id="${esc(t.nummer)}" title="${esc(datumDe(t.datum))}">${PJ_ICON[t.art] || "📄"} ${esc(t.nummer)}${t.status ? ` · ${esc(t.status)}` : ""}${t.summe_cent != null && t.art !== "erinnerung" && t.art !== "mahnung" ? ` · ${esc(cent2eur(t.summe_cent))}` : ""}</button>`).join(`<span class="v2-pj-pfeil" aria-hidden="true">→</span>`)}</div>
+    <div class="v2-pj-kette">${p.teile.map(t => `<button class="v2-btn sm ${pjFarbe(t)}" data-act="${esc(t.act)}" data-id="${esc(t.nummer)}" title="${esc(datumDe(t.datum))}">${PJ_ICON[t.art] || "📄"} ${esc(t.nummer)}${t.status ? ` · ${esc(t.status)}` : ""}${t.summe_cent != null && t.art !== "erinnerung" && t.art !== "mahnung" ? ` · ${esc(cent2eur(t.summe_cent))}` : ""}</button>`).join(`<span class="v2-pj-pfeil" aria-hidden="true">→</span>`)}</div>
     <small>${esc(datumDe(p.datum))}</small></div></div>`).join("")
     : `<div class="v2-sub">Noch kein Angebot, Auftrag oder Rechnung für diese Firma.</div>`;
+  if (FK.typ !== "lieferant") fkAnzahl("projekte", d.projekte.length || "");
+  const ov = $("#ov-pj"); if (!ov) return;
+  const lauf = d.projekte.filter(pjLaufend);
+  ov.innerHTML = (lauf.length ? lauf.slice(0, 3).map(p => `<div class="v2-list-row v2-pj"><div class="grow"><b class="v2-umbruch">${esc(p.titel)}</b>
+    <div class="v2-pj-kette">${p.teile.map(t => `<button class="v2-btn sm ${pjFarbe(t)}" data-act="${esc(t.act)}" data-id="${esc(t.nummer)}">${PJ_ICON[t.art] || "📄"} ${esc(t.nummer)}${t.status ? ` · ${esc(t.status)}` : ""}${t.summe_cent != null && t.art !== "erinnerung" && t.art !== "mahnung" ? ` · ${esc(cent2eur(t.summe_cent))}` : ""}</button>`).join(`<span class="v2-pj-pfeil" aria-hidden="true">→</span>`)}</div></div></div>`).join("")
+    : `<div class="v2-sub">Keine laufenden Projekte.</div>`)
+    + (d.projekte.length ? `<button class="v2-link" data-act="fk-reiter" data-val="projekte">Alle ${d.projekte.length} Projekte →</button>` : `<button class="v2-link" data-act="an-neu" data-id="${esc(nr)}">+ Erstes Angebot anlegen</button>`);
 }
+// FIRMENSEITE F5: Verlauf als Zeitachse -- nach Monaten, Filter je Gruppe, 50 je Seite; jeder Eintrag oeffnet sein Ziel
+const ZL_ICON = { mail_rein: "📥", mail_raus: "📤", dokument: "📎", angebot: "📄", auftrag: "📋", rechnung: "🧾", mahnung: "⚠️", beleg: "🧾",
+  zahlung_rein: "💶", zahlung_raus: "💸", stammdaten: "🏢" };
+async function zlLaden(nr, gruppe, mehr) {
+  const box = $("#zl-box"); if (!box) return;
+  gruppe = gruppe === undefined ? ((FK.zl && FK.zl.gruppe) || "") : gruppe;
+  const ab = mehr && FK.zl ? FK.zl.eintraege.length : 0;
+  const d = await jget(`/api/crm/kunden/${encodeURIComponent(nr)}/zeitachse?gruppe=${encodeURIComponent(gruppe)}&ab=${ab}`);
+  if (!d || !d.eintraege) { box.innerHTML = `<div class="v2-sub">Verlauf konnte nicht geladen werden.</div>`; return; }
+  FK.zl = { gruppe, eintraege: (mehr && FK.zl ? FK.zl.eintraege : []).concat(d.eintraege), weiter: d.weiter, anzahl: d.anzahl, gruppen: d.gruppen };
+  fkAnzahl("verlauf", Object.values(d.anzahl || {}).reduce((a, b) => a + b, 0) || "");
+  const chip = (g, l, n) => `<button class="${gruppe === g ? "an" : ""}" data-act="zl-filter" data-val="${g}" aria-pressed="${gruppe === g}">${esc(l)}${n != null ? ` <em>${n}</em>` : ""}</button>`;
+  const filter = `<div class="v2-zl-filter" role="group" aria-label="Filter">${chip("", "Alles")}${Object.entries(d.gruppen || {}).filter(([g]) => (d.anzahl || {})[g]).map(([g, l]) => chip(g, l, d.anzahl[g])).join("")}</div>`;
+  let monat = "", html = "";
+  for (const x of FK.zl.eintraege) {
+    const m = x.datum ? new Date(x.datum + "T12:00:00").toLocaleDateString("de-DE", { month: "long", year: "numeric" }) : "ohne Datum";
+    if (m !== monat) { monat = m; html += `<div class="v2-zl-monat">${esc(m)}</div>`; }
+    const tag = x.datum ? `${+x.datum.slice(8, 10)}.${+x.datum.slice(5, 7)}.` : "";
+    const titel = x.url ? `<a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.titel)}</a>` : esc(x.titel);
+    html += `<div class="v2-zl-zeile${x.act ? " klick" : ""}"${x.act ? ` data-act="${esc(x.act)}" data-id="${esc(x.id)}"` : ""}><div class="v2-zl-tag">${esc(tag)}</div><span class="v2-zl-icon" aria-hidden="true">${ZL_ICON[x.art] || "•"}</span><div class="grow"><b class="v2-umbruch">${titel}</b>${x.text ? `<small>${esc(x.text)}</small>` : ""}</div></div>`;
+  }
+  box.innerHTML = filter + (html || `<div class="v2-sub">Noch nichts passiert.</div>`)
+    + (FK.zl.weiter ? `<button class="v2-btn" data-act="zl-mehr" style="margin-top:10px">Ältere laden</button>` : "");
+}
+// gleiche Regel wie `firma_kennzahlen._laufend`: offen ist, wer auf Zahlung, Rechnung, Arbeit oder Auftrag wartet
+function pjLaufend(p) {
+  const t = p.teile || [], re = t.filter(x => x.art === "rechnung"), ab = t.filter(x => x.art === "auftrag"), an = t.filter(x => x.art === "angebot");
+  if (re.length) return re.some(x => x.status === "Offen");
+  if (ab.length) return ab[ab.length - 1].status !== "Storniert";
+  return !!an.length && ["Entwurf", "Versendet"].includes(an[0].status);
+}
+const pjFarbe = (t) => ["Bezahlt", "Angenommen", "Geliefert"].includes(t.status) ? "pj-ok" : t.status === "Offen" ? "pj-offen" : "";
 async function ulLaden(nr) {
   if (!$("#ul-box")) return;
   const d = await jget(`/api/crm/kunden/${encodeURIComponent(nr)}/unterlagen`);
   UL = { nr, daten: d, reiter: UL.nr === nr ? UL.reiter : "erhalten" };
   ulZeigen();
+  if (!d || !d.erhalten) return;
+  const alle = [...d.erhalten.map(x => ({ ...x, r: "erhalten" })), ...d.gesendet.map(x => ({ ...x, r: "gesendet" }))].sort((a, b) => (b.datum || "").localeCompare(a.datum || ""));
+  fkAnzahl("dokumente", alle.length || "");
+  const ov = $("#ov-dok"); if (!ov) return;
+  ov.innerHTML = (alle.length ? alle.slice(0, 5).map(x => `<div class="v2-list-row"><span class="v2-badge neutral v2-fk-art">${esc((d.arten || {})[x.art] || x.art)}</span><div class="grow"><b class="v2-ul-name"><a href="${x.url ? esc(x.url) : `/api/crm/akte/${encodeURIComponent(x.id)}/datei?i=${x.i}`}" target="_blank" rel="noopener">${esc(x.name)}</a></b><small>${x.r === "erhalten" ? "📥 erhalten" : "📤 gesendet"} ${esc(datumDe(x.datum))}</small></div></div>`).join("")
+    : `<div class="v2-sub">Noch keine Dokumente.</div>`) + (alle.length > 5 ? `<button class="v2-link" data-act="fk-reiter" data-val="dokumente">Alle ${alle.length} Dokumente →</button>` : "");
 }
 function ulZeigen() {
   const box = $("#ul-box"), d = UL.daten; if (!box) return;
@@ -1421,18 +1536,21 @@ function ulZeigen() {
     : `<div class="v2-sub">${UL.reiter === "erhalten" ? "Noch keine Unterlagen von dieser Firma. Anhänge aus Mails, die du an LUNA weiterleitest oder in denen LUNA in CC steht, landen hier einzeln." : "Noch keine Dateien an diese Firma gesendet."}</div>`);
 }
 // Etappe 24: Firmenakte -- Dokumente hochladen, Mails (weitergeleitet / LUNA in CC) chronologisch
-async function akteLaden(nr) {
+async function akteLaden(nr) {   // FIRMENSEITE F3: Mails im Reiter „Mails“, Lieferungen/Kampagnen bei den Projekten, Hochladen bei den Dokumenten
   const box = $("#akte-box"); if (!box) return;
   const d = await jget(`/api/crm/kunden/${encodeURIComponent(nr)}/akte`);
   const docs = (d && d.dokumente) || [], arten = (d && d.arten) || {}, lief = (d && d.lieferungen) || [];
-  const ICON = { mail: "✉️", anwalt: "⚖️", vertrag: "📜", schreiben: "📄", notiz: "📝", bericht: "📊", sonstiges: "📎" };
-  box.innerHTML = (docs.length ? docs.map(x => `<div class="v2-list-row"><span>${ICON[x.art] || "📎"}</span><div class="grow"><b><a href="/api/crm/akte/${encodeURIComponent(x.id)}/datei" target="_blank" rel="noopener">${esc(x.titel)}</a></b>
-      <small>${esc(datumDe(x.datum))} · ${esc(arten[x.art] || x.art)}${x.mail_von ? " · von " + esc(x.mail_von) : ""}${x.bezug ? " · zu " + esc(x.bezug) : ""}${x.notiz ? " · " + esc(x.notiz) : ""}${(x.dateien || []).length > 1 ? ` · <a href="/api/crm/akte/${encodeURIComponent(x.id)}/datei?i=${(x.dateien || []).length - 1}">Original (.eml)</a>` : ""}</small></div></div>`).join("")
-    : `<div class="v2-sub">Noch nichts abgelegt. Mails landen hier automatisch, wenn du sie an LUNA weiterleitest oder LUNA in CC/BCC nimmst.</div>`)
-    + (lief.length ? `<h3 class="v2-h3">📦 Geliefert</h3>${lief.map(x => lfAnzeige(x, false)).join("")}` : "")
+  const mails = docs.filter(x => x.art === "mail");
+  fkAnzahl("mails", mails.length || "");
+  box.innerHTML = mails.length ? mails.map(x => {
+      const anh = Math.max(0, (x.dateien || []).length - 2);
+      return `<div class="v2-list-row"><span>✉️</span><div class="grow"><b class="v2-umbruch"><a href="/api/crm/akte/${encodeURIComponent(x.id)}/datei" target="_blank" rel="noopener">${esc(x.titel)}</a></b>
+      <small>${esc(datumDe(x.datum))}${x.mail_von ? " · von " + esc(x.mail_von) : ""}${x.bezug ? " · zu " + esc(x.bezug) : ""}${x.notiz ? " · " + esc(x.notiz) : ""}${anh ? ` · <button class="v2-link inline" data-act="fk-reiter" data-val="dokumente">📎 ${anh} ${anh === 1 ? "Anhang" : "Anhänge"}</button>` : ""}${(x.dateien || []).length > 1 ? ` · <a href="/api/crm/akte/${encodeURIComponent(x.id)}/datei?i=${(x.dateien || []).length - 1}">Original (.eml)</a>` : ""}</small></div></div>`; }).join("")
+    : `<div class="v2-sub">Noch keine Mails. Sie landen hier automatisch, wenn du sie an LUNA weiterleitest oder LUNA in CC/BCC nimmst.</div>`;
+  const ex = $("#pj-extra"); if (ex) ex.innerHTML = (lief.length ? `<h3 class="v2-h3">📦 Geliefert</h3>${lief.map(x => lfAnzeige(x, false)).join("")}` : "")
     + ((d && d.kampagnen || []).length ? `<h3 class="v2-h3">📣 Kampagnen</h3>${d.kampagnen.map(k => `<div class="v2-list-row klick" data-act="ab-detail" data-id="${esc(k.nummer)}"><span>${k.abgeschlossen ? "✅" : "📣"}</span><div class="grow"><b>${esc(k.nummer)}${k.titel ? " · " + esc(k.titel) : ""}</b>
-      <small class="v2-kampagne"><span>${esc(datumDe(k.datum))}</span>${k.postings ? `<span>${k.gemessen}/${k.postings} Postings gemessen</span>` : "<span>ohne Postings</span>"}${k.kontakte_ist ? `<span>${esc(Number(k.kontakte_ist).toLocaleString("de-DE"))} Kontakte</span>` : ""}${k.mehrleistung_cent != null ? `<span>${k.mehrleistung_cent >= 0 ? "+" : "−"}${cent2eur(Math.abs(k.mehrleistung_cent))} Mehrleistung</span>` : ""}${k.bericht ? "<span>📝 Bericht gesendet</span>" : ""}</small></div></div>`).join("")}` : "")
-    + `<details style="margin-top:8px"><summary><small>+ Dokument hochladen</small></summary><div class="v2-form">
+      <small class="v2-kampagne"><span>${esc(datumDe(k.datum))}</span>${k.postings ? `<span>${k.gemessen}/${k.postings} Postings gemessen</span>` : "<span>ohne Postings</span>"}${k.kontakte_ist ? `<span>${esc(Number(k.kontakte_ist).toLocaleString("de-DE"))} Kontakte</span>` : ""}${k.mehrleistung_cent != null ? `<span>${k.mehrleistung_cent >= 0 ? "+" : "−"}${cent2eur(Math.abs(k.mehrleistung_cent))} Mehrleistung</span>` : ""}${k.bericht ? "<span>📝 Bericht gesendet</span>" : ""}</small></div></div>`).join("")}` : "");
+  const up = $("#ak-upload"); if (up) up.innerHTML = `<details id="ak-hoch" style="margin-top:12px"><summary><small>+ Dokument hochladen</small></summary><div class="v2-form">
       <div class="v2-an-zeile"><label class="v2-feld"><small>Datei *</small><input id="ak-datei" type="file"></label><label class="v2-feld"><small>Art</small><select id="ak-art">${Object.entries(arten).filter(([k]) => k !== "mail").map(([k, n]) => `<option value="${esc(k)}">${esc(n)}</option>`).join("")}</select></label></div>
       <div class="v2-an-zeile"><label class="v2-feld"><small>Titel</small><input id="ak-titel" placeholder="z. B. Schreiben der Anwältin"></label><label class="v2-feld"><small>Datum</small><input id="ak-datum" type="date"></label><label class="v2-feld"><small>Bezug (optional)</small><input id="ak-bezug" placeholder="z. B. RG-11052026"></label></div>
       <label class="v2-feld"><small>Notiz</small><input id="ak-notiz"></label>
@@ -1651,7 +1769,7 @@ async function akteHochladen(nr) {
   const datei = await blLesen(f[0]);
   const r = await jpost(`/api/crm/kunden/${encodeURIComponent(nr)}/akte`, { datei, art: $("#ak-art").value, titel: $("#ak-titel").value.trim(), datum: $("#ak-datum").value, bezug: $("#ak-bezug").value.trim(), notiz: $("#ak-notiz").value.trim() });
   if (!r || !r.ok) return kundenMsg("ak-msg", (r && r.hinweis) || "Keine Verbindung.", false);
-  return akteLaden(nr);
+  FK.zl = null; akteLaden(nr); return ulLaden(nr);                 // F3: Upload steht unter Dokumente
 }
 async function akteZuordnenForm(did) {
   const [o, k] = await Promise.all([jget("/api/crm/akte/offen"), jget("/api/crm/kunden")]);
@@ -7731,13 +7849,23 @@ async function handleAct(act, el) {
       if (km) { const r = await jpost(`/api/finanzen/zeit/${encodeURIComponent(id)}/fahrt`, { km }); if (!r || r.ok === false) return zeitNeuZeichnen((r && r.hinweis) || "Fehler.", true); teile.push(`${km} km`); }
       ZEIT.ergebnis = null; return zeitNeuZeichnen(`Gespeichert: ${teile.filter(Boolean).join(", ")}.`); }
     case "akte-hochladen": return akteHochladen(id);
-    case "fk-springe": {                       // FIRMENSEITE F1: Kopf-Knopf springt zum Bereich (bis F2 Reiter bringt)
-      const ziel = $("#" + val); if (!ziel) return;
-      const zu = ziel.closest("details.v2-fk-mehr") || document.querySelector("details.v2-fk-mehr[open]"); if (zu) zu.open = false;
-      (ziel.previousElementSibling || ziel).scrollIntoView({ behavior: "smooth", block: "start" });
-      const auf = ziel.querySelector("details"); if (auf && val === "akte-box") auf.open = true;
+    case "fk-reiter": return fkReiter(val);       // FIRMENSEITE F2
+    case "fk-springe": {                           // Kopf-Knopf: passenden Reiter oeffnen und zum Bereich springen
+      fkReiter({ "gl-box": "projekte", "akte-box": "dokumente", "ko-box": "dokumente" }[val] || "uebersicht");
+      if (val === "akte-box") { const h = $("#ak-hoch"); if (h) { h.open = true; h.scrollIntoView({ behavior: "smooth", block: "center" }); } return; }
+      const ziel = $("#" + val); if (ziel) (ziel.previousElementSibling || ziel).scrollIntoView({ behavior: "smooth", block: "start" });
       return;
     }
+    case "fk-bearbeiten": {                        // FIRMENSEITE F4: Stammdaten-Formular erst auf Knopfdruck
+      if (val === "zu") { FORM_GEAENDERT = false; return kundeDetail(FK.nr, null, "kontakt"); }
+      const fo = $("#fk-stamm-form"), le = $("#fk-stamm-lesen"); if (!fo) return;
+      fo.hidden = false; fo.classList.remove("gesperrt"); if (le) le.hidden = true; FORM_GEAENDERT = false;
+      const erst = fo.querySelector("input, select, textarea"); if (erst) erst.focus();
+      return;
+    }
+    case "zl-filter": return zlLaden(FK.nr, val || "");
+    case "zl-mehr": return zlLaden(FK.nr, undefined, true);
+    case "kunde-unterlagen": return kundeDetail(id, null, "dokumente");   // Suchtreffer „Unterlagen“ (U5) -> Reiter Dokumente
     case "ul-reiter": UL.reiter = val === "gesendet" ? "gesendet" : "erhalten"; return ulZeigen();
     case "gl-neu": {
       const r = await jpost(`/api/crm/kunden/${encodeURIComponent(id)}/leitfaeden`, { titel: (($("#gl-titel") || {}).value || "").trim() });

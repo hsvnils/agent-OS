@@ -4,7 +4,7 @@
 - Stand: 2026-12-04
 - Arbeitsbranch: `ai/plan-firmenseite` (Plan); Umsetzung je Etappe auf eigenem `ai/`-Branch
 - Basiscommit: `21601cf`
-- Naechster Schritt: F1 mergen und deployen (CEO-Go), dann Kennzahlen live pruefen (K-00016 Offen gegen Finanzen, L-00031 Ausgaben gegen Journal) und CEO-Sichtabnahme; danach Go fuer F2.
+- Naechster Schritt: F2-F5 mergen und deployen (CEO-Go), live pruefen (Kennzahlen, Als Naechstes, Zeitachse je ein Kunde und ein Lieferant), dann CEO-Sichtabnahme am Rechner und iPhone.
 - Hinweis: Diese Roadmap ist ein geplanter Ablauf und wird nur durch einen ausdruecklichen CEO-Auftrag zur
   aktuellen Arbeit. Sie aktiviert keine Umsetzung automatisch.
 
@@ -84,7 +84,7 @@ Reiter, B Kacheln, C Zeitachse; Bilder und HTML in `strategie/entwuerfe/firmense
 
 ### Etappe F2: Reiter und Uebersicht
 
-- Status: geplant
+- Status: umgesetzt 2026-12-04 (`ai/firmenseite-f2-f5`): Reiter Uebersicht/Projekte (Lieferant: Belege & Zahlungen)/Dokumente/Mails/Kontakt & Stammdaten/Verlauf mit Anzahlen, je Browser gemerkt; Uebersicht mit laufenden Projekten (farbige Kette), 5 neuesten Dokumenten, „Als Naechstes“ (`firma_kennzahlen.naechstes`: ueberfaellige Rechnungen, Angebote nachfassen ohne Auftrag, gelieferte Auftraege ohne Rechnung, offene Eingangsbelege + To-dos), Ansprechpartner und Stammdaten kompakt. Suchtreffer „Unterlagen“ oeffnen den Reiter Dokumente. Dry-Run NAS: K-00009 RG-11052026 ueberfaellig, K-00016 RE-2026-0003 ueberfaellig, K-00001 AB-2026-0004 abrechnen.
 - Ziel / Scope: Reiter Uebersicht · Projekte · Dokumente · Mails · Kontakt & Stammdaten · Verlauf (Anzahlen im Reiter).
   Uebersicht: links laufende Projekte als Schritt-Kette (Angebot -> Auftrag -> Rechnung, offene Schritte blass) und die
   5 neuesten Dokumente; rechts „Als Naechstes“ (offene To-dos der Firma, ueberfaellige Rechnungen, Nachfass-Termine
@@ -101,7 +101,7 @@ Reiter, B Kacheln, C Zeitachse; Bilder und HTML in `strategie/entwuerfe/firmense
 
 ### Etappe F3: Dokumente und Mails getrennt
 
-- Status: geplant
+- Status: umgesetzt 2026-12-04 (`ai/firmenseite-f2-f5`): Reiter Mails nur Mails (Anhaenge als Zahl mit Sprung zu Dokumente, Original .eml), Dokumente = Unterlagen + Hochladen + Kundenordner; Lieferungen und Kampagnen stehen bei den Projekten (logischer als bei den Mails).
 - Ziel / Scope: Reiter „Dokumente“ = Unterlagen (Erhalten/Gesendet, nach Art; U1/U2) plus Hochladen und Kundenordner;
   Reiter „Mails“ = die Mails der Akte (ohne die einzelnen Anhaenge noch einmal aufzulisten, Hinweis „3 Anhaenge“ mit
   Sprung in Dokumente), Lieferungen und Kampagnen. Damit stehen Dateien nicht mehr doppelt.
@@ -112,7 +112,7 @@ Reiter, B Kacheln, C Zeitachse; Bilder und HTML in `strategie/entwuerfe/firmense
 
 ### Etappe F4: Kontakt & Stammdaten nur lesend, Bearbeiten auf Knopfdruck
 
-- Status: geplant
+- Status: umgesetzt 2026-12-04 (`ai/firmenseite-f2-f5`): Stammdaten als Lese-Ansicht (gefuellte Felder, leere als Hinweis), „Bearbeiten“ oeffnet das bisherige Formular (gleicher Speichern-Weg, Abbrechen laedt neu, ungespeicherte Aenderungen fragen beim Schliessen nach); „Fehlende Daten suchen“ und „Stammdaten bearbeiten“ auch im „…“-Menue; Collab nur, wenn verknuepft.
 - Ziel / Scope: Reiter „Kontakt & Stammdaten“: Ansprechpartner (mit Mail/Verlauf/Bearbeiten wie heute), Stammdaten als
   Lese-Ansicht; „Bearbeiten“ oeffnet das bestehende Formular (gleiche Felder, gleicher Speichern-Weg `kunde-speichern`),
   „Abbrechen“ schliesst es ohne Speichern; Recherche-Vorschlaege und fehlende Felder bleiben sichtbar; Collab nur, wenn
@@ -125,7 +125,7 @@ Reiter, B Kacheln, C Zeitachse; Bilder und HTML in `strategie/entwuerfe/firmense
 
 ### Etappe F5: Verlauf als Zeitachse
 
-- Status: geplant
+- Status: umgesetzt 2026-12-04 (`ai/firmenseite-f2-f5`): `core/zeitachse.py`, `GET /api/crm/kunden/<nr>/zeitachse?gruppe=&ab=` (50 je Seite); nach Monaten, Filter mit Anzahlen, jeder Eintrag oeffnet sein Ziel. Dry-Run NAS: ~4 ms je Firma, meiste Eintraege K-00007 (61).
 - Ziel / Scope: Reiter „Verlauf“ = alles mit der Firma auf einer Zeitachse, nach Monaten gruppiert, neueste oben:
   Mails und Uploads der Akte, Dokumente (zu einer Mail zusammengefasst), Angebote (angelegt/versendet/angenommen/
   abgelehnt), Auftraege, Rechnungen (festgeschrieben/versendet), Zahlungen, Mahnungen, bei Lieferanten Eingangsbelege,

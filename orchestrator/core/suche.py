@@ -191,7 +191,7 @@ def suchen(bh, kunden, q: str, *, apps: list[str] | None = None) -> dict:
                 name = str(x.get("name") or "")
                 art = ARTEN.get(bekannt.get(x.get("sha256") or "") or art_erkennen(name, ""), "")
                 add("unterlagen", 1, d.get("datum"), name, " · ".join(v for v in (fname(d.get("firma")), art) if v),
-                    "kunde-detail", d.get("firma", ""), _suchtext(name, art, fname(d.get("firma")), d.get("titel"),
+                    "kunde-unterlagen", d.get("firma", ""), _suchtext(name, art, fname(d.get("firma")), d.get("titel"),
                                                                  d.get("mail_von"), daten=[d.get("datum")]))
     out = []
     for g, (titel, _) in GRUPPEN.items():

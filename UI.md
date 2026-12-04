@@ -235,6 +235,8 @@ das einzige Design. UI-V2 ist ein **helles, glasiges, dashboard-/sektionsbasiert
 - **Belege ganzseitig (CEO 2026-09-28):** Angebote, Auftraege, Rechnungen, Belege und alle weiteren Buchhaltungs-Ansichten
   (Editor **und** Detail) oeffnen immer ueber die ganze Flaeche (`openModal(titel, html, true)` -> `.v2-modal-card.breit`),
   mehrspaltig auf breiten Bildschirmen. Auch die Firmenseite (Kunden/Lieferanten/Partner) oeffnet seit 2026-12-04 ganzseitig, ab 1100 px zweispaltig
-  (links Projekte/Belege/Unterlagen/Akte, rechts Ansprechpartner/Stammdaten/Verlauf; `.v2-kd`).
+  (`.v2-kd`). Seit FIRMENSEITE F1-F5: Kopfkarte mit Knoepfen + vier Kennzahlen, darunter Reiter Uebersicht · Projekte
+  (Lieferant: Belege & Zahlungen) · Dokumente · Mails · Kontakt & Stammdaten · Verlauf (Zeitachse); Stammdaten nur lesend,
+  Formular per „Bearbeiten“; Reiterleiste klebt oben und ist am iPhone seitlich wischbar.
 - **Neue Funktion in V2:** als Kachel (Dashboard) und/oder als Sektion; nur `--v2-*`-Tokens/`.v2-*`-Komponenten
   (`.v2-tile`, `.v2-kpi`, `.v2-badge`, `.v2-table`, Gauge) verwenden; Daten ueber vorhandene `/api/...`-Endpunkte.

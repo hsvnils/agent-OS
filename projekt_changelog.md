@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-04 14:40] — Claude Code
+- **Was:** FIRMENSEITE F2-F5 am Stueck: Reiter (Uebersicht, Projekte bzw. Belege & Zahlungen, Dokumente, Mails, Kontakt & Stammdaten, Verlauf); Uebersicht mit laufenden Projekten, neuesten Dokumenten, „Als Naechstes“ (neu `firma_kennzahlen.naechstes`), Ansprechpartner/Stammdaten kompakt; Mails ohne doppelte Dateien; Stammdaten nur lesend mit „Bearbeiten“; Verlauf als Zeitachse (neu `orchestrator/core/zeitachse.py`, `GET /api/crm/kunden/<nr>/zeitachse`); Suchtreffer „Unterlagen“ oeffnen den Reiter Dokumente. Tests +7 (12 Gegenproben, 4 zunaechst gruen -> Testdaten/Test nachgeschaerft, danach alle rot); Headless alle Reiter auf 1440/820/402 px fuer Kunde und Lieferant ohne JS-Fehler und ohne seitliches Scrollen; dabei behoben: unlesbare gruene Projekt-Schritte, Nachfassen bei Angeboten mit Auftrag, Streifen hinter der Reiterleiste.
+- **Warum:** CEO 2026-12-04: „Bau erstmal moeglichst viel zu Ende und dann sagst du mir, was ich wo angucken soll.“
+- **Betroffen:** `orchestrator/core/firma_kennzahlen.py`, `orchestrator/core/zeitachse.py`, `orchestrator/core/suche.py`, `orchestrator/channels/web/app.py`, `orchestrator/channels/web/static/app-v2.js`, `style-v2.css`, `index-v2.html`, `orchestrator/tests/test_firmenseite.py`, `orchestrator/tests/test_suche_unterlagen.py`, `FIRMENSEITE_ROADMAP.md`, `ROADMAP.md`, `UI.md`, `docs/datenfluesse.md`, `docs/bekannte-fehler.md`
+
 ## [2026-12-04 14:24] — Claude Code
 - **Was:** Branch `ai/firmenseite-f1` nach `main` gemergt (Kopf der Firmenseite mit Kennzahlen).
 - **Warum:** CEO-Go fuer Merge, Push und Deploy.
