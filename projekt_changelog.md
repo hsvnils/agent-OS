@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-04 09:20] — Claude Code
+- **Was:** C7 Variante G4: Folge-Pille „Folge @hanserautisch fuer mehr“ direkt am Anfang (ab 0,3 s) + Abspann, gerendert (0 Verbindungen nach aussen), auf das Reel vom 04.12. gelegt und per Telegram an den CEO (Test, nicht gepostet).
+- **Warum:** CEO 2026-12-04: „Ich will den Hinweis wie in G3, aber der muss direkt am Anfang des Videos sein.“
+- **Betroffen:** `cutter/einblendungen/folge_g4/index.html`, `CUTTER_AUSBAU_ROADMAP.md`, `docs/entscheidungs-register.md`
+
 ## [2026-12-04 09:17] — Claude Code
 - **Was:** Merge `ai/cutter-folge-hinweis` in `main` (Abnahmen D/E/F/H, Test-Einblendungen G2/G3), Branch geloescht.
 - **Warum:** CEO-Go „Push gemacht, Go fuer Merge und Push“.

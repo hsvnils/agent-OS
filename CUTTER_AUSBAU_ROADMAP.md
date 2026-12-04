@@ -3,7 +3,7 @@
 - Stand: 2026-12-04
 - Arbeitsbranch: `ai/plan-cutter-ausbau` (Plan); Umsetzung je Etappe auf eigenem `ai/`-Branch
 - Basiscommit: `ea47a7b`
-- Naechster Schritt: CEO waehlt zwischen G2 (Spielname bei jedem Spielwechsel + Folge-Abspann) und G3 (nur Folge-Hinweis: Pille bei 0:15 + Abspann), beide per Telegram 2026-12-04; danach Anbindung der Einblendungen an den Nachtlauf (vorher CISO-Freigabe fuer HyperFrames im Dauerbetrieb). D, E, F, H am 2026-12-04 abgenommen. C6: CEO importiert die FCPXML-Probe in Resolve Free.
+- Naechster Schritt: CEO sichtet G4 (Folge-Pille am Anfang + Abspann, Telegram 2026-12-04); danach Anbindung an den Nachtlauf (CEO-Go, vorher CISO-Freigabe fuer HyperFrames im Dauerbetrieb). C6: CEO importiert die FCPXML-Probe in Resolve Free.
 - Hinweis: Diese Roadmap ist ein geplanter Ablauf und wird nur durch einen ausdruecklichen CEO-Auftrag zur
   aktuellen Arbeit. Sie aktiviert keine Umsetzung automatisch.
 
@@ -114,6 +114,7 @@ Reihenfolge: C1 zuerst, weil sie jede weitere Etappe messbar macht. C2 vor C3. C
 - **Messung:** 42,7 s Einblendung (1080x1920, 30 fps) als WebM **mit Alpha** in 66-70 s, Spitze 1,1 GB RAM, ohne GPU (Software-WebGL); Ausgabe 1 MB. Drueberlegen per ffmpeg 15 s. Ergebnis Variante G (47 MB) per Telegram.
 - **Netz/Telemetrie:** Telemetrie an PostHog eingebaut -- mit `HYPERFRAMES_NO_TELEMETRY=1`, `DO_NOT_TRACK=1`, `HF_CLI_TELEMETRY_DISABLED=1` aus (beim Render keine PostHog-Verbindung). Ohne mitgelieferte Schriftdatei holt HyperFrames Schriften bei Google Fonts (beobachtet: 190 Verbindungen zu Google); mit Schrift als Datei **null Verbindungen nach aussen** (Verbindungsprotokoll alle 0,2 s). Eine echte Netzsperre (`unshare -n`) scheitert an der Ordnerpruefung von HyperFrames. Fuer einen Dauerbetrieb waeren das Netz-Agent-Regel (AGENTS.md 5.7) und eine CISO-Freigabe zu klaeren.
 - **Stand 2026-12-04 (CEO: D, E, F, H passen; G „so testen, dass es einen Hinweis gibt, dass die Leute @hanserautisch fuer mehr folgen sollen“):** Zwei Test-Kompositionen auf dem freigegebenen Reel vom 04.12.: `cutter/einblendungen/folge_g2/` (Spielname bei jedem der 5 Spielwechsel + Abspann „Mehr Stadion-Momente? Folge @hanserautisch“ in den letzten 2,8 s) und `cutter/einblendungen/folge_g3/` (nur Folge-Hinweis: Pille „Folge @hanserautisch fuer mehr“ bei 0:15 oben ausserhalb der Reels-Bedienelemente + derselbe Abspann). Rendern 58-66 s, 1,1 GB RAM, 0 Verbindungen nach aussen; beide per Telegram an den CEO. Nur Test, nicht gepostet.
+- **CEO-Wahl 2026-12-04:** „Hinweis wie in G3, aber direkt am Anfang des Videos“ -> `cutter/einblendungen/folge_g4/` (Pille ab 0,3 s, 3,6 s lang, Abspann wie G3), Test per Telegram. Naechster Schritt: Anbindung an den Nachtlauf nach CEO-Go und CISO-Freigabe.
 - **Bewertung:** funktioniert, Alpha sauber, Laufzeit fuer den Nachtlauf tragbar (+~1,5 min je Reel). Risiken: Version vor 1.0, Werkzeug mit eingebauter Telemetrie und Cloud-Funktionen, Node + Chrome als neue Abhaengigkeit. Rueckbau: Ordner `~/hyperframes-probe` und `~/.cache/hyperframes` loeschen.
 
 ## Dokumentationspflicht
