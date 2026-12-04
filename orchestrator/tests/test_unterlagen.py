@@ -5,7 +5,8 @@ import unittest
 from pathlib import Path
 
 from orchestrator.core.firmenakte import Firmenakte
-from orchestrator.core.unterlagen import ArtSpeicher, art_erkennen, richtung, unterlagen
+from orchestrator.core.eingangsbelege import auslesen
+from orchestrator.core.unterlagen import ArtSpeicher, Nachleser, art_erkennen, richtung, unterlagen
 from orchestrator.tests.test_angebote import ApiBasis
 from orchestrator.tests.test_beleg_art import ANGEBOT, ENTWURF, ZERTIFIKAT
 from orchestrator.tests.test_eingangsbelege import TEXT, _pdf
@@ -65,6 +66,36 @@ class Liste(unittest.TestCase):
         self.assertEqual(sp.laden(), {"h-a.pdf": "entwurf", "h-b.jpg": "bild"})
 
 
+class OhneWartezeit(unittest.TestCase):
+    """BF-111: Abruf ohne OCR; Scan-PDFs und Fotos ohne Treffer werden im Hintergrund nachgelesen."""
+
+    def test_schnell_lesen_macht_keine_texterkennung(self):
+        self.assertEqual(auslesen(b"%PDF-1.4 nur Bild", "scan.pdf", ocr=False)["text_quelle"], "ohne-ocr")
+        self.assertEqual(auslesen(b"\xff\xd8\xff", "foto.jpg", ocr=False)["text_quelle"], "ohne-ocr")
+        self.assertEqual(auslesen(_pdf(ENTWURF), "a.pdf", ocr=False)["text_quelle"], "pdf-text")
+
+    def test_scan_erst_offen_dann_aus_dem_hintergrund(self):
+        basis = Path(tempfile.mkdtemp())
+        for n in ("m.pdf", "scan.pdf", "foto.jpg", "Preisliste.pdf"):
+            (basis / n).write_bytes(n.encode())
+        doc = {"id": "D-1", "quelle": "mail", "mail_von": "p@muster-textil.example", "datum": "2026-12-03", "titel": "Muster",
+               "dateien": [{"pfad": n, "name": n, "sha256": "h-" + n} for n in ("m.pdf", "scan.pdf", "foto.jpg", "Preisliste.pdf")]}
+        schnell = lambda daten, name: {"text": "", "text_quelle": "ohne-ocr"}
+        voll = []
+        nl = Nachleser(lesen=lambda daten, name: voll.append(name) or {"text": ZERTIFIKAT if name == "scan.pdf" else ""})
+        sp = ArtSpeicher(basis / "art.json")
+        r = unterlagen([doc], basis=basis, eigene=EIGENE, speicher=sp, lesen=schnell, nachleser=nl)
+        self.assertEqual(sorted((x["name"], x["art"]) for x in r["erhalten"]),
+                         [("Preisliste.pdf", "angebot"), ("foto.jpg", "bild"), ("scan.pdf", "offen")])
+        self.assertTrue(nl.leer())
+        self.assertEqual(sorted(voll), ["foto.jpg", "scan.pdf"])        # Name-Treffer braucht kein OCR
+        self.assertEqual(sp.laden(), {"h-Preisliste.pdf": "angebot", "h-foto.jpg": "bild", "h-scan.pdf": "zertifikat"})
+        r = unterlagen([doc], basis=basis, eigene=EIGENE, speicher=sp, lesen=schnell, nachleser=nl)
+        self.assertEqual(sorted((x["name"], x["art"]) for x in r["erhalten"]),
+                         [("Preisliste.pdf", "angebot"), ("foto.jpg", "bild"), ("scan.pdf", "zertifikat")])
+        self.assertEqual(len(voll), 2)                                  # nichts doppelt nachgelesen
+
+
 class Api(ApiBasis):
     def test_erhalten_und_gesendet_nur_bei_der_eigenen_firma(self):
         akte = Firmenakte(self.w.kunden_store.bh, self.w.kunden_store)
@@ -79,7 +110,7 @@ class Api(ApiBasis):
                          [("Entwurf_Plakat.pdf", "entwurf"), ("Preisliste_2027.pdf", "angebot")])
         self.assertEqual([(x["name"], x["art"]) for x in r["gesendet"]], [("Pitch_Brand_X.pptx", "praesentation")])
         self.assertEqual(set(r["arten"]), {"angebot", "info", "entwurf", "zertifikat", "vertrag", "praesentation", "rechnung",
-                                           "bild", "sonstiges"})
+                                           "bild", "sonstiges", "offen"})
         x = next(x for x in r["erhalten"] if x["name"] == "Entwurf_Plakat.pdf")
         f = self.c.get(f"/api/crm/akte/{x['id']}/datei?i={x['i']}")
         self.assertEqual((f.status_code, f.headers["content-type"]), (200, "application/pdf"))

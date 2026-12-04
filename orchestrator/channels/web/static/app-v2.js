@@ -1348,7 +1348,7 @@ function kundeRecherche(f, d) {
 }
 // UNTERLAGEN U1: jede Datei der Akte einzeln -- erhalten/gesendet, gruppiert nach Art (Angebot, Info, Entwurf ...)
 let UL = { nr: "", daten: null, reiter: "erhalten" };
-const UL_ICON = { angebot: "🏷️", info: "ℹ️", entwurf: "🎨", zertifikat: "🏅", vertrag: "📜", praesentation: "📊", rechnung: "🧾", bild: "🖼️", sonstiges: "📎" };
+const UL_ICON = { angebot: "🏷️", info: "ℹ️", entwurf: "🎨", zertifikat: "🏅", vertrag: "📜", praesentation: "📊", rechnung: "🧾", bild: "🖼️", sonstiges: "📎", offen: "⏳" };
 async function ulLaden(nr) {
   if (!$("#ul-box")) return;
   const d = await jget(`/api/crm/kunden/${encodeURIComponent(nr)}/unterlagen`);
@@ -1363,6 +1363,7 @@ function ulZeigen() {
   const gruppen = Object.keys(arten).map(a => [a, liste.filter(x => x.art === a)]).filter(([, l]) => l.length);
   box.innerHTML = `<div class="v2-tabs" role="group" aria-label="Richtung">${knopf("erhalten")}${knopf("gesendet")}</div>`
     + (gruppen.length ? gruppen.map(([a, l]) => `<div class="v2-ul-art">${UL_ICON[a] || "📎"} ${esc(arten[a])} <small class="v2-sub">${l.length}</small></div>`
+      + (a === "offen" ? `<div class="v2-sub">Wird im Hintergrund gelesen – beim nächsten Öffnen einsortiert.</div>` : "")
       + l.map(x => `<div class="v2-list-row"><div class="grow"><b class="v2-ul-name"><a href="/api/crm/akte/${encodeURIComponent(x.id)}/datei?i=${x.i}" target="_blank" rel="noopener">${esc(x.name)}</a></b>
         <small>${esc(datumDe(x.datum))}${x.quelle === "mail" && x.titel ? ` · aus Mail <a href="/api/crm/akte/${encodeURIComponent(x.id)}/datei" target="_blank" rel="noopener">„${esc(x.titel)}“</a>` : x.titel && x.titel !== x.name ? " · " + esc(x.titel) : ""}</small></div></div>`).join("")).join("")
     : `<div class="v2-sub">${UL.reiter === "erhalten" ? "Noch keine Unterlagen von dieser Firma. Anhänge aus Mails, die du an LUNA weiterleitest oder in denen LUNA in CC steht, landen hier einzeln." : "Noch keine Dateien an diese Firma gesendet."}</div>`);

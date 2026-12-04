@@ -223,8 +223,9 @@ def _ocr_pdf(daten: bytes, seiten: int = 3) -> str:
         return "\n".join(_ocr_bild(p) for p in sorted(Path(tmp).glob("s*.png")))
 
 
-def auslesen(daten: bytes, dateiname: str) -> dict:
-    """-> {text, text_quelle, e_rechnung (Felder oder None)}. Bevorzugt: E-Rechnung > PDF-Text > OCR."""
+def auslesen(daten: bytes, dateiname: str, *, ocr: bool = True) -> dict:
+    """-> {text, text_quelle, e_rechnung (Felder oder None)}. Bevorzugt: E-Rechnung > PDF-Text > OCR.
+    `ocr=False`: nur eingebetteter Text, keine Texterkennung (schnell; BF-111) -> text_quelle "ohne-ocr"."""
     endung = Path(dateiname).suffix.lower()
     if endung == ".xml":
         er = e_rechnung_lesen(daten)
@@ -242,15 +243,19 @@ def auslesen(daten: bytes, dateiname: str) -> dict:
             pass
         if len(text.strip()) >= 40:
             return {"text": text[:15000], "text_quelle": "pdf-text", "e_rechnung": er}
-        ocr = _ocr_pdf(daten)
-        return {"text": (ocr or text)[:15000], "text_quelle": "ocr" if ocr else ("pdf-text" if text else "leer"),
+        if not ocr:
+            return {"text": text[:15000], "text_quelle": "ohne-ocr", "e_rechnung": er}
+        erkannt = _ocr_pdf(daten)
+        return {"text": (erkannt or text)[:15000], "text_quelle": "ocr" if erkannt else ("pdf-text" if text else "leer"),
                 "e_rechnung": er}
     if endung in ENDUNGEN:
+        if not ocr:
+            return {"text": "", "text_quelle": "ohne-ocr", "e_rechnung": None}
         with tempfile.NamedTemporaryFile(suffix=endung) as f:
             f.write(daten)
             f.flush()
-            ocr = _ocr_bild(Path(f.name))
-        return {"text": ocr[:15000], "text_quelle": "ocr" if ocr.strip() else "leer", "e_rechnung": None}
+            erkannt = _ocr_bild(Path(f.name))
+        return {"text": erkannt[:15000], "text_quelle": "ocr" if erkannt.strip() else "leer", "e_rechnung": None}
     return {"text": "", "text_quelle": "leer", "e_rechnung": None}
 
 
