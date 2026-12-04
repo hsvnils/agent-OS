@@ -1,10 +1,10 @@
 # Roadmap: Firmenseite neu gestalten (Kopf, Kennzahlen, Reiter, Zeitachse)
 
-- Status: geplant
+- Status: in Umsetzung
 - Stand: 2026-12-04
 - Arbeitsbranch: `ai/plan-firmenseite` (Plan); Umsetzung je Etappe auf eigenem `ai/`-Branch
 - Basiscommit: `21601cf`
-- Naechster Schritt: CEO-Go fuer Etappe F1 abwarten; vorher nichts am Code aendern.
+- Naechster Schritt: F1 mergen und deployen (CEO-Go), dann Kennzahlen live pruefen (K-00016 Offen gegen Finanzen, L-00031 Ausgaben gegen Journal) und CEO-Sichtabnahme; danach Go fuer F2.
 - Hinweis: Diese Roadmap ist ein geplanter Ablauf und wird nur durch einen ausdruecklichen CEO-Auftrag zur
   aktuellen Arbeit. Sie aktiviert keine Umsetzung automatisch.
 
@@ -64,7 +64,7 @@ Reiter, B Kacheln, C Zeitachse; Bilder und HTML in `strategie/entwuerfe/firmense
 
 ### Etappe F1: Kopf mit Kennzahlen und Knoepfen
 
-- Status: geplant
+- Status: umgesetzt 2026-12-04 (`ai/firmenseite-f1`): Kopfkarte (Name, Typ, Nummer, Ort, Hauptkontakt; Knoepfe Mail, + Angebot, Vorstellung, Leitfaden, „…“ mit Dokument hochladen/Kundenordner -- springen bis F2 zum Bereich), vier Kennzahlen aus `GET /api/crm/kunden/<nr>/kennzahlen` (`core/firma_kennzahlen.py`). Offen zaehlt wie Finanzen (Status offen, keine Stornorechnung, auch Teilrechnungen mit Folgerechnung). Laufende Projekte nach Stand: wartet auf Zahlung / geliefert ohne Rechnung / in Arbeit / Angebot offen. Dry-Run ueber alle 50 Firmen: keine negativen Werte, ~3 ms je Firma. Headless 1440/820/402 px ohne seitliches Scrollen.
 - Ziel / Scope: Kopfkarte mit Name, Typ-Abzeichen, Nummer, Ort, Hauptkontakt und den Knoepfen Mail schreiben, + Angebot,
   Vorstellung, Leitfaden, „…“ (Dokument hochladen, Kundenordner, Recherche). Darunter vier Kennzahlen aus neuem Endpunkt
   `GET /api/crm/kunden/<nr>/kennzahlen` (nur lesend): Kunde/Partner = Umsatz laufendes Jahr (Journal, Einnahmen), Offen

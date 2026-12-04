@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-04 14:21] — Claude Code
+- **Was:** FIRMENSEITE F1: Kopfkarte der Firmenseite (Name, Typ, Nummer, Ort, Hauptkontakt; Knoepfe Mail schreiben, + Angebot, Vorstellung, Leitfaden, „…“) und vier Kennzahlen (Kunde: Umsatz, Offen, laufende Projekte, letzter Kontakt; Lieferant: Ausgaben, zu zahlen, Belege, letzter Kontakt). Neu `orchestrator/core/firma_kennzahlen.py`, `GET /api/crm/kunden/<nr>/kennzahlen`. Gegenproben deckten einen Denkfehler auf (unbezahlte Teilrechnung mit Folgerechnung fehlte in „Offen“) -> behoben, Test ergaenzt. Tests +7; Headless 1440/820/402 px (iPhone-Menue klappt nach unten auf).
+- **Warum:** CEO-Go „Go für Merge und F1“ (FIRMENSEITE_ROADMAP).
+- **Betroffen:** `orchestrator/core/firma_kennzahlen.py`, `orchestrator/channels/web/app.py`, `orchestrator/channels/web/static/app-v2.js`, `style-v2.css`, `index-v2.html`, `orchestrator/tests/test_firma_kennzahlen.py`, `FIRMENSEITE_ROADMAP.md`, `ROADMAP.md`, `docs/datenfluesse.md`, `docs/bekannte-fehler.md`
+
 ## [2026-12-04 14:13] — Claude Code
 - **Was:** Branch `ai/plan-firmenseite` nach `main` gemergt (Roadmap Firmenseite F1-F5).
 - **Warum:** CEO-Go „Go für Merge und F1".

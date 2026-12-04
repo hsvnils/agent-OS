@@ -1319,7 +1319,8 @@ async function kundeDetail(nr, meldung) {
   const nummern = (f.nummern || [f.nummer]).filter(x => x !== firmaNr(f));
   openModal(`${firmaNr(f)} · ${f.name}`, `${meldung ? `<div class="v2-msg ok">${esc(meldung)}</div>` : ""}
     ${nummern.length ? `<div class="v2-sub">Auch gültig: ${esc(nummern.join(", "))}</div>` : ""}
-    ${f.typ !== "lieferant" ? `<div class="v2-card-actions">${d.kontakt_mail ? `<button class="v2-btn" data-act="km-neu" data-id="${esc(f.nummer)}">✉️ Mail schreiben</button>` : ""}<button class="v2-btn" data-act="vs-neu" data-id="${esc(f.nummer)}">📣 Vorstellung / Nachfassen</button></div>` : ""}
+    ${fkKopf(f, d)}
+    <div id="kz-box" class="v2-fk-kpis"></div>
     ${(f.luecken || []).length && f.typ !== "kunde" ? `<div class="v2-msg err">Es fehlt noch: ${esc(f.luecken.join(", "))} – steht meist auf der Rechnung.</div>` : ""}
     <div class="v2-kd"><div class="v2-kd-haupt">
     ${todos.length ? `<h3>📝 Offene To-dos (${todos.length})</h3>${todos.map(t => `<div class="v2-list-row klick" data-act="auf-bearbeiten" data-id="${esc(t.id)}"><div class="grow"><b>${esc(t.titel)}</b><small>${esc([t.faellig ? datumDe(t.faellig) : "ohne Datum", t.ansprechpartner_name ? "👤 " + t.ansprechpartner_name : ""].filter(Boolean).join(" · "))}</small></div></div>`).join("")}` : ""}
@@ -1331,13 +1332,12 @@ async function kundeDetail(nr, meldung) {
     ${f.typ !== "lieferant" ? `<h3>🗂️ Kundenordner <small class="v2-sub">Dateien für den Kunden, auf der NAS</small></h3><div id="ko-box"><div class="v2-empty">Lade…</div></div>` : ""}
     </div><div class="v2-kd-seite">
     <h3>Ansprechpartner</h3>${aps}<button class="v2-btn" data-act="kunde-ap-neu" data-id="${esc(f.nummer)}" style="margin-top:8px">+ Ansprechpartner</button><div id="kap-box"></div>
-    <h3>Angebote</h3><button class="v2-btn" data-act="an-neu" data-id="${esc(f.nummer)}">+ Angebot für ${esc(f.name)}</button>
     <h3>Stammdaten</h3>${kundeRecherche(f, d)}<div class="v2-form">${f.verbraucher ? "" : impressumSuche("ke")}${formFelder("ke", FIRMA_FORM, f)}
     <label class="v2-modlbl"><input type="checkbox" id="ke-aktiv" ${f.aktiv ? "checked" : ""}> Aktiv (inaktive Firmen bleiben erhalten, nur ausgeblendet)</label>
     <button class="v2-btn pri" data-act="kunde-speichern" data-id="${esc(f.nummer)}">Änderungen speichern</button><div id="ke-msg" class="v2-msg"></div></div>
     <h3>Collab-CRM</h3>${collab}
     <h3>Verlauf</h3>${verlauf}</div></div>`, true);
-  pjLaden(f.nummer); akteLaden(f.nummer); ulLaden(f.nummer); koLaden(f.nummer); glListe(f.nummer);
+  kzLaden(f.nummer); pjLaden(f.nummer); akteLaden(f.nummer); ulLaden(f.nummer); koLaden(f.nummer); glListe(f.nummer);
 }
 // Etappe 22: oeffentliche Firmendaten (Impressum) vorschlagen -- uebernommen wird nur per Klick
 function kundeRecherche(f, d) {
@@ -1352,6 +1352,44 @@ function kundeRecherche(f, d) {
 // UNTERLAGEN U1: jede Datei der Akte einzeln -- erhalten/gesendet, gruppiert nach Art (Angebot, Info, Entwurf ...)
 let UL = { nr: "", daten: null, reiter: "erhalten" };
 const UL_ICON = { angebot: "🏷️", info: "ℹ️", entwurf: "🎨", zertifikat: "🏅", vertrag: "📜", praesentation: "📊", rechnung: "🧾", mahnung: "⏰", schreiben: "✉️", bericht: "📝", bild: "🖼️", sonstiges: "📎", offen: "⏳" };
+// FIRMENSEITE F1: Kopf mit Name, Typ, Hauptkontakt und Knoepfen; darunter vier Kennzahlen (Kunde bzw. Lieferant)
+const FK_TYP = { kunde: "Kunde", interessent: "Interessent", lieferant: "Lieferant", partner: "Partner" };
+function fkKopf(f, d) {
+  const ap = (f.ansprechpartner_liste || []).find(a => a.aktiv) || null;
+  const apText = ap ? [[ap.vorname, ap.nachname].filter(Boolean).join(" "), ap.rolle ? `(${ap.rolle})` : ""].filter(Boolean).join(" ") : "";
+  const lief = f.typ === "lieferant", nr = esc(f.nummer);
+  const knopf = (act, text, extra = "", cls = "v2-btn") => `<button class="${cls}" data-act="${act}" data-id="${nr}"${extra}>${text}</button>`;
+  const haupt = lief ? "" : (d.kontakt_mail ? knopf("km-neu", "✉️ Mail schreiben", "", "v2-btn pri") : "") + knopf("an-neu", "+ Angebot")
+    + knopf("vs-neu", "📣 Vorstellung") + knopf("fk-springe", "📋 Leitfaden", ` data-val="gl-box"`);
+  const mehr = `<details class="v2-fk-mehr"><summary class="v2-btn" aria-label="Weitere Aktionen">…</summary><div class="v2-fk-menue">
+    ${knopf("fk-springe", "📎 Dokument hochladen", ` data-val="akte-box"`)}${lief ? "" : knopf("fk-springe", "🗂️ Kundenordner", ` data-val="ko-box"`)}</div></details>`;
+  return `<div class="v2-fk-kopf"><div class="v2-fk-name"><h2>${esc(f.name)}</h2>
+    <div class="v2-sub"><span class="v2-badge ${lief ? "neutral" : "aktiv"}">${esc(FK_TYP[f.typ] || "Firma")}</span> ${esc([firmaNr(f), f.ort, apText].filter(Boolean).join(" · "))}</div></div>
+    <div class="v2-fk-knoepfe">${haupt}${mehr}</div></div>`;
+}
+async function kzLaden(nr) {
+  const box = $("#kz-box"); if (!box) return;
+  const k = await jget(`/api/crm/kunden/${encodeURIComponent(nr)}/kennzahlen`);
+  if (!k || !k.typ) { box.innerHTML = ""; return; }
+  const heute = new Date().toISOString().slice(0, 10);
+  const tage = (d) => Math.round((new Date(heute) - new Date(d)) / 86400000);
+  const kachel = (titel, wert, unter, cls = "") => `<div class="v2-fk-kpi"><small>${esc(titel)}</small><b class="${cls}">${esc(wert)}</b><span>${esc(unter)}</span></div>`;
+  const kontakt = k.letzter_kontakt ? kachel("Letzter Kontakt", datumDe(k.letzter_kontakt.datum), k.letzter_kontakt.text) : kachel("Letzter Kontakt", "–", "noch nichts in der Akte");
+  const teile = [];
+  if (k.typ === "lieferant") {
+    if (k.ausgaben_cent != null) teile.push(kachel(`Ausgaben ${k.jahr}`, cent2eur(k.ausgaben_cent), "laut Journal"));
+    if (k.zu_zahlen_cent != null) teile.push(kachel("Zu zahlen", cent2eur(k.zu_zahlen_cent), k.zu_zahlen_anzahl ? `${k.zu_zahlen_anzahl} offene(r) Beleg(e)` : "alles bezahlt", k.zu_zahlen_cent ? "rot" : ""));
+    if (k.belege_jahr != null) teile.push(kachel(`Belege ${k.jahr}`, String(k.belege_jahr), "Eingangsbelege"));
+  } else {
+    if (k.umsatz_cent != null) teile.push(kachel(`Umsatz ${k.jahr}`, cent2eur(k.umsatz_cent), "laut Journal"));
+    if (k.offen_cent != null) teile.push(kachel("Offen", cent2eur(k.offen_cent), !k.offen_cent ? "nichts offen"
+      : `${k.offen_anzahl} Rechnung(en)` + (!k.aeltest_faellig ? "" : k.aeltest_faellig < heute ? ` · seit ${tage(k.aeltest_faellig)} Tagen fällig` : ` · fällig ${datumDe(k.aeltest_faellig)}`), k.offen_cent ? "rot" : ""));
+    const w = k.warten || {}, WT = { zahlung: ["wartet", "warten"], rechnung: ["geliefert, ohne Rechnung", "geliefert, ohne Rechnung"], arbeit: ["in Arbeit", "in Arbeit"], auftrag: ["Angebot offen", "Angebote offen"] };
+    const wtxt = (x, n) => x === "zahlung" ? `${n} ${WT.zahlung[n === 1 ? 0 : 1]} auf Zahlung` : `${n} ${WT[x][n === 1 ? 0 : 1]}`;
+    teile.push(kachel("Laufende Projekte", String(k.projekte_laufend || 0), Object.entries(w).map(([x, n]) => wtxt(x, n)).join(" · ") || "keine"));
+  }
+  box.innerHTML = teile.join("") + kontakt;
+}
 // UNTERLAGEN U6: Projekte der Firma -- je Vorgang Angebot -> Auftrag -> Rechnung(en) -> Mahnung(en), jede Nummer anklickbar
 const PJ_ICON = { angebot: "📄", auftrag: "📋", rechnung: "🧾", erinnerung: "⏰", mahnung: "⚠️" };
 async function pjLaden(nr) {
@@ -7693,6 +7731,13 @@ async function handleAct(act, el) {
       if (km) { const r = await jpost(`/api/finanzen/zeit/${encodeURIComponent(id)}/fahrt`, { km }); if (!r || r.ok === false) return zeitNeuZeichnen((r && r.hinweis) || "Fehler.", true); teile.push(`${km} km`); }
       ZEIT.ergebnis = null; return zeitNeuZeichnen(`Gespeichert: ${teile.filter(Boolean).join(", ")}.`); }
     case "akte-hochladen": return akteHochladen(id);
+    case "fk-springe": {                       // FIRMENSEITE F1: Kopf-Knopf springt zum Bereich (bis F2 Reiter bringt)
+      const ziel = $("#" + val); if (!ziel) return;
+      const zu = ziel.closest("details.v2-fk-mehr") || document.querySelector("details.v2-fk-mehr[open]"); if (zu) zu.open = false;
+      (ziel.previousElementSibling || ziel).scrollIntoView({ behavior: "smooth", block: "start" });
+      const auf = ziel.querySelector("details"); if (auf && val === "akte-box") auf.open = true;
+      return;
+    }
     case "ul-reiter": UL.reiter = val === "gesendet" ? "gesendet" : "erhalten"; return ulZeigen();
     case "gl-neu": {
       const r = await jpost(`/api/crm/kunden/${encodeURIComponent(id)}/leitfaeden`, { titel: (($("#gl-titel") || {}).value || "").trim() });

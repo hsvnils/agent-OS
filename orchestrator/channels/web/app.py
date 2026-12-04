@@ -1700,6 +1700,26 @@ def kunden_akte(nummer: str):
         raise HTTPException(status.HTTP_404_NOT_FOUND, "unbekannte Firma") from None
 
 
+@app.get("/api/crm/kunden/{nummer}/kennzahlen")
+def kunden_kennzahlen(nummer: str, request: Request):
+    """FIRMENSEITE F1: vier Kennzahlen fuer den Kopf der Firmenseite, nur lesend, Geldwerte je Nutzerrecht."""
+    from ...core.buchhaltung import jetzt as _jetzt
+    from ...core.firma_kennzahlen import kennzahlen
+    e = kunden_store.bh.eintraege()
+    firmen = kunden_store._falte(e)[0]
+    haupt = kunden_store.haupt(firmen, nummer)
+    if not haupt:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "unbekannte Firma")
+    try:
+        eigene = _eigene_adressen()
+    except Exception:
+        from ...core.eingangsbelege import BELEG_ABSENDER_STANDARD
+        eigene = BELEG_ABSENDER_STANDARD.split(",")
+    u = getattr(request.state, "user", None) or _ceo_user()
+    return kennzahlen(e, firmen, haupt, je_jahr=_firma_buchungen(haupt)["je_jahr"], apps=erlaubte_apps(u),
+                      heute=_jetzt().date().isoformat(), eigene=eigene)
+
+
 @app.get("/api/crm/kunden/{nummer}/projekte")
 def kunden_projekte(nummer: str, request: Request):
     """UNTERLAGEN U6: Vorgaenge der Firma (Angebot -> Auftrag -> Rechnung -> Mahnung), nur lesend, je Nutzerrecht."""
