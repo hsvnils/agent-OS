@@ -1469,3 +1469,11 @@ i.v2-ak-fdash { background: transparent !important; border: 2px dashed var(--v2-
 .v2-pj-kette { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; margin: 6px 0 2px; }
 .v2-pj-kette .v2-btn { max-width: 100%; white-space: normal; text-align: left; }
 .v2-pj-pfeil { color: var(--v2-muted, #8a94a6); }
+
+/* Firmenseite ganzseitig am Rechner (CEO 2026-12-04): links Projekte/Belege/Unterlagen/Akte, rechts Kontakt + Stammdaten */
+@media (min-width: 1100px) {
+  .v2-kd { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(320px, 1fr); gap: 0 40px; align-items: start; }
+  .v2-kd-seite { border-left: 1px solid var(--v2-line, rgba(127, 140, 160, .25)); padding-left: 28px; }
+}
+.v2-kd-haupt, .v2-kd-seite { min-width: 0; }
+.v2-kd { margin-top: 10px; }

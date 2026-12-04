@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-04 14:02] — Claude Code
+- **Was:** Firmenseite (Kunden/Lieferanten/Partner) oeffnet ganzseitig statt im Seitenfenster; am Rechner (ab 1100 px) zwei Spalten: links Projekte, Belege & Zahlungen, Unterlagen, Akte, Leitfaden, Kundenordner; rechts Ansprechpartner, Angebote, Stammdaten, Collab, Verlauf. iPad/iPhone eine Spalte. Headless geprueft (1440/820/402 px, kein seitliches Scrollen); Tests gruen (orchestrator 1990).
+- **Warum:** CEO 2026-12-04: „Mach die Seiten der Kunden/Lieferanten usw. auf dem Rechner bitte mal auf eine ganze Seite statt im Seitenmenue.“
+- **Betroffen:** `orchestrator/channels/web/static/app-v2.js`, `style-v2.css`, `index-v2.html`, `docs/entscheidungs-register.md`
+
 ## [2026-12-04 13:54] — Claude Code
 - **Was:** Branch `ai/unterlagen-u2` nach `main` gemergt (Unterlagen U2 gesendete Belege, U4 keine ER-Nummer fuer Nicht-Belege in der Suche, U5 Suchgruppe Unterlagen, U6 Projekte auf der Firmenseite).
 - **Warum:** CEO-Go fuer Merge, Push und Deploy.
