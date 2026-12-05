@@ -4,7 +4,7 @@
 - Stand: 2026-12-05
 - Arbeitsbranch: `ai/plan-meta-zahlen`
 - Basiscommit: `20c0f50`
-- Naechster Schritt: MZ0 laeuft (CEO-Go 2026-12-05, CISO-Freigabe im Register): CEO meldet die Meta-App neu an, setzt den neuen Seed, legt den alten Token-Store beiseite und startet beide Container neu; danach prueft Claude Code nur Rechte-Namen und den Probe-Abruf. Vorher: MZ0 erweitert nur den Meta-Zugang um `read_insights` und waehlt die Postfach-Rechte ab (CEO meldet sich neu an, CISO gibt frei), noch kein Code.
+- Naechster Schritt: CEO waehlt die alten Rechte (`instagram_manage_messages`, `pages_messaging`, `pages_manage_metadata`) unter Facebook -> Einstellungen -> Business-Integrationen -> AGENT-OS ab; danach Go fuer MZ1 (Facebook-Seite taeglich). MZ3 geht unabhaengig.
 - Hinweis: Diese Roadmap ist ein geplanter Ablauf und wird nur durch einen ausdruecklichen CEO-Auftrag zur
   aktuellen Arbeit. Sie aktiviert keine Umsetzung automatisch.
 
@@ -95,7 +95,15 @@ Token-Store kann einen alten Nutzer-Token ueber den neuen `.env`-Wert stellen --
 
 ### Etappe MZ0: Zugang erweitern (CEO + CISO, kein Code)
 
-- Status: in Umsetzung (CISO-Freigabe 2026-12-05, Neuanmeldung durch CEO offen)
+- Status: verifiziert 2026-12-05 (Rest: alte Rechte bei Facebook abwaehlen)
+- Ergebnis: Neuanmeldung App AGENT-OS durch den CEO; Seed per verdecktem Skript ersetzt (Sicherung `.env.vor-mz0`), alter Store als
+  `instagram_token.json.vor-mz0` beiseitegelegt, beide Container neu gestartet. Readback: Nutzer-Token gueltig, `expires_at=0`, Store neu
+  (60 Tage, Rechte 600), `read_insights` vorhanden, Seiten-Token gueltig und ohne Ablauf; Probe `/{page}/insights` period=day HTTP 200
+  fuer page_follows, page_daily_follows_unique, page_views_total, page_post_engagements, page_media_view,
+  page_total_media_view_unique, page_video_views, monetization_approximate_earnings. Noch erteilt (frueher vergeben):
+  `instagram_manage_messages`, `pages_messaging`, `pages_manage_metadata` -> CEO waehlt sie in Facebook ab.
+  Beobachtung: `data_access_expires_at` = 90 Tage (bis ca. 2027-03-05) -- vor Ablauf pruefen, ob der Abruf weiterlaeuft
+  (MZ5-Waechter meldet einen Ausfall).
 - Ziel / Scope / Nicht-Scope: CISO-Freigabe fuer den Seiten-Statistik-Zugang (`read_insights`) dokumentieren; CEO meldet
   die vorhandene Meta-App einmal neu an und setzt dabei `read_insights` (plus ggf. Abwahl laut Entscheidung 1). Claude liefert
   die Schritt-fuer-Schritt-Anleitung und prueft danach nur die Rechte-Namen. Kein Code, keine Werte im Chat.
