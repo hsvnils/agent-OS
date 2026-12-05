@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-05 23:36] — Claude Code
+- **Was:** Branch `ai/meta-engagement` nach `main` gemergt (Engagement-Rate neben der Gesamt-Followerzahl). Deploy: Code-Sync auf die NAS, Neustart `luna-os` durch den CEO.
+- **Warum:** CEO „Push gemacht, Go für Merge, Push und Deploy“.
+- **Betroffen:** siehe Eintrag Engagement-Rate; `projekt_changelog.md`
+
 ## [2026-12-05 23:31] — Claude Code
 - **Was:** Social-Media-Startseite: Engagement-Rate neben der Gesamt-Followerzahl (Kachel „Follower & Engagement“; Interaktionen je Beitrag / Follower, Mittel der letzten 30 Tage ohne Stories und ohne Beitraege von heute/gestern; je Plattform und gesamt). Echte Werte: Instagram 3,16 %, Facebook 1,04 %, gesamt 2,6 %. app-v2.js v=230, style-v2.css v=120. Dazu Recherche Dashboard-Ideen (Vorschlag MZ8 an den CEO, noch nicht aufgenommen). Bot nach Deploy MZ6/MZ7 geprueft: 23 Stories mit Link gesichert.
 - **Warum:** CEO „zeig auch die Engagement Rate irgendwo oben mit an, am besten neben der gesamtfollowerzahl“.
