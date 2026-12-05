@@ -204,7 +204,7 @@ sicherst. Jede Nacht, falls das unbedenklich möglich ist, holst du dir die neue
 
 ### Etappe MZ4: Facebook-Einnahmen (geschaetzt) und Abgleich
 
-- Status: umgesetzt 2026-12-05 (Branch `ai/meta-mz4`, nicht deployt)
+- Status: gemergt 2026-12-05, Deploy durch CEO; Readback im Nachtlauf 06.12. (Ereignisse `einnahmen` Plattform facebook)
 - Ergebnis: `einnahmen_abrufen()` im naechtlichen Facebook-Lauf: `monetization_approximate_earnings` je Tag mit Aufteilung
   `monetization_tool` (content_monetization, stars) in **USD**, Ereignis `einnahmen` (Plattform facebook, nur Neues/
   Geaendertes; je Tag und Quelle genau ein Wert, damit Stueck-Grenzen nichts doppelt zaehlen). `einnahmen_monate()`
