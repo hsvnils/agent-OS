@@ -4723,11 +4723,20 @@ def _meta_zahlen():
 
 
 @app.get("/api/reichweite/meta")
-def reichweite_meta():
+def reichweite_meta(request: Request):
     """META_ZAHLEN MZ5: verdichtete Meta-Zahlen fuer die Anzeige (Tageskurven, Top-Beitraege, Zielgruppe, Stories,
-    geschaetzte Einnahmen, aktive Waechter-Meldungen). Nur lesend."""
+    geschaetzte Einnahmen, aktive Waechter-Meldungen); MZ7: `dashboard` fuer die Startseite Social-Media. Nur lesend.
+    Einnahmen nur mit Recht „finanzen“."""
     from ...core import meta_zahlen as mz
-    return mz.uebersicht(_meta_zahlen(), waechter=mz.Waechter(ROOT / "meta_zahlen" / "waechter.json"))
+    from ...core.team_auth import erlaubte_apps
+    meta = _meta_zahlen()
+    u = mz.uebersicht(meta, waechter=mz.Waechter(ROOT / "meta_zahlen" / "waechter.json"))
+    u["dashboard"] = mz.dashboard(meta)
+    if "finanzen" not in erlaubte_apps(getattr(request.state, "user", None) or _ceo_user()):
+        u["facebook"].pop("einnahmen_30t_usd_cent", None)
+        u["facebook"].pop("einnahmen_tage", None)
+        u["dashboard"].pop("einnahmen", None)
+    return u
 
 
 @app.post("/api/reichweite/facebook")

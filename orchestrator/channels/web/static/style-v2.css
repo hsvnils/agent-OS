@@ -1318,6 +1318,7 @@ button.v2-chip.on { color: var(--v2-fg); font-weight: 700; background: var(--v2-
 }
 /* META_ZAHLEN MZ5 */
 .v2-mz-linie { height: 60px; }
+.v2-sm-kurve { width: 100%; height: 150px; display: block; margin-top: 6px; }   /* MZ7 Dashboard */
 .v2-mz-kv { margin: 6px 0; }
 .v2-mz-zwei { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
 @media (max-width: 760px) { .v2-mz-zwei { grid-template-columns: 1fr; } }

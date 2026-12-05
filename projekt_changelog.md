@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-05 23:21] — Claude Code
+- **Was:** META_ZAHLEN MZ7 aufgenommen und umgesetzt (Branch `ai/meta-mz7`): Social-Media-Dashboard auf der Uebersichtsseite Social-Media -- Follower gesamt, Aufrufe/Interaktionen/neue Follower der letzten 7 Tage mit Vorwoche, Kurve Aufrufe je Tag (Facebook/Instagram, 28 Tage), bester Beitrag der Woche, Facebook-Einnahmen (Meta-Schaetzung) im Monat. Einnahmen in `/api/reichweite/meta` jetzt nur noch fuer Nutzer mit Finanzrecht. app-v2.js v=229, style-v2.css v=119.
+- **Warum:** CEO „Baue mir bitte gleich noch ein Dashboard der Social-Media zahlen auf der Übersichtsseite von Social Media. Kannst du mir aufnehmen und dann bauen, wenns rein passt.“
+- **Betroffen:** `orchestrator/core/meta_zahlen.py`, `orchestrator/tests/test_meta_zahlen.py`, `orchestrator/channels/web/app.py`, `app-v2.js`, `style-v2.css`, `index-v2.html`, `UI.md`, `docs/datenfluesse.md`, `META_ZAHLEN_ROADMAP.md`, `projekt_changelog.md`
+
 ## [2026-12-05 23:17] — Claude Code
 - **Was:** Branch `ai/meta-mz6` nach `main` gemergt (MZ6 Kennzahlen von Kunden-Postings aus den Meta-Zahlen, iPhone-Abrufknoepfe). Deploy: Code-Sync auf die NAS, Neustart `luna-os` und `luna-telegram` durch den CEO.
 - **Warum:** CEO „Push gemacht, Go für Merge, Push und Deploy“.

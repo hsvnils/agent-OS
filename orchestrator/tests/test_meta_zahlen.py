@@ -460,6 +460,41 @@ class TestMZ6(unittest.TestCase):
         self.assertEqual((x["kennzahlen"], x["kennzahlen_quelle"]), ({"aufrufe": 4321}, "meta"))
 
 
+class TestMZ7(unittest.TestCase):
+    def test_1_dashboard(self):
+        meta, _ = _stores()
+        tag = lambda d, a, i, f=0, u=0: {d: {"aufrufe": a, "interaktionen": i, "follows": f, "unfollows": u}}
+        fb = {}
+        for n in range(1, 15):                          # 21.11. - 04.12.; letzte 7 Tage je 200, die 7 davor je 100
+            d = (HEUTE - timedelta(days=n)).isoformat()
+            fb |= tag(d, 200 if n <= 7 else 100, 10, f=3, u=1)
+        fb[(HEUTE - timedelta(days=1)).isoformat()]["follower"] = 26335
+        meta.schreiben(fb, "facebook")
+        meta.schreiben(tag((HEUTE - timedelta(days=2)).isoformat(), 5000, 300, f=20, u=5), "instagram")
+        meta.eintragen([{"typ": "stand", "plattform": "instagram", "datum": HEUTE.isoformat(), "werte": {"follower": 60075}},
+                        {"typ": "beitrag", "plattform": "instagram", "id": "A", "datum": "2026-12-03", "werte": {"views": 9000},
+                         "link": "https://www.instagram.com/reel/A/"},
+                        {"typ": "beitrag", "plattform": "facebook", "id": "B", "datum": "2026-12-04", "werte": {"post_media_view": 500}},
+                        {"typ": "beitrag", "plattform": "facebook", "id": "C", "datum": "2026-11-20", "werte": {"post_media_view": 99999}}])
+        meta.schreiben({"2026-12-01": {"summe": 1.5}, "2026-12-02": {"summe": 1.0}, "2026-11-30": {"summe": 3.0}}, "facebook",
+                       typ="einnahmen")
+        d = mz.dashboard(meta, HEUTE)
+        w = d["woche"]
+        self.assertEqual((w["facebook"]["aufrufe"], w["facebook"]["aufrufe_vorher"], w["facebook"]["follower_netto"]), (1400, 700, 14))
+        self.assertEqual((w["instagram"]["aufrufe"], w["instagram"]["aufrufe_vorher"], w["instagram"]["tage"]), (5000, None, 1))
+        self.assertEqual(len(d["reihe"]), 28)
+        self.assertEqual(d["reihe"][-1]["datum"], (HEUTE - timedelta(days=1)).isoformat())        # heute nie dabei
+        self.assertEqual(d["follower"], {"facebook": 26335, "instagram": 60075})
+        self.assertEqual((d["bester"]["plattform"], d["bester"]["aufrufe"]), ("instagram", 9000))  # C ist aelter als 7 Tage
+        self.assertEqual((d["einnahmen"]["monat"], d["einnahmen"]["usd_cent"], d["einnahmen"]["tage"], d["einnahmen"]["vormonat_usd_cent"]),
+                         ("2026-12", 250, 2, 300))
+
+    def test_2_leer(self):
+        meta, _ = _stores()
+        d = mz.dashboard(meta, HEUTE)
+        self.assertEqual((d["bester"], d["follower"], d["woche"]["facebook"]["aufrufe"]), (None, {"facebook": None, "instagram": None}, None))
+
+
 class TestApi(ApiBasis):
     def test_1_endpunkt(self):
         meta, rw = _stores()
@@ -531,10 +566,23 @@ class TestApi(ApiBasis):
             self.assertEqual((leer["vorschlag"], leer["hinweis"]), (None, "Kein Link am Posting."))
             self.assertEqual(self.c.get("/api/crm/postings/XX-P9-9/meta-vorschlag").status_code, 404)
 
+    def test_7_einnahmen_nur_mit_finanzrecht(self):
+        meta, _ = _stores()
+        meta.schreiben({(HEUTE - timedelta(days=1)).isoformat(): {"summe": 2.0}}, "facebook", typ="einnahmen")
+        with mock.patch.object(self.w, "_meta_zahlen", return_value=meta), mock.patch.object(self.w, "ROOT", Path(tempfile.mkdtemp())):
+            mit = self.c.get("/api/reichweite/meta").json()
+            with mock.patch("orchestrator.core.team_auth.erlaubte_apps", return_value=["home", "trends"]):
+                ohne = self.c.get("/api/reichweite/meta").json()
+        self.assertIn("einnahmen", mit["dashboard"])
+        self.assertIn("einnahmen_30t_usd_cent", mit["facebook"])
+        self.assertNotIn("einnahmen", ohne["dashboard"])                                     # Gegenprobe: ohne Finanzrecht
+        self.assertNotIn("einnahmen_30t_usd_cent", ohne["facebook"])
+        self.assertIn("woche", ohne["dashboard"])
+
     def test_2_oberflaeche(self):
         js = (Path(self.w.__file__).parent / "static" / "app-v2.js").read_text(encoding="utf-8")
         for teil in ("/api/reichweite/meta", "function mzHtml", 'label: "Social-Media"', "meta-vorschlag",
-                     'class="v2-rw-abruf"'):
+                     'class="v2-rw-abruf"', "function smDashboard", 'b.id === "content" && darf("trends")'):
             self.assertIn(teil, js)
         self.assertIn('data-act="rw-fb"', js)
         self.assertIn("/api/reichweite/facebook", js)
