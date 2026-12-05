@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-05 09:22] — Claude Code
+- **Was:** Roadmap `META_ZAHLEN_ROADMAP.md` angelegt (Etappen MZ0-MZ6: Zugang `read_insights`, Facebook-Seite taeglich, Beitraege/Reels, Instagram aktuelle Metriken + Zielgruppe + Stories, geschaetzte Einnahmen mit Abgleich, Anzeige + Waechter, optional Ist-Kontakte fuer Kunden-Postings); im Roadmap-Verzeichnis und im Entscheidungs-Register eingetragen. Kein Code geaendert.
+- **Warum:** CEO „Leg die Meta-Roadmap an, erstmal nur Meta“ nach der Recherche zu automatischen Plattform-Zahlen.
+- **Betroffen:** `META_ZAHLEN_ROADMAP.md`, `ROADMAP.md`, `docs/entscheidungs-register.md`, `projekt_changelog.md`
+
 ## [2026-12-04 15:59] — Claude Code
 - **Was:** CEO-Sichtabnahme der breiteren Firmenseite (Dokumente als Kacheln, Listen in Spalten) bestanden; live geprueft (Assets v=221/116, L-00031 23 Dateien, K-00016 1 erhalten/2 gesendet/1 ausgeblendet). Keine offenen Punkte aus UNTERLAGEN_ROADMAP und FIRMENSEITE_ROADMAP.
 - **Warum:** CEO „Sichtabnahme passt“.
