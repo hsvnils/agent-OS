@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-06 00:08] — Claude Code
+- **Was:** META_ZAHLEN MZ11 umgesetzt (Branch `ai/meta-mz11`): Beitraege/Reels/Videos werden ueber den Tag nachgefuehrt -- erste 24 Stunden stuendlich, bis 48 Stunden alle 2, bis Tag 7 alle 6 Stunden (Bot-Stundentakt, nicht um 5 Uhr); Bremse an Metas Auslastungsanzeige (ab 50 %), Obergrenze 500 je Plattform und Lauf. Staende je Inhalt in Monatsdateien `meta_zahlen/beitraege/` (Backup als Ordner) mit Index fuer schnelle Anzeigen; Altbestand bleibt unveraendert und wird mitgelesen. Frische Stories/Beitraege mit zu wenigen Zuschauern sind kein Fehler mehr. app-v2.js v=233.
+- **Warum:** CEO „Go für MZ11, stündlich in den ersten 24 Stunden“.
+- **Betroffen:** `orchestrator/core/meta_zahlen.py`, `orchestrator/tests/test_meta_zahlen.py`, `orchestrator/channels/telegram/bot.py`, `app-v2.js`, `index-v2.html`, `deploy/backup-from-nas.sh`, `docs/datenfluesse.md`, `docs/entscheidungs-register.md`, `META_ZAHLEN_ROADMAP.md`, `projekt_changelog.md`
+
 ## [2026-12-05 23:56] — Claude Code
 - **Was:** Branch `ai/meta-mz10` nach `main` gemergt (MZ10 Nachfuehren bis zum Ende, Verlauf je Beitrag). Deploy: Code-Sync auf die NAS, Neustart `luna-os` und `luna-telegram` durch den CEO.
 - **Warum:** CEO „Push gemacht, Go für Merge, Push und Deploy“.

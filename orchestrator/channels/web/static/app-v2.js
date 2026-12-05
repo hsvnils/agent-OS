@@ -7208,7 +7208,7 @@ function mzHtml(m) {
     + mzPlattform("Facebook", fb, [["aufrufe", "Aufrufe"], ["zuschauer", "Zuschauer (Summe der Tage)"], ["interaktionen", "Interaktionen"]])
     + mzPlattform("Instagram", ig, [["aufrufe", "Aufrufe"], ["reichweite", "Erreichte Konten (Summe der Tage)"], ["interaktionen", "Interaktionen"], ["profilbesuche", "Profilbesuche"]])
     + tile("Top-Beiträge · 30 Tage", `<div class="v2-mz-zwei"><div><h3 class="v2-h3">Facebook</h3>${mzTop("Facebook", fb.top || [])}</div><div><h3 class="v2-h3">Instagram</h3>${mzTop("Instagram", ig.top || [])}</div></div>
-      <small class="v2-sub">Nach Aufrufen; Stand der letzten Sicherung. LUNA führt jeden Beitrag nach, bis Meta keine neuen Zahlen mehr liefert: bis Tag 8 täglich, bis Tag 30 alle 3 Tage, bis Tag 90 wöchentlich, danach monatlich.${mzNach(m.nachfuehrung)}</small>`, "w12")
+      <small class="v2-sub">Nach Aufrufen; Stand der letzten Sicherung. LUNA führt jeden Beitrag nach, bis Meta keine neuen Zahlen mehr liefert: die ersten 24 Stunden stündlich, bis 48 Stunden alle 2 Stunden, bis Tag 7 alle 6 Stunden, bis Tag 30 alle 3 Tage, bis Tag 90 wöchentlich, danach monatlich.${mzNach(m.nachfuehrung)}</small>`, "w12")
     + tile("Engagement-Rate · Verlauf", mzErKurve(m.engagement_verlauf || []), "w12")
     + tile("Instagram-Zielgruppe", ziel, "w6")
     + tile("Stories & Einnahmen", `<div class="v2-kv"><span>Stories der letzten 7 Tage</span><b>${rwZahl(s.anzahl || 0)}</b></div>

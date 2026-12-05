@@ -318,6 +318,23 @@ sicherst. Jede Nacht, falls das unbedenklich möglich ist, holst du dir die neue
   Trockenlauf echte Daten (erster Lauf mit leerem Pruefplan): Facebook 79 Beitraege / 155 Abrufe / 77 s, Instagram 100 / 167 /
   80 s, keine Fehler, Obergrenze nicht erreicht.
 
+### Etappe MZ11: engere Abstaende ueber den Tag, Speicher aufteilen, Story-Fix (CEO 2026-12-06)
+
+- Status: umgesetzt 2026-12-06 (Branch `ai/meta-mz11`, nicht deployt)
+- Ziel: CEO-Idee „engerer Intervall ... ueber den Tag verteilt“, Go „stuendlich in den ersten 24 Stunden“.
+- Ergebnis: Pruefplan rechnet mit Uhrzeit (Veroeffentlichung `zeit` + Pruefzeitpunkt): erste 24 h stuendlich, bis 48 h
+  alle 2 h, bis 7 Tage alle 6 h, bis 30 Tage alle 3 Tage, bis 90 woechentlich, danach monatlich (Viertelstunde Spiel).
+  `nachfuehren()` laeuft stuendlich im Story-Takt des Bots (ausser 5 Uhr = Nachtlauf), nur Beitraege (keine
+  Kontozahlen), erste Seite der Medienlisten plus bekannte aeltere. Bremse: Metas Auslastungsanzeige (Antwortkopf
+  `X-Business-Use-Case-Usage`) -- ab 50 % keine weiteren Beitraege in diesem Lauf; harte Obergrenze 500 je Plattform und
+  Lauf (vorher 200). **Speicher:** Staende von Beitraegen/Stories in `meta_zahlen/beitraege/JJJJ-MM.jsonl` (append-only,
+  Backup als Ordner), Index `meta_zahlen/beitraege_letzte.json` (neuester Stand je Inhalt, bei Verlust neu aufgebaut);
+  Anzeigen lesen nur Log + Index, die Historie nur bei Bedarf; Altbestand aus `log.jsonl` wird mitgelesen (keine
+  Umschreibung von Live-Daten). Jeder Stand traegt `zeit` (Veroeffentlichung) und `ts` (Sicherung) -> Anlaufkurve je
+  Posting. „Not enough viewers“ (frische Inhalte) ist kein Fehler mehr (Waechter schwieg sonst nicht). Trockenlauf echte
+  Daten (Kopie): Index 76 Inhalte < 0,1 s; Stundenlauf mit leerem Pruefplan 185 Abrufe / 85 s, keine Fehler, Meta-
+  Auslastung 1 %. Tests 4 neu (47), Gegenproben rot.
+
 ## Reihenfolge
 
 MZ0 -> MZ1 -> MZ2 -> MZ4 -> MZ5; MZ3 unabhaengig (kann auch vor MZ0); MZ6 zuletzt und optional.

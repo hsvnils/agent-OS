@@ -103,6 +103,9 @@ BELEGE=$(find "$DEST/buchhaltung/belege" -type f 2>/dev/null | wc -l | tr -d ' '
 # Einwilligungen in Aufnahmen (EINWILLIGUNG_AUFNAHMEN E2): unterschriebene PDFs je Person -- nie geloescht, nur NAS + Backup
 ssh -n -o BatchMode=yes "$NAS_SSH" "cd ${NAS_PATH} && [ -d einwilligungen/pdf ] && tar czf - einwilligungen/pdf 2>/dev/null" \
   | tar xzf - -C "$DEST" 2>/dev/null || true
+# META_ZAHLEN MZ11: Staende je Beitrag/Story in Monatsdateien (append-only, nie geloescht -- Historie je Posting)
+ssh -n -o BatchMode=yes "$NAS_SSH" "cd ${NAS_PATH} && [ -d meta_zahlen/beitraege ] && tar czf - meta_zahlen/beitraege 2>/dev/null" \
+  | tar xzf - -C "$DEST" 2>/dev/null || true
 # SKILL_WERKSTATT: freigegebene eigene Skills samt Versionen (nur NAS)
 ssh -n -o BatchMode=yes "$NAS_SSH" "cd ${NAS_PATH} && [ -d skills_eigen ] && tar czf - skills_eigen 2>/dev/null" \
   | tar xzf - -C "$DEST" 2>/dev/null || true
