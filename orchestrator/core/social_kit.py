@@ -21,7 +21,7 @@ from pathlib import Path
 from ..governance.leak_guard import redact
 
 _BASE = "https://graph.facebook.com/v25.0"
-# Konto-Insights-Metriken (period=days_28). Konfigurierbar, da Meta oefter deprecatet.
+# Konto-Insights-Metriken (Info; seit BF-115 fest getrennt abgefragt: reach days_28, profile_views total_value 28 Tage).
 _KONTO_METRIKEN = ("reach", "profile_views")
 
 
@@ -87,18 +87,25 @@ class MetaInsights:
                         followers=_num(prof.get("followers_count")),
                         media_count=_num(prof.get("media_count")),
                         erfasst_am=datetime.now().isoformat(timespec="seconds"))
-        # Konto-Insights (best-effort, einzelne Metrik-Fehler ignorieren).
+        # Konto-Insights (best-effort). BF-115: Meta lehnt reach + profile_views in EINEM Aufruf ab (profile_views nur mit
+        # metric_type=total_value) -- beide Werte waren deshalb seit Monaten 0. Jetzt getrennt: Reichweite 28 Tage als
+        # Stand, Profilaufrufe als Summe der letzten 28 Tage.
         try:
-            ins = self.http(f"{self.base}/{self.ig_user_id}/insights",
-                            {"metric": ",".join(self.metriken), "period": "days_28"})
+            ins = self.http(f"{self.base}/{self.ig_user_id}/insights", {"metric": "reach", "period": "days_28"})
             for eintrag in (ins or {}).get("data", []):
-                name = eintrag.get("name")
                 werte = eintrag.get("values") or [{}]
-                wert = _num(werte[-1].get("value")) if werte else 0
-                if name == "reach":
-                    snap.reach = wert
-                elif name == "profile_views":
-                    snap.profile_views = wert
+                if eintrag.get("name") == "reach" and werte:
+                    snap.reach = _num(werte[-1].get("value"))
+        except Exception:
+            pass
+        try:
+            jetzt = int(datetime.now().timestamp())
+            ins = self.http(f"{self.base}/{self.ig_user_id}/insights",
+                            {"metric": "profile_views", "period": "day", "metric_type": "total_value",
+                             "since": str(jetzt - 28 * 86400), "until": str(jetzt)})
+            for eintrag in (ins or {}).get("data", []):
+                if eintrag.get("name") == "profile_views":
+                    snap.profile_views = _num((eintrag.get("total_value") or {}).get("value"))
         except Exception:
             pass
         # Engagement aus den letzten Posts.

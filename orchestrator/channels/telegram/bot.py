@@ -1496,6 +1496,8 @@ def _start_meta_stories_loop(ctx, secrets) -> None:
                 ig, tok = mz.instagram_aus_env(ctx.secret_dict or secrets)
                 if tok:
                     r = mz.stories_lauf(mz.MetaZahlen(ROOT / "meta_zahlen" / "log.jsonl"), ig, tok)
+                    mz.Waechter(ROOT / "meta_zahlen" / "waechter.json").pruefen(
+                        "stories", r["fehler"], notify=ctx.notifications.enqueue if ctx.notifications else None)
                     if r["neu"] or r["fehler"]:
                         print(f"[meta_zahlen] Stories: {r['stories']} aktiv, {r['neu']} gesichert"
                               + (f", {len(r['fehler'])} Fehler" if r["fehler"] else ""), flush=True)
@@ -1570,12 +1572,17 @@ def _start_buchhaltung_loop(ctx) -> None:
                         from ...core import meta_zahlen as _mz
                         from ...core.reichweite import Reichweite as _RW
                         if _mz.aktiv(ctx.secret_dict or {}):
+                            _mzw = _mz.Waechter(ROOT / "meta_zahlen" / "waechter.json")      # MZ5: Fehler 2x -> 1 Meldung
+                            _mzn = ctx.notifications.enqueue if ctx.notifications else None
                             _pid, _ptok = _mz.seite_aus_env(ctx.secret_dict or {})
+                            if not _ptok:
+                                _mzw.pruefen("facebook", {"zugang": "kein Seiten-Zugang (Token/Rechte)"}, notify=_mzn)
                             if _ptok:
                                 _fb = _mz.facebook_lauf(_mz.MetaZahlen(ROOT / "meta_zahlen" / "log.jsonl"),
                                                         _RW(ROOT / "reichweite" / "log.jsonl"), _pid, _ptok, jetzt.date())
                                 print(f"[meta_zahlen] Facebook: {_fb['tage_neu']} Tage, {_fb['beitraege_neu']} Beitraege, {len(_fb['wochen'])} Wochen"
                                       + (f", Fehler bei {', '.join(sorted(_fb['fehler']))}" if _fb["fehler"] else ""), flush=True)
+                                _mzw.pruefen("facebook", _fb["fehler"], notify=_mzn)
                             else:
                                 print("[meta_zahlen] kein Seiten-Zugang", flush=True)
                             _ig, _igtok = _mz.instagram_aus_env(ctx.secret_dict or {})   # MZ3: Instagram naechtlich
@@ -1585,6 +1592,9 @@ def _start_buchhaltung_loop(ctx) -> None:
                                 print(f"[meta_zahlen] Instagram: {_ir['tage_neu']} Tage, {_ir['neu']['beitrag']} Beitraege, "
                                       f"{len(_ir['wochen'])} Wochen" + (f", {len(_ir['fehler'])} Fehler" if _ir["fehler"] else "")
                                       + (", Abfragegrenze erreicht" if _ir["abgebrochen"] else ""), flush=True)
+                                _mzw.pruefen("instagram", _ir["fehler"], notify=_mzn)
+                            else:
+                                _mzw.pruefen("instagram", {"zugang": "kein Instagram-Zugang (Token/IG-ID)"}, notify=_mzn)
                     except Exception as _exc:
                         print(f"[meta_zahlen] Fehler: {_exc.__class__.__name__}", flush=True)
                     try:                                    # MONETARISIERUNG M6: Teilzeit-Antrag rechtzeitig (To-do einmal je Gate)

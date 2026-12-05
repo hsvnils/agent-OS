@@ -408,11 +408,11 @@ def facebook_lauf(meta: MetaZahlen, rw, page_id: str, token: str, heute: date | 
 IG_KONTO = {                                            # Graph-Metrik (total_value) -> Schluessel
     "reach": "reichweite", "views": "aufrufe", "accounts_engaged": "konten_interagiert",
     "total_interactions": "interaktionen", "likes": "likes", "comments": "kommentare", "saves": "saves",
-    "shares": "shares", "replies": "antworten", "profile_links_taps": "link_klicks",
+    "shares": "shares", "replies": "antworten", "profile_links_taps": "link_klicks", "profile_views": "profilbesuche",
 }
 IG_NAMEN = {"reichweite": "Erreichte Konten", "aufrufe": "Aufrufe", "konten_interagiert": "Konten mit Interaktion",
             "interaktionen": "Interaktionen", "likes": "Likes", "kommentare": "Kommentare", "saves": "Saves",
-            "shares": "Shares", "antworten": "Story-Antworten", "link_klicks": "Link-Klicks", "follows": "Neue Follower",
+            "shares": "Shares", "antworten": "Story-Antworten", "link_klicks": "Link-Klicks", "profilbesuche": "Profilbesuche", "follows": "Neue Follower",
             "unfollows": "Entfolgt"}
 IG_MEDIEN = ("views", "reach", "likes", "comments", "saved", "shares", "total_interactions")
 IG_REELS = IG_MEDIEN + ("ig_reels_avg_watch_time", "ig_reels_video_view_total_time")
@@ -593,9 +593,13 @@ def ig_wochenwerte(daten: dict) -> dict[str, dict]:
         if "follows" in w and "unfollows" in w:
             x["follower_neu"] = w["follows"] - w["unfollows"]
         for quelle, ziel in (("reichweite", "reichweite"), ("aufrufe", "aufrufe"), ("interaktionen", "interaktionen"),
-                             ("shares", "shares"), ("saves", "saves"), ("link_klicks", "link_klicks")):
+                             ("shares", "shares"), ("saves", "saves"), ("link_klicks", "link_klicks"),
+                             ("profilbesuche", "profilbesuche")):
             if quelle in w:
                 x[ziel] = int(w[quelle])
+        f = (daten.get("stand_je_tag") or {}).get((date.fromisoformat(m) + timedelta(days=7)).isoformat()) or {}
+        if f.get("follower"):                           # BF-115: Follower-Stand der Woche aus dem naechtlichen Profil-Stand
+            x["follower"] = int(f["follower"])
         if x:
             out[m] = x
     return out
@@ -607,6 +611,7 @@ def instagram_lauf(meta: MetaZahlen, rw, ig: str, token: str, heute: date | None
     `probe=True` = Trockenlauf (schreibt nichts)."""
     heute = heute or date.today()
     d = ig_abrufen(ig, token, heute, tage=tage, http=http)
+    d["stand_je_tag"] = {**meta.tage("instagram", "stand"), **({heute.isoformat(): d["stand"]} if d["stand"] else {})}
     tage_neu = meta.neu_oder_geaendert(d["tage"], "instagram")
     neu: list[dict] = []
     if d["stand"] and meta.letzte("stand").get("") != d["stand"]:
@@ -670,6 +675,126 @@ def instagram_aus_env(env: dict) -> tuple[str, str]:
         return "", ""
     _, tok = seite_aus_env(env)
     return (ig, tok) if tok else ("", "")
+
+
+# ---------------------------------------------------------------------------------------------------------------------
+# Waechter (META_ZAHLEN MZ5): liefert eine Metrik zweimal hintereinander einen Fehler, genau eine Meldung -- kein Dauerfeuer
+# ---------------------------------------------------------------------------------------------------------------------
+def _fehler_art(schluessel: str) -> str:
+    """'beitrag_1789…' -> 'beitraege' usw.: einzelne Beitraege/Stories/Reels zaehlen als eine Art."""
+    for vor, art in (("reel_beitrag_", "reels"), ("reel_", "reels"), ("beitrag_", "beitraege"), ("story_", "stories"),
+                     ("demografie_", "zielgruppe")):
+        if schluessel.startswith(vor):
+            return art
+    return schluessel
+
+
+class Waechter:
+    """Zustand in `meta_zahlen/waechter.json` (fluechtig, kein Backup noetig): {quelle:art: {n, gemeldet, text}}."""
+
+    def __init__(self, pfad: Path | str):
+        self.pfad = Path(pfad)
+
+    def _laden(self) -> dict:
+        try:
+            return json.loads(self.pfad.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            return {}
+
+    def pruefen(self, quelle: str, fehler: dict, notify=None) -> list[str]:
+        """Nach jedem Lauf aufrufen (`fehler` = Ergebnis des Laufs, {} = alles gut). -> gesendete Meldungen."""
+        st, meldungen = self._laden(), []
+        jetzt: dict[str, str] = {}
+        for k, msg in (fehler or {}).items():
+            jetzt.setdefault(_fehler_art(k), str(msg))
+        for key in [k for k in st if k.startswith(quelle + ":")]:
+            art = key.split(":", 1)[1]
+            if art not in jetzt:
+                if st[key].get("gemeldet"):
+                    meldungen.append(f"✅ Meta-Zahlen {quelle}: „{art}“ wird wieder geliefert.")
+                del st[key]
+        for art, msg in jetzt.items():
+            x = st.setdefault(f"{quelle}:{art}", {"n": 0, "gemeldet": False})
+            x["n"], x["text"] = x["n"] + 1, msg[:160]
+            if x["n"] >= 2 and not x["gemeldet"]:
+                x["gemeldet"] = True
+                meldungen.append(f"📉 Meta-Zahlen {quelle}: „{art}“ liefert seit {x['n']} Läufen nichts – {msg[:120]}. "
+                                 "Meta hat die Metrik vielleicht geändert oder abgeschafft; die übrigen Zahlen laufen weiter.")
+        try:
+            self.pfad.parent.mkdir(parents=True, exist_ok=True)
+            tmp = self.pfad.with_suffix(".tmp")
+            tmp.write_text(json.dumps(st, ensure_ascii=False), encoding="utf-8")
+            tmp.replace(self.pfad)
+        except OSError:
+            pass
+        if notify:
+            for m in meldungen:
+                notify(m, abteilung="CDO", kategorie="system", quelle="meta_zahlen",
+                       detail="META_ZAHLEN_ROADMAP MZ5 -- Fehler zweimal hintereinander; Log [meta_zahlen] im Bot")
+        return meldungen
+
+    def stand(self) -> dict:
+        return self._laden()
+
+
+# ---------------------------------------------------------------------------------------------------------------------
+# Anzeige (META_ZAHLEN MZ5): verdichtete Sicht fuer LUNA-OS Social-Media -> Reichweiten
+# ---------------------------------------------------------------------------------------------------------------------
+def _aufrufe(b: dict) -> int:
+    w = b.get("werte") or {}
+    for k in ("views", "fb_reels_total_plays", "post_media_view"):
+        if isinstance(w.get(k), (int, float)):
+            return int(w[k])
+    return 0
+
+
+def uebersicht(meta: MetaZahlen, heute: date | None = None, *, waechter: Waechter | None = None) -> dict:
+    heute = heute or date.today()
+    ab28, ab30, ab7 = ((heute - timedelta(days=n)).isoformat() for n in (28, 30, 7))
+    letzte: dict[tuple, dict] = {}
+    for e in meta._ereignisse():
+        if e.get("typ") in ("beitrag", "story"):
+            letzte[(e["plattform"], e["typ"], str(e.get("id")))] = e
+
+    def top(plattform: str) -> list[dict]:
+        bs = [e for (p, t, _), e in letzte.items() if p == plattform and t == "beitrag" and str(e.get("datum", "")) >= ab30]
+        bs.sort(key=_aufrufe, reverse=True)
+        return [{"id": b["id"], "format": b.get("format", ""), "datum": b.get("datum", ""), "aufrufe": _aufrufe(b),
+                 "werte": b.get("werte") or {}, "stand_am": b.get("stand_am", "")} for b in bs[:5]]
+
+    def reihe(plattform: str, felder: tuple) -> list[dict]:
+        return [{"datum": d, **{f: w.get(f) for f in felder}} for d, w in meta.tage(plattform).items() if d >= ab28]
+
+    ein = {d: w for d, w in meta.tage("facebook", "einnahmen").items() if d >= ab30}
+    stories = [e for (p, t, _), e in letzte.items() if p == "instagram" and t == "story" and str(e.get("datum", "")) >= ab7]
+    stand = meta.tage("instagram", "stand")
+    demo = (list(meta.tage("instagram", "demografie").values()) or [{}])[-1]
+
+    def anteile(d: dict, n: int = 0) -> list[dict]:
+        summe = sum(v for v in d.values() if isinstance(v, (int, float))) or 1
+        liste = sorted(((k, v) for k, v in d.items() if isinstance(v, (int, float))), key=lambda x: -x[1])
+        if not n:                                       # Alter: in natuerlicher Reihenfolge
+            liste = sorted(liste, key=lambda x: x[0])
+        return [{"name": k, "anzahl": v, "prozent": round(v * 100 / summe, 1)} for k, v in (liste[:n] if n else liste)]
+
+    fehler = [{"quelle": k.split(":")[0], "art": k.split(":", 1)[1], **v}
+              for k, v in (waechter.stand() if waechter else {}).items() if v.get("gemeldet")]
+    return {
+        "heute": heute.isoformat(),
+        "facebook": {"tage": reihe("facebook", ("aufrufe", "zuschauer", "interaktionen", "follows", "unfollows", "follower")),
+                     "top": top("facebook"),
+                     "einnahmen_30t_usd_cent": round(sum(float(w.get("summe") or 0) for w in ein.values()) * 100),
+                     "einnahmen_tage": len(ein)},
+        "instagram": {"tage": reihe("instagram", ("reichweite", "aufrufe", "interaktionen", "follows", "unfollows",
+                                                  "profilbesuche")),
+                      "top": top("instagram"), "stand": (list(stand.values()) or [{}])[-1],
+                      "stand_am": max(stand) if stand else "",
+                      "zielgruppe": {"geschlecht": anteile(demo.get("gender") or {}, 9), "alter": anteile(demo.get("age") or {}),
+                                     "staedte": anteile(demo.get("city") or {}, 5), "laender": anteile(demo.get("country") or {}, 5)},
+                      "stories_7t": {"anzahl": len(stories), "aufrufe": sum(_aufrufe(s) for s in stories),
+                                     "reichweite": sum(int((s.get("werte") or {}).get("reach") or 0) for s in stories)}},
+        "fehler": fehler,
+    }
 
 
 def seite_aus_env(env: dict) -> tuple[str, str]:

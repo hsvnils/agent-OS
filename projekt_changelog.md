@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-05 22:41] — Claude Code
+- **Was:** META_ZAHLEN MZ5 umgesetzt (Branch `ai/meta-mz5`): Reichweiten-Seite zeigt Facebook/Instagram der letzten 28 Tage, Top-Beitraege, Instagram-Zielgruppe, Stories und geschaetzte Einnahmen (`GET /api/reichweite/meta`); Waechter meldet eine ausfallende Metrik nach zwei Laeufen genau einmal. BF-115 behoben (Instagram-Reichweite 28 Tage und Media-Kit waren wegen einer von Meta abgelehnten Sammelabfrage leer). Bereich „Content & Collabs“ in „Social-Media“ umbenannt (CEO). app-v2.js v=226, style-v2.css v=117.
+- **Warum:** CEO „Go für MZ5“ und „aus dem Reiter Content und Collabs mal Social-Media machen“.
+- **Betroffen:** `orchestrator/core/meta_zahlen.py`, `orchestrator/core/social_kit.py`, `orchestrator/core/daten_rhythmus.py`, `orchestrator/tests/test_meta_zahlen.py`, `orchestrator/tests/test_social_kit.py`, `orchestrator/channels/telegram/bot.py`, `orchestrator/channels/web/app.py`, `app-v2.js`, `style-v2.css`, `index-v2.html`, `UI.md`, `docs/bekannte-fehler.md`, `docs/datenfluesse.md`, `docs/entscheidungs-register.md`, `META_ZAHLEN_ROADMAP.md`, `projekt_changelog.md`
+
 ## [2026-12-05 22:23] — Claude Code
 - **Was:** Branch `ai/meta-mz4` nach `main` gemergt (MZ4 geschaetzte Facebook-Einnahmen und Abgleich). Deploy: Code-Sync auf die NAS, Neustart `luna-os` und `luna-telegram` durch den CEO.
 - **Warum:** CEO „Push gemacht, Go für Merge, Push und Deploy“.

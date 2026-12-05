@@ -1308,6 +1308,16 @@ button.v2-chip.on { color: var(--v2-fg); font-weight: 700; background: var(--v2-
 @media (max-width: 620px) { .v2-tile.w3 { grid-column: span 12; } }
 .v2-rw-kurve { width: 100%; height: 70px; display: block; margin-top: 8px; overflow: visible; }
 .v2-rw-luecke { margin-top: 6px; } .v2-rw-luecke small { color: var(--v2-muted); }
+/* META_ZAHLEN MZ5 */
+.v2-mz-linie { height: 60px; }
+.v2-mz-kv { margin: 6px 0; }
+.v2-mz-zwei { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+@media (max-width: 760px) { .v2-mz-zwei { grid-template-columns: 1fr; } }
+.v2-mz-bar { display: grid; grid-template-columns: minmax(90px, 30%) 1fr 52px; gap: 8px; align-items: center; font-size: 13px; margin: 3px 0; }
+.v2-mz-bar span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.v2-mz-bar i { height: 8px; border-radius: 4px; background: var(--v2-line, rgba(127,127,127,.18)); overflow: hidden; display: block; }
+.v2-mz-bar i b { display: block; height: 100%; background: var(--v2-accent); border-radius: 4px; }
+.v2-mz-bar small { text-align: right; color: var(--v2-muted); white-space: nowrap; }
 .v2-rw-felder { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; }
 .v2-rw-zuordnung { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 8px; }
 .v2-rw-tab td, .v2-rw-tab th { white-space: nowrap; }

@@ -6,9 +6,15 @@ from orchestrator.core.social_kit import MetaInsights, SocialStore, Snapshot, me
 
 
 def _fake_http(url, params):
-    if url.endswith("/insights"):
-        return {"data": [{"name": "reach", "values": [{"value": 30000}]},
-                         {"name": "profile_views", "values": [{"value": 1200}]}]}
+    if url.endswith("/insights"):                   # wie Meta seit 2025: profile_views nur mit metric_type=total_value,
+        m = params.get("metric", "")                # gemeinsam mit reach abgelehnt (BF-115)
+        if "profile_views" in m and params.get("metric_type") != "total_value":
+            return {"error": {"message": "(#100) profile_views should be specified with metric_type=total_value"}}
+        if m == "reach":
+            return {"data": [{"name": "reach", "values": [{"value": 30000}]}]}
+        if m == "profile_views":
+            return {"data": [{"name": "profile_views", "total_value": {"value": 1200}}]}
+        return {"error": {"message": "(#100) unbekannt"}}
     if url.endswith("/media"):
         return {"data": [{"like_count": 100, "comments_count": 10, "timestamp": "2026-07-01"},
                          {"like_count": 200, "comments_count": 20, "timestamp": "2026-07-02"}]}

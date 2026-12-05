@@ -137,7 +137,7 @@ const darf = (app) => app == null || app === "home" || !ME.apps || ME.apps.inclu
 const BEREICHE = [
   { id: "todos", icon: "✅", label: "To-dos", teile: ["aufgaben"] },        // TODOS_ROADMAP T1 (CEO 2026-10-27)
   { id: "geschaeft", icon: "💼", label: "Geschäft", teile: ["kunden", "angebote", "auftraege", "rechnungen", "belege", "finanzen", "vertraege"] },
-  { id: "content", icon: "🎬", label: "Content & Collabs", teile: ["contentplan", "reichweite", "crm", "radar", "content", "cutter", "reel"] },
+  { id: "content", icon: "🎬", label: "Social-Media", teile: ["contentplan", "reichweite", "crm", "radar", "content", "cutter", "reel"] },
   { id: "app", icon: "📱", label: "App", teile: ["appkennzahlen"] },          // APP_KENNZAHLEN AK2 (CEO 2026-11-26)
   { id: "investment", icon: "📈", label: "Investment", teile: ["investment"] },
   { id: "ofc", icon: "⚽", label: "OFC", teile: ["ofc"] },
@@ -7078,8 +7078,61 @@ function rwKurve(p) {   // eine Reihe je Plattform, eigene Skala (Werte liegen u
     ${pkt.map((q, i) => `<g><circle cx="${x(i).toFixed(1)}" cy="${y(q.v).toFixed(1)}" r="9" fill="transparent"><title>Woche ab ${datumDe(q.w)}: ${rwZahl(q.v)} Follower</title></circle><circle cx="${x(i).toFixed(1)}" cy="${y(q.v).toFixed(1)}" r="${i === pkt.length - 1 ? 4 : 2.5}" fill="var(--v2-accent)" pointer-events="none"/></g>`).join("")}</svg>
     <small class="v2-sub">${datumDe(pkt[0].w)} – ${datumDe(pkt[pkt.length - 1].w)} · ${pkt.length} Wochen</small>`;
 }
+// META_ZAHLEN MZ5: Meta-Zahlen in Social-Media -> Reichweiten (Tageskurven, Top-Beitraege, Zielgruppe, Stories, Einnahmen)
+function mzLinie(pkt, titel) {   // pkt: [{d, v}] Tageswerte; eigene Skala
+  const p = pkt.filter(q => q.v != null);
+  if (p.length < 2) return `<small class="v2-sub">Verlauf ab dem zweiten Tag.</small>`;
+  const B = 300, H = 60, max = Math.max(...p.map(q => q.v), 1);
+  const x = (i) => 4 + i * (B - 8) / (p.length - 1), y = (v) => H - 4 - v / max * (H - 10);
+  return `<svg class="v2-rw-kurve v2-mz-linie" viewBox="0 0 ${B} ${H}" preserveAspectRatio="none" role="img" aria-label="${esc(titel)}: ${p.length} Tage">
+    <polyline points="${p.map((q, i) => `${x(i).toFixed(1)},${y(q.v).toFixed(1)}`).join(" ")}" fill="none" stroke="var(--v2-accent)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/>
+    ${p.map((q, i) => `<circle cx="${x(i).toFixed(1)}" cy="${y(q.v).toFixed(1)}" r="7" fill="transparent"><title>${datumDe(q.d)}: ${rwZahl(q.v)}</title></circle>`).join("")}</svg>`;
+}
+function mzSumme(tage, k) { return tage.reduce((a, t) => a + (t[k] || 0), 0); }
+function mzPlattform(name, x, felder) {   // felder: [[schluessel, anzeige]]
+  const t = x.tage || [];
+  if (!t.length) return tile(`${name} · letzte 28 Tage`, emptyRow("Noch keine Tageswerte – LUNA holt sie jede Nacht."), "w6");
+  const kv = felder.map(([k, n]) => `<div class="v2-kv"><span>${esc(n)}</span><b>${rwZahl(mzSumme(t, k))}</b></div>`).join("");
+  const netto = mzSumme(t, "follows") - mzSumme(t, "unfollows");
+  return tile(`${name} · letzte 28 Tage`, `<small class="v2-sub">Aufrufe je Tag</small>${mzLinie(t.map(q => ({ d: q.datum, v: q.aufrufe })), name + " Aufrufe je Tag")}
+    <div class="v2-mz-kv">${kv}<div class="v2-kv"><span>Follower netto</span><b>${netto >= 0 ? "+" : ""}${rwZahl(netto)}</b></div></div>
+    <small class="v2-sub">${t.length} Tage, ${esc(datumDe(t[0].datum))} – ${esc(datumDe(t[t.length - 1].datum))}. Summen je Tag; Personen können an mehreren Tagen zählen.</small>`, "w6");
+}
+function mzTop(name, liste) {
+  const FMT = { REEL: "🎬 Reel", REELS: "🎬 Reel", FEED: "🖼 Beitrag", added_photos: "🖼 Foto", added_video: "🎞 Video", CAROUSEL_ALBUM: "🖼 Karussell", STORY: "⏱ Story" };
+  const zeilen = liste.map(b => { const w = b.werte || {}, extra = [];
+    const sh = w.shares ?? w.post_activity_by_action_type_share, sa = w.saved, wz = w.ig_reels_avg_watch_time ?? w.post_video_avg_time_watched;
+    if (sh != null) extra.push(`${rwZahl(sh)} Shares`); if (sa != null) extra.push(`${rwZahl(sa)} Saves`);
+    if (wz != null) extra.push(`Ø ${(wz / 1000).toFixed(1).replace(".", ",")} s angesehen`);
+    return `<div class="v2-list-row"><span>${esc((FMT[b.format] || "📄").split(" ")[0])}</span><div class="grow"><b>${rwZahl(b.aufrufe)} Aufrufe</b><small>${esc((FMT[b.format] || b.format || "Beitrag").replace(/^\S+ /, ""))} vom ${esc(datumDe(b.datum))}${extra.length ? " · " + extra.join(" · ") : ""}</small></div></div>`; }).join("");
+  return zeilen || emptyRow(`Noch keine ${name}-Beiträge gesichert.`);
+}
+function mzBalken(liste) {
+  return liste.map(x => `<div class="v2-mz-bar"><span>${esc(x.name)}</span><i><b style="width:${Math.max(2, Math.min(100, x.prozent))}%"></b></i><small>${esc(String(x.prozent).replace(".", ","))} %</small></div>`).join("");
+}
+function mzHtml(m) {
+  if (!m || !m.facebook) return "";
+  const fb = m.facebook, ig = m.instagram, z = ig.zielgruppe || {}, s = ig.stories_7t || {};
+  const GES = { M: "Männer", F: "Frauen", U: "ohne Angabe" };
+  const warn = (m.fehler || []).length ? `<div class="v2-msg err w12" style="grid-column:1/-1">📉 ${m.fehler.map(f => `Meta-Zahlen ${esc(f.quelle)}: „${esc(f.art)}“ liefert seit ${f.n} Läufen nichts (${esc((f.text || "").slice(0, 80))})`).join("<br>")}</div>` : "";
+  const ziel = (z.geschlecht || []).length ? `<h3 class="v2-h3">Geschlecht</h3>${mzBalken(z.geschlecht.map(x => ({ ...x, name: GES[x.name] || x.name })))}
+      <h3 class="v2-h3">Alter</h3>${mzBalken(z.alter || [])}<h3 class="v2-h3">Top-Städte</h3>${mzBalken(z.staedte || [])}<h3 class="v2-h3">Top-Länder</h3>${mzBalken(z.laender || [])}
+      <small class="v2-sub">Follower-Zielgruppe laut Instagram (Stand ${esc(datumDe(ig.stand_am || m.heute))}).</small>` : emptyRow("Zielgruppe kommt mit dem nächsten Nachtlauf.");
+  return warn
+    + mzPlattform("Facebook", fb, [["aufrufe", "Aufrufe"], ["zuschauer", "Zuschauer (Summe der Tage)"], ["interaktionen", "Interaktionen"]])
+    + mzPlattform("Instagram", ig, [["aufrufe", "Aufrufe"], ["reichweite", "Erreichte Konten (Summe der Tage)"], ["interaktionen", "Interaktionen"], ["profilbesuche", "Profilbesuche"]])
+    + tile("Top-Beiträge · 30 Tage", `<div class="v2-mz-zwei"><div><h3 class="v2-h3">Facebook</h3>${mzTop("Facebook", fb.top || [])}</div><div><h3 class="v2-h3">Instagram</h3>${mzTop("Instagram", ig.top || [])}</div></div>
+      <small class="v2-sub">Nach Aufrufen; Stand der letzten Sicherung. LUNA aktualisiert Beiträge täglich bis 8 Tage nach Veröffentlichung und einmal nach 4 Wochen.</small>`, "w12")
+    + tile("Instagram-Zielgruppe", ziel, "w6")
+    + tile("Stories & Einnahmen", `<div class="v2-kv"><span>Stories der letzten 7 Tage</span><b>${rwZahl(s.anzahl || 0)}</b></div>
+      <div class="v2-kv"><span>Story-Aufrufe (7 Tage)</span><b>${rwZahl(s.aufrufe || 0)}</b></div>
+      <div class="v2-kv"><span>Story-Reichweite (Summe je Story)</span><b>${rwZahl(s.reichweite || 0)}</b></div>
+      <div class="v2-kv"><span>Facebook-Einnahmen 30 Tage (Meta-Schätzung)</span><b>${fb.einnahmen_tage ? fremdTxt(fb.einnahmen_30t_usd_cent, "USD") : "–"}</b></div>
+      <small class="v2-sub">Stories sichert LUNA stündlich, weil Instagram sie nach 24 Stunden löscht. Einnahmen: Metas Schätzung ohne Boni, keine Buchung – Details unter Finanzen → Plattform-Einnahmen.</small>`, "w6");
+}
 async function renderReichweite(meldung, fehler) {
-  const d = RW = await jget("/api/reichweite");
+  const [d, mzd] = await Promise.all([jget("/api/reichweite"), jget("/api/reichweite/meta")]);
+  RW = d;
   if (!d) { $("#v2-app").innerHTML = secHead("📊 Reichweiten") + emptyRow("Reichweiten nicht erreichbar (Modul Content nötig)."); return; }
   const M = d.metriken, Q = { hand: "✍️ von Hand", csv: "📄 CSV", api: "🔄 automatisch" };
   const karte = (p) => tile(p.name, `<div class="v2-kpi">${rwZahl(p.follower)} ${rwDelta(p.delta_4w)}</div>
@@ -7105,6 +7158,7 @@ async function renderReichweite(meldung, fehler) {
   $("#v2-app").innerHTML = secHead("📊 Reichweiten", `<span class="v2-sub">${rwZahl(d.follower_summe)} Follower gesamt</span><button class="v2-btn" data-act="rw-ig">🔄 Instagram jetzt abrufen</button><button class="v2-btn" data-act="rw-fb">🔄 Facebook jetzt abrufen</button>`)
     + (meldung ? `<div class="v2-msg ${fehler ? "err" : "ok"}" style="margin-bottom:12px">${esc(meldung)}</div>` : "")
     + `<div class="v2-grid">${d.plattformen.map(karte).join("")}
+      ${mzHtml(mzd)}
       ${rhythmus}
       ${tile("Wochenwerte", `<div class="v2-tabs" style="margin-bottom:8px">${d.plattformen.map(x => `<button class="${x.id === p.id ? "active" : ""}" data-act="rw-tab" data-id="${esc(x.id)}">${esc(x.name)}</button>`).join("")}</div>${tabelle}<small class="v2-sub">${esc(d.hinweis)} Instagram und Facebook holt LUNA jede Nacht direkt von Meta und sichert alle Zahlen fortlaufend: Tageswerte, volle Wochen, Beiträge und Reels, Zielgruppe; Instagram-Stories stündlich, bevor sie nach 24 Stunden verschwinden. Montags zusätzlich die Instagram-Follower.</small>`, "w12 v2-sl")}
       ${tile("Woche eintragen", form, "w6 v2-sl")}${tile("CSV importieren", imp, "w6 v2-sl")}</div>`;
