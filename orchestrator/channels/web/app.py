@@ -4733,11 +4733,22 @@ def reichweite_meta(request: Request):
     meta = _meta_zahlen()
     u = mz.uebersicht(meta, waechter=mz.Waechter(ROOT / "meta_zahlen" / "waechter.json"))
     u["dashboard"] = mz.dashboard(meta)
+    u["nachfuehrung"] = mz.Pruefplan(ROOT / "meta_zahlen" / "pruefplan.json").zusammenfassung()   # MZ10
     if "finanzen" not in erlaubte_apps(getattr(request.state, "user", None) or _ceo_user()):
         u["facebook"].pop("einnahmen_30t_usd_cent", None)
         u["facebook"].pop("einnahmen_tage", None)
         u["dashboard"].pop("einnahmen", None)
     return u
+
+
+@app.get("/api/reichweite/beitrag/{plattform}/{mid}")
+def reichweite_beitrag_verlauf(plattform: str, mid: str):
+    """MZ10: alle gesicherten Staende eines Beitrags (Verlauf fuer Diagramme je Posting)."""
+    from ...core.meta_zahlen import beitrag_verlauf
+    v = beitrag_verlauf(_meta_zahlen(), plattform, mid)
+    if not v:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Beitrag nicht gefunden.")
+    return v
 
 
 @app.post("/api/reichweite/facebook")

@@ -301,6 +301,23 @@ sicherst. Jede Nacht, falls das unbedenklich möglich ist, holst du dir die neue
   headless Rechner/iPad/iPhone (Legende umbricht, gleiche Farbe Gesamt/Facebook behoben).
 - Der Vorschlag „Dashboard-Ausbau“ (Bausteine 1-8 aus der Recherche) wird damit zu **MZ9** und wartet auf die Auswahl des CEO.
 
+### Etappe MZ10: Zahlen nachfuehren, bis Meta nichts Neues mehr liefert, mit Historie je Beitrag (CEO 2026-12-05)
+
+- Status: umgesetzt 2026-12-05 (Branch `ai/meta-mz10`, nicht deployt)
+- Ziel: CEO „grundsaetzlich alle Zahlen ... solange updaten, bis du von der Schnittstelle keine neuen Zahlen mehr zum
+  jeweiligen Post bekommst“ und „die Zahlen nicht ueberschreiben, sondern jeden neuen Stand festhalten ... Historie“.
+- Ergebnis: `Pruefplan` (`meta_zahlen/pruefplan.json`): jeder Beitrag/Reel/Video bis Tag 8 taeglich, bis Tag 30 alle
+  3 Tage, bis Tag 90 woechentlich, danach monatlich; **fertig**, wenn ein Beitrag aelter als 30 Tage dreimal hintereinander
+  unveraendert ist oder Meta dreimal keine Daten mehr liefert. Aeltere, noch nicht fertige Beitraege werden auch ohne
+  Medienliste weiter abgefragt (IDs aus dem eigenen Speicher). Hoechstens 200 Abrufe je Plattform und Nacht, Rest folgt.
+  Stories weiter stuendlich bis zum Ablauf. **Historie:** jeder neue Stand ist ein eigener Eintrag mit `stand_am`
+  (append-only, nie ueberschrieben; unveraenderte Staende nicht doppelt) -- `beitrag_verlauf()` und
+  `GET /api/reichweite/beitrag/{plattform}/{id}` liefern alle Staende fuer Diagramme je Posting. Raten (MZ8) je Stand.
+  Anzeige: Hinweis „Nachfuehrung: … laufend, … fertig“ unter den Top-Beitraegen. Abruf-Knoepfe bleiben beim alten Fenster
+  (schnell); nachgefuehrt wird nachts. Tests 6 neu (43), Gegenproben rot.
+  Trockenlauf echte Daten (erster Lauf mit leerem Pruefplan): Facebook 79 Beitraege / 155 Abrufe / 77 s, Instagram 100 / 167 /
+  80 s, keine Fehler, Obergrenze nicht erreicht.
+
 ## Reihenfolge
 
 MZ0 -> MZ1 -> MZ2 -> MZ4 -> MZ5; MZ3 unabhaengig (kann auch vor MZ0); MZ6 zuletzt und optional.

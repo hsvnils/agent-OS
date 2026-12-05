@@ -1606,7 +1606,8 @@ def _start_buchhaltung_loop(ctx) -> None:
                                 _mzw.pruefen("facebook", {"zugang": "kein Seiten-Zugang (Token/Rechte)"}, notify=_mzn)
                             if _ptok:
                                 _fb = _mz.facebook_lauf(_mz.MetaZahlen(ROOT / "meta_zahlen" / "log.jsonl"),
-                                                        _RW(ROOT / "reichweite" / "log.jsonl"), _pid, _ptok, jetzt.date())
+                                                        _RW(ROOT / "reichweite" / "log.jsonl"), _pid, _ptok, jetzt.date(),
+                                                        plan=_mz.Pruefplan(ROOT / "meta_zahlen" / "pruefplan.json"))   # MZ10
                                 print(f"[meta_zahlen] Facebook: {_fb['tage_neu']} Tage, {_fb['beitraege_neu']} Beitraege, {len(_fb['wochen'])} Wochen"
                                       + (f", Fehler bei {', '.join(sorted(_fb['fehler']))}" if _fb["fehler"] else ""), flush=True)
                                 _mzw.pruefen("facebook", _fb["fehler"], notify=_mzn)
@@ -1615,7 +1616,8 @@ def _start_buchhaltung_loop(ctx) -> None:
                             _ig, _igtok = _mz.instagram_aus_env(ctx.secret_dict or {})   # MZ3: Instagram naechtlich
                             if _igtok:
                                 _ir = _mz.instagram_lauf(_mz.MetaZahlen(ROOT / "meta_zahlen" / "log.jsonl"),
-                                                         _RW(ROOT / "reichweite" / "log.jsonl"), _ig, _igtok, jetzt.date())
+                                                         _RW(ROOT / "reichweite" / "log.jsonl"), _ig, _igtok, jetzt.date(),
+                                                         plan=_mz.Pruefplan(ROOT / "meta_zahlen" / "pruefplan.json"))   # MZ10
                                 print(f"[meta_zahlen] Instagram: {_ir['tage_neu']} Tage, {_ir['neu']['beitrag']} Beitraege, "
                                       f"{len(_ir['wochen'])} Wochen" + (f", {len(_ir['fehler'])} Fehler" if _ir["fehler"] else "")
                                       + (", Abfragegrenze erreicht" if _ir["abgebrochen"] else ""), flush=True)

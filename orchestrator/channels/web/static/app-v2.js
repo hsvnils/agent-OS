@@ -7191,6 +7191,11 @@ function mzErKurve(v) {   // MZ8: Engagement-Rate je Tag (Prozent), drei Reihen,
   return kopf + `<svg class="v2-sm-kurve" viewBox="0 0 ${B} ${H}" preserveAspectRatio="none" role="img" aria-label="Engagement-Rate je Tag">${linien}${treffer}</svg>
     <small class="v2-sub">${esc(datumDe(v[0].datum))} – ${esc(datumDe(v[v.length - 1].datum))} · Interaktionen je Beitrag ÷ Follower, Beiträge der letzten 30 Tage</small>`;
 }
+function mzNach(n) {   // MZ10: Stand der Nachfuehrung
+  if (!n || !Object.keys(n).length) return "";
+  const z = (p) => n[p] ? `${n[p].aktiv} laufend, ${n[p].fertig} fertig` : "–";
+  return ` Nachführung: Facebook ${z("facebook")} · Instagram ${z("instagram")}.`;
+}
 function mzHtml(m) {
   if (!m || !m.facebook) return "";
   const fb = m.facebook, ig = m.instagram, z = ig.zielgruppe || {}, s = ig.stories_7t || {};
@@ -7203,7 +7208,7 @@ function mzHtml(m) {
     + mzPlattform("Facebook", fb, [["aufrufe", "Aufrufe"], ["zuschauer", "Zuschauer (Summe der Tage)"], ["interaktionen", "Interaktionen"]])
     + mzPlattform("Instagram", ig, [["aufrufe", "Aufrufe"], ["reichweite", "Erreichte Konten (Summe der Tage)"], ["interaktionen", "Interaktionen"], ["profilbesuche", "Profilbesuche"]])
     + tile("Top-Beiträge · 30 Tage", `<div class="v2-mz-zwei"><div><h3 class="v2-h3">Facebook</h3>${mzTop("Facebook", fb.top || [])}</div><div><h3 class="v2-h3">Instagram</h3>${mzTop("Instagram", ig.top || [])}</div></div>
-      <small class="v2-sub">Nach Aufrufen; Stand der letzten Sicherung. LUNA aktualisiert Beiträge täglich bis 8 Tage nach Veröffentlichung und einmal nach 4 Wochen.</small>`, "w12")
+      <small class="v2-sub">Nach Aufrufen; Stand der letzten Sicherung. LUNA führt jeden Beitrag nach, bis Meta keine neuen Zahlen mehr liefert: bis Tag 8 täglich, bis Tag 30 alle 3 Tage, bis Tag 90 wöchentlich, danach monatlich.${mzNach(m.nachfuehrung)}</small>`, "w12")
     + tile("Engagement-Rate · Verlauf", mzErKurve(m.engagement_verlauf || []), "w12")
     + tile("Instagram-Zielgruppe", ziel, "w6")
     + tile("Stories & Einnahmen", `<div class="v2-kv"><span>Stories der letzten 7 Tage</span><b>${rwZahl(s.anzahl || 0)}</b></div>
