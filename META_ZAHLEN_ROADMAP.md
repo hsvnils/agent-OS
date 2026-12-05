@@ -227,7 +227,7 @@ sicherst. Jede Nacht, falls das unbedenklich möglich ist, holst du dir die neue
 
 ### Etappe MZ5: Anzeige in LUNA-OS und Metrik-Waechter
 
-- Status: gemergt 2026-12-05, Deploy durch CEO; Sichtabnahme CEO offen
+- Status: verifiziert 2026-12-05 (CEO-Sichtabnahme bestanden; Knoepfe auf dem iPhone nachgebessert)
 - Ergebnis: `uebersicht()` + `GET /api/reichweite/meta`; Reichweiten-Seite mit Kacheln Facebook/Instagram letzte 28 Tage
   (Tageskurve, Summen, Follower netto), Top-Beitraege 30 Tage, Instagram-Zielgruppe, Stories & Einnahmen. `Waechter`
   (`meta_zahlen/waechter.json`): Fehler einer Art zweimal hintereinander -> genau eine Meldung (CDO, Outbox), Entwarnung

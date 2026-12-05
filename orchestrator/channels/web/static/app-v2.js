@@ -7155,7 +7155,7 @@ async function renderReichweite(meldung, fehler) {
     <div class="v2-card-actions"><button class="v2-btn" data-act="rw-csv-pruefen">Vorschau</button></div><div id="rw-csv-box"></div>
     <small class="v2-sub">Facebook: Business Suite → Insights → Exportieren. TikTok Studio und YouTube Studio: Export als CSV. Erst Vorschau mit Spaltenzuordnung, dann speichern.</small></div>`;
   const rhythmus = rwRhythmus(d.rhythmus);
-  $("#v2-app").innerHTML = secHead("📊 Reichweiten", `<span class="v2-sub">${rwZahl(d.follower_summe)} Follower gesamt</span><button class="v2-btn" data-act="rw-ig">🔄 Instagram jetzt abrufen</button><button class="v2-btn" data-act="rw-fb">🔄 Facebook jetzt abrufen</button>`)
+  $("#v2-app").innerHTML = secHead("📊 Reichweiten", `<span class="v2-sub">${rwZahl(d.follower_summe)} Follower gesamt</span><div class="v2-rw-abruf"><button class="v2-btn" data-act="rw-ig">🔄 Instagram <span class="v2-rw-lang">jetzt </span>abrufen</button><button class="v2-btn" data-act="rw-fb">🔄 Facebook <span class="v2-rw-lang">jetzt </span>abrufen</button></div>`)
     + (meldung ? `<div class="v2-msg ${fehler ? "err" : "ok"}" style="margin-bottom:12px">${esc(meldung)}</div>` : "")
     + `<div class="v2-grid">${d.plattformen.map(karte).join("")}
       ${mzHtml(mzd)}

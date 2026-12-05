@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-05 23:04] — Claude Code
+- **Was:** Reichweiten: Knoepfe „Instagram/Facebook abrufen“ stehen auf dem iPhone gleich breit nebeneinander statt versetzt (eigene Zeile `.v2-rw-abruf`, „jetzt“ entfaellt unter 700 px); geprueft 1440/820/402/360 px. app-v2.js v=227, style-v2.css v=118. Sichtabnahme MZ5 sonst bestanden.
+- **Warum:** CEO-Sichtabnahme MZ5: Knoepfe auf dem iPhone versetzt.
+- **Betroffen:** `orchestrator/channels/web/static/app-v2.js`, `style-v2.css`, `index-v2.html`, `projekt_changelog.md`
+
 ## [2026-12-05 22:47] — Claude Code
 - **Was:** Branch `ai/meta-mz5` nach `main` gemergt (MZ5 Anzeige, Waechter, BF-115, Bereich „Social-Media“). Deploy: Code-Sync auf die NAS, Neustart `luna-os` und `luna-telegram` durch den CEO.
 - **Warum:** CEO „Push gemacht, Go für Merge, Push und Deploy“.
