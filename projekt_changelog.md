@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-05 22:04] — Claude Code
+- **Was:** META_ZAHLEN MZ2 umgesetzt (Branch `ai/meta-mz2`): der naechtliche Facebook-Lauf sichert zusaetzlich jeden Beitrag und jedes Reel einzeln (Reels mit Wiedergaben, Wiedergabezeit, Zuschauer-Kurve je Sekunde und Shares/Kommentaren vom zugehoerigen Beitrag); Reels werden ueber `post_id` nicht doppelt gezaehlt (im Trockenlauf gefunden: jedes Reel steht auch als Video-Beitrag da). Meldung des Knopfs nennt die Beitraege (app-v2.js v=224).
+- **Warum:** CEO „Go für MZ2“.
+- **Betroffen:** `orchestrator/core/meta_zahlen.py`, `orchestrator/tests/test_meta_zahlen.py`, `orchestrator/channels/telegram/bot.py`, `orchestrator/channels/web/static/app-v2.js`, `index-v2.html`, `docs/datenfluesse.md`, `META_ZAHLEN_ROADMAP.md`, `projekt_changelog.md`
+
 ## [2026-12-05 21:57] — Claude Code
 - **Was:** Deploy MZ1+MZ3 verifiziert: NAS hat v223 und das neue Modul; Knopf „Facebook jetzt abrufen“ (CEO) schrieb 16 Tageswerte und die Wochen 16.11./23.11. mit Quelle `api` in die Reichweiten; der Bot-Thread `meta_stories` sicherte um 21:57 Uhr 23 Instagram-Stories (`von: LUNA`). Nachtlauf 06.12. 05:00 wird geprueft.
 - **Warum:** CEO „Deploy gemacht“; Readback laut Roadmap.

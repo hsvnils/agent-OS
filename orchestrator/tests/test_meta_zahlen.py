@@ -28,6 +28,25 @@ class FakeMeta:
 
     def __call__(self, pfad, p):
         self.aufrufe.append((pfad, dict(p)))
+        if pfad == "P/video_reels":                     # MZ2: Reels (R1 neu, R2 zu alt, R3 Endstand 29 Tage)
+            return {"data": [{"id": "R1", "created_time": "2026-12-03T18:00:00+0000", "post_id": "P_9001"},
+                             {"id": "R2", "created_time": "2026-11-20T18:00:00+0000"},
+                             {"id": "R3", "created_time": "2026-11-06T18:00:00+0000"}]}
+        if pfad == "P/posts":                           # Reel R1 steht auch als Video-Beitrag P_9001 (eigene Nummer) da
+            return {"data": [{"id": "P_B1", "created_time": "2026-12-04T09:00:00+0000", "status_type": "added_photos"},
+                             {"id": "P_9001", "created_time": "2026-12-03T18:00:00+0000", "status_type": "added_video"},
+                             {"id": "P_B2", "created_time": "2026-10-01T09:00:00+0000", "status_type": "added_photos"}]}
+        if pfad.endswith("/video_insights"):
+            if self.kaputt == "video_insights":
+                return {"error": {"message": "(#100) nicht verfuegbar", "code": 100}}
+            return {"data": [{"name": "fb_reels_total_plays", "period": "lifetime", "values": [{"value": self.tag_basis * 7}]},
+                             {"name": "post_video_avg_time_watched", "period": "lifetime", "values": [{"value": 4592}]},
+                             {"name": "post_video_likes_by_reaction_type", "period": "lifetime", "values": [{"value": {"REACTION_LIKE": 12}}]},
+                             {"name": "post_video_retention_graph", "period": "lifetime", "values": [{"value": {"1": 0.9, "0": 1.0, "10": 0.2, "2": 0.5}}]},
+                             {"name": "blue_reels_play_count", "period": "day", "values": [{"value": 1}]}]}
+        if pfad.startswith("P_") and pfad.endswith("/insights"):
+            return {"data": [{"name": "post_media_view", "values": [{"value": self.tag_basis * 3}]},
+                             {"name": "post_activity_by_action_type", "values": [{"value": {"share": 5, "like": 120}}]}]}
         if p["metric"] == self.kaputt:
             return {"error": {"message": "(#100) The value must be a valid insights metric", "code": 100}}
         ab, bis = date.fromisoformat(p["since"]), date.fromisoformat(p["until"])
@@ -109,6 +128,31 @@ class TestLauf(unittest.TestCase):
         r = mz.facebook_lauf(meta, rw, "P", "T", HEUTE, probe=True, http=FakeMeta())
         w = next(x for x in r["wochen"] if x["woche"] == "2026-11-23")
         self.assertEqual(w["alt"], {"reichweite": 999})
+
+    def test_5_beitraege_und_reels(self):
+        d = mz.fb_beitraege("P", "T", HEUTE, http=FakeMeta())
+        self.assertEqual(sorted((b["id"], b["format"]) for b in d["beitraege"]),
+                         [("P_B1", "added_photos"), ("R1", "REEL"), ("R3", "REEL")])          # R1 nur einmal, alte nicht
+        r1 = next(b for b in d["beitraege"] if b["id"] == "R1")["werte"]
+        self.assertEqual((r1["fb_reels_total_plays"], r1["post_video_likes_by_reaction_type_reaction_like"]), (700, 12))
+        self.assertEqual(r1["retention"], [1.0, 0.9, 0.5, 0.2])                                     # Sekunden in Reihenfolge
+        self.assertNotIn("blue_reels_play_count", r1)                                          # nur Lebenszeit-Werte
+        self.assertEqual(r1["post_activity_by_action_type_share"], 5)                         # Shares vom Reel-Beitrag
+        b1 = next(b for b in d["beitraege"] if b["id"] == "P_B1")["werte"]
+        self.assertEqual((b1["post_media_view"], b1["post_activity_by_action_type_share"]), (300, 5))
+        d = mz.fb_beitraege("P", "T", HEUTE, http=FakeMeta(kaputt="video_insights"))
+        self.assertIn("reel_R1", d["fehler"])
+        self.assertIn("P_B1", [b["id"] for b in d["beitraege"]])                              # Beitraege laufen weiter
+
+    def test_6_beitraege_im_lauf(self):
+        meta, rw = _stores()
+        r = mz.facebook_lauf(meta, rw, "P", "T", HEUTE, probe=True, http=FakeMeta())
+        self.assertEqual((r["beitraege_neu"], meta._ereignisse()), (3, []))
+        mz.facebook_lauf(meta, rw, "P", "T", HEUTE, http=FakeMeta())
+        self.assertEqual(meta.letzte("beitrag", "facebook")["R1"]["fb_reels_total_plays"], 700)
+        self.assertEqual(mz.facebook_lauf(meta, rw, "P", "T", HEUTE, http=FakeMeta())["beitraege_neu"], 0)
+        self.assertEqual(mz.facebook_lauf(meta, rw, "P", "T", HEUTE, http=FakeMeta(tag_basis=101))["beitraege_neu"], 3)
+        self.assertEqual(meta.letzte("beitrag", "instagram"), {})
 
     def test_4_schalter(self):
         self.assertTrue(mz.aktiv({}))

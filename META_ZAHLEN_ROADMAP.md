@@ -156,7 +156,16 @@ sicherst. Jede Nacht, falls das unbedenklich möglich ist, holst du dir die neue
 
 ### Etappe MZ2: Beitraege und Reels der Facebook-Seite einzeln
 
-- Status: geplant
+- Status: umgesetzt 2026-12-05 (Branch `ai/meta-mz2`, nicht deployt)
+- Ergebnis: `fb_beitraege()` im naechtlichen Facebook-Lauf: Reels (`/video_reels`, Lebenszeit-Werte aus `/video_insights`:
+  Wiedergaben, Wiederholungen, Ø Wiedergabezeit, gesamte Wiedergabezeit, Likes, neue Follower, Zuschauer-Kurve je Sekunde
+  `retention`; dazu Shares/Kommentare/Aufrufe/Klicks vom Beitrag des Reels) und Beitraege (`/posts`, `/insights` Lebenszeit:
+  Aufrufe, Zuschauer, Klicks, Reaktionen nach Art, Shares/Likes/Kommentare). Jedes Reel steht auf der Seite zusaetzlich als
+  Video-Beitrag mit eigener Nummer -> ueber `post_id` nur einmal gezaehlt. Wie Instagram: taeglich bis 8 Tage alt, einmal mit
+  28-30 Tagen, nur bei Aenderung (Ereignis `beitrag`, Plattform facebook). Kommentartexte bewusst nicht
+  (`pages_read_user_content` nicht angefragt). Trockenlauf echte Seite: 61 Abrufe/40 s, 11 Reels + 14 Bildbeitraege, keine
+  Fehler. Verknuepfung mit `reel_freigabe` ueber die Reel-ID (= `fb_video_id`) folgt in der Anzeige (MZ5). Tests 3 neu
+  (18), 9 Gegenproben rot.
 - Ziel / Scope / Nicht-Scope: je Beitrag/Reel der letzten 28 Tage taeglich Views, Viewers, Interaktionen,
   Wiedergaben und durchschnittliche Wiedergabezeit (Video-Insights); Verknuepfung mit `reel_freigabe/log.jsonl` ueber
   `fb_video_id`, damit LUNA sieht, wie die naechtlichen Reels laufen. Stand 7 und 28 Tage je Beitrag festhalten.
