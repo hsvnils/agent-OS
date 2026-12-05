@@ -474,7 +474,8 @@ class TestMZ7(unittest.TestCase):
         meta.eintragen([{"typ": "stand", "plattform": "instagram", "datum": HEUTE.isoformat(), "werte": {"follower": 60075}},
                         {"typ": "beitrag", "plattform": "instagram", "id": "A", "datum": "2026-12-03", "werte": {"views": 9000},
                          "link": "https://www.instagram.com/reel/A/"},
-                        {"typ": "beitrag", "plattform": "facebook", "id": "B", "datum": "2026-12-04", "werte": {"post_media_view": 500}},
+                        {"typ": "beitrag", "plattform": "facebook", "id": "B", "datum": "2026-12-04",          # gestern: zaehlt nicht
+                         "werte": {"post_media_view": 500, "post_activity_by_action_type_like": 1000}},
                         {"typ": "beitrag", "plattform": "facebook", "id": "C", "datum": "2026-11-20", "werte": {"post_media_view": 99999}}])
         meta.schreiben({"2026-12-01": {"summe": 1.5}, "2026-12-02": {"summe": 1.0}, "2026-11-30": {"summe": 3.0}}, "facebook",
                        typ="einnahmen")
@@ -488,11 +489,23 @@ class TestMZ7(unittest.TestCase):
         self.assertEqual((d["bester"]["plattform"], d["bester"]["aufrufe"]), ("instagram", 9000))  # C ist aelter als 7 Tage
         self.assertEqual((d["einnahmen"]["monat"], d["einnahmen"]["usd_cent"], d["einnahmen"]["tage"], d["einnahmen"]["vormonat_usd_cent"]),
                          ("2026-12", 250, 2, 300))
+        # Engagement: nur Beitraege 2-30 Tage alt; B (04.12., FB) ist zu jung, A (IG, ohne Interaktionen) zaehlt nicht, C (20.11.) zaehlt
+        meta.eintragen([{"typ": "beitrag", "plattform": "instagram", "id": "I1", "datum": "2026-11-25", "werte": {"total_interactions": 600}},
+                        {"typ": "beitrag", "plattform": "instagram", "id": "I2", "datum": "2026-11-26", "werte": {"total_interactions": 1200}},
+                        {"typ": "beitrag", "plattform": "instagram", "id": "I3", "datum": "2026-10-01", "werte": {"total_interactions": 99999}},
+                        {"typ": "beitrag", "plattform": "facebook", "id": "C", "datum": "2026-11-20",
+                         "werte": {"post_media_view": 99999, "post_activity_by_action_type_like": 40,
+                                   "post_activity_by_action_type_comment": 5, "post_activity_by_action_type_share": 8}}])
+        e = mz.dashboard(meta, HEUTE)["engagement"]
+        self.assertEqual(e["instagram"], {"rate": round(900 / 60075 * 100, 2), "beitraege": 2})          # Ø 900 / 60.075
+        self.assertEqual(e["facebook"], {"rate": round(53 / 26335 * 100, 2), "beitraege": 1})
+        self.assertEqual(e["gesamt"], round((1800 + 53) / (2 * 60075 + 26335) * 100, 2))
 
     def test_2_leer(self):
         meta, _ = _stores()
         d = mz.dashboard(meta, HEUTE)
         self.assertEqual((d["bester"], d["follower"], d["woche"]["facebook"]["aufrufe"]), (None, {"facebook": None, "instagram": None}, None))
+        self.assertEqual(d["engagement"], {})
 
 
 class TestApi(ApiBasis):
@@ -582,7 +595,8 @@ class TestApi(ApiBasis):
     def test_2_oberflaeche(self):
         js = (Path(self.w.__file__).parent / "static" / "app-v2.js").read_text(encoding="utf-8")
         for teil in ("/api/reichweite/meta", "function mzHtml", 'label: "Social-Media"', "meta-vorschlag",
-                     'class="v2-rw-abruf"', "function smDashboard", 'b.id === "content" && darf("trends")'):
+                     'class="v2-rw-abruf"', "function smDashboard", 'b.id === "content" && darf("trends")',
+                     "Follower & Engagement"):
             self.assertIn(teil, js)
         self.assertIn('data-act="rw-fb"', js)
         self.assertIn("/api/reichweite/facebook", js)

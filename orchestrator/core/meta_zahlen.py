@@ -763,6 +763,16 @@ def _aufrufe(b: dict) -> int:
     return 0
 
 
+def _interaktionen(b: dict):
+    """Interaktionen eines Beitrags: Instagram total_interactions, Facebook Likes + Kommentare + Shares."""
+    w = b.get("werte") or {}
+    if isinstance(w.get("total_interactions"), (int, float)):
+        return int(w["total_interactions"])
+    teile = [w.get(f"post_activity_by_action_type_{k}") for k in ("like", "comment", "share")]
+    teile = [x for x in teile if isinstance(x, (int, float))]
+    return int(sum(teile)) if teile else None
+
+
 def uebersicht(meta: MetaZahlen, heute: date | None = None, *, waechter: Waechter | None = None) -> dict:
     heute = heute or date.today()
     ab28, ab30, ab7 = ((heute - timedelta(days=n)).isoformat() for n in (28, 30, 7))
@@ -944,10 +954,26 @@ def dashboard(meta: MetaZahlen, heute: date | None = None) -> dict:
             letzte[(e["plattform"], str(e.get("id")))] = e
     kandidaten = [e for e in letzte.values() if str(e.get("datum", "")) >= ab7]
     beste = max(kandidaten, key=_aufrufe) if kandidaten else None
+    # Engagement-Rate wie ueblich: Interaktionen je Beitrag / Follower, Mittel ueber die Beitraege der letzten 30 Tage
+    # (ohne Stories, ohne Beitraege von heute/gestern -- deren Anfangsstand wuerde die Rate druecken)
+    ab30, bis2 = (heute - timedelta(days=30)).isoformat(), (heute - timedelta(days=2)).isoformat()
+    engagement, summe_i, summe_n = {}, 0, 0.0
+    for p in ("instagram", "facebook"):
+        fol = follower[p]
+        bs = [e for (pl, _), e in letzte.items() if pl == p and ab30 <= str(e.get("datum", "")) <= bis2]
+        inter = [_interaktionen(e) for e in bs]
+        inter = [i for i in inter if i is not None]
+        if fol and inter:
+            engagement[p] = {"rate": round(sum(inter) / len(inter) / fol * 100, 2), "beitraege": len(inter)}
+            summe_i += sum(inter)
+            summe_n += len(inter) * fol
+    if summe_n:
+        engagement["gesamt"] = round(summe_i / summe_n * 100, 2)
     monat, vormonat = heute.strftime("%Y-%m"), (heute.replace(day=1) - timedelta(days=1)).strftime("%Y-%m")
     ein = meta.tage("facebook", "einnahmen")
     usd = lambda m: round(sum(float(w.get("summe") or 0) for d, w in ein.items() if d.startswith(m)) * 100)
     return {"stand": max([d for p in tage for d in tage[p]] or [""]), "woche": woche, "reihe": reihe, "follower": follower,
+            "engagement": engagement,
             "bester": ({"plattform": beste["plattform"], "format": beste.get("format", ""), "datum": beste.get("datum", ""),
                         "aufrufe": _aufrufe(beste), "link": beste.get("link", "")} if beste else None),
             "einnahmen": {"monat": monat, "usd_cent": usd(monat), "tage": len([d for d in ein if d.startswith(monat)]),

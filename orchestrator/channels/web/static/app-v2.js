@@ -500,7 +500,12 @@ function smDashboard(m, rw) {
     ${e ? `<div class="v2-kv" style="margin-top:10px"><span>Facebook-Einnahmen ${esc(FIN_MONATE[Number(e.monat.slice(5)) - 1] || e.monat)}</span><b>${e.tage ? fremdTxt(e.usd_cent, "USD") : "–"}</b></div>
       <small class="v2-sub">Meta-Schätzung, ${e.tage} Tag(e) · Vormonat ${fremdTxt(e.vormonat_usd_cent, "USD")} · keine Buchung</small>` : ""}
     <div class="v2-card-actions" style="margin-top:12px"><button class="v2-btn" data-go="reichweite">📊 Alle Zahlen</button></div>`;
-  return `${kpiTile("Follower gesamt", rwZahl(fol), null, `${je(d.follower.facebook, d.follower.instagram)}${andere.length ? " · " + andere.map(p => `${p.name} ${rwZahl(p.follower)}`).join(" · ") : ""}`).replace('class="v2-tile ', 'class="v2-tile w3 ')}
+  const er = d.engagement || {}, pz = (x) => x == null ? "–" : String(x).replace(".", ",") + " %";
+  const folTile = tile("Follower & Engagement", `<div class="v2-sm-zwei"><div><div class="v2-kpi">${rwZahl(fol)}</div><div class="v2-sub">Follower gesamt</div></div>
+      <div><div class="v2-kpi">${pz(er.gesamt)}</div><div class="v2-sub">Engagement-Rate</div></div></div>
+    <div class="v2-sub">${je(d.follower.facebook, d.follower.instagram)}${andere.length ? " · " + andere.map(p => `${p.name} ${rwZahl(p.follower)}`).join(" · ") : ""}</div>
+    <div class="v2-sub" title="Interaktionen je Beitrag geteilt durch Follower, Mittel über die Beiträge der letzten 30 Tage (ohne Stories, ohne Beiträge von heute und gestern)">Engagement: Instagram ${pz((er.instagram || {}).rate)} · Facebook ${pz((er.facebook || {}).rate)} · je Beitrag ÷ Follower, 30 Tage</div>`, "w3");
+  return `${folTile}
     ${kpiTile("Aufrufe 7 Tage", rwZahl(aufr), smDelta(aufr, aufrV), `${aufrV ? `Vorwoche ${rwZahl(aufrV)} · ` : ""}${je(fb.aufrufe, ig.aufrufe)}`).replace('class="v2-tile ', 'class="v2-tile w3 ')}
     ${kpiTile("Interaktionen 7 Tage", rwZahl(inter), smDelta(inter, interV), `${interV ? `Vorwoche ${rwZahl(interV)} · ` : ""}${je(fb.interaktionen, ig.interaktionen)}`).replace('class="v2-tile ', 'class="v2-tile w3 ')}
     ${kpiTile("Neue Follower 7 Tage", netto == null ? "–" : (netto >= 0 ? "+" : "") + rwZahl(netto), null, `netto (neu minus entfolgt) · ${je(fb.follower_netto, ig.follower_netto)}`).replace('class="v2-tile ', 'class="v2-tile w3 ')}
