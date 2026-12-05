@@ -4,7 +4,7 @@
 - Stand: 2026-12-05
 - Arbeitsbranch: `ai/plan-meta-zahlen`
 - Basiscommit: `20c0f50`
-- Naechster Schritt: CEO entscheidet die offenen Fragen (unten) und gibt Etappe MZ0 frei; MZ0 erweitert nur den Meta-Zugang um `read_insights` (CEO meldet sich neu an, CISO gibt frei), noch kein Code.
+- Naechster Schritt: CEO gibt Etappe MZ0 frei; MZ0 erweitert nur den Meta-Zugang um `read_insights` und waehlt die Postfach-Rechte ab (CEO meldet sich neu an, CISO gibt frei), noch kein Code.
 - Hinweis: Diese Roadmap ist ein geplanter Ablauf und wird nur durch einen ausdruecklichen CEO-Auftrag zur
   aktuellen Arbeit. Sie aktiviert keine Umsetzung automatisch.
 
@@ -82,13 +82,13 @@ Token-Store kann einen alten Nutzer-Token ueber den neuen `.env`-Wert stellen --
   (kein Start, Neustart nur durch den CEO), Live-Daten, Zeitplaene, Charten.
 - Zahlen an ein Sprachmodell geben (nur Summen in LUNA-OS; Morgen-Briefing wie heute regelbasiert).
 
-## Offene Fragen an den CEO (vor MZ0)
+## Entscheidungen des CEO (2026-12-05, alle drei wie empfohlen)
 
-1. Postfach-Rechte (`instagram_manage_messages`, `pages_messaging`) bei der Neuanmeldung abwaehlen? Empfehlung: ja,
+1. **Ja, abwaehlen.** Postfach-Rechte (`instagram_manage_messages`, `pages_messaging`) bei der Neuanmeldung abwaehlen? Empfehlung: ja,
    werden nicht mehr genutzt (Postfach verworfen). `instagram_manage_comments`/`_engagement` behalten oder ebenfalls
    abwaehlen? Empfehlung: abwaehlen, falls kein Werkzeug sie braucht (wird in MZ0 per Code-Suche belegt).
-2. Stories taeglich sichern (MZ3)? Empfehlung: ja, sonst sind die Zahlen nach 24 h weg.
-3. Kunden-Postings auf der **eigenen** Seite/dem eigenen Konto: Ist-Kontakte fuer den Projektbericht automatisch
+2. **Ja.** Stories taeglich sichern (MZ3)? Empfehlung: ja, sonst sind die Zahlen nach 24 h weg.
+3. **Ja, MZ6 als Vorschlag.** Kunden-Postings auf der **eigenen** Seite/dem eigenen Konto: Ist-Kontakte fuer den Projektbericht automatisch
    vorschlagen (MZ6, optional)? Empfehlung: ja, als Vorschlag, der Screenshot-Weg bleibt.
 
 ## Etappen
@@ -97,7 +97,7 @@ Token-Store kann einen alten Nutzer-Token ueber den neuen `.env`-Wert stellen --
 
 - Status: geplant
 - Ziel / Scope / Nicht-Scope: CISO-Freigabe fuer den Seiten-Statistik-Zugang (`read_insights`) dokumentieren; CEO meldet
-  die vorhandene Meta-App einmal neu an und setzt dabei `read_insights` (plus ggf. Abwahl laut Frage 1). Claude liefert
+  die vorhandene Meta-App einmal neu an und setzt dabei `read_insights` (plus ggf. Abwahl laut Entscheidung 1). Claude liefert
   die Schritt-fuer-Schritt-Anleitung und prueft danach nur die Rechte-Namen. Kein Code, keine Werte im Chat.
 - Gate: `debug_token` zeigt `read_insights` und weiterhin `pages_manage_posts` (Reels-Posten), Token laeuft nicht ab;
   ein Probe-Abruf `/{page-id}/insights?metric=page_follows&period=day` liefert Daten statt Fehler #10/#200.
@@ -108,7 +108,7 @@ Token-Store kann einen alten Nutzer-Token ueber den neuen `.env`-Wert stellen --
 - Risiko / Rueckweg: Neuanmeldung erzeugt neuen Token; der Store koennte den alten behalten (bekannte Stolperfalle) ->
   Readback zeigt es; Reels-Posten danach mit dem naechsten freigegebenen Reel pruefen. Rueckweg: Recht in den
   Facebook-Einstellungen wieder entziehen.
-- Abhaengig von / Aufwand / Risiko: Fragen 1 / klein (CEO ca. 10 min) / mittel (Zugang).
+- Abhaengig von / Aufwand / Risiko: Entscheidung 1 / klein (CEO ca. 10 min) / mittel (Zugang).
 
 ### Etappe MZ1: Facebook-Seite taeglich (Follower, Views, Viewers, Interaktionen)
 
@@ -145,7 +145,7 @@ Token-Store kann einen alten Nutzer-Token ueber den neuen `.env`-Wert stellen --
 - Status: geplant
 - Ziel / Scope / Nicht-Scope: `social_kit`/Reichweiten-Abruf von `profile_views` auf views, reach, accounts_engaged,
   total_interactions, saves, shares, follows_and_unfollows, profile_links_taps umstellen; Zielgruppe (Alter, Geschlecht,
-  Staedte) einmal je Woche als Stand; Medien einzeln wie MZ2; Stories (falls Frage 2 = ja) taeglich vor Ablauf sichern.
+  Staedte) einmal je Woche als Stand; Medien einzeln wie MZ2; Stories taeglich vor Ablauf sichern.
   Vorhandener Zugang, keine neue Schnittstelle.
 - Gate: Tests, Doku-Check; die bisherige Instagram-Wochenzahl bleibt vergleichbar (gleiche Metrik fuer Reichweite).
 - Verifikation: `reichweite/log.jsonl` erhaelt montags fuer `instagram` die neuen Metriken ohne leere Felder;
@@ -189,7 +189,7 @@ Token-Store kann einen alten Nutzer-Token ueber den neuen `.env`-Wert stellen --
 - Gate: Tests; ein echtes Posting zeigt den Vorschlag mit denselben Zahlen wie die Business Suite.
 - Verifikation: Ereignis `posting_kennzahlen` erst nach Bestaetigung, mit Quelle `api`.
 - Risiko / Rueckweg: falsche Zuordnung Posting <-> Beitrag -> nur Vorschlag, nie automatisch.
-- Abhaengig von / Aufwand / Risiko: MZ2, MZ3, Frage 3 / mittel / mittel.
+- Abhaengig von / Aufwand / Risiko: MZ2, MZ3 / mittel / mittel.
 
 ## Reihenfolge
 
