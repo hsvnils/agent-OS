@@ -549,6 +549,76 @@ class TestMZ8(unittest.TestCase):
         self.assertEqual(mz.engagement_sichern(mz.MetaZahlen(Path(tempfile.mkdtemp()) / "x.jsonl"), HEUTE), {})   # leer: nichts
 
 
+class TestMZ10(unittest.TestCase):
+    def test_1_abstaende(self):
+        self.assertEqual([mz.pruef_abstand(a) for a in (0, 8, 9, 30, 31, 90, 91, 400)], [1, 1, 3, 3, 7, 7, 30, 30])
+        plan = mz.Pruefplan(Path(tempfile.mkdtemp()) / "p.json")
+        self.assertTrue(plan.faellig("instagram", "A", "2026-11-01", HEUTE))                     # unbekannt -> pruefen
+        plan.ergebnis("instagram", "A", "2026-11-01", HEUTE, geaendert=True)                     # 34 Tage alt: Abstand 7
+        self.assertFalse(plan.faellig("instagram", "A", "2026-11-01", HEUTE + timedelta(days=6)))
+        self.assertTrue(plan.faellig("instagram", "A", "2026-11-01", HEUTE + timedelta(days=7)))
+
+    def test_2_fertig_wenn_nichts_neues(self):
+        plan = mz.Pruefplan(Path(tempfile.mkdtemp()) / "p.json")
+        for i in range(3):                                                                       # junger Beitrag: nie fertig
+            plan.ergebnis("facebook", "J", "2026-12-01", HEUTE + timedelta(days=i), geaendert=False)
+        self.assertNotIn("J", plan.fertig("facebook"))
+        for i in range(2):
+            plan.ergebnis("facebook", "X", "2026-10-01", HEUTE + timedelta(days=7 * i), geaendert=False)
+        plan.ergebnis("facebook", "X", "2026-10-01", HEUTE + timedelta(days=14), geaendert=True)  # Aenderung: zaehlt neu
+        plan.ergebnis("facebook", "X", "2026-10-01", HEUTE + timedelta(days=21), geaendert=False)
+        self.assertNotIn("X", plan.fertig("facebook"))
+        plan.ergebnis("facebook", "X", "2026-10-01", HEUTE + timedelta(days=28), geaendert=False)
+        plan.ergebnis("facebook", "X", "2026-10-01", HEUTE + timedelta(days=35), geaendert=False)
+        self.assertIn("X", plan.fertig("facebook"))
+        self.assertFalse(plan.faellig("facebook", "X", "2026-10-01", HEUTE + timedelta(days=400)))       # fertig bleibt fertig
+        for i in range(3):
+            plan.ergebnis("facebook", "W", "2026-11-30", HEUTE + timedelta(days=i), fehler=True)
+        self.assertEqual(plan.st["facebook:W"]["grund"], "keine Daten mehr")
+        plan.speichern()
+        self.assertEqual(mz.Pruefplan(plan.pfad).zusammenfassung(), {"facebook": {"aktiv": 1, "fertig": 2}})
+
+    def test_3_alte_beitraege_werden_weiter_geholt(self):
+        meta, rw = _stores()
+        meta.eintragen([{"typ": "beitrag", "plattform": "instagram", "id": "ALT", "format": "FEED", "datum": "2026-09-01",
+                         "werte": {"views": 1}},                                                # nicht mehr in der Medienliste
+                        {"typ": "beitrag", "plattform": "instagram", "id": "FERTIG", "format": "FEED", "datum": "2026-08-01",
+                         "werte": {"views": 1}}])
+        plan = mz.Pruefplan(Path(tempfile.mkdtemp()) / "p.json")
+        plan.st["instagram:FERTIG"] = {"fertig": "2026-11-01"}
+        http = FakeIG()
+        mz.instagram_lauf(meta, rw, "IG", "T", HEUTE, http=http, plan=plan)
+        geholt = {pfad.split("/")[0] for pfad, p in http.aufrufe if pfad.endswith("/insights") and pfad != "IG/insights"}
+        self.assertEqual(geholt, {"M1", "M2", "M3", "M4", "ALT"})                               # alles Offene, FERTIG nicht
+        self.assertEqual(meta.letzte("beitrag")["ALT"]["views"], 100)
+        self.assertEqual(mz.Pruefplan(plan.pfad).st["instagram:ALT"]["geprueft"], HEUTE.isoformat())
+        http2 = FakeIG()
+        mz.instagram_lauf(meta, rw, "IG", "T", HEUTE + timedelta(days=1), http=http2, plan=mz.Pruefplan(plan.pfad))
+        geholt2 = {pfad.split("/")[0] for pfad, p in http2.aufrufe if pfad.endswith("/insights") and pfad != "IG/insights"}
+        self.assertEqual(geholt2, {"M1"})                                                       # nur der junge taeglich
+
+    def test_4_obergrenze_und_fehler(self):
+        meta, rw = _stores()
+        plan = mz.Pruefplan(Path(tempfile.mkdtemp()) / "p.json")
+        with mock.patch.object(mz, "MAX_ABRUFE", 2):
+            r = mz.instagram_lauf(meta, rw, "IG", "T", HEUTE, http=FakeIG(), plan=plan)
+        self.assertTrue(r["begrenzt"])
+        self.assertEqual(r["beitraege_geprueft"], 2)
+        r = mz.facebook_lauf(meta, rw, "P", "T", HEUTE, http=FakeMeta(kaputt="video_insights"), plan=plan)
+        self.assertEqual(mz.Pruefplan(plan.pfad).st["facebook:R1"]["fehler"], 1)
+        self.assertNotIn("facebook:P_B1", {k for k, v in mz.Pruefplan(plan.pfad).st.items() if v.get("fehler")})
+
+    def test_5_historie_je_beitrag(self):
+        meta, rw = _stores()
+        for i, basis in enumerate((100, 100, 150, 220)):                                         # 4 Abrufe, 3 Staende
+            mz.instagram_lauf(meta, rw, "IG", "T", HEUTE + timedelta(days=i), http=FakeIG(basis=basis))
+        v = mz.beitrag_verlauf(meta, "instagram", "M1")
+        self.assertEqual([s["werte"]["views"] for s in v["staende"]], [100, 150, 220])           # nichts ueberschrieben
+        self.assertEqual([s["stand_am"] for s in v["staende"]],
+                         [HEUTE.isoformat(), (HEUTE + timedelta(days=2)).isoformat(), (HEUTE + timedelta(days=3)).isoformat()])
+        self.assertEqual(mz.beitrag_verlauf(meta, "instagram", "GIBTSNICHT"), {})
+
+
 class TestApi(ApiBasis):
     def test_1_endpunkt(self):
         meta, rw = _stores()
@@ -632,6 +702,13 @@ class TestApi(ApiBasis):
         self.assertNotIn("einnahmen", ohne["dashboard"])                                     # Gegenprobe: ohne Finanzrecht
         self.assertNotIn("einnahmen_30t_usd_cent", ohne["facebook"])
         self.assertIn("woche", ohne["dashboard"])
+
+    def test_8_verlauf_endpunkt(self):
+        meta, rw = _stores()
+        mz.instagram_lauf(meta, rw, "IG", "T", HEUTE, http=FakeIG())
+        with mock.patch.object(self.w, "_meta_zahlen", return_value=meta):
+            self.assertEqual(len(self.c.get("/api/reichweite/beitrag/instagram/M1").json()["staende"]), 1)
+            self.assertEqual(self.c.get("/api/reichweite/beitrag/instagram/XX").status_code, 404)
 
     def test_2_oberflaeche(self):
         js = (Path(self.w.__file__).parent / "static" / "app-v2.js").read_text(encoding="utf-8")
