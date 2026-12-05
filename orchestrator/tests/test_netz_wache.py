@@ -21,6 +21,7 @@ ERLAUBT = {
     "core/netzwerk.py": {"_digest_opener", "_echt", "zertifikat_tage"},   # Fritz!Box, DSM, eigenes Zertifikat
     "core/routen.py": {"_json"},                          # Nominatim/OSRM
     "core/social_kit.py": {"_urllib_get"},                # Meta Graph (eigenes Konto)
+    "core/meta_zahlen.py": {"_http"},                     # Meta Graph, eigene Facebook-Seite lesen (META_ZAHLEN MZ1, CISO 2026-12-05)
     "core/wechselkurse.py": {"_http_csv"},                # EZB
     "governance/facebook_reels.py": {"_post"},
     "governance/github_watch.py": {"trending"},           # GitHub-API

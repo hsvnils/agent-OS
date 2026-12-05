@@ -272,6 +272,7 @@ Autonomie). Kostenvoranschlag des CFO und Budget-Check des HoA sind die **Vorber
 | `desktop/`                 | LUNA-Desktop (Jarvis Paket D): Probe L1 und Messskripte; laeuft unter Windows auf dem MACO470 (`C:\Users\Nils\luna-desktop`), nicht im Container. |
 | `netz_agent/`              | Netz-Agent in Quarantaene: eigener Container `luna-netz`, einziger Weg fuer freie Websuchen/Seitenabrufe; nur Standardbibliothek, importiert nichts aus `orchestrator/`. |
 | `fanclub/`                 | Fanclub HSVInside (OFC): Spiele, Tickets, spaeter Zahlungen auf der NAS (nicht im Git, Backup), getrennt von der Buchhaltung; Code `orchestrator/core/ofc_store.py`. |
+| `meta_zahlen/`             | Fortlaufend gesicherte Zahlen der eigenen Facebook-Seite und des eigenen Instagram-Kontos (Tage, Beitraege, Stories, Zielgruppe; META_ZAHLEN_ROADMAP) auf der NAS (nicht im Git, Backup); nur lesend von Meta, an kein KI-Modell; Code `orchestrator/core/meta_zahlen.py`. |
 | `app_kennzahlen/`          | Archiv der Tageskennzahlen der Hanserautisch-App auf der NAS (nicht im Git, Backup); nur Summen, an kein KI-Modell; Code `orchestrator/core/app_kennzahlen.py`. |
 | `netz_queue/`              | Warteschlange des Netz-Agenten (Auftraege/Ergebnisse) auf der NAS, nicht im Git. |
 | `ofc_portal/`              | Mitglieder-Formular des Fanclubs (OFC_PORTAL): eigener Container `ofc-portal` ohne Schluessel, nur Standardbibliothek, importiert nichts aus `orchestrator/`; LUNA-Seite `orchestrator/core/ofc_antrag.py`. |

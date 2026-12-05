@@ -55,6 +55,8 @@ FILES=(
   # TODOS_ROADMAP: eigene To-dos des CEO (append-only)
   todos/log.jsonl
   reichweite/log.jsonl
+  # META_ZAHLEN MZ1: Tageswerte der Facebook-Seite (append-only)
+  meta_zahlen/log.jsonl
   # OFC_ROADMAP O1: Fanclub HSVInside -- Spiele/Tickets/Zahlungen (append-only, getrennt von der Buchhaltung)
   fanclub/log.jsonl
   fanclub/satzung/logo.png       # OFC_PORTAL MP0a: Logo fuer Satzungs-PDF und Formular (kein JSONL)

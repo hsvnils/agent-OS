@@ -54,6 +54,7 @@ TAR_EXCLUDES=(
   --exclude='./sicherheit'            # PROMPT_INJECTION_SCHUTZ I4: Injection-Protokoll (nur NAS + Backup)
   --exclude='./todos'                 # TODOS_ROADMAP: eigene To-dos des CEO (nur NAS + Backup)
   --exclude='./reichweite'            # MONETARISIERUNG M3: Follower/Reichweiten je Plattform (nur NAS + Backup)
+  --exclude='./meta_zahlen'           # META_ZAHLEN MZ1: Tageswerte der Facebook-Seite (nur NAS + Backup)
   --exclude='./fanclub'               # OFC_ROADMAP O1: Fanclub-Speicher (nur NAS + Backup)
   --exclude='./app_kennzahlen'        # APP_KENNZAHLEN: Archiv der App-Kennzahlen (nur NAS + Backup)
   --exclude='./regeln'                # JARVIS J7: feste Regeln des CEO fuer LUNA (nur NAS + Backup)

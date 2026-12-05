@@ -7090,11 +7090,11 @@ async function renderReichweite(meldung, fehler) {
     <div class="v2-card-actions"><button class="v2-btn" data-act="rw-csv-pruefen">Vorschau</button></div><div id="rw-csv-box"></div>
     <small class="v2-sub">Facebook: Business Suite → Insights → Exportieren. TikTok Studio und YouTube Studio: Export als CSV. Erst Vorschau mit Spaltenzuordnung, dann speichern.</small></div>`;
   const rhythmus = rwRhythmus(d.rhythmus);
-  $("#v2-app").innerHTML = secHead("📊 Reichweiten", `<span class="v2-sub">${rwZahl(d.follower_summe)} Follower gesamt</span><button class="v2-btn" data-act="rw-ig">🔄 Instagram jetzt abrufen</button>`)
+  $("#v2-app").innerHTML = secHead("📊 Reichweiten", `<span class="v2-sub">${rwZahl(d.follower_summe)} Follower gesamt</span><button class="v2-btn" data-act="rw-ig">🔄 Instagram jetzt abrufen</button><button class="v2-btn" data-act="rw-fb">🔄 Facebook jetzt abrufen</button>`)
     + (meldung ? `<div class="v2-msg ${fehler ? "err" : "ok"}" style="margin-bottom:12px">${esc(meldung)}</div>` : "")
     + `<div class="v2-grid">${d.plattformen.map(karte).join("")}
       ${rhythmus}
-      ${tile("Wochenwerte", `<div class="v2-tabs" style="margin-bottom:8px">${d.plattformen.map(x => `<button class="${x.id === p.id ? "active" : ""}" data-act="rw-tab" data-id="${esc(x.id)}">${esc(x.name)}</button>`).join("")}</div>${tabelle}<small class="v2-sub">${esc(d.hinweis)} Instagram holt LUNA automatisch: montags Follower und Reichweite 28 Tage, täglich die Zahl der Beiträge.</small>`, "w12 v2-sl")}
+      ${tile("Wochenwerte", `<div class="v2-tabs" style="margin-bottom:8px">${d.plattformen.map(x => `<button class="${x.id === p.id ? "active" : ""}" data-act="rw-tab" data-id="${esc(x.id)}">${esc(x.name)}</button>`).join("")}</div>${tabelle}<small class="v2-sub">${esc(d.hinweis)} Instagram und Facebook holt LUNA jede Nacht direkt von Meta und sichert alle Zahlen fortlaufend: Tageswerte, volle Wochen, Beiträge und Reels, Zielgruppe; Instagram-Stories stündlich, bevor sie nach 24 Stunden verschwinden. Montags zusätzlich die Instagram-Follower.</small>`, "w12 v2-sl")}
       ${tile("Woche eintragen", form, "w6 v2-sl")}${tile("CSV importieren", imp, "w6 v2-sl")}</div>`;
 }
 let RW_SOLL = "";   // "plattform:format" in Bearbeitung
@@ -7793,7 +7793,8 @@ async function handleAct(act, el) {
     case "rw-csv-pruefen": return rwCsvSenden(false);
     case "rw-csv-speichern": el.disabled = true; return rwCsvSenden(true);
     case "rw-weg": { if (!confirm(`Werte der Woche ab ${datumDe(val)} entfernen?`)) return; const r = await jpost("/api/reichweite/entfernen", { plattform: id, woche: val }); return renderReichweite(r && r.ok ? "Woche entfernt." : (r && r.hinweis) || "Fehler.", !(r && r.ok)); }
-    case "rw-ig": { el.disabled = true; el.textContent = "Lade …"; const r = await jpost("/api/reichweite/instagram", {}); RW_PL = "instagram"; return renderReichweite(r && r.ok ? `Instagram: ${rwZahl(r.eintrag.werte.follower)} Follower gespeichert${r.beitraege_wochen == null ? ", Beiträge nicht abrufbar" : `, Beiträge gezählt${r.beitraege_wochen.length ? ` (${r.beitraege_wochen.length} Woche(n) aktualisiert)` : ""}`}.` : (r && r.hinweis) || "Fehler.", !(r && r.ok)); }
+    case "rw-fb": { el.disabled = true; el.textContent = "Lade …"; const r = await jpost("/api/reichweite/facebook", {}); RW_PL = "facebook"; return renderReichweite(r && r.ok ? `Facebook: ${r.tage_neu} Tag(e) und ${r.wochen.length} Woche(n) aktualisiert${r.letzter_tag ? ` (Stand ${r.letzter_tag})` : ""}${Object.keys(r.fehler || {}).length ? ` – nicht abrufbar: ${Object.keys(r.fehler).join(", ")}` : ""}.` : (r && r.hinweis) || "Fehler.", !(r && r.ok)); }
+    case "rw-ig": { el.disabled = true; el.textContent = "Lade …"; const r = await jpost("/api/reichweite/instagram", {}); RW_PL = "instagram"; return renderReichweite(r && r.ok ? `Instagram: ${rwZahl(r.eintrag.werte.follower)} Follower gespeichert${r.beitraege_wochen == null ? ", Beiträge nicht abrufbar" : `, Beiträge gezählt${r.beitraege_wochen.length ? ` (${r.beitraege_wochen.length} Woche(n) aktualisiert)` : ""}`}${r.voll ? `; gesichert: ${r.voll.tage_neu} Tag(e), ${r.voll.neu.beitrag} Beitrag/Beiträge, ${r.voll.wochen.length} Woche(n)${Object.keys(r.voll.fehler || {}).length ? ` – nicht abrufbar: ${Object.keys(r.voll.fehler).length}` : ""}` : ""}.` : (r && r.hinweis) || "Fehler.", !(r && r.ok)); }
     case "rw-speichern": {
       const werte = {}; document.querySelectorAll(".rw-wert").forEach(i => { if (i.value.trim() !== "") werte[i.dataset.k] = i.value.trim(); });
       const r = await jpost("/api/reichweite", { plattform: $("#rw-pl").value, woche: $("#rw-woche").value, werte });

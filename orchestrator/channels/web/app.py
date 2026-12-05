@@ -4679,8 +4679,38 @@ async def reichweite_instagram(request: Request):
         e = instagram_uebernehmen(_reichweite(), mi.hole(), von=_von(request))
         if not e:
             raise ValueError("Instagram hat keine Werte geliefert (Zugang oder Rechte prüfen).")
+        from ...core import meta_zahlen as mz
         from ...core.posting_rhythmus import instagram_abrufen
-        return {"eintrag": e, "beitraege_wochen": instagram_abrufen(_reichweite(), mi, von=_von(request))}
+        voll = None                                       # META_ZAHLEN MZ3: alle Zahlen sichern (Tage, Wochen, Beitraege)
+        ig, tok = mz.instagram_aus_env(env)
+        if tok:
+            voll = mz.instagram_lauf(_meta_zahlen(), _reichweite(), ig, tok, von=_von(request))
+        return {"eintrag": e, "beitraege_wochen": instagram_abrufen(_reichweite(), mi, von=_von(request)), "voll": voll}
+    return _kunden_aktion(tun)
+
+
+def _meta_zahlen():
+    from ...core.meta_zahlen import MetaZahlen
+    return MetaZahlen(ROOT / "meta_zahlen" / "log.jsonl")
+
+
+@app.post("/api/reichweite/facebook")
+async def reichweite_facebook(request: Request):
+    """META_ZAHLEN MZ1: Facebook-Seite jetzt abrufen (eigene Seite, `read_insights`) -- sonst taeglich der Bot um 05:00.
+    `probe: true` = Trockenlauf (zeigt, was geschrieben wuerde); `tage` = Rueckblick (Standard 16, hoechstens 365)."""
+    from ...core import meta_zahlen as mz
+    b = await _json(request)
+
+    def tun():
+        pid, tok = mz.seite_aus_env(_google_secrets())
+        if not tok:
+            raise ValueError("Facebook-Zugang fehlt (Seiten-Token/Rechte in der NAS-.env prüfen).")
+        try:
+            tage = int(b.get("tage") or 16)
+        except (TypeError, ValueError):
+            raise ValueError("Rückblick bitte als Zahl in Tagen.") from None
+        return mz.facebook_lauf(_meta_zahlen(), _reichweite(), pid, tok, tage=tage, probe=b.get("probe") is True,
+                                von=_von(request))
     return _kunden_aktion(tun)
 
 

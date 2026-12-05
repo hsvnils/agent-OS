@@ -17,6 +17,16 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-05 21:50] — Claude Code
+- **Was:** META_ZAHLEN MZ3 umgesetzt (gleicher Branch `ai/meta-mz1`): Instagram wird jede Nacht vollstaendig gesichert (Kontowerte je Tag, volle Wochen in die Reichweiten, Profil-Stand, Zielgruppe, Werte je Beitrag/Reel), Stories stuendlich in eigenem Bot-Loop; Knopf „Instagram jetzt abrufen“ sichert zusaetzlich alles (app-v2.js v=223). Tagesgrenze Pazifik ohne zoneinfo (gegen zoneinfo fuer 2026-2027 geprueft). Trockenlauf mit echtem Konto ohne Fehler, Meta-Auslastung 1 %.
+- **Warum:** CEO „Go für MZ3, gleich auf denselben Branch“ und Grundsatz „alle Social-Media-Zahlen jede Nacht sichern“.
+- **Betroffen:** `orchestrator/core/meta_zahlen.py`, `orchestrator/tests/test_meta_zahlen.py`, `orchestrator/channels/telegram/bot.py`, `orchestrator/channels/web/app.py`, `orchestrator/channels/web/static/app-v2.js`, `index-v2.html`, `docs/datenfluesse.md`, `AGENTS.md`, `META_ZAHLEN_ROADMAP.md`, `projekt_changelog.md`
+
+## [2026-12-05 21:38] — Claude Code
+- **Was:** META_ZAHLEN MZ1 umgesetzt (Branch `ai/meta-mz1`): neues Modul `core/meta_zahlen.py` holt jede Nacht um 05:00 die Statistik der eigenen Facebook-Seite (8 Metriken, Tag/Woche/28 Tage) und sichert Tageswerte append-only in `meta_zahlen/log.jsonl`; volle Wochen gehen mit Quelle `api` in die Reichweiten. Endpunkt `POST /api/reichweite/facebook` (mit Trockenlauf), Knopf „Facebook jetzt abrufen“ (app-v2.js v=222). Speicher vom Deploy ausgenommen und im Backup; `.gitignore` um `meta_zahlen/` und `reichweite/` ergaenzt. CEO-Grundsatz „alle Social-Media-Zahlen naechtlich sichern“ in Roadmap und Register. Tests 10 neu, Gegenproben rot.
+- **Warum:** CEO „Go für Merge und MZ1“ und „alle Social-Media Zahlen … jede Nacht … sichern“.
+- **Betroffen:** `orchestrator/core/meta_zahlen.py`, `orchestrator/tests/test_meta_zahlen.py`, `orchestrator/channels/web/app.py`, `orchestrator/channels/telegram/bot.py`, `orchestrator/channels/web/static/app-v2.js`, `index-v2.html`, `deploy/sync-to-nas.sh`, `deploy/backup-from-nas.sh`, `.gitignore`, `docs/datenfluesse.md`, `AGENTS.md`, `META_ZAHLEN_ROADMAP.md`, `docs/entscheidungs-register.md`, `projekt_changelog.md`
+
 ## [2026-12-05 21:31] — Claude Code
 - **Was:** Branch `ai/meta-mz0` nach `main` gemergt (MZ0 verifiziert, CISO-Freigabe `read_insights`). Kein Code, kein Deploy.
 - **Warum:** CEO „Push gemacht, Go für Merge und MZ1“.
