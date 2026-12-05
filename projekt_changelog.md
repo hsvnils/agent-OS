@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-06 00:13] — Claude Code
+- **Was:** Branch `ai/meta-mz11` nach `main` gemergt (MZ11 stuendliche Nachfuehrung, Auslastungsbremse, Staende in Monatsdateien, BF-116 eingetragen). Deploy: Code-Sync auf die NAS, Neustart `luna-os` und `luna-telegram` durch den CEO.
+- **Warum:** CEO „Push gemacht, Go für Merge, Push und Deploy“.
+- **Betroffen:** siehe Eintrag MZ11; `projekt_changelog.md`
+
 ## [2026-12-06 00:08] — Claude Code
 - **Was:** META_ZAHLEN MZ11 umgesetzt (Branch `ai/meta-mz11`): Beitraege/Reels/Videos werden ueber den Tag nachgefuehrt -- erste 24 Stunden stuendlich, bis 48 Stunden alle 2, bis Tag 7 alle 6 Stunden (Bot-Stundentakt, nicht um 5 Uhr); Bremse an Metas Auslastungsanzeige (ab 50 %), Obergrenze 500 je Plattform und Lauf. Staende je Inhalt in Monatsdateien `meta_zahlen/beitraege/` (Backup als Ordner) mit Index fuer schnelle Anzeigen; Altbestand bleibt unveraendert und wird mitgelesen. Frische Stories/Beitraege mit zu wenigen Zuschauern sind kein Fehler mehr. app-v2.js v=233.
 - **Warum:** CEO „Go für MZ11, stündlich in den ersten 24 Stunden“.

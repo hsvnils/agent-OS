@@ -320,7 +320,7 @@ sicherst. Jede Nacht, falls das unbedenklich möglich ist, holst du dir die neue
 
 ### Etappe MZ11: engere Abstaende ueber den Tag, Speicher aufteilen, Story-Fix (CEO 2026-12-06)
 
-- Status: umgesetzt 2026-12-06 (Branch `ai/meta-mz11`, nicht deployt)
+- Status: gemergt 2026-12-06, Deploy durch CEO; Readback: Monatsdatei `meta_zahlen/beitraege/2026-12.jsonl` und Index nach dem ersten Stundenlauf
 - Ziel: CEO-Idee „engerer Intervall ... ueber den Tag verteilt“, Go „stuendlich in den ersten 24 Stunden“.
 - Ergebnis: Pruefplan rechnet mit Uhrzeit (Veroeffentlichung `zeit` + Pruefzeitpunkt): erste 24 h stuendlich, bis 48 h
   alle 2 h, bis 7 Tage alle 6 h, bis 30 Tage alle 3 Tage, bis 90 woechentlich, danach monatlich (Viertelstunde Spiel).
