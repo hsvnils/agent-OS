@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-05 21:31] — Claude Code
+- **Was:** Branch `ai/meta-mz0` nach `main` gemergt (MZ0 verifiziert, CISO-Freigabe `read_insights`). Kein Code, kein Deploy.
+- **Warum:** CEO „Push gemacht, Go für Merge und MZ1“.
+- **Betroffen:** `META_ZAHLEN_ROADMAP.md`, `docs/entscheidungs-register.md`, `projekt_changelog.md`
+
 ## [2026-12-05 21:30] — Claude Code
 - **Was:** META_ZAHLEN MZ0 verifiziert: CEO hat die App AGENT-OS mit `read_insights` neu angemeldet, Seed per verdecktem Skript (`~/ki-unternehmen-token/`, ausserhalb des Repos) in der NAS-.env ersetzt, alten Token-Store beiseitegelegt, Container neu gestartet. Readback ohne Werte: Token gueltig ohne Ablauf, Seiten-Token ok, 8 Seiten-Metriken inkl. Monetarisierung liefern HTTP 200. Drei alte Rechte noch erteilt (Abwahl durch CEO offen).
 - **Warum:** CEO „Go für MZ0“, Readback laut Roadmap.
