@@ -249,7 +249,7 @@ sicherst. Jede Nacht, falls das unbedenklich möglich ist, holst du dir die neue
 
 ### Etappe MZ6 (optional): Ist-Kontakte fuer Kunden-Postings
 
-- Status: umgesetzt 2026-12-05 (Branch `ai/meta-mz6`, nicht deployt)
+- Status: gemergt 2026-12-05, Deploy durch CEO; Readback: erste Erinnerung mit Meta-Vorschlag oder Formular
 - Ergebnis: Beitraege/Reels/Stories werden mit Link gesichert (Instagram `permalink`, Facebook `permalink_url`, Reels
   `https://www.facebook.com/reel/<id>/`; fehlende Links traegt der naechste Lauf nach). `link_schluessel()` ordnet den am
   Kunden-Posting eingetragenen Link eindeutig zu (Instagram-Kurzcode, Story-Nummer, Facebook-Video/Reel, Facebook-Beitrag;

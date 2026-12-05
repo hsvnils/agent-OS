@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-05 23:17] — Claude Code
+- **Was:** Branch `ai/meta-mz6` nach `main` gemergt (MZ6 Kennzahlen von Kunden-Postings aus den Meta-Zahlen, iPhone-Abrufknoepfe). Deploy: Code-Sync auf die NAS, Neustart `luna-os` und `luna-telegram` durch den CEO.
+- **Warum:** CEO „Push gemacht, Go für Merge, Push und Deploy“.
+- **Betroffen:** siehe Eintraege MZ6 und Knopf-Fix; `projekt_changelog.md`
+
 ## [2026-12-05 23:10] — Claude Code
 - **Was:** META_ZAHLEN MZ6 umgesetzt (Branch `ai/meta-mz6`): Kennzahlen von Kunden-Postings auf der eigenen Seite/dem eigenen Konto kommen als Vorschlag aus den gesicherten Meta-Zahlen (Zuordnung ueber den eingetragenen Link; 7 und 30 Tage). LUNA-OS fuellt das Kennzahlen-Formular vor, die Telegram-Erinnerung bietet „✅ Meta-Zahlen übernehmen“ an; gespeichert wird nur nach Bestaetigung (Quelle `meta`), Screenshot-Weg bleibt. Beitraege/Stories werden jetzt mit Link gesichert. app-v2.js v=228.
 - **Warum:** CEO „Danach, direkt Go für MZ6“.
