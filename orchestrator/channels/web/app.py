@@ -4709,6 +4709,14 @@ def _meta_zahlen():
     return MetaZahlen(ROOT / "meta_zahlen" / "log.jsonl")
 
 
+@app.get("/api/reichweite/meta")
+def reichweite_meta():
+    """META_ZAHLEN MZ5: verdichtete Meta-Zahlen fuer die Anzeige (Tageskurven, Top-Beitraege, Zielgruppe, Stories,
+    geschaetzte Einnahmen, aktive Waechter-Meldungen). Nur lesend."""
+    from ...core import meta_zahlen as mz
+    return mz.uebersicht(_meta_zahlen(), waechter=mz.Waechter(ROOT / "meta_zahlen" / "waechter.json"))
+
+
 @app.post("/api/reichweite/facebook")
 async def reichweite_facebook(request: Request):
     """META_ZAHLEN MZ1: Facebook-Seite jetzt abrufen (eigene Seite, `read_insights`) -- sonst taeglich der Bot um 05:00.

@@ -16,7 +16,7 @@ VORLAGEN = [
     {"id": "reichweite", "titel": "Reichweiten der Woche sichern (Facebook, TikTok, YouTube)", "wiederholung": "woechentlich",
      "wann": "montags",
      "notiz": "Instagram holt LUNA montags selbst. Facebook: Business Suite → Insights → Exportieren (CSV); TikTok Studio "
-              "und YouTube Studio: Export (CSV). In LUNA-OS → Content & Collabs → Reichweiten → „CSV importieren“ "
+              "und YouTube Studio: Export (CSV). In LUNA-OS → Social-Media → Reichweiten → „CSV importieren“ "
               "oder Werte von Hand eintragen."},
     {"id": "abrechnungen", "titel": "Auszahlungen und Abrechnungen des Vormonats erfassen", "wiederholung": "monatlich",
      "wann": "am 5. jedes Monats",

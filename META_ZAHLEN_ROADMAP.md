@@ -79,7 +79,7 @@ sicherst. Jede Nacht, falls das unbedenklich möglich ist, holst du dir die neue
 - Zugang um `read_insights` erweitern; ungenutzte Postfach-Rechte bei der Gelegenheit abwaehlen (CEO-Entscheidung).
 - Taeglicher, regelbasierter Abruf (kein Sprachmodell) fuer Facebook-Seite, Reels/Beitraege, Instagram, Stories,
   Monetarisierung in eigene Speicher auf der NAS; Wochenwerte in `reichweite/log.jsonl` mit Quelle `api`.
-- Anzeige in LUNA-OS (Content & Collabs -> Reichweiten) und Abgleich mit der Saeulen-Planung.
+- Anzeige in LUNA-OS (Social-Media -> Reichweiten) und Abgleich mit der Saeulen-Planung.
 - Waechter: Meldung, wenn eine Metrik ausfaellt oder Meta sie abschafft.
 
 ## Nicht-Scope
@@ -227,7 +227,16 @@ sicherst. Jede Nacht, falls das unbedenklich möglich ist, holst du dir die neue
 
 ### Etappe MZ5: Anzeige in LUNA-OS und Metrik-Waechter
 
-- Status: geplant
+- Status: umgesetzt 2026-12-05 (Branch `ai/meta-mz5`, nicht deployt)
+- Ergebnis: `uebersicht()` + `GET /api/reichweite/meta`; Reichweiten-Seite mit Kacheln Facebook/Instagram letzte 28 Tage
+  (Tageskurve, Summen, Follower netto), Top-Beitraege 30 Tage, Instagram-Zielgruppe, Stories & Einnahmen. `Waechter`
+  (`meta_zahlen/waechter.json`): Fehler einer Art zweimal hintereinander -> genau eine Meldung (CDO, Outbox), Entwarnung
+  wenn wieder da, einzelne Beitraege/Stories/Reels als eine Art; eingehaengt in Nachtlauf (facebook, instagram, auch
+  fehlender Zugang) und Story-Lauf. Media-Kit/`social_kit` repariert (**BF-115**: kombinierte Abfrage reach+profile_views
+  von Meta abgelehnt -> Reichweite 28 Tage nie gespeichert, Media-Kit 0); Instagram-Wochen zusaetzlich mit Profilbesuchen
+  und Follower-Stand aus dem naechtlichen Profil-Stand. Bereich „Content & Collabs“ heisst jetzt „Social-Media“ (CEO).
+  Tests 7 neu (25 + 8 social_kit), Gegenproben rot; headless Rechner/iPad/iPhone ohne Fehler (Kurve auf volle Breite
+  korrigiert). app-v2.js v=226, style-v2.css v=117.
 - Ziel / Scope / Nicht-Scope: Reichweiten-Ansicht um Facebook-Tageskurve, Top-Reels/Beitraege, Zielgruppe und
   geschaetzte Einnahmen erweitern (Desktop, iPad 820, iPhone 402). Waechter: liefert eine Metrik zweimal hintereinander
   einen Fehler oder faellt der Zugang aus, eine Meldung per Outbox (einmal je Metrik, kein Dauerfeuer).

@@ -220,7 +220,7 @@ das einzige Design. UI-V2 ist ein **helles, glasiges, dashboard-/sektionsbasiert
 - **Feste Identitaet bleibt (Punkt 1a):** **Orb + Stimme „Lola"** sind auch in V2 Pflicht — als Orb-/Voice-
   Launcher unten rechts + Inline-Chat-Panel (kein Fenster). Reuse `/api/chat`, `/api/tts`, `/api/sehen`.
 - **Struktur V2 (seit 2026-09-30, `LUNA_OS_UI_ROADMAP.md`):** Kopfzeile mit **4 beschrifteten Bereichen** (`BEREICHE`
-  in `app-v2.js`: Geschaeft, Content & Collabs, Investment, LUNA & System), darunter die Unterreihe des Bereichs;
+  in `app-v2.js`: Geschaeft, Social-Media (bis 2026-12-05 „Content & Collabs“), Investment, LUNA & System), darunter die Unterreihe des Bereichs;
   Glocke oben rechts = Anzahl „dringend“ aus `/api/handlungsbedarf`. Startseite: Handlungsbedarf, 4 Bereichs-Kacheln,
   darunter „Dein Dashboard“ (anpassbar). Bereichs-Startseiten `b-<bereich>` mit Kennzahlen und „Als Naechstes“. Unter
   **900 px** (iPhone, iPad hochkant) ersetzt ein Seitenmenue (☰) die Bereiche. Apps bleiben **geroutete
@@ -242,3 +242,13 @@ das einzige Design. UI-V2 ist ein **helles, glasiges, dashboard-/sektionsbasiert
   Kacheln je Art (kleine Gruppen nebeneinander, ab 3 Dateien volle Breite), Mails/Projekte/Verlauf in Spalten (`.v2-spalten`).
 - **Neue Funktion in V2:** als Kachel (Dashboard) und/oder als Sektion; nur `--v2-*`-Tokens/`.v2-*`-Komponenten
   (`.v2-tile`, `.v2-kpi`, `.v2-badge`, `.v2-table`, Gauge) verwenden; Daten ueber vorhandene `/api/...`-Endpunkte.
+
+### Social-Media -> Reichweiten: Meta-Zahlen (META_ZAHLEN MZ5, 2026-12-05)
+
+- Bereich heisst seit 2026-12-05 **Social-Media** (vorher „Content & Collabs“, CEO).
+- Unter den Plattform-Karten: Facebook und Instagram „letzte 28 Tage“ (Tageskurve Aufrufe als SVG mit
+  `preserveAspectRatio="none"` + `vector-effect="non-scaling-stroke"`, Summen-Zeilen `v2-kv`), „Top-Beitraege · 30 Tage“
+  (zwei Spalten `.v2-mz-zwei`, unter 760 px untereinander), „Instagram-Zielgruppe“ (Prozent-Balken `.v2-mz-bar`),
+  „Stories & Einnahmen“. Aktive Waechter-Meldungen als rote Zeile ueber den Kacheln.
+- Zahlen kommen aus `GET /api/reichweite/meta` (nur lesend); Einnahmen sind immer als Meta-Schaetzung gekennzeichnet.
+

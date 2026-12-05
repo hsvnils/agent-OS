@@ -11,6 +11,7 @@ from unittest import mock
 
 from orchestrator.core import meta_zahlen as mz
 from orchestrator.core.reichweite import Reichweite
+from orchestrator.core.team_auth import modul_fuer_pfad
 from orchestrator.tests.test_angebote import ApiBasis
 
 HEUTE = date(2026, 12, 5)                       # Samstag; letzte volle Woche Mo 23.11. - So 29.11.
@@ -293,6 +294,58 @@ class TestInstagram(unittest.TestCase):
         self.assertIn("stories", mz.stories_lauf(meta, "IG", "T", http=FakeIG(limit_bei="IG/stories"))["fehler"])
 
 
+class TestMZ5(unittest.TestCase):
+    def test_1_waechter_einmal_melden(self):
+        w = mz.Waechter(Path(tempfile.mkdtemp()) / "w.json")
+        gesendet = []
+        notify = lambda text, **kw: gesendet.append((text, kw.get("quelle")))
+        self.assertEqual(w.pruefen("facebook", {"page_media_view": "(#100) weg"}, notify), [])      # 1. Mal: still
+        self.assertEqual(len(w.pruefen("facebook", {"page_media_view": "(#100) weg"}, notify)), 1)  # 2. Mal: Meldung
+        self.assertEqual(w.pruefen("facebook", {"page_media_view": "(#100) weg"}, notify), [])      # kein Dauerfeuer
+        self.assertEqual(w.pruefen("instagram", {}, notify), [])                                   # andere Quelle unberuehrt
+        self.assertIn("facebook:page_media_view", w.stand())
+        ok = w.pruefen("facebook", {}, notify)                                                     # wieder da -> Entwarnung
+        self.assertEqual(len(ok), 1)
+        self.assertIn("wieder", ok[0])
+        self.assertEqual((w.stand(), len(gesendet), gesendet[0][1]), ({}, 2, "meta_zahlen"))
+
+    def test_2_waechter_fasst_einzelne_beitraege_zusammen(self):
+        w = mz.Waechter(Path(tempfile.mkdtemp()) / "w.json")
+        w.pruefen("instagram", {"beitrag_1": "x", "beitrag_2": "y", "story_9": "z"})
+        m = w.pruefen("instagram", {"beitrag_3": "x"})
+        self.assertEqual(len(m), 1)                                                                # eine Meldung fuer alle Beitraege
+        self.assertIn("beitraege", m[0])
+        self.assertEqual(sorted(w.stand()), ["instagram:beitraege"])                               # Story-Fehler war einmalig
+
+    def test_3_instagram_woche_mit_follower_und_profilbesuchen(self):
+        meta, rw = _stores()
+        meta.eintragen([{"typ": "stand", "plattform": "instagram", "datum": "2026-11-30", "werte": {"follower": 60000}}])
+        r = mz.instagram_lauf(meta, rw, "IG", "T", HEUTE, http=FakeIG())
+        w = {x["woche"]: x["werte"] for x in r["wochen"]}
+        self.assertEqual(w["2026-11-23"]["follower"], 60000)                                       # Stand am Montag danach
+        self.assertNotIn("follower", w["2026-11-16"])                                              # kein Stand -> keine Zahl
+        self.assertEqual(w["2026-11-23"]["profilbesuche"], 700)
+
+    def test_4_uebersicht(self):
+        meta, rw = _stores()
+        mz.facebook_lauf(meta, rw, "P", "T", HEUTE, tage=40, http=FakeMeta())
+        mz.instagram_lauf(meta, rw, "IG", "T", HEUTE, http=FakeIG())
+        mz.stories_lauf(meta, "IG", "T", http=FakeIG())
+        meta.eintragen([{"typ": "beitrag", "plattform": "facebook", "id": "ALT", "datum": "2026-10-01",   # zu alt
+                         "werte": {"post_media_view": 99999}},
+                        {"typ": "beitrag", "plattform": "facebook", "id": "NEU", "datum": "2026-12-04",   # zuletzt, aber vorn
+                         "werte": {"post_media_view": 5000}}])
+        u = mz.uebersicht(meta, HEUTE)
+        self.assertEqual(len(u["facebook"]["tage"]), 28)                                           # nur letzte 28 Tage
+        self.assertEqual([b["id"] for b in u["facebook"]["top"]], ["NEU", "R1", "R3", "P_B1"])     # nach Aufrufen, nur 30 Tage
+        self.assertEqual(u["facebook"]["top"][1]["aufrufe"], 700)
+        self.assertEqual((u["facebook"]["einnahmen_30t_usd_cent"], u["facebook"]["einnahmen_tage"]), (5250, 30))
+        self.assertEqual(u["instagram"]["zielgruppe"]["geschlecht"][0], {"name": "M", "anzahl": 7, "prozent": 70.0})
+        self.assertEqual(u["instagram"]["stories_7t"], {"anzahl": 1, "aufrufe": 100, "reichweite": 100})
+        self.assertEqual(u["instagram"]["stand"]["follower"], 60075)
+        self.assertEqual(u["fehler"], [])
+
+
 class TestApi(ApiBasis):
     def test_1_endpunkt(self):
         meta, rw = _stores()
@@ -338,8 +391,19 @@ class TestApi(ApiBasis):
         self.assertEqual((s["geschaetzt"]["S2a"]["monate"][10], s["geschaetzt"]["S2a"]["summe_usd_cent"]), (160, 200))
         self.assertTrue(s["stimmig"])                                                          # Summen unveraendert
 
+    def test_5_meta_endpunkt(self):
+        meta, rw = _stores()
+        mz.instagram_lauf(meta, rw, "IG", "T", HEUTE, http=FakeIG())
+        with mock.patch.object(self.w, "_meta_zahlen", return_value=meta), \
+                mock.patch.object(self.w, "ROOT", Path(tempfile.mkdtemp())):
+            d = self.c.get("/api/reichweite/meta").json()
+        self.assertEqual(d["instagram"]["stand"]["follower"], 60075)
+        self.assertEqual(modul_fuer_pfad("GET", "/api/reichweite/meta"), "content_ops")
+
     def test_2_oberflaeche(self):
         js = (Path(self.w.__file__).parent / "static" / "app-v2.js").read_text(encoding="utf-8")
+        for teil in ("/api/reichweite/meta", "function mzHtml", 'label: "Social-Media"'):
+            self.assertIn(teil, js)
         self.assertIn('data-act="rw-fb"', js)
         self.assertIn("/api/reichweite/facebook", js)
 
