@@ -1,10 +1,10 @@
 # Roadmap: Meta-Zahlen automatisch (Facebook-Seite, Instagram, Reels, Monetarisierung)
 
-- Status: geplant
+- Status: in Umsetzung
 - Stand: 2026-12-05
 - Arbeitsbranch: `ai/plan-meta-zahlen`
 - Basiscommit: `20c0f50`
-- Naechster Schritt: CEO gibt Etappe MZ0 frei; MZ0 erweitert nur den Meta-Zugang um `read_insights` und waehlt die Postfach-Rechte ab (CEO meldet sich neu an, CISO gibt frei), noch kein Code.
+- Naechster Schritt: MZ0 laeuft (CEO-Go 2026-12-05, CISO-Freigabe im Register): CEO meldet die Meta-App neu an, setzt den neuen Seed, legt den alten Token-Store beiseite und startet beide Container neu; danach prueft Claude Code nur Rechte-Namen und den Probe-Abruf. Vorher: MZ0 erweitert nur den Meta-Zugang um `read_insights` und waehlt die Postfach-Rechte ab (CEO meldet sich neu an, CISO gibt frei), noch kein Code.
 - Hinweis: Diese Roadmap ist ein geplanter Ablauf und wird nur durch einen ausdruecklichen CEO-Auftrag zur
   aktuellen Arbeit. Sie aktiviert keine Umsetzung automatisch.
 
@@ -95,7 +95,7 @@ Token-Store kann einen alten Nutzer-Token ueber den neuen `.env`-Wert stellen --
 
 ### Etappe MZ0: Zugang erweitern (CEO + CISO, kein Code)
 
-- Status: geplant
+- Status: in Umsetzung (CISO-Freigabe 2026-12-05, Neuanmeldung durch CEO offen)
 - Ziel / Scope / Nicht-Scope: CISO-Freigabe fuer den Seiten-Statistik-Zugang (`read_insights`) dokumentieren; CEO meldet
   die vorhandene Meta-App einmal neu an und setzt dabei `read_insights` (plus ggf. Abwahl laut Entscheidung 1). Claude liefert
   die Schritt-fuer-Schritt-Anleitung und prueft danach nur die Rechte-Namen. Kein Code, keine Werte im Chat.
