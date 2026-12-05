@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-06 00:19] — Claude Code
+- **Was:** Deploy MZ11 verifiziert (nur gelesen): erster Stundenlauf um 00:17 -- Pruefplan mit 132 Beitraegen, Monatsdatei `meta_zahlen/beitraege/2026-12.jsonl` mit 153 Staenden (alle mit Veroeffentlichungszeit und Engagement-Raten), Index 156 Inhalte, Waechter ohne Meldung.
+- **Warum:** CEO „Deploy gemacht“; Readback laut Roadmap.
+- **Betroffen:** `META_ZAHLEN_ROADMAP.md`, `projekt_changelog.md`
+
 ## [2026-12-06 00:13] — Claude Code
 - **Was:** Branch `ai/meta-mz11` nach `main` gemergt (MZ11 stuendliche Nachfuehrung, Auslastungsbremse, Staende in Monatsdateien, BF-116 eingetragen). Deploy: Code-Sync auf die NAS, Neustart `luna-os` und `luna-telegram` durch den CEO.
 - **Warum:** CEO „Push gemacht, Go für Merge, Push und Deploy“.
