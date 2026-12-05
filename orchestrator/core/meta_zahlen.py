@@ -391,9 +391,12 @@ def facebook_lauf(meta: MetaZahlen, rw, page_id: str, token: str, heute: date | 
     if beitraege:                                       # MZ2: Beitraege und Reels einzeln
         fb = fb_beitraege(page_id, token, heute, http=http)
         alt_b, ohne = meta.letzte("beitrag", "facebook"), meta.ohne_link("beitrag", "facebook")
+        fb_fol = ([w["follower"] for _, w in sorted(daten["tage"].items()) if isinstance(w.get("follower"), (int, float))]
+                  or [_letzter_follower(meta, "facebook")])[-1]
         neu = [{"typ": "beitrag", "plattform": "facebook", "id": b["id"], "format": b["format"], "datum": b["datum"],
                 "stand_am": heute.isoformat(), "werte": b["werte"], **({"beitrag_id": b["beitrag_id"]} if b.get("beitrag_id") else {}),
-                **({"link": b["link"]} if b.get("link") else {})}
+                **({"link": b["link"]} if b.get("link") else {}),
+                **raten(b["werte"], "facebook", fb_fol)}
                for b in fb["beitraege"] if alt_b.get(b["id"]) != b["werte"] or (b.get("link") and b["id"] in ohne)]
         daten["fehler"].update(fb["fehler"])
     ein_neu = {}
@@ -636,7 +639,8 @@ def instagram_lauf(meta: MetaZahlen, rw, ig: str, token: str, heute: date | None
         if alt_b.get(b["id"]) != b["werte"] or (b.get("link") and b["id"] in ohne):
             neu.append({"typ": "beitrag", "plattform": "instagram", "id": b["id"], "format": b["format"],
                         "datum": b["datum"], "stand_am": heute.isoformat(), "werte": b["werte"],
-                        **({"link": b["link"]} if b.get("link") else {})})
+                        **({"link": b["link"]} if b.get("link") else {}),
+                        **raten(b["werte"], "instagram", (d["stand"] or {}).get("follower") or _letzter_follower(meta, "instagram"))})
     bestand = rw.wochen().get("instagram", {})
     wochen = []
     for m, werte in ig_wochenwerte(d).items():
@@ -664,6 +668,7 @@ def stories_lauf(meta: MetaZahlen, ig: str, token: str, *, probe: bool = False, 
     if msg:
         return {"probe": probe, "stories": 0, "neu": 0, "fehler": {"stories": msg}}
     alt, neu, fehler, ohne = meta.letzte("story"), [], {}, meta.ohne_link("story", "instagram")
+    ig_fol = _letzter_follower(meta, "instagram")
     for s in d.get("data") or []:
         w, msg, code = _ig_medien_werte(s["id"], IG_STORY[:-1], token, http)
         if not msg:
@@ -677,7 +682,8 @@ def stories_lauf(meta: MetaZahlen, ig: str, token: str, *, probe: bool = False, 
         if alt.get(s["id"]) != w or (s.get("permalink") and s["id"] in ohne):
             neu.append({"typ": "story", "plattform": "instagram", "id": s["id"], "format": s.get("media_type") or "",
                         "datum": str(s.get("timestamp") or "")[:10], "zeit": str(s.get("timestamp") or ""), "werte": w,
-                        "stand_am": datetime.now().date().isoformat(), **({"link": s["permalink"]} if s.get("permalink") else {})})
+                        "stand_am": datetime.now().date().isoformat(), **({"link": s["permalink"]} if s.get("permalink") else {}),
+                        **raten(w, "instagram", ig_fol)})
     if not probe:
         meta.eintragen(neu, von=von)
     return {"probe": probe, "stories": len(d.get("data") or []), "neu": len(neu), "fehler": fehler}
@@ -763,6 +769,47 @@ def _aufrufe(b: dict) -> int:
     return 0
 
 
+def raten(werte: dict, plattform: str, follower) -> dict:
+    """MZ8: Engagement eines Inhalts -- `er_follower` = Interaktionen / Follower (zum Zeitpunkt der Sicherung),
+    `er_reichweite` = Interaktionen / erreichte Konten bzw. Zuschauer, jeweils in Prozent."""
+    i = _interaktionen({"werte": werte})
+    if i is None:
+        return {}
+    r = werte.get("reach") if plattform == "instagram" else werte.get("post_total_media_view_unique")
+    out = {"interaktionen": i}
+    if follower:
+        out["er_follower"] = round(i / follower * 100, 3)
+    if isinstance(r, (int, float)) and r > 0:
+        out["er_reichweite"] = round(i / r * 100, 2)
+    return out
+
+
+def _letzter_follower(meta: "MetaZahlen", plattform: str):
+    if plattform == "instagram":
+        st = meta.tage("instagram", "stand")
+        return (list(st.values()) or [{}])[-1].get("follower")
+    f = [w["follower"] for _, w in sorted(meta.tage("facebook").items()) if isinstance(w.get("follower"), (int, float))]
+    return f[-1] if f else None
+
+
+def engagement_sichern(meta: "MetaZahlen", heute: date | None = None, *, probe: bool = False, von: str = "LUNA") -> dict:
+    """MZ8: Engagement-Rate des Tages (wie auf der Startseite) in die Historie -- Ereignis `engagement` (Plattform
+    `alle`), je Tag hoechstens ein neuer Eintrag, wenn sich der Wert geaendert hat."""
+    heute = heute or date.today()
+    e = dashboard(meta, heute).get("engagement") or {}
+    if not e:
+        return {}
+    werte = {"gesamt": e.get("gesamt")}
+    for p in ("instagram", "facebook"):
+        if p in e:
+            werte[p], werte[p + "_beitraege"] = e[p]["rate"], e[p]["beitraege"]
+    werte = {k: v for k, v in werte.items() if v is not None}
+    neu = meta.neu_oder_geaendert({heute.isoformat(): werte}, "alle", "engagement")
+    if neu and not probe:
+        meta.schreiben({heute.isoformat(): werte}, "alle", von=von, typ="engagement")
+    return werte
+
+
 def _interaktionen(b: dict):
     """Interaktionen eines Beitrags: Instagram total_interactions, Facebook Likes + Kommentare + Shares."""
     w = b.get("werte") or {}
@@ -785,7 +832,8 @@ def uebersicht(meta: MetaZahlen, heute: date | None = None, *, waechter: Waechte
         bs = [e for (p, t, _), e in letzte.items() if p == plattform and t == "beitrag" and str(e.get("datum", "")) >= ab30]
         bs.sort(key=_aufrufe, reverse=True)
         return [{"id": b["id"], "format": b.get("format", ""), "datum": b.get("datum", ""), "aufrufe": _aufrufe(b),
-                 "werte": b.get("werte") or {}, "stand_am": b.get("stand_am", "")} for b in bs[:5]]
+                 "werte": b.get("werte") or {}, "stand_am": b.get("stand_am", ""), "link": b.get("link", ""),
+                 **{k: b[k] for k in ("er_follower", "er_reichweite") if k in b}} for b in bs[:5]]
 
     def reihe(plattform: str, felder: tuple) -> list[dict]:
         return [{"datum": d, **{f: w.get(f) for f in felder}} for d, w in meta.tage(plattform).items() if d >= ab28]
@@ -802,6 +850,9 @@ def uebersicht(meta: MetaZahlen, heute: date | None = None, *, waechter: Waechte
             liste = sorted(liste, key=lambda x: x[0])
         return [{"name": k, "anzahl": v, "prozent": round(v * 100 / summe, 1)} for k, v in (liste[:n] if n else liste)]
 
+    ab90 = (heute - timedelta(days=90)).isoformat()
+    er_verlauf = [{"datum": d, **w} for d, w in meta.tage("alle", "engagement").items() if d >= ab90]
+    st_er = [s["er_reichweite"] for s in stories if isinstance(s.get("er_reichweite"), (int, float))]
     fehler = [{"quelle": k.split(":")[0], "art": k.split(":", 1)[1], **v}
               for k, v in (waechter.stand() if waechter else {}).items() if v.get("gemeldet")]
     return {
@@ -819,6 +870,8 @@ def uebersicht(meta: MetaZahlen, heute: date | None = None, *, waechter: Waechte
                       "stories_7t": {"anzahl": len(stories), "aufrufe": sum(_aufrufe(s) for s in stories),
                                      "reichweite": sum(int((s.get("werte") or {}).get("reach") or 0) for s in stories)}},
         "fehler": fehler,
+        "engagement_verlauf": er_verlauf,
+        "stories_er_reichweite": round(sum(st_er) / len(st_er), 2) if st_er else None,
     }
 
 

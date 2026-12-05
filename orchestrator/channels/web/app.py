@@ -4713,6 +4713,7 @@ async def reichweite_instagram(request: Request):
         ig, tok = mz.instagram_aus_env(env)
         if tok:
             voll = mz.instagram_lauf(_meta_zahlen(), _reichweite(), ig, tok, von=_von(request))
+            mz.engagement_sichern(_meta_zahlen(), von=_von(request))      # MZ8
         return {"eintrag": e, "beitraege_wochen": instagram_abrufen(_reichweite(), mi, von=_von(request)), "voll": voll}
     return _kunden_aktion(tun)
 
@@ -4754,8 +4755,11 @@ async def reichweite_facebook(request: Request):
             tage = int(b.get("tage") or 16)
         except (TypeError, ValueError):
             raise ValueError("Rückblick bitte als Zahl in Tagen.") from None
-        return mz.facebook_lauf(_meta_zahlen(), _reichweite(), pid, tok, tage=tage, probe=b.get("probe") is True,
-                                von=_von(request))
+        r = mz.facebook_lauf(_meta_zahlen(), _reichweite(), pid, tok, tage=tage, probe=b.get("probe") is True,
+                             von=_von(request))
+        if not r["probe"]:                                # MZ8: Engagement-Rate des Tages mitschreiben
+            mz.engagement_sichern(_meta_zahlen(), von=_von(request))
+        return r
     return _kunden_aktion(tun)
 
 

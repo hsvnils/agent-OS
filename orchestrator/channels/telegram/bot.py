@@ -1622,6 +1622,9 @@ def _start_buchhaltung_loop(ctx) -> None:
                                 _mzw.pruefen("instagram", _ir["fehler"], notify=_mzn)
                             else:
                                 _mzw.pruefen("instagram", {"zugang": "kein Instagram-Zugang (Token/IG-ID)"}, notify=_mzn)
+                            _er = _mz.engagement_sichern(_mz.MetaZahlen(ROOT / "meta_zahlen" / "log.jsonl"), jetzt.date())   # MZ8
+                            if _er:
+                                print(f"[meta_zahlen] Engagement-Rate {_er.get('gesamt')} % gesichert", flush=True)
                     except Exception as _exc:
                         print(f"[meta_zahlen] Fehler: {_exc.__class__.__name__}", flush=True)
                     try:                                    # MONETARISIERUNG M6: Teilzeit-Antrag rechtzeitig (To-do einmal je Gate)

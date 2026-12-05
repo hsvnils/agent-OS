@@ -286,6 +286,21 @@ sicherst. Jede Nacht, falls das unbedenklich möglich ist, holst du dir die neue
   Instagram `total_interactions`, Facebook Likes + Kommentare + Shares. Echte Werte am 05.12.: Instagram 3,16 %
   (23 Beitraege), Facebook 1,04 % (19), gesamt 2,6 %. Branch `ai/meta-engagement`.
 
+### Etappe MZ8: Engagement-Rate taeglich und je Inhalt (CEO 2026-12-05, nachtraeglich aufgenommen)
+
+- Status: umgesetzt 2026-12-05 (Branch `ai/meta-mz8`, nicht deployt)
+- Ziel: CEO „Tracke die Engagement-Rate bitte jeden Tag und speichere sie in der Historie. Wenn du kannst, dann gern auch am
+  Content, also an jedem Video, Reel, Beitrag, Story usw.“
+- Ergebnis: `engagement_sichern()` schreibt je Tag den Wert der Startseite (gesamt, Instagram, Facebook, Anzahl Beitraege)
+  als Ereignis `engagement` (Plattform `alle`) in `meta_zahlen/log.jsonl` -- im Nachtlauf nach Facebook und Instagram und
+  nach den Abruf-Knoepfen, je Tag nur bei geaendertem Wert. Jede Sicherung eines Beitrags/Reels/Videos/einer Story traegt
+  `interaktionen`, `er_follower` (Interaktionen / Follower zum Zeitpunkt der Sicherung) und `er_reichweite`
+  (Interaktionen / erreichte Konten bzw. Zuschauer). Anzeige: Kachel „Engagement-Rate · Verlauf“ (90 Tage, gesamt/
+  Instagram/Facebook), Raten an den Top-Beitraegen, Story-Engagement, auf der Startseite der Vortag. Historie beginnt mit
+  dem ersten Lauf (rueckwirkend nicht belastbar: Follower-Stand frueherer Tage fehlt). Tests 3 neu (37), Gegenproben rot;
+  headless Rechner/iPad/iPhone (Legende umbricht, gleiche Farbe Gesamt/Facebook behoben).
+- Der Vorschlag „Dashboard-Ausbau“ (Bausteine 1-8 aus der Recherche) wird damit zu **MZ9** und wartet auf die Auswahl des CEO.
+
 ## Reihenfolge
 
 MZ0 -> MZ1 -> MZ2 -> MZ4 -> MZ5; MZ3 unabhaengig (kann auch vor MZ0); MZ6 zuletzt und optional.

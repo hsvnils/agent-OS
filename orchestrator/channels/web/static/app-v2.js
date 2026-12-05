@@ -501,8 +501,9 @@ function smDashboard(m, rw) {
       <small class="v2-sub">Meta-Schätzung, ${e.tage} Tag(e) · Vormonat ${fremdTxt(e.vormonat_usd_cent, "USD")} · keine Buchung</small>` : ""}
     <div class="v2-card-actions" style="margin-top:12px"><button class="v2-btn" data-go="reichweite">📊 Alle Zahlen</button></div>`;
   const er = d.engagement || {}, pz = (x) => x == null ? "–" : String(x).replace(".", ",") + " %";
+  const vorher = (m.engagement_verlauf || []).filter(x => x.datum < heuteIso()), vortag = vorher.length ? vorher[vorher.length - 1].gesamt : null;
   const folTile = tile("Follower & Engagement", `<div class="v2-sm-zwei"><div><div class="v2-kpi">${rwZahl(fol)}</div><div class="v2-sub">Follower gesamt</div></div>
-      <div><div class="v2-kpi">${pz(er.gesamt)}</div><div class="v2-sub">Engagement-Rate</div></div></div>
+      <div><div class="v2-kpi">${pz(er.gesamt)}</div><div class="v2-sub">Engagement-Rate${vortag != null ? ` · Vortag ${pz(vortag)}` : ""}</div></div></div>
     <div class="v2-sub">${je(d.follower.facebook, d.follower.instagram)}${andere.length ? " · " + andere.map(p => `${p.name} ${rwZahl(p.follower)}`).join(" · ") : ""}</div>
     <div class="v2-sub" title="Interaktionen je Beitrag geteilt durch Follower, Mittel über die Beiträge der letzten 30 Tage (ohne Stories, ohne Beiträge von heute und gestern)">Engagement: Instagram ${pz((er.instagram || {}).rate)} · Facebook ${pz((er.facebook || {}).rate)} · je Beitrag ÷ Follower, 30 Tage</div>`, "w3");
   return `${folTile}
@@ -7169,11 +7170,26 @@ function mzTop(name, liste) {
     const sh = w.shares ?? w.post_activity_by_action_type_share, sa = w.saved, wz = w.ig_reels_avg_watch_time ?? w.post_video_avg_time_watched;
     if (sh != null) extra.push(`${rwZahl(sh)} Shares`); if (sa != null) extra.push(`${rwZahl(sa)} Saves`);
     if (wz != null) extra.push(`Ø ${(wz / 1000).toFixed(1).replace(".", ",")} s angesehen`);
+    const p2 = (x) => Number(x).toLocaleString("de-DE", { maximumFractionDigits: 2 });
+    if (b.er_follower != null) extra.push(`Engagement ${p2(b.er_follower)} %${b.er_reichweite != null ? ` (${p2(b.er_reichweite)} % der Erreichten)` : ""}`);
     return `<div class="v2-list-row"><span>${esc((FMT[b.format] || "📄").split(" ")[0])}</span><div class="grow"><b>${rwZahl(b.aufrufe)} Aufrufe</b><small>${esc((FMT[b.format] || b.format || "Beitrag").replace(/^\S+ /, ""))} vom ${esc(datumDe(b.datum))}${extra.length ? " · " + extra.join(" · ") : ""}</small></div></div>`; }).join("");
   return zeilen || emptyRow(`Noch keine ${name}-Beiträge gesichert.`);
 }
 function mzBalken(liste) {
   return liste.map(x => `<div class="v2-mz-bar"><span>${esc(x.name)}</span><i><b style="width:${Math.max(2, Math.min(100, x.prozent))}%"></b></i><small>${esc(String(x.prozent).replace(".", ","))} %</small></div>`).join("");
+}
+function mzErKurve(v) {   // MZ8: Engagement-Rate je Tag (Prozent), drei Reihen, gemeinsame Skala
+  const S = [["gesamt", "Gesamt", "var(--v2-ak-1)"], ["instagram", "Instagram", "var(--v2-ak-2)"], ["facebook", "Facebook", "var(--v2-ak-0)"]].filter(([k]) => v.some(r => r[k] != null));
+  const pz = (x) => x == null ? "–" : String(x).replace(".", ",") + " %";
+  const letzte = v[v.length - 1] || {};
+  const kopf = `<div class="v2-legend" style="flex-wrap:wrap;row-gap:4px">${S.map(([k, n, f]) => `<span style="white-space:nowrap"><i style="background:${f}"></i>${n} ${pz(letzte[k])}</span>`).join("")}</div>`;
+  if (v.length < 2) return kopf + `<small class="v2-sub">${v.length ? `Erster Tageswert vom ${esc(datumDe(v[0].datum))} – der Verlauf entsteht ab dem zweiten Tag.` : "Ab heute Nacht schreibt LUNA jeden Tag einen Wert."}</small>`;
+  const B = 600, H = 130, max = Math.max(0.01, ...v.flatMap(r => S.map(([k]) => r[k] || 0)));
+  const x = (i) => 4 + i * (B - 8) / (v.length - 1), y = (w) => H - 6 - w / max * (H - 16);
+  const linien = S.map(([k, , f]) => `<polyline points="${v.map((r, i) => r[k] == null ? null : `${x(i).toFixed(1)},${y(r[k]).toFixed(1)}`).filter(Boolean).join(" ")}" fill="none" stroke="${f}" stroke-width="2" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>`).join("");
+  const treffer = v.map((r, i) => `<rect x="${(x(i) - B / v.length / 2).toFixed(1)}" y="0" width="${(B / v.length).toFixed(1)}" height="${H}" fill="transparent"><title>${datumDe(r.datum)}: ${S.map(([k, n]) => `${n} ${pz(r[k])}`).join(" · ")}</title></rect>`).join("");
+  return kopf + `<svg class="v2-sm-kurve" viewBox="0 0 ${B} ${H}" preserveAspectRatio="none" role="img" aria-label="Engagement-Rate je Tag">${linien}${treffer}</svg>
+    <small class="v2-sub">${esc(datumDe(v[0].datum))} – ${esc(datumDe(v[v.length - 1].datum))} · Interaktionen je Beitrag ÷ Follower, Beiträge der letzten 30 Tage</small>`;
 }
 function mzHtml(m) {
   if (!m || !m.facebook) return "";
@@ -7188,10 +7204,12 @@ function mzHtml(m) {
     + mzPlattform("Instagram", ig, [["aufrufe", "Aufrufe"], ["reichweite", "Erreichte Konten (Summe der Tage)"], ["interaktionen", "Interaktionen"], ["profilbesuche", "Profilbesuche"]])
     + tile("Top-Beiträge · 30 Tage", `<div class="v2-mz-zwei"><div><h3 class="v2-h3">Facebook</h3>${mzTop("Facebook", fb.top || [])}</div><div><h3 class="v2-h3">Instagram</h3>${mzTop("Instagram", ig.top || [])}</div></div>
       <small class="v2-sub">Nach Aufrufen; Stand der letzten Sicherung. LUNA aktualisiert Beiträge täglich bis 8 Tage nach Veröffentlichung und einmal nach 4 Wochen.</small>`, "w12")
+    + tile("Engagement-Rate · Verlauf", mzErKurve(m.engagement_verlauf || []), "w12")
     + tile("Instagram-Zielgruppe", ziel, "w6")
     + tile("Stories & Einnahmen", `<div class="v2-kv"><span>Stories der letzten 7 Tage</span><b>${rwZahl(s.anzahl || 0)}</b></div>
       <div class="v2-kv"><span>Story-Aufrufe (7 Tage)</span><b>${rwZahl(s.aufrufe || 0)}</b></div>
       <div class="v2-kv"><span>Story-Reichweite (Summe je Story)</span><b>${rwZahl(s.reichweite || 0)}</b></div>
+      ${m.stories_er_reichweite != null ? `<div class="v2-kv"><span>Story-Engagement (Ø, je Erreichte)</span><b>${String(m.stories_er_reichweite).replace(".", ",")} %</b></div>` : ""}
       ${fb.einnahmen_tage === undefined ? "" : `<div class="v2-kv"><span>Facebook-Einnahmen 30 Tage (Meta-Schätzung)</span><b>${fb.einnahmen_tage ? fremdTxt(fb.einnahmen_30t_usd_cent, "USD") : "–"}</b></div>`}
       <small class="v2-sub">Stories sichert LUNA stündlich, weil Instagram sie nach 24 Stunden löscht. Einnahmen: Metas Schätzung ohne Boni, keine Buchung – Details unter Finanzen → Plattform-Einnahmen.</small>`, "w6");
 }
