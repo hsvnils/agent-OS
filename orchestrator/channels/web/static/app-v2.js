@@ -2626,6 +2626,18 @@ function poForm(pid, nr, art) {
     <button class="v2-btn pri" data-act="${lang ? "po-speichern-l" : "po-speichern-k"}" data-id="${esc(pid)}" data-val="${esc(nr)}">${lang ? "30-Tage-Zahlen speichern" : "Kennzahlen speichern"}</button><div class="v2-msg po-msg"></div></div>`; }
   const pb = f.querySelector(".po-bild"); if (pb) pb.addEventListener("change", () => poBilder(pb, pid));
   f.querySelector("[data-feld], .po-datum")?.focus();
+  karte.dataset.quelle = "";
+  if (art !== "v" && p.link) poMeta(pid, art === "l" ? 30 : 7);
+}
+// META_ZAHLEN MZ6: Zahlen von Meta vorschlagen (eigene Seite/eigenes Konto, ueber den Link) -- speichern bleibt beim Menschen
+async function poMeta(pid, messpunkt) {
+  const karte = $("#po-" + CSS.escape(pid)); if (!karte) return;
+  const r = await jget(`/api/crm/postings/${encodeURIComponent(pid)}/meta-vorschlag?messpunkt=${messpunkt}`);
+  const v = r && r.vorschlag; if (!v || !karte.querySelector("[data-feld]")) return;
+  for (const [k, n] of Object.entries(v.werte)) { const inp = karte.querySelector(`[data-feld="${k}"]`); if (inp && !inp.value) { inp.value = String(n); inp.classList.add("v2-erkannt"); } }
+  karte.dataset.quelle = "meta";
+  const ziel = karte.querySelector(".po-form .v2-form"); if (!ziel) return;
+  ziel.insertAdjacentHTML("afterbegin", `<div class="v2-msg ok">📊 Zahlen von ${v.plattform === "facebook" ? "Facebook" : "Instagram"} übernommen (Stand ${esc(datumDe(v.stand_am))}) – bitte prüfen und speichern.</div>`);
 }
 async function poBilder(el, pid) {
   const karte = $("#po-" + CSS.escape(pid)), msg = karte && karte.querySelector(".po-bild-msg"); if (!karte) return;
@@ -2637,13 +2649,14 @@ async function poBilder(el, pid) {
       const j = await r.json(); if (!r.ok || j.ok === false) { hinweis = j.hinweis || "Upload fehlgeschlagen."; break; }
       vorschlag = j.vorschlag || {}; hinweis = j.hinweis || ""; } catch (e) { hinweis = "Keine Verbindung."; break; }
   }
+  if (Object.keys(vorschlag).length) karte.dataset.quelle = "screenshot";
   for (const [k, v] of Object.entries(vorschlag)) { const inp = karte.querySelector(`[data-feld="${k}"]`); if (inp) { inp.value = String(v); inp.classList.add("v2-erkannt"); } }
   if (msg) msg.textContent = Object.keys(vorschlag).length ? `✅ ${Object.keys(vorschlag).length} Werte erkannt – bitte prüfen und speichern.` : hinweis;
 }
 async function poSpeichern(pid, nr, art) {
   const karte = $("#po-" + CSS.escape(pid)); if (!karte) return;
   const r = art === "v" ? await jpost(`/api/crm/postings/${encodeURIComponent(pid)}/veroeffentlicht`, { datum: karte.querySelector(".po-datum").value, link: karte.querySelector(".po-link").value.trim(), plattform: karte.querySelector(".po-pl").value })
-    : await jpost(`/api/crm/postings/${encodeURIComponent(pid)}/kennzahlen`, { werte: Object.fromEntries([...karte.querySelectorAll("[data-feld]")].map(i => [i.dataset.feld, i.value.trim()])), messpunkt: art === "l" ? 30 : 7 });
+    : await jpost(`/api/crm/postings/${encodeURIComponent(pid)}/kennzahlen`, { werte: Object.fromEntries([...karte.querySelectorAll("[data-feld]")].map(i => [i.dataset.feld, i.value.trim()])), messpunkt: art === "l" ? 30 : 7, quelle: karte.dataset.quelle || "formular" });
   if (!r || r.ok === false) { const m = karte.querySelector(".po-msg"); m.className = "v2-msg err po-msg"; m.textContent = (r && r.hinweis) || "Keine Verbindung."; return; }
   const a = (await jget("/api/crm/auftraege/" + encodeURIComponent(nr)) || {}).auftrag || {};
   return abPostings(nr, a.status);
@@ -7155,7 +7168,7 @@ async function renderReichweite(meldung, fehler) {
     <div class="v2-card-actions"><button class="v2-btn" data-act="rw-csv-pruefen">Vorschau</button></div><div id="rw-csv-box"></div>
     <small class="v2-sub">Facebook: Business Suite → Insights → Exportieren. TikTok Studio und YouTube Studio: Export als CSV. Erst Vorschau mit Spaltenzuordnung, dann speichern.</small></div>`;
   const rhythmus = rwRhythmus(d.rhythmus);
-  $("#v2-app").innerHTML = secHead("📊 Reichweiten", `<span class="v2-sub">${rwZahl(d.follower_summe)} Follower gesamt</span><button class="v2-btn" data-act="rw-ig">🔄 Instagram jetzt abrufen</button><button class="v2-btn" data-act="rw-fb">🔄 Facebook jetzt abrufen</button>`)
+  $("#v2-app").innerHTML = secHead("📊 Reichweiten", `<span class="v2-sub">${rwZahl(d.follower_summe)} Follower gesamt</span><div class="v2-rw-abruf"><button class="v2-btn" data-act="rw-ig">🔄 Instagram <span class="v2-rw-lang">jetzt </span>abrufen</button><button class="v2-btn" data-act="rw-fb">🔄 Facebook <span class="v2-rw-lang">jetzt </span>abrufen</button></div>`)
     + (meldung ? `<div class="v2-msg ${fehler ? "err" : "ok"}" style="margin-bottom:12px">${esc(meldung)}</div>` : "")
     + `<div class="v2-grid">${d.plattformen.map(karte).join("")}
       ${mzHtml(mzd)}

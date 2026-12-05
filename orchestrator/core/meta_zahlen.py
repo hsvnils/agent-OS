@@ -163,6 +163,14 @@ class MetaZahlen:
                 out[str(e.get("id") or "")] = e.get("werte") or {}
         return out
 
+    def ohne_link(self, typ: str, plattform: str) -> set[str]:
+        """IDs, deren letzter Stand noch keinen Link hat (MZ6: Link wird beim naechsten Lauf nachgetragen)."""
+        letzte: dict[str, dict] = {}
+        for e in self._ereignisse():
+            if e.get("typ") == typ and e.get("plattform") == plattform:
+                letzte[str(e.get("id") or "")] = e
+        return {i for i, e in letzte.items() if not e.get("link")}
+
     def eintragen(self, ereignisse: list[dict], *, von: str = "LUNA") -> int:
         """Weitere Ereignisse (stand, demografie, beitrag, story) append-only."""
         if not ereignisse:
@@ -268,8 +276,10 @@ def fb_beitraege(page_id: str, token: str, heute: date, *, medien_tage: int = 8,
                 if reihe.get("values"):
                     w.update(_flach(reihe.get("name", ""), reihe["values"][0].get("value")))
         out["beitraege"].append({"id": str(x["id"]), "format": "REEL", "datum": tag, "werte": w,
+                                 "link": f"https://www.facebook.com/reel/{x['id']}/",
                                  "beitrag_id": str(x.get("post_id") or "")})
-    posts = _liste(http, f"{page_id}/posts", "id,created_time,status_type", token, bis_tag, out["fehler"], "beitraege")
+    posts = _liste(http, f"{page_id}/posts", "id,created_time,status_type,permalink_url", token, bis_tag, out["fehler"],
+                   "beitraege")
     for x in posts:
         tag = faellig(x)
         if not tag or str(x.get("id", "")).split("_")[-1] in reel_posts:     # Reel schon oben mit Video-Werten
@@ -286,7 +296,8 @@ def fb_beitraege(page_id: str, token: str, heute: date, *, medien_tage: int = 8,
         for reihe in d.get("data") or []:
             if reihe.get("values"):
                 w.update(_flach(reihe.get("name", ""), reihe["values"][0].get("value")))
-        out["beitraege"].append({"id": str(x["id"]), "format": str(x.get("status_type") or "post"), "datum": tag, "werte": w})
+        out["beitraege"].append({"id": str(x["id"]), "format": str(x.get("status_type") or "post"), "datum": tag, "werte": w,
+                                 "link": str(x.get("permalink_url") or "")})
     return out
 
 
@@ -379,10 +390,11 @@ def facebook_lauf(meta: MetaZahlen, rw, page_id: str, token: str, heute: date | 
     neu, fb = [], {"beitraege": [], "fehler": {}, "abgebrochen": False}
     if beitraege:                                       # MZ2: Beitraege und Reels einzeln
         fb = fb_beitraege(page_id, token, heute, http=http)
-        alt_b = meta.letzte("beitrag", "facebook")
+        alt_b, ohne = meta.letzte("beitrag", "facebook"), meta.ohne_link("beitrag", "facebook")
         neu = [{"typ": "beitrag", "plattform": "facebook", "id": b["id"], "format": b["format"], "datum": b["datum"],
-                "stand_am": heute.isoformat(), "werte": b["werte"], **({"beitrag_id": b["beitrag_id"]} if b.get("beitrag_id") else {})}
-               for b in fb["beitraege"] if alt_b.get(b["id"]) != b["werte"]]
+                "stand_am": heute.isoformat(), "werte": b["werte"], **({"beitrag_id": b["beitrag_id"]} if b.get("beitrag_id") else {}),
+                **({"link": b["link"]} if b.get("link") else {})}
+               for b in fb["beitraege"] if alt_b.get(b["id"]) != b["werte"] or (b.get("link") and b["id"] in ohne)]
         daten["fehler"].update(fb["fehler"])
     ein_neu = {}
     if einnahmen:                                       # MZ4: geschaetzte Einnahmen je Tag und Quelle
@@ -550,7 +562,8 @@ def ig_abrufen(ig: str, token: str, heute: date, *, tage: int = 3, wochen: int =
                                            for r in b.get("results") or []}
     # Beitraege: Liste seitenweise, bis 31 Tage zurueck
     grenze_neu, alt_von, alt_bis = heute - timedelta(days=medien_tage), heute - timedelta(days=30), heute - timedelta(days=28)
-    params, seiten, medien = {"fields": "id,timestamp,media_product_type,media_type", "limit": 50, "access_token": token}, 0, []
+    params, seiten, medien = {"fields": "id,timestamp,media_product_type,media_type,permalink", "limit": 50,
+                              "access_token": token}, 0, []
     pfad = f"{ig}/media"
     while pfad and seiten < 6:
         d = http(pfad, params)
@@ -581,7 +594,7 @@ def ig_abrufen(ig: str, token: str, heute: date, *, tage: int = 3, wochen: int =
                 break
             continue
         out["beitraege"].append({"id": x["id"], "format": x.get("media_product_type") or x.get("media_type") or "",
-                                 "datum": tag, "werte": w})
+                                 "datum": tag, "werte": w, "link": str(x.get("permalink") or "")})
     return out
 
 
@@ -618,11 +631,12 @@ def instagram_lauf(meta: MetaZahlen, rw, ig: str, token: str, heute: date | None
         neu.append({"typ": "stand", "plattform": "instagram", "datum": heute.isoformat(), "werte": d["stand"]})
     if d["demografie"] and meta.letzte("demografie").get("") != d["demografie"]:
         neu.append({"typ": "demografie", "plattform": "instagram", "datum": heute.isoformat(), "werte": d["demografie"]})
-    alt_b = meta.letzte("beitrag")
+    alt_b, ohne = meta.letzte("beitrag"), meta.ohne_link("beitrag", "instagram")
     for b in d["beitraege"]:
-        if alt_b.get(b["id"]) != b["werte"]:
+        if alt_b.get(b["id"]) != b["werte"] or (b.get("link") and b["id"] in ohne):
             neu.append({"typ": "beitrag", "plattform": "instagram", "id": b["id"], "format": b["format"],
-                        "datum": b["datum"], "stand_am": heute.isoformat(), "werte": b["werte"]})
+                        "datum": b["datum"], "stand_am": heute.isoformat(), "werte": b["werte"],
+                        **({"link": b["link"]} if b.get("link") else {})})
     bestand = rw.wochen().get("instagram", {})
     wochen = []
     for m, werte in ig_wochenwerte(d).items():
@@ -645,11 +659,11 @@ def instagram_lauf(meta: MetaZahlen, rw, ig: str, token: str, heute: date | None
 def stories_lauf(meta: MetaZahlen, ig: str, token: str, *, probe: bool = False, von: str = "LUNA", http=None) -> dict:
     """Stories leben 24 Stunden -- stuendlich aufgerufen, damit der letzte Stand vor dem Ablauf gesichert ist."""
     http = http or _http
-    d = http(f"{ig}/stories", {"fields": "id,timestamp,media_type", "access_token": token})
+    d = http(f"{ig}/stories", {"fields": "id,timestamp,media_type,permalink", "access_token": token})
     msg, _ = _fehler(d)
     if msg:
         return {"probe": probe, "stories": 0, "neu": 0, "fehler": {"stories": msg}}
-    alt, neu, fehler = meta.letzte("story"), [], {}
+    alt, neu, fehler, ohne = meta.letzte("story"), [], {}, meta.ohne_link("story", "instagram")
     for s in d.get("data") or []:
         w, msg, code = _ig_medien_werte(s["id"], IG_STORY[:-1], token, http)
         if not msg:
@@ -660,9 +674,10 @@ def stories_lauf(meta: MetaZahlen, ig: str, token: str, *, probe: bool = False, 
             if code in _LIMIT_CODES:
                 break
             continue
-        if alt.get(s["id"]) != w:
+        if alt.get(s["id"]) != w or (s.get("permalink") and s["id"] in ohne):
             neu.append({"typ": "story", "plattform": "instagram", "id": s["id"], "format": s.get("media_type") or "",
-                        "datum": str(s.get("timestamp") or "")[:10], "zeit": str(s.get("timestamp") or ""), "werte": w})
+                        "datum": str(s.get("timestamp") or "")[:10], "zeit": str(s.get("timestamp") or ""), "werte": w,
+                        "stand_am": datetime.now().date().isoformat(), **({"link": s["permalink"]} if s.get("permalink") else {})})
     if not probe:
         meta.eintragen(neu, von=von)
     return {"probe": probe, "stories": len(d.get("data") or []), "neu": len(neu), "fehler": fehler}
@@ -795,6 +810,101 @@ def uebersicht(meta: MetaZahlen, heute: date | None = None, *, waechter: Waechte
                                      "reichweite": sum(int((s.get("werte") or {}).get("reach") or 0) for s in stories)}},
         "fehler": fehler,
     }
+
+
+# ---------------------------------------------------------------------------------------------------------------------
+# Kunden-Postings (META_ZAHLEN MZ6): Zahlen eines Beitrags auf der EIGENEN Seite/dem EIGENEN Konto als Vorschlag fuer die
+# Kennzahlen (PROJEKTBERICHT) -- gespeichert wird nur nach Bestaetigung; Screenshot-Weg bleibt
+# ---------------------------------------------------------------------------------------------------------------------
+def link_schluessel(url: str) -> tuple[str, str] | None:
+    """Link -> eindeutiger Schluessel: Instagram-Kurzcode, Instagram-Story-Nummer, Facebook-Video/Reel, Facebook-Beitrag."""
+    import re
+    u = str(url or "").strip()
+    for muster, art in ((r"instagram\.com/stories/[^/]+/(\d+)", "igs"),
+                        (r"instagram\.com/(?:[^/?#]+/)?(?:p|reel|reels|tv)/([A-Za-z0-9_-]+)", "ig"),
+                        (r"facebook\.com/(?:reel|reels)/(\d+)", "fbv"), (r"facebook\.com/watch/?\?(?:.*&)?v=(\d+)", "fbv"),
+                        (r"facebook\.com/[^/?#]+/videos/(?:[^/?#]+/)?(\d+)", "fbv"),
+                        (r"facebook\.com/[^/?#]+/posts/([A-Za-z0-9]+)", "fbp"),
+                        (r"facebook\.com/permalink\.php\?(?:.*&)?story_fbid=(\d+)", "fbp")):
+        m = re.search(muster, u)
+        if m:
+            return art, m.group(1)
+    return None
+
+
+def _schluessel_von(e: dict) -> set:
+    out = set()
+    k = link_schluessel(e.get("link") or "")
+    if k:
+        out.add(k)
+    if e.get("plattform") == "facebook":
+        if e.get("format") == "REEL":
+            out.add(("fbv", str(e.get("id"))))
+            if e.get("beitrag_id"):
+                out.add(("fbp", str(e["beitrag_id"]).split("_")[-1]))
+        else:
+            out.add(("fbp", str(e.get("id")).split("_")[-1]))
+    return out
+
+
+def _w(werte: dict, *namen):
+    for n in namen:
+        v = werte.get(n)
+        if isinstance(v, (int, float)) and not isinstance(v, bool):
+            return int(round(v))
+    return None
+
+
+def posting_werte(e: dict, fmt: str) -> dict:
+    """Meta-Werte eines Beitrags -> Felder der Posting-Kennzahlen (core/postings.FELDER) fuer das Format."""
+    w = e.get("werte") or {}
+    if e.get("plattform") == "instagram":
+        if e.get("typ") == "story":
+            out = {"aufrufe": _w(w, "views"), "reichweite": _w(w, "reach"), "antworten": _w(w, "replies"),
+                   "weiter": _w(w, "navigation_tap_forward"), "zurueck": _w(w, "navigation_tap_back")}
+        else:
+            out = {"aufrufe" if fmt == "reel" else "impressionen": _w(w, "views"), "reichweite": _w(w, "reach"),
+                   "likes": _w(w, "likes"), "kommentare": _w(w, "comments"), "geteilt": _w(w, "shares"),
+                   "gespeichert": _w(w, "saved")}
+            if fmt == "reel" and _w(w, "ig_reels_avg_watch_time") is not None:
+                out["wiedergabe_s"] = round(w["ig_reels_avg_watch_time"] / 1000)
+    else:
+        kontakt = _w(w, "fb_reels_total_plays", "post_media_view") if fmt == "reel" else _w(w, "post_media_view", "fb_reels_total_plays")
+        out = {"aufrufe" if fmt == "reel" else "impressionen": kontakt, "reichweite": _w(w, "post_total_media_view_unique"),
+               "likes": _w(w, "post_activity_by_action_type_like", "post_reactions_by_type_total_like",
+                           "post_video_likes_by_reaction_type_reaction_like"),
+               "kommentare": _w(w, "post_activity_by_action_type_comment"), "geteilt": _w(w, "post_activity_by_action_type_share")}
+        if fmt == "reel" and _w(w, "post_video_avg_time_watched") is not None:
+            out["wiedergabe_s"] = round(w["post_video_avg_time_watched"] / 1000)
+    return {k: v for k, v in out.items() if v is not None}
+
+
+def posting_vorschlag(meta: MetaZahlen, link: str, fmt: str, datum: str, messpunkt: int = 7) -> dict | None:
+    """Vorschlag fuer ein Kunden-Posting: der gesicherte Stand des Beitrags zum Messpunkt (7 Tage: letzter Stand bis
+    Tag 7, sonst der erste danach; 30 Tage: Endstand mit 28-30 Tagen; Story: letzter Stand). None ohne passenden Beitrag."""
+    k = link_schluessel(link)
+    if not k or not datum:
+        return None
+    treffer = [e for e in meta._ereignisse() if e.get("typ") in ("beitrag", "story") and k in _schluessel_von(e)]
+    if not treffer:
+        return None
+    ziel = (date.fromisoformat(str(datum)[:10]) + timedelta(days=int(messpunkt))).isoformat()
+    stand = lambda e: str(e.get("stand_am") or e.get("ts") or "")[:10]
+    if treffer[-1].get("typ") == "story":
+        e = treffer[-1]
+    elif messpunkt == 30:
+        lang = [e for e in treffer if (date.fromisoformat(str(datum)[:10]) + timedelta(days=28)).isoformat() <= stand(e) <= ziel]
+        if not lang:
+            return None
+        e = lang[-1]
+    else:
+        vorher = [e for e in treffer if stand(e) <= ziel]
+        e = vorher[-1] if vorher else treffer[0]
+    werte = posting_werte(e, fmt)
+    if not werte:
+        return None
+    return {"werte": werte, "stand_am": stand(e), "plattform": e.get("plattform"), "beitrag": str(e.get("id")),
+            "messpunkt": messpunkt, "hinweis": f"Zahlen von Meta (Stand {stand(e)}) -- bitte pruefen und bestaetigen."}
 
 
 def seite_aus_env(env: dict) -> tuple[str, str]:

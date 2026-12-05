@@ -4,7 +4,7 @@
 - Stand: 2026-12-05
 - Arbeitsbranch: `ai/plan-meta-zahlen`
 - Basiscommit: `20c0f50`
-- Naechster Schritt: Nachtlauf 06.12. 05:00 pruefen (in `meta_zahlen/log.jsonl` Instagram `tag`/`stand`/`demografie`/`beitrag` mit `von: LUNA`, Facebook-Tag 05.12.); danach Trockenlauf Rueckblick (Facebook 120 Tage, Instagram 30 Tage) zeigen und erst nach CEO-Go nachtragen.
+- Naechster Schritt: MZ6 + iPhone-Knoepfe auf `ai/meta-mz6` -- CEO pusht, gibt Merge + Deploy frei; danach Nachtlauf 06.12. pruefen, Trockenlauf Rueckblick (Facebook 120 Tage, Instagram 30 Tage, Einnahmen 1 Jahr) zeigen und nach CEO-Go nachtragen; dann Gesamtabnahme.
 - Hinweis: Diese Roadmap ist ein geplanter Ablauf und wird nur durch einen ausdruecklichen CEO-Auftrag zur
   aktuellen Arbeit. Sie aktiviert keine Umsetzung automatisch.
 
@@ -227,7 +227,7 @@ sicherst. Jede Nacht, falls das unbedenklich möglich ist, holst du dir die neue
 
 ### Etappe MZ5: Anzeige in LUNA-OS und Metrik-Waechter
 
-- Status: gemergt 2026-12-05, Deploy durch CEO; Sichtabnahme CEO offen
+- Status: verifiziert 2026-12-05 (CEO-Sichtabnahme bestanden; Knoepfe auf dem iPhone nachgebessert)
 - Ergebnis: `uebersicht()` + `GET /api/reichweite/meta`; Reichweiten-Seite mit Kacheln Facebook/Instagram letzte 28 Tage
   (Tageskurve, Summen, Follower netto), Top-Beitraege 30 Tage, Instagram-Zielgruppe, Stories & Einnahmen. `Waechter`
   (`meta_zahlen/waechter.json`): Fehler einer Art zweimal hintereinander -> genau eine Meldung (CDO, Outbox), Entwarnung
@@ -249,7 +249,17 @@ sicherst. Jede Nacht, falls das unbedenklich möglich ist, holst du dir die neue
 
 ### Etappe MZ6 (optional): Ist-Kontakte fuer Kunden-Postings
 
-- Status: geplant
+- Status: umgesetzt 2026-12-05 (Branch `ai/meta-mz6`, nicht deployt)
+- Ergebnis: Beitraege/Reels/Stories werden mit Link gesichert (Instagram `permalink`, Facebook `permalink_url`, Reels
+  `https://www.facebook.com/reel/<id>/`; fehlende Links traegt der naechste Lauf nach). `link_schluessel()` ordnet den am
+  Kunden-Posting eingetragenen Link eindeutig zu (Instagram-Kurzcode, Story-Nummer, Facebook-Video/Reel, Facebook-Beitrag;
+  Reel auch ueber seinen Beitrag). `posting_vorschlag()`: Messpunkt 7 = letzter Stand bis Tag 7 (sonst erster danach),
+  30 = Endstand mit 28-30 Tagen, Story = letzter Stand; `posting_werte()` uebertraegt auf die Felder je Format (Reel/Story:
+  Aufrufe, Bild-Post: Impressionen = Metas Views). `GET /api/crm/postings/{pid}/meta-vorschlag`; Formular „Kennzahlen
+  eintragen“ fuellt vor (gespeichert erst mit „Kennzahlen speichern“, Quelle `meta`); Telegram-Erinnerung nach 7 Tagen zeigt
+  die Zahlen mit „✅ Meta-Zahlen uebernehmen“ (`pkm:`) oder „📷 Lieber Screenshot“. Screenshot-Weg unveraendert; Postings auf
+  fremden Konten bekommen keinen Vorschlag. Trockenlauf echte Daten: 28/28 Instagram- und 25/25 Facebook-Beitraege mit
+  Link, Zuordnung Reel/Reel/Bildbeitrag korrekt. Tests 7 neu (31 + Postings), Gegenproben rot; headless Rechner/iPhone.
 - Ziel / Scope / Nicht-Scope: liegt ein Kunden-Posting (PROJEKTBERICHT) auf der eigenen Seite/dem eigenen Konto, schlaegt
   LUNA nach 7 bzw. 30 Tagen die Kennzahlen aus MZ2/MZ3 vor (Bestaetigen per Knopf); Screenshot-Weg bleibt.
   TKP-Abrechnung nutzt weiterhin nur bestaetigte Werte.

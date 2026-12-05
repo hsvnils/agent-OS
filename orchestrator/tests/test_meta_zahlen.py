@@ -3,6 +3,7 @@
 Gegenproben: Trockenlauf schreibt nichts; Zuschauer werden nie aus Tageswerten addiert; unvollstaendige Woche und der
 heutige Tag werden nicht uebernommen; ein Metrik-Fehler stoppt die anderen nicht und wird gemeldet; zweiter Lauf ohne
 Aenderung schreibt nichts; Schalter META_ZAHLEN=0."""
+import json
 import tempfile
 import unittest
 from datetime import date, timedelta
@@ -346,6 +347,119 @@ class TestMZ5(unittest.TestCase):
         self.assertEqual(u["fehler"], [])
 
 
+class TestMZ6(unittest.TestCase):
+    def test_1_link_schluessel(self):
+        f = mz.link_schluessel
+        self.assertEqual(f("https://www.instagram.com/reel/DgkYceEowqB/?igsh=abc"), ("ig", "DgkYceEowqB"))
+        self.assertEqual(f("https://instagram.com/hanserautisch/p/DgktKhboKHL/"), ("ig", "DgktKhboKHL"))
+        self.assertEqual(f("https://www.instagram.com/stories/hanserautisch/4045568162529405566"), ("igs", "4045568162529405566"))
+        self.assertEqual(f("https://www.facebook.com/reel/2075902799738513/"), ("fbv", "2075902799738513"))
+        self.assertEqual(f("https://www.facebook.com/watch/?v=123456"), ("fbv", "123456"))
+        self.assertEqual(f("https://www.facebook.com/hanserautisch/videos/987654/"), ("fbv", "987654"))
+        self.assertEqual(f("https://www.facebook.com/1589372529892585/posts/1589104046586100"), ("fbp", "1589104046586100"))
+        self.assertEqual(f("https://www.facebook.com/permalink.php?story_fbid=555&id=1"), ("fbp", "555"))
+        self.assertIsNone(f("https://www.tiktok.com/@x/video/1"))
+        self.assertIsNone(f(""))
+
+    def _meta(self):
+        meta, _ = _stores()
+        ig = lambda stand, views: {"typ": "beitrag", "plattform": "instagram", "id": "17", "format": "REELS", "datum": "2026-11-20",
+                                   "stand_am": stand, "link": "https://www.instagram.com/reel/ABC123/",
+                                   "werte": {"views": views, "reach": views // 2, "likes": 10, "comments": 2, "shares": 3,
+                                             "saved": 4, "ig_reels_avg_watch_time": 4600}}
+        meta.eintragen([ig("2026-11-21", 1000), ig("2026-11-27", 5000), ig("2026-11-28", 5500), ig("2026-12-18", 9000),
+                        {"typ": "beitrag", "plattform": "facebook", "id": "999", "format": "REEL", "datum": "2026-11-20",
+                         "stand_am": "2026-11-27", "beitrag_id": "1_777",
+                         "werte": {"fb_reels_total_plays": 700, "post_media_view": 650, "post_total_media_view_unique": 400,
+                                   "post_activity_by_action_type_share": 5, "post_video_avg_time_watched": 4592}},
+                        {"typ": "beitrag", "plattform": "facebook", "id": "1_888", "format": "added_photos", "datum": "2026-11-20",
+                         "stand_am": "2026-11-27", "werte": {"post_media_view": 300, "post_activity_by_action_type_like": 20}},
+                        {"typ": "story", "plattform": "instagram", "id": "S9", "datum": "2026-11-20", "stand_am": "2026-11-20",
+                         "link": "https://www.instagram.com/stories/hanserautisch/4045", "werte": {"views": 50, "reach": 40}},
+                        {"typ": "story", "plattform": "instagram", "id": "S9", "datum": "2026-11-20", "stand_am": "2026-11-21",
+                         "link": "https://www.instagram.com/stories/hanserautisch/4045",
+                         "werte": {"views": 80, "reach": 60, "navigation_tap_forward": 30}}])
+        return meta
+
+    def test_2_vorschlag_messpunkte(self):
+        meta = self._meta()
+        v = mz.posting_vorschlag(meta, "https://www.instagram.com/reel/ABC123/", "reel", "2026-11-20")
+        self.assertEqual((v["stand_am"], v["werte"]["aufrufe"]), ("2026-11-27", 5000))      # Tag 7, nicht Tag 8
+        self.assertEqual(v["werte"]["wiedergabe_s"], 5)
+        self.assertEqual(set(v["werte"]), {"aufrufe", "reichweite", "likes", "kommentare", "geteilt", "gespeichert", "wiedergabe_s"})
+        v30 = mz.posting_vorschlag(meta, "https://www.instagram.com/reel/ABC123/", "reel", "2026-11-20", 30)
+        self.assertEqual((v30["stand_am"], v30["werte"]["aufrufe"]), ("2026-12-18", 9000))
+        self.assertIsNone(mz.posting_vorschlag(meta, "https://www.instagram.com/reel/ABC123/", "reel", "2026-11-25", 30))
+        spaet = mz.posting_vorschlag(meta, "https://www.instagram.com/reel/ABC123/", "reel", "2026-11-10")   # erst danach gesichert
+        self.assertEqual(spaet["stand_am"], "2026-11-21")
+        self.assertIsNone(mz.posting_vorschlag(meta, "https://www.instagram.com/reel/ANDERS/", "reel", "2026-11-20"))
+        self.assertIsNone(mz.posting_vorschlag(meta, "", "reel", "2026-11-20"))
+
+    def test_3_facebook_und_story(self):
+        meta = self._meta()
+        r = mz.posting_vorschlag(meta, "https://www.facebook.com/reel/999/", "reel", "2026-11-20")
+        self.assertEqual((r["werte"]["aufrufe"], r["werte"]["reichweite"], r["werte"]["geteilt"]), (700, 400, 5))
+        self.assertEqual(mz.posting_vorschlag(meta, "https://www.facebook.com/1/posts/777", "reel", "2026-11-20")["werte"]["aufrufe"],
+                         700)                                                                 # Reel ueber seinen Beitrag
+        b = mz.posting_vorschlag(meta, "https://www.facebook.com/1/posts/888", "feed", "2026-11-20")
+        self.assertEqual(b["werte"], {"impressionen": 300, "likes": 20})
+        meta.eintragen([{"typ": "beitrag", "plattform": "instagram", "id": "18", "format": "FEED", "datum": "2026-11-20",
+                         "stand_am": "2026-11-27", "link": "https://www.instagram.com/p/FEED1/", "werte": {"views": 900, "reach": 600}}])
+        self.assertEqual(mz.posting_vorschlag(meta, "https://www.instagram.com/p/FEED1/", "feed", "2026-11-20")["werte"],
+                         {"impressionen": 900, "reichweite": 600})                          # Bild-Post: Kontakt = Impressionen
+        s = mz.posting_vorschlag(meta, "https://www.instagram.com/stories/hanserautisch/4045", "story", "2026-11-20")
+        self.assertEqual(s["werte"], {"aufrufe": 80, "reichweite": 60, "weiter": 30})        # letzter Stand der Story
+
+    def test_4_links_werden_gesichert(self):
+        meta, rw = _stores()
+        http = FakeIG()
+        alt = http.__call__
+
+        def mit_link(pfad, p):
+            d = alt(pfad, p)
+            if pfad in ("IG/media", "IG/stories") and "permalink" in p.get("fields", ""):
+                for x in d["data"]:
+                    x["permalink"] = f"https://www.instagram.com/p/{x['id']}/"
+            return d
+        mz.instagram_lauf(meta, rw, "IG", "T", HEUTE, http=FakeIG())                     # Altbestand ohne Link
+        mz.stories_lauf(meta, "IG", "T", http=FakeIG())
+        self.assertFalse(any(x.get("link") for x in meta._ereignisse()))
+        mz.instagram_lauf(meta, rw, "IG", "T", HEUTE, http=mit_link)                      # gleiche Zahlen, Link kommt nach
+        mz.stories_lauf(meta, "IG", "T", http=mit_link)
+        e = {x["id"]: x for x in meta._ereignisse() if x["typ"] in ("beitrag", "story")}
+        self.assertEqual((e["M1"]["link"], e["S1"]["link"]), ("https://www.instagram.com/p/M1/", "https://www.instagram.com/p/S1/"))
+        zeilen = len(meta._ereignisse())
+        mz.instagram_lauf(meta, rw, "IG", "T", HEUTE, http=mit_link)                      # danach nichts doppelt
+        mz.stories_lauf(meta, "IG", "T", http=mit_link)
+        self.assertEqual(len(meta._ereignisse()), zeilen)
+        mz.facebook_lauf(meta, rw, "P", "T", HEUTE, http=FakeMeta())
+        r1 = next(x for x in meta._ereignisse() if x.get("id") == "R1")
+        self.assertEqual(r1["link"], "https://www.facebook.com/reel/R1/")
+
+    def test_5_telegram_meta_knopf(self):
+        from orchestrator.channels.telegram import bot
+        from orchestrator.tests.test_postings import HEUTE as PH, _auftrag
+        bh, ab, nr, ps = _auftrag()
+        pid = f"{nr}-P1-1"
+        datum = (PH - timedelta(days=7)).isoformat()
+        ps.veroeffentlichen(pid, datum=datum, link="https://www.instagram.com/reel/ABC123/")
+        root = Path(tempfile.mkdtemp())
+        meta = mz.MetaZahlen(root / "meta_zahlen" / "log.jsonl")
+        meta.eintragen([{"typ": "beitrag", "plattform": "instagram", "id": "17", "format": "REELS", "datum": datum,
+                         "stand_am": PH.isoformat(), "link": "https://www.instagram.com/reel/ABC123/", "werte": {"views": 4321}}])
+        gesendet = []
+        with mock.patch.object(bot, "_postings", return_value=ps), mock.patch.object(bot, "ROOT", root), \
+                mock.patch.object(bot, "_api", side_effect=lambda t, m, p, **k: gesendet.append(p) or {"ok": True}):
+            self.assertEqual(bot._kennzahlen_erinnern("T", "1", heute=PH), 1)
+            kb = json.loads(gesendet[0]["reply_markup"])["inline_keyboard"]
+            self.assertEqual(kb[0][0]["callback_data"], f"pkm:{pid}")
+            self.assertIn("4.321", gesendet[0]["text"])
+            self.assertIsNone(ps.get(pid).get("kennzahlen"))                                  # erst nach Knopf
+            self.assertIn("✅", bot._po_knopf("1", f"pkm:{pid}"))
+        x = ps.get(pid)
+        self.assertEqual((x["kennzahlen"], x["kennzahlen_quelle"]), ({"aufrufe": 4321}, "meta"))
+
+
 class TestApi(ApiBasis):
     def test_1_endpunkt(self):
         meta, rw = _stores()
@@ -400,9 +514,27 @@ class TestApi(ApiBasis):
         self.assertEqual(d["instagram"]["stand"]["follower"], 60075)
         self.assertEqual(modul_fuer_pfad("GET", "/api/reichweite/meta"), "content_ops")
 
+    def test_6_meta_vorschlag_endpunkt(self):
+        from orchestrator.tests.test_postings import HEUTE as PH, _auftrag
+        bh, ab, nr, ps = _auftrag()
+        pid = f"{nr}-P1-1"
+        datum = (PH - timedelta(days=7)).isoformat()
+        ps.veroeffentlichen(pid, datum=datum, link="https://www.instagram.com/reel/ABC123/")
+        meta, _ = _stores()
+        meta.eintragen([{"typ": "beitrag", "plattform": "instagram", "id": "17", "datum": datum, "stand_am": PH.isoformat(),
+                         "link": "https://www.instagram.com/reel/ABC123/", "werte": {"views": 4321}}])
+        with mock.patch.object(self.w, "_postings", return_value=ps), mock.patch.object(self.w, "_meta_zahlen", return_value=meta):
+            v = self.c.get(f"/api/crm/postings/{pid}/meta-vorschlag").json()
+            self.assertEqual(v["vorschlag"]["werte"], {"aufrufe": 4321})
+            self.assertIsNone(ps.get(pid).get("kennzahlen"))                                  # Vorschlag speichert nichts
+            leer = self.c.get(f"/api/crm/postings/{nr}-P2-1/meta-vorschlag").json()
+            self.assertEqual((leer["vorschlag"], leer["hinweis"]), (None, "Kein Link am Posting."))
+            self.assertEqual(self.c.get("/api/crm/postings/XX-P9-9/meta-vorschlag").status_code, 404)
+
     def test_2_oberflaeche(self):
         js = (Path(self.w.__file__).parent / "static" / "app-v2.js").read_text(encoding="utf-8")
-        for teil in ("/api/reichweite/meta", "function mzHtml", 'label: "Social-Media"'):
+        for teil in ("/api/reichweite/meta", "function mzHtml", 'label: "Social-Media"', "meta-vorschlag",
+                     'class="v2-rw-abruf"'):
             self.assertIn(teil, js)
         self.assertIn('data-act="rw-fb"', js)
         self.assertIn("/api/reichweite/facebook", js)
