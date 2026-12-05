@@ -155,6 +155,26 @@ class MetaZahlen:
         return {d: {k: v for k, v in w.items() if alt.get(d, {}).get(k) != v}
                 for d, w in tageswerte.items() if any(alt.get(d, {}).get(k) != v for k, v in w.items())}
 
+    def letzte(self, typ: str, plattform: str = "instagram") -> dict[str, dict]:
+        """Letzter Stand je Schluessel (`id` bei Beitrag/Story, sonst '') eines Ereignistyps -> {schluessel: werte}."""
+        out: dict[str, dict] = {}
+        for e in self._ereignisse():
+            if e.get("typ") == typ and e.get("plattform") == plattform:
+                out[str(e.get("id") or "")] = e.get("werte") or {}
+        return out
+
+    def eintragen(self, ereignisse: list[dict], *, von: str = "LUNA") -> int:
+        """Weitere Ereignisse (stand, demografie, beitrag, story) append-only."""
+        if not ereignisse:
+            return 0
+        ts = datetime.now().isoformat(timespec="seconds")
+        with self._lock:
+            self.pfad.parent.mkdir(parents=True, exist_ok=True)
+            with self.pfad.open("a", encoding="utf-8") as f:
+                for e in ereignisse:
+                    f.write(json.dumps({"ts": ts, **e, "quelle": "api", "von": von}, ensure_ascii=False) + "\n")
+        return len(ereignisse)
+
     def schreiben(self, aenderungen: dict[str, dict], plattform: str = "facebook", *, von: str = "LUNA") -> int:
         if not aenderungen:
             return 0
@@ -189,6 +209,276 @@ def facebook_lauf(meta: MetaZahlen, rw, page_id: str, token: str, heute: date | 
                         notiz="automatisch (Meta-Schnittstelle, eigene Seite)", von=von)
     return {"probe": probe, "tage_neu": len(tage_neu), "tage_gesamt": len(daten["tage"]), "wochen": wochen,
             "fehler": daten["fehler"], "letzter_tag": max(daten["tage"]) if daten["tage"] else ""}
+
+
+# ---------------------------------------------------------------------------------------------------------------------
+# Instagram (META_ZAHLEN MZ3) -- eigenes Konto, vorhandener Zugang (instagram_manage_insights), naechtlich + Stories stuendlich
+# ---------------------------------------------------------------------------------------------------------------------
+IG_KONTO = {                                            # Graph-Metrik (total_value) -> Schluessel
+    "reach": "reichweite", "views": "aufrufe", "accounts_engaged": "konten_interagiert",
+    "total_interactions": "interaktionen", "likes": "likes", "comments": "kommentare", "saves": "saves",
+    "shares": "shares", "replies": "antworten", "profile_links_taps": "link_klicks",
+}
+IG_NAMEN = {"reichweite": "Erreichte Konten", "aufrufe": "Aufrufe", "konten_interagiert": "Konten mit Interaktion",
+            "interaktionen": "Interaktionen", "likes": "Likes", "kommentare": "Kommentare", "saves": "Saves",
+            "shares": "Shares", "antworten": "Story-Antworten", "link_klicks": "Link-Klicks", "follows": "Neue Follower",
+            "unfollows": "Entfolgt"}
+IG_MEDIEN = ("views", "reach", "likes", "comments", "saved", "shares", "total_interactions")
+IG_REELS = IG_MEDIEN + ("ig_reels_avg_watch_time", "ig_reels_video_view_total_time")
+IG_STORY = ("views", "reach", "replies", "shares", "total_interactions", "follows", "profile_visits", "navigation")
+IG_DEMOGRAFIE = ("age", "gender", "city", "country")
+_LIMIT_CODES = {4, 17, 32, 613, 80002}                  # Abfragegrenze erreicht -> fuer diesen Lauf aufhoeren
+
+
+def _pt_grenze(d: date) -> int:
+    """Mitternacht Pazifikzeit des Tages `d` als Unix-Zeit (Metas Tagesgrenze). US-Sommerzeit vom zweiten Sonntag im
+    Maerz bis zum ersten Sonntag im November (ohne zoneinfo, laeuft auch mit altem Python auf der NAS)."""
+    import calendar
+    def sonntag(jahr, monat, n):
+        erster = date(jahr, monat, 1)
+        return erster + timedelta(days=(6 - erster.weekday()) % 7 + 7 * (n - 1))
+    sommer = sonntag(d.year, 3, 2) < d <= sonntag(d.year, 11, 1)
+    return calendar.timegm((d.year, d.month, d.day, 7 if sommer else 8, 0, 0))
+
+
+def _fehler(d) -> tuple[str, int]:
+    if not isinstance(d, dict):
+        return "keine Antwort", 0
+    err = d.get("error")
+    if not err:
+        return "", 0
+    if isinstance(err, dict):
+        return str(err.get("message") or err)[:160], int(err.get("code") or 0)
+    return str(err)[:160], 0
+
+
+def _zahl(v):
+    return int(v) if isinstance(v, (int, float)) and not isinstance(v, bool) and float(v).is_integer() else v
+
+
+def ig_zeitraum(ig: str, token: str, von: date, bis: date, *, http=None) -> tuple[dict, dict, bool]:
+    """Kontowerte fuer [von, bis) als Metas eigene Summe/Reichweite des Zeitraums (Personen nur einmal gezaehlt).
+    -> (werte, fehler, grenze_erreicht)."""
+    http = http or _http
+    werte, fehler = {}, {}
+    zeit = {"since": _pt_grenze(von), "until": _pt_grenze(bis), "access_token": token, "period": "day",
+            "metric_type": "total_value"}
+    for metrik, key in IG_KONTO.items():
+        d = http(f"{ig}/insights", {**zeit, "metric": metrik})
+        msg, code = _fehler(d)
+        if msg:
+            fehler[metrik] = msg
+            if code in _LIMIT_CODES:
+                return werte, fehler, True
+            continue
+        for reihe in d.get("data") or []:
+            v = (reihe.get("total_value") or {}).get("value")
+            if isinstance(v, (int, float)):
+                werte[key] = _zahl(v)
+    d = http(f"{ig}/insights", {**zeit, "metric": "follows_and_unfollows", "breakdown": "follow_type"})
+    msg, _ = _fehler(d)
+    if msg:
+        fehler["follows_and_unfollows"] = msg
+    else:
+        for reihe in d.get("data") or []:
+            for b in (reihe.get("total_value") or {}).get("breakdowns") or []:
+                for r in b.get("results") or []:
+                    art = (r.get("dimension_values") or [""])[0]
+                    if art in ("FOLLOWER", "NON_FOLLOWER"):
+                        werte["follows" if art == "FOLLOWER" else "unfollows"] = _zahl(r.get("value") or 0)
+    return werte, fehler, False
+
+
+def _ig_medien_werte(mid: str, metriken: tuple, token: str, http) -> tuple[dict, str, int]:
+    params = {"metric": ",".join(metriken), "access_token": token}
+    if metriken == ("navigation",):
+        params["breakdown"] = "story_navigation_action_type"
+    d = http(f"{mid}/insights", params)
+    msg, code = _fehler(d)
+    if msg:
+        return {}, msg, code
+    out = {}
+    for reihe in d.get("data") or []:
+        name = reihe.get("name")
+        if reihe.get("total_value"):
+            tv = reihe["total_value"]
+            out[name] = _zahl(tv.get("value"))
+            for b in tv.get("breakdowns") or []:
+                for r in b.get("results") or []:
+                    out[f"{name}_{(r.get('dimension_values') or [''])[0]}"] = _zahl(r.get("value"))
+        elif reihe.get("values"):
+            out[name] = _zahl(reihe["values"][0].get("value"))
+    return out, "", 0
+
+
+def ig_abrufen(ig: str, token: str, heute: date, *, tage: int = 3, wochen: int = 2, medien_tage: int = 8,
+               http=None) -> dict:
+    """Ein Lauf: Tageswerte (letzte `tage` ganzen Tage), volle Wochen, Profil-Stand, Zielgruppe, Beitraege der letzten
+    `medien_tage` Tage (taeglich) und einmal mit 28-30 Tagen (Endstand). -> {tage, wochen, stand, demografie, beitraege,
+    fehler, abgebrochen}."""
+    http = http or _http
+    tage = max(1, min(int(tage), 30))
+    out = {"tage": {}, "wochen": {}, "stand": {}, "demografie": {}, "beitraege": [], "fehler": {}, "abgebrochen": False}
+
+    p = http(ig, {"fields": "followers_count,follows_count,media_count", "access_token": token})
+    msg, _ = _fehler(p)
+    if msg:
+        out["fehler"]["profil"] = msg
+    else:
+        out["stand"] = {"follower": _zahl(p.get("followers_count")), "folgt": _zahl(p.get("follows_count")),
+                        "beitraege": _zahl(p.get("media_count"))}
+    for i in range(tage, 0, -1):
+        tag = heute - timedelta(days=i)
+        w, f, grenze = ig_zeitraum(ig, token, tag, tag + timedelta(days=1), http=http)
+        out["fehler"].update(f)
+        if w:
+            out["tage"][tag.isoformat()] = w
+        if grenze:
+            out["abgebrochen"] = True
+            return out
+    m0 = _montag(heute) - timedelta(days=7)
+    for i in range(wochen):
+        m = m0 - timedelta(days=7 * i)
+        w, f, grenze = ig_zeitraum(ig, token, m, m + timedelta(days=7), http=http)
+        out["fehler"].update(f)
+        if w:
+            out["wochen"][m.isoformat()] = w
+        if grenze:
+            out["abgebrochen"] = True
+            return out
+    for teil in IG_DEMOGRAFIE:
+        d = http(f"{ig}/insights", {"metric": "follower_demographics", "period": "lifetime", "metric_type": "total_value",
+                                    "breakdown": teil, "timeframe": "this_month", "access_token": token})
+        msg, _ = _fehler(d)
+        if msg:
+            out["fehler"][f"demografie_{teil}"] = msg
+            continue
+        for reihe in d.get("data") or []:
+            for b in (reihe.get("total_value") or {}).get("breakdowns") or []:
+                out["demografie"][teil] = {(r.get("dimension_values") or [""])[0]: _zahl(r.get("value"))
+                                           for r in b.get("results") or []}
+    # Beitraege: Liste seitenweise, bis 31 Tage zurueck
+    grenze_neu, alt_von, alt_bis = heute - timedelta(days=medien_tage), heute - timedelta(days=30), heute - timedelta(days=28)
+    params, seiten, medien = {"fields": "id,timestamp,media_product_type,media_type", "limit": 50, "access_token": token}, 0, []
+    pfad = f"{ig}/media"
+    while pfad and seiten < 6:
+        d = http(pfad, params)
+        msg, _ = _fehler(d)
+        if msg:
+            out["fehler"]["medien"] = msg
+            break
+        seiten += 1
+        medien += d.get("data") or []
+        letzte = (d.get("data") or [{}])[-1].get("timestamp", "")[:10]
+        nach = ((d.get("paging") or {}).get("cursors") or {}).get("after")
+        if not nach or not letzte or letzte < (heute - timedelta(days=31)).isoformat():
+            break
+        params = {**params, "after": nach}
+    for x in medien:
+        tag = str(x.get("timestamp", ""))[:10]
+        if not tag:
+            continue
+        td = date.fromisoformat(tag)
+        if not (td >= grenze_neu or alt_von <= td <= alt_bis):
+            continue
+        reel = x.get("media_product_type") == "REELS"
+        w, msg, code = _ig_medien_werte(x["id"], IG_REELS if reel else IG_MEDIEN, token, http)
+        if msg:
+            out["fehler"][f"beitrag_{x['id']}"] = msg
+            if code in _LIMIT_CODES:
+                out["abgebrochen"] = True
+                break
+            continue
+        out["beitraege"].append({"id": x["id"], "format": x.get("media_product_type") or x.get("media_type") or "",
+                                 "datum": tag, "werte": w})
+    return out
+
+
+def ig_wochenwerte(daten: dict) -> dict[str, dict]:
+    """Instagram-Wochen -> Metriken des Reichweiten-Speichers (Follower-Stand traegt weiter der Montagslauf ein)."""
+    out = {}
+    for m, w in daten.get("wochen", {}).items():
+        x = {}
+        if "follows" in w and "unfollows" in w:
+            x["follower_neu"] = w["follows"] - w["unfollows"]
+        for quelle, ziel in (("reichweite", "reichweite"), ("aufrufe", "aufrufe"), ("interaktionen", "interaktionen"),
+                             ("shares", "shares"), ("saves", "saves"), ("link_klicks", "link_klicks")):
+            if quelle in w:
+                x[ziel] = int(w[quelle])
+        if x:
+            out[m] = x
+    return out
+
+
+def instagram_lauf(meta: MetaZahlen, rw, ig: str, token: str, heute: date | None = None, *, tage: int = 3,
+                   probe: bool = False, von: str = "LUNA", http=None) -> dict:
+    """Naechtlicher Instagram-Lauf: alles Neue/Geaenderte append-only sichern; volle Wochen in die Reichweiten.
+    `probe=True` = Trockenlauf (schreibt nichts)."""
+    heute = heute or date.today()
+    d = ig_abrufen(ig, token, heute, tage=tage, http=http)
+    tage_neu = meta.neu_oder_geaendert(d["tage"], "instagram")
+    neu: list[dict] = []
+    if d["stand"] and meta.letzte("stand").get("") != d["stand"]:
+        neu.append({"typ": "stand", "plattform": "instagram", "datum": heute.isoformat(), "werte": d["stand"]})
+    if d["demografie"] and meta.letzte("demografie").get("") != d["demografie"]:
+        neu.append({"typ": "demografie", "plattform": "instagram", "datum": heute.isoformat(), "werte": d["demografie"]})
+    alt_b = meta.letzte("beitrag")
+    for b in d["beitraege"]:
+        if alt_b.get(b["id"]) != b["werte"]:
+            neu.append({"typ": "beitrag", "plattform": "instagram", "id": b["id"], "format": b["format"],
+                        "datum": b["datum"], "stand_am": heute.isoformat(), "werte": b["werte"]})
+    bestand = rw.wochen().get("instagram", {})
+    wochen = []
+    for m, werte in ig_wochenwerte(d).items():
+        alt = (bestand.get(m) or {}).get("werte") or {}
+        quellen = (bestand.get(m) or {}).get("quellen") or {}
+        if any(alt.get(k) != v or quellen.get(k) != "api" for k, v in werte.items()):
+            wochen.append({"woche": m, "werte": werte, "alt": {k: alt.get(k) for k in werte if k in alt}})
+    if not probe:
+        meta.schreiben(tage_neu, "instagram", von=von)
+        meta.eintragen(neu, von=von)
+        for w in wochen:
+            rw.erfassen("instagram", w["woche"], w["werte"], quelle="api",
+                        notiz="automatisch (Meta-Schnittstelle, eigenes Konto)", von=von)
+    return {"probe": probe, "tage_neu": len(tage_neu), "neu": {t: sum(1 for e in neu if e["typ"] == t)
+                                                               for t in ("stand", "demografie", "beitrag")},
+            "beitraege_geprueft": len(d["beitraege"]), "wochen": wochen, "fehler": d["fehler"],
+            "abgebrochen": d["abgebrochen"], "letzter_tag": max(d["tage"]) if d["tage"] else ""}
+
+
+def stories_lauf(meta: MetaZahlen, ig: str, token: str, *, probe: bool = False, von: str = "LUNA", http=None) -> dict:
+    """Stories leben 24 Stunden -- stuendlich aufgerufen, damit der letzte Stand vor dem Ablauf gesichert ist."""
+    http = http or _http
+    d = http(f"{ig}/stories", {"fields": "id,timestamp,media_type", "access_token": token})
+    msg, _ = _fehler(d)
+    if msg:
+        return {"probe": probe, "stories": 0, "neu": 0, "fehler": {"stories": msg}}
+    alt, neu, fehler = meta.letzte("story"), [], {}
+    for s in d.get("data") or []:
+        w, msg, code = _ig_medien_werte(s["id"], IG_STORY[:-1], token, http)
+        if not msg:
+            nav, msg, code = _ig_medien_werte(s["id"], ("navigation",), token, http)
+            w.update(nav)
+        if msg:
+            fehler[f"story_{s['id']}"] = msg
+            if code in _LIMIT_CODES:
+                break
+            continue
+        if alt.get(s["id"]) != w:
+            neu.append({"typ": "story", "plattform": "instagram", "id": s["id"], "format": s.get("media_type") or "",
+                        "datum": str(s.get("timestamp") or "")[:10], "zeit": str(s.get("timestamp") or ""), "werte": w})
+    if not probe:
+        meta.eintragen(neu, von=von)
+    return {"probe": probe, "stories": len(d.get("data") or []), "neu": len(neu), "fehler": fehler}
+
+
+def instagram_aus_env(env: dict) -> tuple[str, str]:
+    """(ig_user_id, Seiten-Token) aus dem vorhandenen Meta-Zugang."""
+    ig = str(env.get("INSTAGRAM_IG_USER_ID") or "").strip()
+    if not ig:
+        return "", ""
+    _, tok = seite_aus_env(env)
+    return (ig, tok) if tok else ("", "")
 
 
 def seite_aus_env(env: dict) -> tuple[str, str]:

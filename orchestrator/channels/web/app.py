@@ -4679,8 +4679,13 @@ async def reichweite_instagram(request: Request):
         e = instagram_uebernehmen(_reichweite(), mi.hole(), von=_von(request))
         if not e:
             raise ValueError("Instagram hat keine Werte geliefert (Zugang oder Rechte prüfen).")
+        from ...core import meta_zahlen as mz
         from ...core.posting_rhythmus import instagram_abrufen
-        return {"eintrag": e, "beitraege_wochen": instagram_abrufen(_reichweite(), mi, von=_von(request))}
+        voll = None                                       # META_ZAHLEN MZ3: alle Zahlen sichern (Tage, Wochen, Beitraege)
+        ig, tok = mz.instagram_aus_env(env)
+        if tok:
+            voll = mz.instagram_lauf(_meta_zahlen(), _reichweite(), ig, tok, von=_von(request))
+        return {"eintrag": e, "beitraege_wochen": instagram_abrufen(_reichweite(), mi, von=_von(request)), "voll": voll}
     return _kunden_aktion(tun)
 
 

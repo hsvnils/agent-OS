@@ -1478,6 +1478,35 @@ def _start_app_kennzahlen_loop(ctx, secrets) -> None:
     print("App-Kennzahlen-Loop aktiv (taeglich ab 06:30 Berlin + Live im Takt, nur lesend).", flush=True)
 
 
+def _start_meta_stories_loop(ctx, secrets) -> None:
+    """META_ZAHLEN MZ3: Instagram-Stories leben 24 Stunden -- stuendlich ihre Zahlen sichern (nur Neues/Geaendertes,
+    append-only in `meta_zahlen/log.jsonl`). Nur lesend, eigenes Konto, kein Modell. Aus mit META_ZAHLEN=0."""
+    import threading
+    import time
+
+    from ...core import meta_zahlen as mz
+    if not mz.aktiv(secrets):
+        print("Story-Sicherung aus (META_ZAHLEN=0).", flush=True)
+        return
+
+    def loop():
+        time.sleep(120)
+        while True:
+            try:
+                ig, tok = mz.instagram_aus_env(ctx.secret_dict or secrets)
+                if tok:
+                    r = mz.stories_lauf(mz.MetaZahlen(ROOT / "meta_zahlen" / "log.jsonl"), ig, tok)
+                    if r["neu"] or r["fehler"]:
+                        print(f"[meta_zahlen] Stories: {r['stories']} aktiv, {r['neu']} gesichert"
+                              + (f", {len(r['fehler'])} Fehler" if r["fehler"] else ""), flush=True)
+            except Exception as exc:
+                print(f"[meta_zahlen stories] {exc.__class__.__name__}", flush=True)
+            time.sleep(3600)
+
+    threading.Thread(target=loop, daemon=True, name="meta_stories").start()
+    print("Story-Sicherung aktiv (stuendlich, nur lesend).", flush=True)
+
+
 def _start_buchhaltung_loop(ctx) -> None:
     """KUNDEN_FINANZEN Etappe 1: taeglich 05:00 (DE) Hash-Kette + Belege der Buchhaltung pruefen, Alarm bei Befund.
 
@@ -1549,6 +1578,13 @@ def _start_buchhaltung_loop(ctx) -> None:
                                       + (f", Fehler bei {', '.join(sorted(_fb['fehler']))}" if _fb["fehler"] else ""), flush=True)
                             else:
                                 print("[meta_zahlen] kein Seiten-Zugang", flush=True)
+                            _ig, _igtok = _mz.instagram_aus_env(ctx.secret_dict or {})   # MZ3: Instagram naechtlich
+                            if _igtok:
+                                _ir = _mz.instagram_lauf(_mz.MetaZahlen(ROOT / "meta_zahlen" / "log.jsonl"),
+                                                         _RW(ROOT / "reichweite" / "log.jsonl"), _ig, _igtok, jetzt.date())
+                                print(f"[meta_zahlen] Instagram: {_ir['tage_neu']} Tage, {_ir['neu']['beitrag']} Beitraege, "
+                                      f"{len(_ir['wochen'])} Wochen" + (f", {len(_ir['fehler'])} Fehler" if _ir["fehler"] else "")
+                                      + (", Abfragegrenze erreicht" if _ir["abgebrochen"] else ""), flush=True)
                     except Exception as _exc:
                         print(f"[meta_zahlen] Fehler: {_exc.__class__.__name__}", flush=True)
                     try:                                    # MONETARISIERUNG M6: Teilzeit-Antrag rechtzeitig (To-do einmal je Gate)
@@ -2485,6 +2521,7 @@ def main() -> None:
         print("Security-Audit-Loop aktiv (taeglich 04:00, regelbasiert, L1-Meldung).", flush=True)
     _start_buchhaltung_loop(ctx)
     _start_app_kennzahlen_loop(ctx, secrets)   # APP_KENNZAHLEN AK3: Tageskennzahlen der App (aus mit APP_KENNZAHLEN_AN=0)
+    _start_meta_stories_loop(ctx, secrets)     # META_ZAHLEN MZ3: Instagram-Stories stuendlich sichern (aus mit META_ZAHLEN=0)
     _start_todo_loop(ctx, token, allowed)   # TODOS_ROADMAP T2: To-do-Erinnerungen (aus mit AUFGABEN_ERINNERUNG=0)
     _start_alltag_loop(ctx, token, allowed)  # JARVIS_ALLTAG J2/J3: Briefing als Sprachnachricht, Abfahrts-Erinnerung
     _start_gedaechtnis_loop(ctx, secrets)    # JARVIS J8: Suchverzeichnis der Bedeutungssuche (stuendlich)

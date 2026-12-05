@@ -115,6 +115,103 @@ class TestLauf(unittest.TestCase):
         self.assertFalse(mz.aktiv({"META_ZAHLEN": "0"}))
 
 
+# ---------------------------------------------------------------- MZ3 Instagram
+class FakeIG:
+    """Nachgebautes Instagram-Konto: Wochen-Reichweite bewusst kleiner als die Summe der Tage (Personen einmal gezaehlt)."""
+
+    def __init__(self, kaputt: str = "", limit_bei: str = "", basis: int = 100):
+        self.kaputt, self.limit_bei, self.basis, self.aufrufe = kaputt, limit_bei, basis, []
+
+    def __call__(self, pfad, p):
+        self.aufrufe.append((pfad, dict(p)))
+        metrik = p.get("metric", "")
+        if self.limit_bei and self.limit_bei in (metrik, pfad):
+            return {"error": {"message": "(#4) Application request limit reached", "code": 4}}
+        if self.kaputt and metrik == self.kaputt:
+            return {"error": {"message": "(#100) metric not available", "code": 100}}
+        if pfad == "IG":
+            return {"followers_count": 60075, "follows_count": 743, "media_count": 2626}
+        if pfad == "IG/media":
+            return {"data": [{"id": "M1", "timestamp": "2026-12-04T10:00:00+0000", "media_product_type": "REELS"},
+                             {"id": "M2", "timestamp": "2026-11-20T10:00:00+0000", "media_product_type": "FEED"},
+                             {"id": "M3", "timestamp": "2026-11-06T10:00:00+0000", "media_product_type": "FEED"},
+                             {"id": "M4", "timestamp": "2026-10-01T10:00:00+0000", "media_product_type": "FEED"}]}
+        if pfad == "IG/stories":
+            return {"data": [{"id": "S1", "timestamp": "2026-12-05T01:00:00+0000", "media_type": "VIDEO"}]}
+        if pfad.endswith("/insights") and pfad != "IG/insights":
+            if metrik == "navigation":
+                return {"data": [{"name": "navigation", "total_value": {"value": 30, "breakdowns": [{"results": [
+                    {"dimension_values": ["tap_forward"], "value": 20}, {"dimension_values": ["tap_exit"], "value": 10}]}]}}]}
+            return {"data": [{"name": m, "values": [{"value": self.basis}]} for m in metrik.split(",")]}
+        if metrik == "follower_demographics":
+            return {"data": [{"total_value": {"breakdowns": [{"results": [{"dimension_values": ["M"], "value": 7},
+                                                                         {"dimension_values": ["F"], "value": 3}]}]}}]}
+        tage = (p["until"] - p["since"]) // 86400
+        if metrik == "follows_and_unfollows":
+            return {"data": [{"total_value": {"breakdowns": [{"results": [
+                {"dimension_values": ["FOLLOWER"], "value": 10 * tage}, {"dimension_values": ["NON_FOLLOWER"], "value": 3 * tage}]}]}}]}
+        wert = self.basis * tage - (20 if metrik == "reach" and tage > 1 else 0)
+        return {"data": [{"name": metrik, "total_value": {"value": wert}}]}
+
+
+class TestInstagram(unittest.TestCase):
+    def test_1_tagesgrenze_pazifik(self):
+        self.assertEqual(mz._pt_grenze(date(2026, 12, 4)), 1796371200)          # 04.12.2026 08:00 UTC (Winterzeit)
+        self.assertEqual(mz._pt_grenze(date(2026, 7, 4)) % 86400, 7 * 3600)     # Sommerzeit 07:00 UTC
+
+    def test_2_abruf(self):
+        d = mz.ig_abrufen("IG", "T", HEUTE, http=FakeIG())
+        self.assertEqual(list(d["tage"]), ["2026-12-02", "2026-12-03", "2026-12-04"])      # heute fehlt
+        self.assertEqual(sorted(d["wochen"]), ["2026-11-16", "2026-11-23"])
+        self.assertEqual(d["tage"]["2026-12-04"]["reichweite"], 100)
+        w = mz.ig_wochenwerte(d)["2026-11-23"]
+        self.assertEqual(w["reichweite"], 680)                                   # Metas Wochenwert, nicht 7 x 100
+        self.assertEqual(w["follower_neu"], 70 - 21)
+        self.assertEqual(d["stand"], {"follower": 60075, "folgt": 743, "beitraege": 2626})
+        self.assertEqual(d["demografie"]["gender"], {"M": 7, "F": 3})
+        self.assertEqual([b["id"] for b in d["beitraege"]], ["M1", "M3"])        # neu (8 Tage) + Endstand 28-30 Tage
+        self.assertIn("ig_reels_avg_watch_time", d["beitraege"][0]["werte"])     # Reel mit Wiedergabezeit
+        self.assertNotIn("ig_reels_avg_watch_time", d["beitraege"][1]["werte"])
+
+    def test_3_fehler_und_grenze(self):
+        d = mz.ig_abrufen("IG", "T", HEUTE, http=FakeIG(kaputt="saves"))
+        self.assertIn("saves", d["fehler"])
+        self.assertNotIn("saves", d["tage"]["2026-12-04"])                       # fehlt statt 0
+        self.assertIn("aufrufe", d["tage"]["2026-12-04"])
+        http = FakeIG(limit_bei="views")
+        d = mz.ig_abrufen("IG", "T", HEUTE, http=http)
+        self.assertTrue(d["abgebrochen"])
+        self.assertLess(len(http.aufrufe), 5)                                    # hoert sofort auf
+
+    def test_4_lauf_probe_und_wiederholung(self):
+        meta, rw = _stores()
+        r = mz.instagram_lauf(meta, rw, "IG", "T", HEUTE, probe=True, http=FakeIG())
+        self.assertEqual((r["tage_neu"], r["neu"]["beitrag"], len(r["wochen"])), (3, 2, 2))
+        self.assertEqual((meta._ereignisse(), rw.wochen()["instagram"]), ([], {}))   # Probe schreibt nichts
+        mz.instagram_lauf(meta, rw, "IG", "T", HEUTE, http=FakeIG())
+        self.assertEqual(rw.wochen()["instagram"]["2026-11-23"]["werte"]["reichweite"], 680)
+        self.assertEqual(meta.letzte("beitrag")["M1"]["views"], 100)
+        zeilen = len(meta._ereignisse())
+        r = mz.instagram_lauf(meta, rw, "IG", "T", HEUTE, http=FakeIG())
+        self.assertEqual((r["tage_neu"], sum(r["neu"].values()), r["wochen"]), (0, 0, []))
+        self.assertEqual(len(meta._ereignisse()), zeilen)                        # nichts doppelt
+        r = mz.instagram_lauf(meta, rw, "IG", "T", HEUTE, http=FakeIG(basis=101))
+        self.assertEqual(r["neu"]["beitrag"], 2)                                 # neue Zahlen -> neuer Eintrag
+        self.assertEqual(meta.letzte("beitrag")["M1"]["views"], 101)
+        self.assertEqual(meta.tage("facebook"), {})                              # Plattformen getrennt
+
+    def test_5_stories(self):
+        meta, _ = _stores()
+        self.assertEqual(mz.stories_lauf(meta, "IG", "T", probe=True, http=FakeIG())["neu"], 1)
+        self.assertEqual(meta._ereignisse(), [])
+        r = mz.stories_lauf(meta, "IG", "T", http=FakeIG())
+        s = meta.letzte("story")["S1"]
+        self.assertEqual((r["neu"], s["views"], s["navigation_tap_exit"]), (1, 100, 10))
+        self.assertEqual(mz.stories_lauf(meta, "IG", "T", http=FakeIG())["neu"], 0)
+        self.assertEqual(mz.stories_lauf(meta, "IG", "T", http=FakeIG(basis=150))["neu"], 1)
+        self.assertIn("stories", mz.stories_lauf(meta, "IG", "T", http=FakeIG(limit_bei="IG/stories"))["fehler"])
+
+
 class TestApi(ApiBasis):
     def test_1_endpunkt(self):
         meta, rw = _stores()
@@ -132,6 +229,22 @@ class TestApi(ApiBasis):
             self.assertTrue(meta.tage())
         with mock.patch("orchestrator.core.meta_zahlen.seite_aus_env", return_value=("", "")):
             self.assertFalse(self.c.post("/api/reichweite/facebook", json={}).json()["ok"])
+
+    def test_3_instagram_knopf_sichert_alles(self):
+        meta, rw = _stores()
+        snap = mock.Mock(followers=60075, reach=0)
+        mi = mock.Mock(hole=mock.Mock(return_value=snap), beitraege=mock.Mock(return_value=[]))
+        with mock.patch.object(self.w, "_reichweite", return_value=rw), \
+                mock.patch.object(self.w, "_meta_zahlen", return_value=meta), \
+                mock.patch("orchestrator.governance.instagram_token.ig_reader_aus_env",
+                           return_value=mock.Mock(verfuegbar=True, token="T", own_id="IG")), \
+                mock.patch("orchestrator.core.social_kit.MetaInsights", return_value=mi), \
+                mock.patch("orchestrator.core.meta_zahlen.instagram_aus_env", return_value=("IG", "T")), \
+                mock.patch("orchestrator.core.meta_zahlen._http", FakeIG()):
+            r = self.c.post("/api/reichweite/instagram", json={}).json()
+        self.assertTrue(r["ok"], r)
+        self.assertEqual(r["voll"]["tage_neu"], 3)
+        self.assertTrue(meta.letzte("stand"))
 
     def test_2_oberflaeche(self):
         js = (Path(self.w.__file__).parent / "static" / "app-v2.js").read_text(encoding="utf-8")

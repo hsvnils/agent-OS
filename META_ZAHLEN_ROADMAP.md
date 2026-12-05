@@ -4,7 +4,7 @@
 - Stand: 2026-12-05
 - Arbeitsbranch: `ai/plan-meta-zahlen`
 - Basiscommit: `20c0f50`
-- Naechster Schritt: MZ1 umgesetzt auf `ai/meta-mz1` -- CEO pusht, gibt Merge + Deploy frei (Neustart luna-os und luna-telegram); danach Trockenlauf Rueckblick 120 Tage zeigen und erst nach CEO-Go die alten Wochen nachtragen; dann MZ3 (Instagram naechtlich vollstaendig).
+- Naechster Schritt: MZ1 + MZ3 umgesetzt auf `ai/meta-mz1` -- CEO pusht, gibt Merge + Deploy frei (Neustart luna-os und luna-telegram); erster Nachtlauf 06.12. 05:00 wird geprueft (Log `[meta_zahlen]`, Eintraege in `meta_zahlen/log.jsonl`); danach Trockenlauf Rueckblick (Facebook 120 Tage, Instagram 30 Tage) zeigen und erst nach CEO-Go nachtragen.
 - Hinweis: Diese Roadmap ist ein geplanter Ablauf und wird nur durch einen ausdruecklichen CEO-Auftrag zur
   aktuellen Arbeit. Sie aktiviert keine Umsetzung automatisch.
 
@@ -169,7 +169,19 @@ sicherst. Jede Nacht, falls das unbedenklich möglich ist, holst du dir die neue
 
 ### Etappe MZ3: Instagram auf aktuelle Metriken, Zielgruppe, Stories
 
-- Status: geplant
+- Status: umgesetzt 2026-12-05 (Branch `ai/meta-mz1`, mit MZ1 zusammen, CEO „gleich auf denselben Branch“; nicht deployt)
+- Ergebnis: `core/meta_zahlen.py` Instagram-Teil -- naechtlich (Bot 05:00): Kontowerte je ganzem Tag (letzte 3 Tage, Metas
+  Tagesgrenze Mitternacht Pazifik ohne zoneinfo) fuer reach, views, accounts_engaged, total_interactions, likes, comments,
+  saves, shares, replies, profile_links_taps, follows/unfollows; volle Wochen als Metas eigener Wochenwert (Personen einmal
+  gezaehlt) -> `reichweite/log.jsonl` Quelle `api` (Netto-Follower, Reichweite, Aufrufe, Interaktionen, Shares, Saves,
+  Link-Klicks; Follower-Stand weiter montags); Profil-Stand, Zielgruppe (Alter, Geschlecht, Staedte, Laender) und je
+  Beitrag/Reel die Lebenszeit-Werte (taeglich bis 8 Tage alt, einmal mit 28-30 Tagen; Reels mit Wiedergabezeit) -- nur bei
+  Aenderung, append-only. **Stories stuendlich** (eigener Bot-Loop, Ansicht/Reichweite/Antworten/Shares/Interaktionen/
+  Follows/Profilbesuche/Navigation), weil Meta sie nur 24 h vorhaelt. Abfragegrenze (Codes 4/17/32/613) bricht den Lauf ab.
+  Knopf „Instagram jetzt abrufen“ sichert zusaetzlich alles. Trockenlauf echtes Konto: 90 Abrufe/44 s, keine Fehler,
+  28 Beitraege, 23 Stories (47 Abrufe), Meta-Auslastung danach 1 %. Tests 6 neu (16 gesamt), 10 Gegenproben rot.
+  Nicht geaendert: Media-Kit in `core/social_kit.py` fragt weiter `profile_views` (liefert 0) -> in MZ5 auf die neuen Werte
+  umstellen.
 - Ziel / Scope / Nicht-Scope: `social_kit`/Reichweiten-Abruf von `profile_views` auf views, reach, accounts_engaged,
   total_interactions, saves, shares, follows_and_unfollows, profile_links_taps umstellen; Zielgruppe (Alter, Geschlecht,
   Staedte) einmal je Woche als Stand; Medien einzeln wie MZ2; Stories taeglich vor Ablauf sichern.
