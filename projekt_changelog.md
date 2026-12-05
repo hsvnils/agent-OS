@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-05 23:44] — Claude Code
+- **Was:** Branch `ai/meta-mz8` nach `main` gemergt (MZ8 Engagement-Rate taeglich und je Inhalt). Deploy: Code-Sync auf die NAS, Neustart `luna-os` und `luna-telegram` durch den CEO.
+- **Warum:** CEO „Push gemacht, Go für Merge, Push und Deploy“.
+- **Betroffen:** siehe Eintrag MZ8; `projekt_changelog.md`
+
 ## [2026-12-05 23:40] — Claude Code
 - **Was:** META_ZAHLEN MZ8 aufgenommen und umgesetzt (Branch `ai/meta-mz8`): Engagement-Rate wird jeden Tag in der Historie gesichert (Nachtlauf und Abruf-Knoepfe); jeder gesicherte Beitrag, jedes Reel, Video und jede Story traegt Interaktionen, Rate je Follower und Rate je Erreichte. Reichweiten-Seite mit Verlaufskachel, Raten an den Top-Beitraegen und Story-Engagement; Startseite zeigt den Vortag. app-v2.js v=231. Dashboard-Vorschlag wird zu MZ9.
 - **Warum:** CEO „Tracke die Engagement-Rate bitte jeden Tag und speichere sie in der Historie. Wenn du kannst, dann gern auch am Content ...“

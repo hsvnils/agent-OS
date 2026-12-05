@@ -288,7 +288,7 @@ sicherst. Jede Nacht, falls das unbedenklich möglich ist, holst du dir die neue
 
 ### Etappe MZ8: Engagement-Rate taeglich und je Inhalt (CEO 2026-12-05, nachtraeglich aufgenommen)
 
-- Status: umgesetzt 2026-12-05 (Branch `ai/meta-mz8`, nicht deployt)
+- Status: gemergt 2026-12-05, Deploy durch CEO; Readback: erster Tageswert `engagement` im Nachtlauf 06.12.
 - Ziel: CEO „Tracke die Engagement-Rate bitte jeden Tag und speichere sie in der Historie. Wenn du kannst, dann gern auch am
   Content, also an jedem Video, Reel, Beitrag, Story usw.“
 - Ergebnis: `engagement_sichern()` schreibt je Tag den Wert der Startseite (gesamt, Instagram, Facebook, Anzahl Beitraege)
