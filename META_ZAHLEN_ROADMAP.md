@@ -303,7 +303,7 @@ sicherst. Jede Nacht, falls das unbedenklich möglich ist, holst du dir die neue
 
 ### Etappe MZ10: Zahlen nachfuehren, bis Meta nichts Neues mehr liefert, mit Historie je Beitrag (CEO 2026-12-05)
 
-- Status: umgesetzt 2026-12-05 (Branch `ai/meta-mz10`, nicht deployt)
+- Status: gemergt 2026-12-05, Deploy durch CEO; Readback: `meta_zahlen/pruefplan.json` nach dem Nachtlauf 06.12.
 - Ziel: CEO „grundsaetzlich alle Zahlen ... solange updaten, bis du von der Schnittstelle keine neuen Zahlen mehr zum
   jeweiligen Post bekommst“ und „die Zahlen nicht ueberschreiben, sondern jeden neuen Stand festhalten ... Historie“.
 - Ergebnis: `Pruefplan` (`meta_zahlen/pruefplan.json`): jeder Beitrag/Reel/Video bis Tag 8 taeglich, bis Tag 30 alle

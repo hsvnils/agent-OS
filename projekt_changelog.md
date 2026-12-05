@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-05 23:56] — Claude Code
+- **Was:** Branch `ai/meta-mz10` nach `main` gemergt (MZ10 Nachfuehren bis zum Ende, Verlauf je Beitrag). Deploy: Code-Sync auf die NAS, Neustart `luna-os` und `luna-telegram` durch den CEO.
+- **Warum:** CEO „Push gemacht, Go für Merge, Push und Deploy“.
+- **Betroffen:** siehe Eintrag MZ10; `projekt_changelog.md`
+
 ## [2026-12-05 23:52] — Claude Code
 - **Was:** META_ZAHLEN MZ10 aufgenommen und umgesetzt (Branch `ai/meta-mz10`): Beitraege, Reels und Videos werden nachts so lange nachgefuehrt, bis Meta keine neuen Zahlen mehr liefert (Pruefplan mit wachsenden Abstaenden, Obergrenze 200 Abrufe je Plattform und Nacht, aeltere Beitraege auch ausserhalb der Medienliste); jeder neue Stand bleibt als eigener Eintrag erhalten, Verlauf je Beitrag ueber `GET /api/reichweite/beitrag/<plattform>/<id>`. app-v2.js v=232.
 - **Warum:** CEO „solange updaten, bis du von der Schnittstelle keine neuen Zahlen mehr ... bekommst“ und „jeden neuen Stand festhalten ... damit wir diese Historie führen können“.
