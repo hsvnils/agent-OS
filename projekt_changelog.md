@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-05 23:40] — Claude Code
+- **Was:** META_ZAHLEN MZ8 aufgenommen und umgesetzt (Branch `ai/meta-mz8`): Engagement-Rate wird jeden Tag in der Historie gesichert (Nachtlauf und Abruf-Knoepfe); jeder gesicherte Beitrag, jedes Reel, Video und jede Story traegt Interaktionen, Rate je Follower und Rate je Erreichte. Reichweiten-Seite mit Verlaufskachel, Raten an den Top-Beitraegen und Story-Engagement; Startseite zeigt den Vortag. app-v2.js v=231. Dashboard-Vorschlag wird zu MZ9.
+- **Warum:** CEO „Tracke die Engagement-Rate bitte jeden Tag und speichere sie in der Historie. Wenn du kannst, dann gern auch am Content ...“
+- **Betroffen:** `orchestrator/core/meta_zahlen.py`, `orchestrator/tests/test_meta_zahlen.py`, `orchestrator/channels/telegram/bot.py`, `orchestrator/channels/web/app.py`, `app-v2.js`, `index-v2.html`, `docs/datenfluesse.md`, `docs/entscheidungs-register.md`, `META_ZAHLEN_ROADMAP.md`, `projekt_changelog.md`
+
 ## [2026-12-05 23:36] — Claude Code
 - **Was:** Branch `ai/meta-engagement` nach `main` gemergt (Engagement-Rate neben der Gesamt-Followerzahl). Deploy: Code-Sync auf die NAS, Neustart `luna-os` durch den CEO.
 - **Warum:** CEO „Push gemacht, Go für Merge, Push und Deploy“.

@@ -508,6 +508,47 @@ class TestMZ7(unittest.TestCase):
         self.assertEqual(d["engagement"], {})
 
 
+class TestMZ8(unittest.TestCase):
+    def test_1_raten(self):
+        self.assertEqual(mz.raten({"total_interactions": 500, "reach": 4000}, "instagram", 50000),
+                         {"interaktionen": 500, "er_follower": 1.0, "er_reichweite": 12.5})
+        self.assertEqual(mz.raten({"post_activity_by_action_type_like": 40, "post_activity_by_action_type_share": 10,
+                                   "post_total_media_view_unique": 1000}, "facebook", 25000),
+                         {"interaktionen": 50, "er_follower": 0.2, "er_reichweite": 5.0})
+        self.assertEqual(mz.raten({"views": 100}, "instagram", 1000), {})                         # ohne Interaktionen keine Rate
+        self.assertEqual(mz.raten({"total_interactions": 5}, "instagram", None), {"interaktionen": 5})   # ohne Follower nur die Zahl
+
+    def test_2_raten_an_inhalten(self):
+        meta, rw = _stores()
+        mz.instagram_lauf(meta, rw, "IG", "T", HEUTE, http=FakeIG())          # Stand 60.075 Follower, Beitraege je 100
+        mz.stories_lauf(meta, "IG", "T", http=FakeIG())
+        mz.facebook_lauf(meta, rw, "P", "T", HEUTE, http=FakeMeta())
+        e = {x["id"]: x for x in meta._ereignisse() if x["typ"] in ("beitrag", "story")}
+        self.assertEqual((e["M1"]["er_follower"], e["M1"]["er_reichweite"]), (round(100 / 60075 * 100, 3), 100.0))
+        self.assertIn("er_follower", e["S1"])                                                    # Story ebenso
+        self.assertEqual(e["P_B1"]["interaktionen"], 125)                                        # FB: 120 Likes + 5 Shares
+        self.assertIn("er_follower", e["P_B1"])
+        u = mz.uebersicht(meta, HEUTE)
+        self.assertIn("er_follower", u["instagram"]["top"][0])
+        self.assertIsNotNone(u["stories_er_reichweite"])
+
+    def test_3_tageswert_in_der_historie(self):
+        meta, _ = _stores()
+        meta.eintragen([{"typ": "stand", "plattform": "instagram", "datum": "2026-12-04", "werte": {"follower": 1000}},
+                        {"typ": "beitrag", "plattform": "instagram", "id": "I1", "datum": "2026-11-25", "werte": {"total_interactions": 30}}])
+        w = mz.engagement_sichern(meta, HEUTE, probe=True)
+        self.assertEqual((w, meta.tage("alle", "engagement")), ({"gesamt": 3.0, "instagram": 3.0, "instagram_beitraege": 1}, {}))
+        mz.engagement_sichern(meta, HEUTE)
+        mz.engagement_sichern(meta, HEUTE)                                                       # gleicher Tag, gleicher Wert
+        self.assertEqual(len([x for x in meta._ereignisse() if x["typ"] == "engagement"]), 1)
+        meta.eintragen([{"typ": "beitrag", "plattform": "instagram", "id": "I1", "datum": "2026-11-25", "werte": {"total_interactions": 50}}])
+        mz.engagement_sichern(meta, HEUTE)                                                       # Wert geaendert -> neuer Eintrag
+        mz.engagement_sichern(meta, HEUTE + timedelta(days=1))
+        v = mz.uebersicht(meta, HEUTE + timedelta(days=1))["engagement_verlauf"]
+        self.assertEqual([(x["datum"], x["gesamt"]) for x in v], [(HEUTE.isoformat(), 5.0), ((HEUTE + timedelta(days=1)).isoformat(), 5.0)])
+        self.assertEqual(mz.engagement_sichern(mz.MetaZahlen(Path(tempfile.mkdtemp()) / "x.jsonl"), HEUTE), {})   # leer: nichts
+
+
 class TestApi(ApiBasis):
     def test_1_endpunkt(self):
         meta, rw = _stores()
@@ -596,7 +637,7 @@ class TestApi(ApiBasis):
         js = (Path(self.w.__file__).parent / "static" / "app-v2.js").read_text(encoding="utf-8")
         for teil in ("/api/reichweite/meta", "function mzHtml", 'label: "Social-Media"', "meta-vorschlag",
                      'class="v2-rw-abruf"', "function smDashboard", 'b.id === "content" && darf("trends")',
-                     "Follower & Engagement"):
+                     "Follower & Engagement", "function mzErKurve", "Engagement-Rate · Verlauf"):
             self.assertIn(teil, js)
         self.assertIn('data-act="rw-fb"', js)
         self.assertIn("/api/reichweite/facebook", js)
