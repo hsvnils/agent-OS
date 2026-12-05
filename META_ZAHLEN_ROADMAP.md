@@ -4,7 +4,7 @@
 - Stand: 2026-12-05
 - Arbeitsbranch: `ai/plan-meta-zahlen`
 - Basiscommit: `20c0f50`
-- Naechster Schritt: MZ1 + MZ3 umgesetzt auf `ai/meta-mz1` -- CEO pusht, gibt Merge + Deploy frei (Neustart luna-os und luna-telegram); erster Nachtlauf 06.12. 05:00 wird geprueft (Log `[meta_zahlen]`, Eintraege in `meta_zahlen/log.jsonl`); danach Trockenlauf Rueckblick (Facebook 120 Tage, Instagram 30 Tage) zeigen und erst nach CEO-Go nachtragen.
+- Naechster Schritt: Nachtlauf 06.12. 05:00 pruefen (in `meta_zahlen/log.jsonl` Instagram `tag`/`stand`/`demografie`/`beitrag` mit `von: LUNA`, Facebook-Tag 05.12.); danach Trockenlauf Rueckblick (Facebook 120 Tage, Instagram 30 Tage) zeigen und erst nach CEO-Go nachtragen.
 - Hinweis: Diese Roadmap ist ein geplanter Ablauf und wird nur durch einen ausdruecklichen CEO-Auftrag zur
   aktuellen Arbeit. Sie aktiviert keine Umsetzung automatisch.
 
@@ -131,7 +131,7 @@ sicherst. Jede Nacht, falls das unbedenklich möglich ist, holst du dir die neue
 
 ### Etappe MZ1: Facebook-Seite taeglich (Follower, Views, Viewers, Interaktionen)
 
-- Status: umgesetzt 2026-12-05 (Branch `ai/meta-mz1`, nicht deployt)
+- Status: deployt 2026-12-05 (Readback: Knopf schrieb 16 Tage + Wochen 16.11./23.11. mit Quelle api)
 - Ergebnis: `core/meta_zahlen.py` (8 Seiten-Metriken day/week/days_28, Datum aus `end_time` minus 1 Tag, heutiger Tag
   ausgelassen, Stuecke zu 90 Tagen, Fehler je Metrik), Speicher `meta_zahlen/log.jsonl` (nur Neues/Geaendertes),
   volle Wochen als `werte` Quelle `api` in `reichweite/log.jsonl` (Follower, Netto-Follower, Reichweite = Zuschauer der
@@ -169,7 +169,7 @@ sicherst. Jede Nacht, falls das unbedenklich möglich ist, holst du dir die neue
 
 ### Etappe MZ3: Instagram auf aktuelle Metriken, Zielgruppe, Stories
 
-- Status: umgesetzt 2026-12-05 (Branch `ai/meta-mz1`, mit MZ1 zusammen, CEO „gleich auf denselben Branch“; nicht deployt)
+- Status: deployt 2026-12-05 (Readback: Bot sicherte um 21:57 Uhr 23 Stories, `von: LUNA`; Nachtlauf 06.12. 05:00 offen)
 - Ergebnis: `core/meta_zahlen.py` Instagram-Teil -- naechtlich (Bot 05:00): Kontowerte je ganzem Tag (letzte 3 Tage, Metas
   Tagesgrenze Mitternacht Pazifik ohne zoneinfo) fuer reach, views, accounts_engaged, total_interactions, likes, comments,
   saves, shares, replies, profile_links_taps, follows/unfollows; volle Wochen als Metas eigener Wochenwert (Personen einmal

@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-05 21:57] — Claude Code
+- **Was:** Deploy MZ1+MZ3 verifiziert: NAS hat v223 und das neue Modul; Knopf „Facebook jetzt abrufen“ (CEO) schrieb 16 Tageswerte und die Wochen 16.11./23.11. mit Quelle `api` in die Reichweiten; der Bot-Thread `meta_stories` sicherte um 21:57 Uhr 23 Instagram-Stories (`von: LUNA`). Nachtlauf 06.12. 05:00 wird geprueft.
+- **Warum:** CEO „Deploy gemacht“; Readback laut Roadmap.
+- **Betroffen:** `META_ZAHLEN_ROADMAP.md`, `projekt_changelog.md`; NAS `meta_zahlen/log.jsonl`, `reichweite/log.jsonl`
+
 ## [2026-12-05 21:53] — Claude Code
 - **Was:** Branch `ai/meta-mz1` nach `main` gemergt (MZ1 Facebook-Seite + MZ3 Instagram naechtlich sichern, Stories stuendlich). Deploy: Code-Sync auf die NAS, Neustart `luna-os` und `luna-telegram` durch den CEO.
 - **Warum:** CEO „Push gemacht, Go für Merge, Push und Deploy“.
