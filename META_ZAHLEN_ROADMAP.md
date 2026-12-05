@@ -4,7 +4,7 @@
 - Stand: 2026-12-05
 - Arbeitsbranch: `ai/plan-meta-zahlen`
 - Basiscommit: `20c0f50`
-- Naechster Schritt: MZ6 + iPhone-Knoepfe auf `ai/meta-mz6` -- CEO pusht, gibt Merge + Deploy frei; danach Nachtlauf 06.12. pruefen, Trockenlauf Rueckblick (Facebook 120 Tage, Instagram 30 Tage, Einnahmen 1 Jahr) zeigen und nach CEO-Go nachtragen; dann Gesamtabnahme.
+- Naechster Schritt: MZ7 auf `ai/meta-mz7` -- CEO pusht, gibt Merge + Deploy frei, Sichtabnahme der Social-Media-Startseite; danach Nachtlauf 06.12. pruefen, Trockenlauf Rueckblick (Facebook 120 Tage, Instagram 30 Tage, Einnahmen 1 Jahr) zeigen und nach CEO-Go nachtragen; dann Gesamtabnahme.
 - Hinweis: Diese Roadmap ist ein geplanter Ablauf und wird nur durch einen ausdruecklichen CEO-Auftrag zur
   aktuellen Arbeit. Sie aktiviert keine Umsetzung automatisch.
 
@@ -267,6 +267,19 @@ sicherst. Jede Nacht, falls das unbedenklich möglich ist, holst du dir die neue
 - Verifikation: Ereignis `posting_kennzahlen` erst nach Bestaetigung, mit Quelle `api`.
 - Risiko / Rueckweg: falsche Zuordnung Posting <-> Beitrag -> nur Vorschlag, nie automatisch.
 - Abhaengig von / Aufwand / Risiko: MZ2, MZ3 / mittel / mittel.
+
+### Etappe MZ7: Social-Media-Dashboard auf der Uebersichtsseite (CEO 2026-12-05, nachtraeglich aufgenommen)
+
+- Status: umgesetzt 2026-12-05 (Branch `ai/meta-mz7`, nicht deployt)
+- Ziel / Scope: CEO „Baue mir bitte gleich noch ein Dashboard der Social-Media Zahlen auf der Uebersichtsseite von Social
+  Media ... aufnehmen und dann bauen, wenns rein passt“. Passt in diese Roadmap (nur Anzeige der gesicherten Meta-Zahlen).
+- Ergebnis: `dashboard()` (letzte 7 ganze Tage gegen die 7 davor, Aufrufe je Tag 28 Tage je Plattform, Follower-Stand,
+  bester Beitrag der Woche, Einnahmen-Schaetzung laufender Monat und Vormonat) in `GET /api/reichweite/meta`; Einnahmen
+  dort und in MZ5 nur fuer Nutzer mit Recht „finanzen“ (serverseitig entfernt). Startseite Social-Media: vier Kennzahlen
+  (Follower gesamt inkl. TikTok/YouTube aus den Reichweiten, Aufrufe 7 Tage, Interaktionen 7 Tage, neue Follower netto,
+  je mit Vorwoche), Kurve Aufrufe je Tag Facebook/Instagram (zwei Reihen, gemeinsame Skala, Legende, Hover je Tag),
+  „Diese Woche“ (bester Beitrag mit Link, Einnahmen), Knopf „Alle Zahlen“. Tests 3 neu (34), Gegenproben rot (auch
+  Rechte); headless Rechner/iPad/iPhone ohne Fehler (Vergleichs-Hinweis gekuerzt, ragte ueber den Rand).
 
 ## Reihenfolge
 

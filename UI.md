@@ -251,4 +251,8 @@ das einzige Design. UI-V2 ist ein **helles, glasiges, dashboard-/sektionsbasiert
   (zwei Spalten `.v2-mz-zwei`, unter 760 px untereinander), „Instagram-Zielgruppe“ (Prozent-Balken `.v2-mz-bar`),
   „Stories & Einnahmen“. Aktive Waechter-Meldungen als rote Zeile ueber den Kacheln.
 - Zahlen kommen aus `GET /api/reichweite/meta` (nur lesend); Einnahmen sind immer als Meta-Schaetzung gekennzeichnet.
+- **Startseite Social-Media (MZ7):** ueber den Bereichs-Kennzahlen vier Kacheln `w3` (Follower gesamt, Aufrufe 7 Tage,
+  Interaktionen 7 Tage, neue Follower netto; Vergleich zur Vorwoche nur als Prozent im Badge, Vorwochenwert in der
+  Unterzeile), Kurve `w8` „Aufrufe je Tag · 28 Tage“ (Facebook `--v2-ak-0`, Instagram `--v2-ak-2`, gemeinsame Skala,
+  Legende immer sichtbar), Kachel `w4` „Diese Woche“. Einnahmen nur mit Recht „finanzen“.
 

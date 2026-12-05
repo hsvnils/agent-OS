@@ -463,10 +463,57 @@ async function bereichDaten(b, k) {
   return { kpis: [punkte, ["Freigaben offen", String(antr), "Anträge von LUNA"], ["Telegram-Bot", bot, be && be.bot_alter_min != null ? `Herzschlag vor ${Math.round(be.bot_alter_min)} min` : "kein Herzschlag gemeldet"]],
     zeilen: [["Freigaben offen", String(antr)], ["Telegram-Bot", bot]] };
 }
+// META_ZAHLEN MZ7: Social-Media-Dashboard auf der Bereichs-Startseite (Facebook + Instagram aus den gesicherten Meta-Zahlen)
+function smDelta(jetzt, vorher) {
+  if (jetzt == null || !vorher) return null;
+  const p = Math.round((jetzt - vorher) * 1000 / vorher) / 10;
+  return { up: p >= 0, text: `${p >= 0 ? "+" : ""}${String(p).replace(".", ",")} %` };
+}
+function smKurve(reihe) {   // zwei Reihen (Facebook, Instagram), gemeinsame Skala: beide sind Aufrufe
+  const S = [["facebook", "Facebook", "var(--v2-ak-0)"], ["instagram", "Instagram", "var(--v2-ak-2)"]].filter(([k]) => reihe.some(r => r[k] != null));
+  if (!S.length || reihe.filter(r => S.some(([k]) => r[k] != null)).length < 2) return `<small class="v2-sub">Die Kurve füllt sich ab der zweiten Nacht.</small>`;
+  const B = 600, H = 150, L = 4, max = Math.max(1, ...reihe.flatMap(r => S.map(([k]) => r[k] || 0)));
+  const x = (i) => L + i * (B - 2 * L) / (reihe.length - 1), y = (v) => H - 6 - v / max * (H - 16);
+  const linien = S.map(([k, , farbe]) => { const pkt = reihe.map((r, i) => r[k] == null ? null : `${x(i).toFixed(1)},${y(r[k]).toFixed(1)}`).filter(Boolean);
+    return `<polyline points="${pkt.join(" ")}" fill="none" stroke="${farbe}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/>`; }).join("");
+  const treffer = reihe.map((r, i) => `<rect x="${(x(i) - (B / reihe.length) / 2).toFixed(1)}" y="0" width="${(B / reihe.length).toFixed(1)}" height="${H}" fill="transparent"><title>${datumDe(r.datum)}: ${S.map(([k, n]) => `${n} ${rwZahl(r[k])}`).join(" · ")}</title></rect>`).join("");
+  const legende = `<div class="v2-legend">${S.map(([k, n, f]) => `<span><i style="background:${f}"></i>${n}</span>`).join("")}</div>`;
+  return `${legende}<svg class="v2-sm-kurve" viewBox="0 0 ${B} ${H}" preserveAspectRatio="none" role="img" aria-label="Aufrufe je Tag, letzte 28 Tage">
+    <line x1="0" x2="${B}" y1="${H - 6}" y2="${H - 6}" stroke="var(--v2-line)" vector-effect="non-scaling-stroke"/>${linien}${treffer}</svg>
+    <small class="v2-sub">Höchster Tag ${rwZahl(max)} Aufrufe · ${datumDe(reihe[0].datum)} – ${datumDe(reihe[reihe.length - 1].datum)}</small>`;
+}
+function smDashboard(m, rw) {
+  const d = m && m.dashboard; if (!d) return "";
+  const w = d.woche || {}, fb = w.facebook || {}, ig = w.instagram || {};
+  const plus = (a, b) => a == null && b == null ? null : (a || 0) + (b || 0);
+  const andere = ((rw && rw.plattformen) || []).filter(p => !["facebook", "instagram"].includes(p.id) && p.follower != null);
+  const fol = plus(plus(d.follower.facebook, d.follower.instagram), andere.reduce((a, p) => a + p.follower, 0) || null);
+  const aufr = plus(fb.aufrufe, ig.aufrufe), aufrV = plus(fb.aufrufe_vorher, ig.aufrufe_vorher);
+  const inter = plus(fb.interaktionen, ig.interaktionen), interV = plus(fb.interaktionen_vorher, ig.interaktionen_vorher);
+  const netto = plus(fb.follower_netto, ig.follower_netto);
+  const je = (a, b) => `Facebook ${rwZahl(a)} · Instagram ${rwZahl(b)}`;
+  const leer = !fb.tage && !ig.tage;
+  const FMT = { REEL: "Reel", REELS: "Reel", FEED: "Beitrag", added_photos: "Foto", added_video: "Video", CAROUSEL_ALBUM: "Karussell" };
+  const b = d.bester, e = d.einnahmen;
+  const rechts = `${b ? `<div class="v2-kv"><span>Bester Beitrag (7 Tage)</span><b>${rwZahl(b.aufrufe)} Aufrufe</b></div>
+      <small class="v2-sub">${b.plattform === "facebook" ? "Facebook" : "Instagram"} · ${esc(FMT[b.format] || "Beitrag")} vom ${esc(datumDe(b.datum))}${b.link ? ` · <a href="${esc(b.link)}" target="_blank" rel="noopener noreferrer">🔗 ansehen</a>` : ""}</small>` : `<small class="v2-sub">Noch kein Beitrag aus den letzten 7 Tagen gesichert.</small>`}
+    ${e ? `<div class="v2-kv" style="margin-top:10px"><span>Facebook-Einnahmen ${esc(FIN_MONATE[Number(e.monat.slice(5)) - 1] || e.monat)}</span><b>${e.tage ? fremdTxt(e.usd_cent, "USD") : "–"}</b></div>
+      <small class="v2-sub">Meta-Schätzung, ${e.tage} Tag(e) · Vormonat ${fremdTxt(e.vormonat_usd_cent, "USD")} · keine Buchung</small>` : ""}
+    <div class="v2-card-actions" style="margin-top:12px"><button class="v2-btn" data-go="reichweite">📊 Alle Zahlen</button></div>`;
+  return `${kpiTile("Follower gesamt", rwZahl(fol), null, `${je(d.follower.facebook, d.follower.instagram)}${andere.length ? " · " + andere.map(p => `${p.name} ${rwZahl(p.follower)}`).join(" · ") : ""}`).replace('class="v2-tile ', 'class="v2-tile w3 ')}
+    ${kpiTile("Aufrufe 7 Tage", rwZahl(aufr), smDelta(aufr, aufrV), `${aufrV ? `Vorwoche ${rwZahl(aufrV)} · ` : ""}${je(fb.aufrufe, ig.aufrufe)}`).replace('class="v2-tile ', 'class="v2-tile w3 ')}
+    ${kpiTile("Interaktionen 7 Tage", rwZahl(inter), smDelta(inter, interV), `${interV ? `Vorwoche ${rwZahl(interV)} · ` : ""}${je(fb.interaktionen, ig.interaktionen)}`).replace('class="v2-tile ', 'class="v2-tile w3 ')}
+    ${kpiTile("Neue Follower 7 Tage", netto == null ? "–" : (netto >= 0 ? "+" : "") + rwZahl(netto), null, `netto (neu minus entfolgt) · ${je(fb.follower_netto, ig.follower_netto)}`).replace('class="v2-tile ', 'class="v2-tile w3 ')}
+    ${tile("Aufrufe je Tag · 28 Tage", leer ? emptyRow("Noch keine Tageswerte – LUNA holt sie jede Nacht.") : smKurve(d.reihe || []), "w8")}
+    ${tile("Diese Woche", rechts, "w4")}
+    <small class="v2-sub w12" style="grid-column:1/-1">Letzte 7 ganze Tage gegen die 7 davor · Stand ${esc(datumDe(d.stand || ""))} · Facebook und Instagram jede Nacht von Meta.</small>`;
+}
 async function bereichKopf(b) {
   const k = bereichKontext(), d = await bereichDaten(b, k), hb = await k.hb() || { punkte: [] };
   const naechstes = (hb.punkte || []).filter(p => p.bereich_id === b.id).slice(0, 6);
-  return `<div class="v2-grid">${d.kpis.map(([t, z, sub]) => tile(t, `<div class="v2-kpi">${esc(z)}</div><div class="v2-sub">${esc(sub)}</div>`, { 1: "w12", 2: "w6", 3: "w4" }[d.kpis.length] || "")).join("")}
+  let sm = "";                                                         // MZ7: Social-Media-Dashboard
+  if (b.id === "content" && darf("trends")) { const [m, rw] = await Promise.all([jget("/api/reichweite/meta"), jget("/api/reichweite")]); sm = smDashboard(m, rw); }
+  return `<div class="v2-grid">${sm}${d.kpis.map(([t, z, sub]) => tile(t, `<div class="v2-kpi">${esc(z)}</div><div class="v2-sub">${esc(sub)}</div>`, { 1: "w12", 2: "w6", 3: "w4" }[d.kpis.length] || "")).join("")}
     ${tile("Als Nächstes in diesem Bereich", naechstes.length ? naechstes.map(t => hbZeile(t, false)).join("") : `<div class="v2-check done" style="border:none"><span class="mark">✓</span>Hier wartet nichts auf dich.</div>`, "w12")}</div>`;
 }
 async function startBereiche(k) {
@@ -7140,7 +7187,7 @@ function mzHtml(m) {
     + tile("Stories & Einnahmen", `<div class="v2-kv"><span>Stories der letzten 7 Tage</span><b>${rwZahl(s.anzahl || 0)}</b></div>
       <div class="v2-kv"><span>Story-Aufrufe (7 Tage)</span><b>${rwZahl(s.aufrufe || 0)}</b></div>
       <div class="v2-kv"><span>Story-Reichweite (Summe je Story)</span><b>${rwZahl(s.reichweite || 0)}</b></div>
-      <div class="v2-kv"><span>Facebook-Einnahmen 30 Tage (Meta-Schätzung)</span><b>${fb.einnahmen_tage ? fremdTxt(fb.einnahmen_30t_usd_cent, "USD") : "–"}</b></div>
+      ${fb.einnahmen_tage === undefined ? "" : `<div class="v2-kv"><span>Facebook-Einnahmen 30 Tage (Meta-Schätzung)</span><b>${fb.einnahmen_tage ? fremdTxt(fb.einnahmen_30t_usd_cent, "USD") : "–"}</b></div>`}
       <small class="v2-sub">Stories sichert LUNA stündlich, weil Instagram sie nach 24 Stunden löscht. Einnahmen: Metas Schätzung ohne Boni, keine Buchung – Details unter Finanzen → Plattform-Einnahmen.</small>`, "w6");
 }
 async function renderReichweite(meldung, fehler) {

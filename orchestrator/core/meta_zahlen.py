@@ -907,6 +907,53 @@ def posting_vorschlag(meta: MetaZahlen, link: str, fmt: str, datum: str, messpun
             "messpunkt": messpunkt, "hinweis": f"Zahlen von Meta (Stand {stand(e)}) -- bitte pruefen und bestaetigen."}
 
 
+def dashboard(meta: MetaZahlen, heute: date | None = None) -> dict:
+    """META_ZAHLEN MZ7: Social-Media-Dashboard auf der Bereichs-Startseite -- letzte 7 ganze Tage gegen die 7 davor,
+    Aufrufe je Tag (28 Tage) je Plattform, Follower-Stand, bester Beitrag der Woche, Einnahmen-Schaetzung im Monat."""
+    heute = heute or date.today()
+    tage = {p: meta.tage(p) for p in ("facebook", "instagram")}
+    gestern = heute - timedelta(days=1)
+    fenster = lambda ab, n: {(ab - timedelta(days=i)).isoformat() for i in range(n)}
+    jetzt7, vor7 = fenster(gestern, 7), fenster(gestern - timedelta(days=7), 7)
+
+    def summe(p: str, tage_menge: set, k: str):
+        werte = [w.get(k) for d, w in tage[p].items() if d in tage_menge and isinstance(w.get(k), (int, float))]
+        return int(sum(werte)) if werte else None
+
+    woche = {}
+    for p in tage:
+        x = {}
+        for k in ("aufrufe", "interaktionen"):
+            x[k], x[k + "_vorher"] = summe(p, jetzt7, k), summe(p, vor7, k)
+        f, u = summe(p, jetzt7, "follows"), summe(p, jetzt7, "unfollows")
+        x["follower_netto"] = f - u if f is not None and u is not None else None
+        x["tage"] = len([d for d in tage[p] if d in jetzt7])
+        woche[p] = x
+    reihe = []
+    for i in range(27, -1, -1):
+        d = (gestern - timedelta(days=i)).isoformat()
+        reihe.append({"datum": d, **{p: (tage[p].get(d) or {}).get("aufrufe") for p in tage}})
+    fb_f = [w["follower"] for _, w in sorted(tage["facebook"].items()) if isinstance(w.get("follower"), (int, float))]
+    ig_stand = meta.tage("instagram", "stand")
+    follower = {"facebook": int(fb_f[-1]) if fb_f else None,
+                "instagram": int((list(ig_stand.values()) or [{}])[-1].get("follower") or 0) or None}
+    ab7 = (heute - timedelta(days=7)).isoformat()
+    letzte: dict[tuple, dict] = {}
+    for e in meta._ereignisse():
+        if e.get("typ") == "beitrag":
+            letzte[(e["plattform"], str(e.get("id")))] = e
+    kandidaten = [e for e in letzte.values() if str(e.get("datum", "")) >= ab7]
+    beste = max(kandidaten, key=_aufrufe) if kandidaten else None
+    monat, vormonat = heute.strftime("%Y-%m"), (heute.replace(day=1) - timedelta(days=1)).strftime("%Y-%m")
+    ein = meta.tage("facebook", "einnahmen")
+    usd = lambda m: round(sum(float(w.get("summe") or 0) for d, w in ein.items() if d.startswith(m)) * 100)
+    return {"stand": max([d for p in tage for d in tage[p]] or [""]), "woche": woche, "reihe": reihe, "follower": follower,
+            "bester": ({"plattform": beste["plattform"], "format": beste.get("format", ""), "datum": beste.get("datum", ""),
+                        "aufrufe": _aufrufe(beste), "link": beste.get("link", "")} if beste else None),
+            "einnahmen": {"monat": monat, "usd_cent": usd(monat), "tage": len([d for d in ein if d.startswith(monat)]),
+                          "vormonat": vormonat, "vormonat_usd_cent": usd(vormonat)}}
+
+
 def seite_aus_env(env: dict) -> tuple[str, str]:
     """(page_id, page_token) der eigenen Seite aus dem vorhandenen Meta-Zugang (governance/instagram_token)."""
     from ..governance.instagram_token import InstagramTokenManager
