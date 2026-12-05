@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-05 22:10] — Claude Code
+- **Was:** Branch `ai/meta-mz2` nach `main` gemergt (MZ2 Facebook-Beitraege und Reels einzeln). Deploy: Code-Sync auf die NAS, Neustart `luna-os` und `luna-telegram` durch den CEO.
+- **Warum:** CEO „Push gemacht, Go für Merge, Push und Deploy“.
+- **Betroffen:** siehe Eintrag MZ2; `projekt_changelog.md`
+
 ## [2026-12-05 22:04] — Claude Code
 - **Was:** META_ZAHLEN MZ2 umgesetzt (Branch `ai/meta-mz2`): der naechtliche Facebook-Lauf sichert zusaetzlich jeden Beitrag und jedes Reel einzeln (Reels mit Wiedergaben, Wiedergabezeit, Zuschauer-Kurve je Sekunde und Shares/Kommentaren vom zugehoerigen Beitrag); Reels werden ueber `post_id` nicht doppelt gezaehlt (im Trockenlauf gefunden: jedes Reel steht auch als Video-Beitrag da). Meldung des Knopfs nennt die Beitraege (app-v2.js v=224).
 - **Warum:** CEO „Go für MZ2“.

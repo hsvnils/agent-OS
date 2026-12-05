@@ -156,7 +156,7 @@ sicherst. Jede Nacht, falls das unbedenklich möglich ist, holst du dir die neue
 
 ### Etappe MZ2: Beitraege und Reels der Facebook-Seite einzeln
 
-- Status: umgesetzt 2026-12-05 (Branch `ai/meta-mz2`, nicht deployt)
+- Status: gemergt 2026-12-05, Deploy durch CEO; Readback im Nachtlauf 06.12. (Ereignisse `beitrag` Plattform facebook)
 - Ergebnis: `fb_beitraege()` im naechtlichen Facebook-Lauf: Reels (`/video_reels`, Lebenszeit-Werte aus `/video_insights`:
   Wiedergaben, Wiederholungen, Ø Wiedergabezeit, gesamte Wiedergabezeit, Likes, neue Follower, Zuschauer-Kurve je Sekunde
   `retention`; dazu Shares/Kommentare/Aufrufe/Klicks vom Beitrag des Reels) und Beitraege (`/posts`, `/insights` Lebenszeit:
