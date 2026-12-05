@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-05 20:38] — Claude Code
+- **Was:** Branch `ai/plan-meta-zahlen` nach `main` gemergt (`META_ZAHLEN_ROADMAP.md`); CEO-Entscheidungen vor MZ0 eingetragen: Postfach-Rechte bei der Neuanmeldung abwaehlen, Stories taeglich sichern, MZ6 nur als Vorschlag. Kein Code, kein Deploy.
+- **Warum:** CEO „Go für Merge, alle drei wie empfohlen.“
+- **Betroffen:** `META_ZAHLEN_ROADMAP.md`, `docs/entscheidungs-register.md`, `projekt_changelog.md`
+
 ## [2026-12-05 09:22] — Claude Code
 - **Was:** Roadmap `META_ZAHLEN_ROADMAP.md` angelegt (Etappen MZ0-MZ6: Zugang `read_insights`, Facebook-Seite taeglich, Beitraege/Reels, Instagram aktuelle Metriken + Zielgruppe + Stories, geschaetzte Einnahmen mit Abgleich, Anzeige + Waechter, optional Ist-Kontakte fuer Kunden-Postings); im Roadmap-Verzeichnis und im Entscheidungs-Register eingetragen. Kein Code geaendert.
 - **Warum:** CEO „Leg die Meta-Roadmap an, erstmal nur Meta“ nach der Recherche zu automatischen Plattform-Zahlen.
