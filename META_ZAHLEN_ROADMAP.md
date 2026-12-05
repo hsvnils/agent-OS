@@ -1,0 +1,227 @@
+# Roadmap: Meta-Zahlen automatisch (Facebook-Seite, Instagram, Reels, Monetarisierung)
+
+- Status: geplant
+- Stand: 2026-12-05
+- Arbeitsbranch: `ai/plan-meta-zahlen`
+- Basiscommit: `20c0f50`
+- Naechster Schritt: CEO entscheidet die offenen Fragen (unten) und gibt Etappe MZ0 frei; MZ0 erweitert nur den Meta-Zugang um `read_insights` (CEO meldet sich neu an, CISO gibt frei), noch kein Code.
+- Hinweis: Diese Roadmap ist ein geplanter Ablauf und wird nur durch einen ausdruecklichen CEO-Auftrag zur
+  aktuellen Arbeit. Sie aktiviert keine Umsetzung automatisch.
+
+## Ziel
+
+LUNA liest die Zahlen der Meta Business Suite fuer die **eigene** Facebook-Seite und das **eigene** Instagram-Konto
+automatisch: Follower, Aufrufe/Zuschauer, Interaktionen, Beitraege und Reels, Zielgruppe, Stories und die geschaetzten
+Facebook-Einnahmen. Damit entfaellt der woechentliche CSV-Export fuer Facebook, und die Saeulen-Planung
+(MONETARISIERUNG) bekommt echte Werte statt Handeintraegen.
+
+CEO-Auftrag 2026-12-05: „Leg die Meta-Roadmap an, erstmal nur Meta“ (nach der Recherche „was geht und was nicht“).
+TikTok, YouTube und Twitch sind ausdruecklich **nicht** Teil dieser Roadmap (Folgethemen).
+
+## Analyse (read-only, mit Belegen)
+
+**Vorhandener Zugang** (Beleg: `debug_token`-Abfrage am 2026-12-04, nur Gueltigkeit und Rechte-Namen gelesen, kein Wert
+ausgegeben): eigene Meta-App, Nutzer-Token gueltig, laeuft nicht ab (`governance/instagram_token.py`, Graph v25.0).
+Rechte: business_management, email, instagram_basic, instagram_manage_comments, instagram_manage_engagement,
+instagram_manage_insights, instagram_manage_messages, pages_manage_metadata, pages_manage_posts, pages_messaging,
+pages_read_engagement, pages_show_list, public_profile. **Es fehlen `read_insights` (Seiten-Statistik) und `ads_read`.**
+
+**Was heute schon laeuft:**
+- `core/social_kit.py` `MetaInsights`: Instagram-Konto mit Followern, Reichweite und `profile_views` (Zeile 25). Meta hat
+  `profile_views` als Konto-Metrik ersetzt; der Abruf ist „best-effort“ und ignoriert Fehler still.
+- `core/reichweite.py` (MONETARISIERUNG M3): Speicher `reichweite/log.jsonl`, Wochenwerte je Plattform, Quelle
+  hand/csv/api; Instagram automatisch (Bot-Tageslauf 05:00, montags), Facebook nur per CSV oder von Hand.
+- `core/posting_rhythmus.py` (M4): Instagram-Medienliste taeglich (nur Zeitpunkt und Format).
+- `governance/facebook_reels.py`: Facebook-Reels posten mit Seiten-Token (`pages_manage_posts`).
+- KUNDEN_FINANZEN Etappe 27: Plattform-Auszahlungen aus Meta-PDFs (echte Auszahlungen, Buchhaltung).
+- PROJEKTBERICHT P1-P4: Kennzahlen der Kunden-Postings per Telegram-Screenshot nach 7 Tagen.
+
+**Was Meta per Schnittstelle liefert (Recherche 2026-12-04, Quellen unten):**
+- Eigene Seiten und Konten brauchen nur den Standardzugang; **kein App-Review, keine Unternehmensverifizierung**, solange
+  der CEO eine Rolle in der App hat. Keine Kosten.
+- Facebook-Seite (mit `read_insights`): Follower, Views und Viewers (Nachfolger von Impressionen/Reichweite),
+  Interaktionen je Tag/Woche/28 Tage; Beitraege und Reels einzeln (Video-Insights: Wiedergaben, Wiedergabezeit).
+- Monetarisierung: `monetization_approximate_earnings` (Seite und Beitrag, aufgeteilt nach Einnahmequelle, ohne Boni).
+- Instagram (vorhandener Zugang): views, reach, accounts_engaged, total_interactions, likes, comments, saves, shares,
+  follows_and_unfollows, profile_links_taps, follower_demographics (ab 100 Followern); Medien einzeln; Stories nur
+  24 Stunden.
+
+**Was nicht geht:**
+- Kein 1:1-Export der Business Suite; Boni, manche Studio-Ansichten und historische Zielgruppen fehlen.
+- Stories nur 24 Stunden abrufbar -> nur taeglich sichern oder gar nicht.
+- Alte Metriken abgeschafft (Impressionen, Plays; Seiten-Reichweite ab 27.10.2026 durch Viewers ersetzt) -> Bruchmarke,
+  `META_BRUCH` in `core/reichweite.py` gibt es schon.
+- Werbeanzeigen nur mit `ads_read` (Marketing-Schnittstelle) -> Nicht-Scope.
+- Meta aendert Metriken etwa zweimal im Jahr -> Metrik-Fehler muessen sichtbar werden statt still 0.
+
+**Register und bekannte Fehler geprueft:** `docs/entscheidungs-register.md` -- „Facebook-Seite automatisch abrufen“
+ZURUECKGESTELLT 2026-11-15 (erst CSV probieren, neu entscheiden mit CISO-Freigabe); Meta-Postfach/DMs VERWORFEN
+2026-09-29 (bleibt verworfen, betrifft Kennzahlen nicht); Stories zaehlen im Posting-Rhythmus verworfen (24 h). Diese
+Roadmap ist die Neuentscheidung zum 2026-11-15-Punkt. Bekannter Stolperstein (Memory/Uebergabe Reel-Pipeline): der
+Token-Store kann einen alten Nutzer-Token ueber den neuen `.env`-Wert stellen -- nach der Neuanmeldung pruefen.
+
+**Umfang:** 1 Facebook-Seite, 1 Instagram-Konto, 1 vorhandener Token; neue Verbindungen nur zu `graph.facebook.com`
+(schon in `docs/datenfluesse.md`), neue Abruf-Arten (Seiten-, Video-, Monetarisierungs-Insights).
+
+## Scope
+
+- Zugang um `read_insights` erweitern; ungenutzte Postfach-Rechte bei der Gelegenheit abwaehlen (CEO-Entscheidung).
+- Taeglicher, regelbasierter Abruf (kein Sprachmodell) fuer Facebook-Seite, Reels/Beitraege, Instagram, Stories,
+  Monetarisierung in eigene Speicher auf der NAS; Wochenwerte in `reichweite/log.jsonl` mit Quelle `api`.
+- Anzeige in LUNA-OS (Content & Collabs -> Reichweiten) und Abgleich mit der Saeulen-Planung.
+- Waechter: Meldung, wenn eine Metrik ausfaellt oder Meta sie abschafft.
+
+## Nicht-Scope
+
+- TikTok, YouTube, Twitch (Folgethemen, eigene Roadmap).
+- Werbeanzeigen/Boosts (`ads_read`, Marketing-Schnittstelle) -- nur auf eigene CEO-Entscheidung.
+- Meta-Postfach, DMs, Kommentare beantworten, App-Review (verworfen).
+- Posten oder Aendern auf Facebook/Instagram (Oeffentlichkeit, CEO-Tor; das Posten der Reels bleibt wie es ist).
+- Daten von Kunden-/Partner-Konten (nur eigene Seite und eigenes Konto).
+- Schutzbereiche nach `governance/roadmap-workflow.md` B4: `.env`/Token-Store (nur der CEO meldet neu an), Telegram-Bot
+  (kein Start, Neustart nur durch den CEO), Live-Daten, Zeitplaene, Charten.
+- Zahlen an ein Sprachmodell geben (nur Summen in LUNA-OS; Morgen-Briefing wie heute regelbasiert).
+
+## Offene Fragen an den CEO (vor MZ0)
+
+1. Postfach-Rechte (`instagram_manage_messages`, `pages_messaging`) bei der Neuanmeldung abwaehlen? Empfehlung: ja,
+   werden nicht mehr genutzt (Postfach verworfen). `instagram_manage_comments`/`_engagement` behalten oder ebenfalls
+   abwaehlen? Empfehlung: abwaehlen, falls kein Werkzeug sie braucht (wird in MZ0 per Code-Suche belegt).
+2. Stories taeglich sichern (MZ3)? Empfehlung: ja, sonst sind die Zahlen nach 24 h weg.
+3. Kunden-Postings auf der **eigenen** Seite/dem eigenen Konto: Ist-Kontakte fuer den Projektbericht automatisch
+   vorschlagen (MZ6, optional)? Empfehlung: ja, als Vorschlag, der Screenshot-Weg bleibt.
+
+## Etappen
+
+### Etappe MZ0: Zugang erweitern (CEO + CISO, kein Code)
+
+- Status: geplant
+- Ziel / Scope / Nicht-Scope: CISO-Freigabe fuer den Seiten-Statistik-Zugang (`read_insights`) dokumentieren; CEO meldet
+  die vorhandene Meta-App einmal neu an und setzt dabei `read_insights` (plus ggf. Abwahl laut Frage 1). Claude liefert
+  die Schritt-fuer-Schritt-Anleitung und prueft danach nur die Rechte-Namen. Kein Code, keine Werte im Chat.
+- Gate: `debug_token` zeigt `read_insights` und weiterhin `pages_manage_posts` (Reels-Posten), Token laeuft nicht ab;
+  ein Probe-Abruf `/{page-id}/insights?metric=page_follows&period=day` liefert Daten statt Fehler #10/#200.
+- Verifikation: Python auf der NAS liest den Token im Container-Kontext, gibt nur `scopes`, `is_valid`, `expires_at`
+  und HTTP-Status des Probe-Abrufs aus -> erwartet: `read_insights` in `scopes`, `is_valid=True`, `expires_at=0`,
+  Probe 200.
+- Dry-Run: vor der Neuanmeldung den Ist-Stand der Rechte festhalten (liegt vor, siehe Analyse).
+- Risiko / Rueckweg: Neuanmeldung erzeugt neuen Token; der Store koennte den alten behalten (bekannte Stolperfalle) ->
+  Readback zeigt es; Reels-Posten danach mit dem naechsten freigegebenen Reel pruefen. Rueckweg: Recht in den
+  Facebook-Einstellungen wieder entziehen.
+- Abhaengig von / Aufwand / Risiko: Fragen 1 / klein (CEO ca. 10 min) / mittel (Zugang).
+
+### Etappe MZ1: Facebook-Seite taeglich (Follower, Views, Viewers, Interaktionen)
+
+- Status: geplant
+- Ziel / Scope / Nicht-Scope: neues Modul `core/meta_zahlen.py` (nur urllib, injizierbares `http` wie `social_kit`).
+  Taeglicher Abruf im vorhandenen Bot-Tageslauf 05:00 mit Seiten-Token; Tageswerte in `meta_zahlen/log.jsonl` (NAS,
+  append-only, Backup), Wochenwerte (Montag) nach `reichweite/log.jsonl` mit Quelle `api` fuer `facebook`. Metrik-Liste
+  konfigurierbar, weil Meta umbenennt. Reichweite (Viewers) nur mit `period=week`/`days_28`, nie aus Tageswerten addiert
+  (Regel aus M3). Knopf „Facebook jetzt abrufen“ in LUNA-OS wie bei Instagram.
+- Gate: Test-Gate gruen (neue Tests mit festen Meta-Antworten inkl. Fehler #100 „metric not available“, Gegenprobe),
+  Doku-Check gruen; Readback der ersten Woche stimmt mit der Business Suite ueberein (CEO vergleicht 3 Zahlen).
+- Verifikation: `meta_zahlen/log.jsonl` hat fuer das Datum des ersten Laufs je Metrik genau einen Eintrag mit Quelle
+  `api`; `reichweite/log.jsonl` am folgenden Montag ein Ereignis `werte` fuer `facebook` mit `quelle: api`.
+- Dry-Run: Abruf mit `--dry-run` zeigt die Werte und was geschrieben wuerde, ohne zu schreiben; Ergebnis dem CEO zeigen.
+- Risiko / Rueckweg: falsche Metrik-Namen -> Waechter (MZ5) und Dry-Run zeigen es; Schalter `META_ZAHLEN=0` schaltet ab;
+  Wochenwerte per vorhandenem `entfernt` zuruecknehmen. CSV-Weg bleibt bestehen.
+- Abhaengig von / Aufwand / Risiko: MZ0 / mittel / niedrig.
+
+### Etappe MZ2: Beitraege und Reels der Facebook-Seite einzeln
+
+- Status: geplant
+- Ziel / Scope / Nicht-Scope: je Beitrag/Reel der letzten 28 Tage taeglich Views, Viewers, Interaktionen,
+  Wiedergaben und durchschnittliche Wiedergabezeit (Video-Insights); Verknuepfung mit `reel_freigabe/log.jsonl` ueber
+  `fb_video_id`, damit LUNA sieht, wie die naechtlichen Reels laufen. Stand 7 und 28 Tage je Beitrag festhalten.
+- Gate: Tests mit festen Antworten, Doku-Check; fuer ein gepostetes Reel stimmen Wiedergaben mit der Business Suite.
+- Verifikation: fuer jede `fb_video_id` aus `reel_freigabe/log.jsonl` der letzten 28 Tage existiert ein Eintrag mit
+  Wiedergaben in `meta_zahlen/beitraege.jsonl` -> erwartet: Anzahl gleich.
+- Dry-Run: wie MZ1.
+- Risiko / Rueckweg: viele Abrufe -> Begrenzung auf 28 Tage und einmal taeglich (Meta-Limits); abschaltbar.
+- Abhaengig von / Aufwand / Risiko: MZ1 / mittel / niedrig.
+
+### Etappe MZ3: Instagram auf aktuelle Metriken, Zielgruppe, Stories
+
+- Status: geplant
+- Ziel / Scope / Nicht-Scope: `social_kit`/Reichweiten-Abruf von `profile_views` auf views, reach, accounts_engaged,
+  total_interactions, saves, shares, follows_and_unfollows, profile_links_taps umstellen; Zielgruppe (Alter, Geschlecht,
+  Staedte) einmal je Woche als Stand; Medien einzeln wie MZ2; Stories (falls Frage 2 = ja) taeglich vor Ablauf sichern.
+  Vorhandener Zugang, keine neue Schnittstelle.
+- Gate: Tests, Doku-Check; die bisherige Instagram-Wochenzahl bleibt vergleichbar (gleiche Metrik fuer Reichweite).
+- Verifikation: `reichweite/log.jsonl` erhaelt montags fuer `instagram` die neuen Metriken ohne leere Felder;
+  Zielgruppe in `meta_zahlen/zielgruppe.jsonl` mit Datum.
+- Dry-Run: wie MZ1.
+- Risiko / Rueckweg: Kennzahlen-Wechsel bricht Vergleich -> Bruchmarke; alter Abruf bleibt per Schalter erhalten.
+- Abhaengig von / Aufwand / Risiko: keiner (geht auch ohne MZ0) / mittel / niedrig.
+
+### Etappe MZ4: Facebook-Einnahmen (geschaetzt) und Abgleich
+
+- Status: geplant
+- Ziel / Scope / Nicht-Scope: `monetization_approximate_earnings` taeglich je Einnahmequelle in `meta_zahlen`; Anzeige
+  in der Saeule „Facebook-Monetarisierung“ als **geschaetzt** (nicht gebucht); Monatsabgleich gegen die echten
+  Auszahlungen aus Etappe 27 (Plattform-Auszahlungen). Keine Buchung, keine EUeR-Aenderung.
+- Gate: Tests, Doku-Check; Monatssumme liegt im Rahmen der Business-Suite-Anzeige (CEO prueft einen Monat).
+- Verifikation: `GET /api/finanzen/saeulen` liefert fuer die Saeule einen Wert `geschaetzt_cent` je Monat neben dem
+  gebuchten Wert; die Buchhaltungs-Hash-Kette bleibt unveraendert (Zahl der Eintraege vorher = nachher).
+- Dry-Run: wie MZ1.
+- Risiko / Rueckweg: Schaetzung wird mit Einnahme verwechselt -> klare Kennzeichnung; abschaltbar.
+- Abhaengig von / Aufwand / Risiko: MZ0 / klein bis mittel / niedrig.
+
+### Etappe MZ5: Anzeige in LUNA-OS und Metrik-Waechter
+
+- Status: geplant
+- Ziel / Scope / Nicht-Scope: Reichweiten-Ansicht um Facebook-Tageskurve, Top-Reels/Beitraege, Zielgruppe und
+  geschaetzte Einnahmen erweitern (Desktop, iPad 820, iPhone 402). Waechter: liefert eine Metrik zweimal hintereinander
+  einen Fehler oder faellt der Zugang aus, eine Meldung per Outbox (einmal je Metrik, kein Dauerfeuer).
+- Gate: headless geprueft auf drei Breiten; Sichtabnahme CEO; Gegenprobe Waechter (kuenstlicher Fehler -> genau eine
+  Meldung).
+- Verifikation: `notifications/log.jsonl` enthaelt nach dem Gegenprobe-Lauf genau einen Eintrag fuer die Test-Metrik.
+- Dry-Run: Anzeige erst lokal mit Testdaten.
+- Risiko / Rueckweg: reine Anzeige; Waechter per Schalter aus.
+- Abhaengig von / Aufwand / Risiko: MZ1-MZ4 / mittel / niedrig.
+
+### Etappe MZ6 (optional): Ist-Kontakte fuer Kunden-Postings
+
+- Status: geplant
+- Ziel / Scope / Nicht-Scope: liegt ein Kunden-Posting (PROJEKTBERICHT) auf der eigenen Seite/dem eigenen Konto, schlaegt
+  LUNA nach 7 bzw. 30 Tagen die Kennzahlen aus MZ2/MZ3 vor (Bestaetigen per Knopf); Screenshot-Weg bleibt.
+  TKP-Abrechnung nutzt weiterhin nur bestaetigte Werte.
+- Gate: Tests; ein echtes Posting zeigt den Vorschlag mit denselben Zahlen wie die Business Suite.
+- Verifikation: Ereignis `posting_kennzahlen` erst nach Bestaetigung, mit Quelle `api`.
+- Risiko / Rueckweg: falsche Zuordnung Posting <-> Beitrag -> nur Vorschlag, nie automatisch.
+- Abhaengig von / Aufwand / Risiko: MZ2, MZ3, Frage 3 / mittel / mittel.
+
+## Reihenfolge
+
+MZ0 -> MZ1 -> MZ2 -> MZ4 -> MZ5; MZ3 unabhaengig (kann auch vor MZ0); MZ6 zuletzt und optional.
+
+## Dokumentationspflichten
+
+`projekt_changelog.md` (immer), Etappen-Status hier, `ROADMAP.md` (Verzeichnis), `docs/entscheidungs-register.md`
+(CISO-Freigabe MZ0, Rechte-Abwahl, Stories), `docs/datenfluesse.md` (neue Abruf-Arten an `graph.facebook.com`, neue
+Speicher `meta_zahlen/*`), `docs/bekannte-fehler.md` (Metrik-Brueche), `AGENTS.md` Abschnitt 7 (Ordner `meta_zahlen/`),
+`UI.md` (Reichweiten-Ansicht), Backup-Liste (`meta_zahlen/`).
+
+## Definition of Done
+
+Facebook-Seite, Reels/Beitraege, Instagram und geschaetzte Einnahmen kommen taeglich automatisch in LUNA-OS an, der
+CSV-Export fuer Facebook wird nicht mehr gebraucht, der Waechter ist gegengeprueft, und der CEO hat abgenommen. Der CEO
+nimmt ab, Claude Code traegt „abgeschlossen“ ein.
+
+## Folgethemen
+
+- YouTube (Analytics-Schnittstelle inkl. geschaetzter Einnahmen; Zugang ueber Kanal-Konto klaeren), TikTok (Business-
+  Schnittstelle, Entwickler-App mit Pruefung), Twitch (nur Live-Werte per Schnittstelle, Verlauf per CSV) -- eigene
+  Roadmap nach dieser.
+- Werbeanzeigen (`ads_read`), falls Anzeigen geschaltet werden.
+
+## Quellen
+
+- Meta Page-Insights-Aenderungen: https://developers.facebook.com/blog/post/2025/08/15/page-insights-api-updates/
+- Graph API v25: https://developers.facebook.com/blog/post/2026/02/18/introducing-graph-api-v25-and-marketing-api-v25
+- Graph API v23 (Monetarisierung): https://developers.facebook.com/blog/post/2025/05/29/introducing-graph-api-v23-and-marketing-api-v23/
+- v26-Aenderungen: https://social9.com/news/meta-graph-api-v26-changes-all-versions-october-27-2026
+- Rechte: https://developers.facebook.com/docs/permissions
+- Page Insights: https://developers.facebook.com/docs/graph-api/reference/insights/
+- Video Insights: https://developers.facebook.com/docs/graph-api/reference/video/video_insights/
+- Instagram-Metriken 2025: https://docs.emplifi.io/platform/latest/home/instagram-insights-metrics-deprecation-april-2025
