@@ -280,6 +280,11 @@ sicherst. Jede Nacht, falls das unbedenklich möglich ist, holst du dir die neue
   je mit Vorwoche), Kurve Aufrufe je Tag Facebook/Instagram (zwei Reihen, gemeinsame Skala, Legende, Hover je Tag),
   „Diese Woche“ (bester Beitrag mit Link, Einnahmen), Knopf „Alle Zahlen“. Tests 3 neu (34), Gegenproben rot (auch
   Rechte); headless Rechner/iPad/iPhone ohne Fehler (Vergleichs-Hinweis gekuerzt, ragte ueber den Rand).
+- Nachtrag 2026-12-05 (CEO: „zeig auch die Engagement Rate ... neben der Gesamtfollowerzahl“): Kachel „Follower &
+  Engagement“ -- Engagement-Rate = Interaktionen je Beitrag / Follower, Mittel ueber die Beitraege der letzten 30 Tage
+  (ohne Stories, ohne Beitraege von heute/gestern), je Plattform und gesamt (gewichtet nach Beitraegen). Interaktionen:
+  Instagram `total_interactions`, Facebook Likes + Kommentare + Shares. Echte Werte am 05.12.: Instagram 3,16 %
+  (23 Beitraege), Facebook 1,04 % (19), gesamt 2,6 %. Branch `ai/meta-engagement`.
 
 ## Reihenfolge
 
