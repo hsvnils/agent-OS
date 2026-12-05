@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-06 00:33] — Claude Code
+- **Was:** META_ZAHLEN MZ9 umgesetzt (Branch `ai/meta-mz9`): Startseite Social-Media mit „Neue Leute erreicht“ (Anteil Nicht-Follower), „Format-Mix“, „Qualität je 1.000 Erreichte“, „Geld je 1.000 Aufrufe“ (nur Finanzrecht) und „Follower-Wachstum“; Detail je Posting per Klick (Kurven seit Veröffentlichung, Zuschauer-Kurve, alle Stände). Neue Abrufe: Instagram nach Follower/Format und Metas 7-Tage-Wert je Nacht, Facebook-Aufrufe nach Follower; Stände tragen `ts_utc`. app-v2.js v=234, style-v2.css v=121.
+- **Warum:** CEO „Go für MZ9 mit 1, 2, 3, 5 und 6, Diagramme und Details aber erst nach Anklicken des jeweiligen Postings“.
+- **Betroffen:** `orchestrator/core/meta_zahlen.py`, `orchestrator/tests/test_meta_zahlen.py`, `orchestrator/channels/web/app.py`, `app-v2.js`, `style-v2.css`, `index-v2.html`, `UI.md`, `docs/datenfluesse.md`, `META_ZAHLEN_ROADMAP.md`, `projekt_changelog.md`
+
 ## [2026-12-06 00:19] — Claude Code
 - **Was:** Deploy MZ11 verifiziert (nur gelesen): erster Stundenlauf um 00:17 -- Pruefplan mit 132 Beitraegen, Monatsdatei `meta_zahlen/beitraege/2026-12.jsonl` mit 153 Staenden (alle mit Veroeffentlichungszeit und Engagement-Raten), Index 156 Inhalte, Waechter ohne Meldung.
 - **Warum:** CEO „Deploy gemacht“; Readback laut Roadmap.

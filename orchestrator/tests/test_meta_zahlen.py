@@ -709,6 +709,96 @@ class TestMZ11(unittest.TestCase):
         self.assertEqual((r["fehler"], r["neu"]), ({}, 0))
 
 
+class TestMZ9(unittest.TestCase):
+    def test_1_aufteilungen_werden_abgerufen(self):
+        class MitAufteilung(FakeIG):
+            def __call__(self, pfad, p):
+                bd = p.get("breakdown")
+                if pfad == "IG/insights" and bd in ("follow_type", "media_product_type") and p.get("metric") != "follows_and_unfollows":
+                    werte = {"follow_type": [["FOLLOWER", 60], ["NON_FOLLOWER", 40], ["UNKNOWN", 1]],
+                             "media_product_type": [["REEL", 70], ["POST", 20], ["STORY", 9], ["IGTV", 1]]}[bd]
+                    return {"data": [{"total_value": {"breakdowns": [{"results": [
+                        {"dimension_values": [k], "value": v} for k, v in werte]}]}}]}
+                return super().__call__(pfad, p)
+        w, f, _ = mz.ig_zeitraum("IG", "T", date(2026, 12, 3), date(2026, 12, 4), http=MitAufteilung())
+        self.assertEqual((w["aufrufe_follower"], w["aufrufe_nichtfollower"], w["reichweite_nichtfollower"]), (60, 40, 40))
+        self.assertEqual((w["aufrufe_reel"], w["aufrufe_beitrag"], w["aufrufe_story"], w["interaktionen_reel"]), (70, 20, 9, 70))
+        self.assertNotIn("aufrufe_igtv", w)
+
+        class FbAufteilung(FakeMeta):
+            def __call__(self, pfad, p):
+                if p.get("breakdown") == "is_from_followers":
+                    return {"data": [{"values": [{"value": 30, "end_time": _ende(date(2026, 12, 3)), "is_from_followers": "1"},
+                                                 {"value": 70, "end_time": _ende(date(2026, 12, 3)), "is_from_followers": "0"}]}]}
+                return super().__call__(pfad, p)
+        d = mz.abrufen("P", "T", HEUTE, tage=5, http=FbAufteilung())
+        self.assertEqual((d["tage"]["2026-12-03"]["aufrufe_follower"], d["tage"]["2026-12-03"]["aufrufe_nichtfollower"]), (30, 70))
+
+    def test_2_ausbau(self):
+        meta, rw = _stores()
+        tage_ig, tage_fb = {}, {}
+        for n in range(1, 36):
+            d = (HEUTE - timedelta(days=n)).isoformat()
+            neu = n <= 7
+            tage_ig[d] = {"reichweite": 1000, "likes": 50 if neu else 40, "shares": 5, "saves": 2, "interaktionen": 80,
+                          "aufrufe_follower": 600, "aufrufe_nichtfollower": 400 if neu else 200,
+                          "reichweite_follower": 300, "reichweite_nichtfollower": 700,
+                          "aufrufe_reel": 700, "aufrufe_story": 300, "interaktionen_reel": 60, "interaktionen_story": 20}
+            tage_fb[d] = {"aufrufe": 1000, "zuschauer": 500, "interaktionen": 25, "aufrufe_follower": 250,
+                          "aufrufe_nichtfollower": 750, "follower": 26000 + n}
+        meta.schreiben(tage_ig, "instagram")
+        meta.schreiben(tage_fb, "facebook")
+        meta.schreiben({(HEUTE - timedelta(days=n)).isoformat(): {"summe": 1.0} for n in range(1, 6)}, "facebook", typ="einnahmen")
+        meta.eintragen([{"typ": "beitrag", "plattform": "facebook", "id": "R", "format": "REEL", "datum": "2026-12-01",
+                         "werte": {"fb_reels_total_plays": 900, "post_activity_by_action_type_like": 30}},
+                        {"typ": "beitrag", "plattform": "facebook", "id": "F", "format": "added_photos", "datum": "2026-12-02",
+                         "werte": {"post_media_view": 100, "post_activity_by_action_type_like": 10}}])
+        rw.erfassen("instagram", "2026-11-23", {"follower_neu": 120}, quelle="api")
+        a = mz.dashboard_ausbau(meta, HEUTE, rw=rw)
+        n = a["neue_leute"]
+        self.assertEqual((n["aktuell"]["instagram_aufrufe"], n["vorwoche"]["instagram_aufrufe"]), (40.0, 25.0))
+        self.assertEqual((n["aktuell"]["instagram_reichweite"], n["aktuell"]["facebook_aufrufe"]), (70.0, 75.0))
+        self.assertEqual(len(n["wochen"]), 8)
+        self.assertEqual(a["format_mix"]["instagram"]["reel"], {"aufrufe": 4900, "interaktionen": 420})
+        self.assertEqual(a["format_mix"]["facebook"]["reel"], {"aufrufe": 900, "interaktionen": 30, "beitraege": 1})
+        self.assertEqual(a["format_mix"]["facebook"]["foto"]["beitraege"], 1)
+        q = a["qualitaet"]
+        self.assertEqual((q["instagram"]["likes"]["jetzt"], q["instagram"]["likes"]["schnitt"]), (50.0, 40.0))   # je 1.000
+        self.assertEqual(q["facebook"]["interaktionen"]["jetzt"], 50.0)
+        rpm = {x["monat"]: x for x in a["geld_je_1000"]}
+        self.assertEqual(len(rpm), 6)
+        self.assertEqual(rpm["2026-12"]["je_1000_usd_cent"], round(400 * 1000 / 4000, 1))      # 4 $ / 4.000 Aufrufe
+        self.assertEqual(rpm["2026-11"]["je_1000_usd_cent"], round(100 * 1000 / 1000, 1))      # 30.11.: 1 $ / 1.000 Aufrufe
+        self.assertEqual(a["wachstum"]["facebook"][(HEUTE - timedelta(days=1)).isoformat()], 26001)
+        self.assertIn(120, [x["instagram"] for x in a["wachstum"]["netto_je_woche"]])
+
+    def test_4_metas_7_tage_wert(self):
+        meta, rw = _stores()
+        mz.instagram_lauf(meta, rw, "IG", "T", HEUTE, http=FakeIG())
+        f = meta.tage("instagram", "fenster7")
+        gestern = (HEUTE - timedelta(days=1)).isoformat()
+        self.assertEqual(list(f), [gestern])
+        self.assertEqual(f[gestern]["reichweite"], 680)                                         # Metas Wert, nicht 7 x 100
+        mz.instagram_lauf(meta, rw, "IG", "T", HEUTE, http=FakeIG())                            # gleicher Wert: nichts doppelt
+        self.assertEqual(sum(1 for e in meta._ereignisse() if e["typ"] == "fenster7"), 1)
+        meta.schreiben({gestern: {**f[gestern], "reichweite_follower": 25, "reichweite_nichtfollower": 75}}, "instagram",
+                       typ="fenster7")
+        a = mz.dashboard_ausbau(meta, HEUTE)
+        self.assertEqual((a["neue_leute"]["quelle_instagram"], a["neue_leute"]["aktuell"]["instagram_reichweite"]), ("meta_7_tage", 75.0))
+        self.assertEqual(a["qualitaet"]["instagram"]["likes"]["jetzt"], round(700 * 1000 / 680, 1))
+        self.assertEqual(a["qualitaet"]["quelle_instagram"], "meta_7_tage")
+
+    def test_3_verlauf_mit_alter(self):
+        meta, _ = _stores()
+        meta.eintragen([{"typ": "beitrag", "plattform": "instagram", "id": "Z", "datum": "2026-12-04",
+                         "zeit": "2026-12-04T10:00:00+0000", "werte": {"views": 5}}])
+        v = mz.beitrag_verlauf(meta, "instagram", "Z")
+        self.assertIsNotNone(v["staende"][0]["alter_stunden"])
+        self.assertIn("ts_utc", meta.staende("instagram", "Z")[0])
+        self.assertEqual(mz._alter_stunden({"zeit": "2026-12-04T10:00:00+0000", "ts_utc": "2026-12-04T13:30:00+00:00"}), 3.5)
+        self.assertIsNone(mz._alter_stunden({"ts": "2026-12-04T13:30:00"}))
+
+
 class TestApi(ApiBasis):
     def test_1_endpunkt(self):
         meta, rw = _stores()
@@ -788,6 +878,8 @@ class TestApi(ApiBasis):
             with mock.patch("orchestrator.core.team_auth.erlaubte_apps", return_value=["home", "trends"]):
                 ohne = self.c.get("/api/reichweite/meta").json()
         self.assertIn("einnahmen", mit["dashboard"])
+        self.assertIn("geld_je_1000", mit["ausbau"])
+        self.assertNotIn("geld_je_1000", ohne["ausbau"])
         self.assertIn("einnahmen_30t_usd_cent", mit["facebook"])
         self.assertNotIn("einnahmen", ohne["dashboard"])                                     # Gegenprobe: ohne Finanzrecht
         self.assertNotIn("einnahmen_30t_usd_cent", ohne["facebook"])
@@ -804,7 +896,8 @@ class TestApi(ApiBasis):
         js = (Path(self.w.__file__).parent / "static" / "app-v2.js").read_text(encoding="utf-8")
         for teil in ("/api/reichweite/meta", "function mzHtml", 'label: "Social-Media"', "meta-vorschlag",
                      'class="v2-rw-abruf"', "function smDashboard", 'b.id === "content" && darf("trends")',
-                     "Follower & Engagement", "function mzErKurve", "Engagement-Rate · Verlauf"):
+                     "Follower & Engagement", "function mzErKurve", "Engagement-Rate · Verlauf", "function mzAusbau",
+                     "function mzBeitragDetail", 'data-act="mz-beitrag"'):
             self.assertIn(teil, js)
         self.assertIn('data-act="rw-fb"', js)
         self.assertIn("/api/reichweite/facebook", js)

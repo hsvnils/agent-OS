@@ -126,6 +126,22 @@ def abrufen(page_id: str, token: str, heute: date, *, tage: int = 16, http=None)
                 ab = ende
             if metrik in out["fehler"]:
                 break
+    ab = heute - timedelta(days=tage + 1)               # MZ9: Aufrufe von Followern / Nicht-Followern je Tag
+    while ab < bis:
+        ende = min(ab + timedelta(days=_SPANNE), bis)
+        d = http(f"{page_id}/insights", {"metric": "page_media_view", "period": "day", "breakdown": "is_from_followers",
+                                         "access_token": token, "since": ab.isoformat(), "until": ende.isoformat()})
+        msg, _ = _fehler(d) if isinstance(d, dict) else ("keine Antwort", 0)
+        if msg:
+            out["fehler"]["page_media_view_follower"] = msg
+            break
+        for reihe in d.get("data") or []:
+            for v in reihe.get("values") or []:
+                f, wert = str(v.get("is_from_followers", "")), v.get("value")
+                if f in ("0", "1") and isinstance(wert, (int, float)) and v.get("end_time"):
+                    out["tage"].setdefault(_tag_aus_ende(v["end_time"]), {})[
+                        "aufrufe_follower" if f == "1" else "aufrufe_nichtfollower"] = int(wert)
+        ab = ende
     grenze, gestern = (heute - timedelta(days=tage)).isoformat(), (heute - timedelta(days=1)).isoformat()
     out["tage"] = {k: v for k, v in sorted(out["tage"].items()) if grenze <= k <= gestern}
     out["wochen"] = {k: v for k, v in sorted(out["wochen"].items()) if k >= _montag(heute - timedelta(days=tage)).isoformat()}
@@ -256,7 +272,9 @@ class MetaZahlen:
         if not ereignisse:
             return 0
         ts = datetime.now().isoformat(timespec="seconds")
-        zeilen = [{"ts": ts, **e, "quelle": "api", "von": von} for e in ereignisse]
+        utc = datetime.now(timezone.utc).isoformat(timespec="seconds")
+        zeilen = [{"ts": ts, **e, "quelle": "api", "von": von, **({"ts_utc": utc} if e.get("typ") in STAND_TYPEN else {})}
+                  for e in ereignisse]
         staende = [z for z in zeilen if z.get("typ") in STAND_TYPEN]
         rest = [z for z in zeilen if z.get("typ") not in STAND_TYPEN]
         with self._lock:
@@ -713,6 +731,7 @@ IG_NAMEN = {"reichweite": "Erreichte Konten", "aufrufe": "Aufrufe", "konten_inte
             "interaktionen": "Interaktionen", "likes": "Likes", "kommentare": "Kommentare", "saves": "Saves",
             "shares": "Shares", "antworten": "Story-Antworten", "link_klicks": "Link-Klicks", "profilbesuche": "Profilbesuche", "follows": "Neue Follower",
             "unfollows": "Entfolgt"}
+IG_FORMATE = {"REEL": "reel", "POST": "beitrag", "CAROUSEL_CONTAINER": "karussell", "STORY": "story"}   # MZ9
 IG_MEDIEN = ("views", "reach", "likes", "comments", "saved", "shares", "total_interactions")
 IG_REELS = IG_MEDIEN + ("ig_reels_avg_watch_time", "ig_reels_video_view_total_time")
 IG_STORY = ("views", "reach", "replies", "shares", "total_interactions", "follows", "profile_visits", "navigation")
@@ -770,6 +789,24 @@ def ig_zeitraum(ig: str, token: str, von: date, bis: date, *, http=None) -> tupl
             v = (reihe.get("total_value") or {}).get("value")
             if isinstance(v, (int, float)):
                 werte[key] = _zahl(v)
+    for metrik, bd, praefix, namen in (                    # MZ9: Follower/Nicht-Follower und Formate
+            ("views", "follow_type", "aufrufe", {"FOLLOWER": "follower", "NON_FOLLOWER": "nichtfollower"}),
+            ("reach", "follow_type", "reichweite", {"FOLLOWER": "follower", "NON_FOLLOWER": "nichtfollower"}),
+            ("views", "media_product_type", "aufrufe", IG_FORMATE),
+            ("total_interactions", "media_product_type", "interaktionen", IG_FORMATE)):
+        r = http(f"{ig}/insights", {**zeit, "metric": metrik, "breakdown": bd})
+        msg, code = _fehler(r)
+        if msg:
+            fehler[f"{metrik}_{bd}"] = msg
+            if code in _LIMIT_CODES:
+                return werte, fehler, True
+            continue
+        for reihe in r.get("data") or []:
+            for b in (reihe.get("total_value") or {}).get("breakdowns") or []:
+                for x in b.get("results") or []:
+                    name = namen.get((x.get("dimension_values") or [""])[0])
+                    if name and isinstance(x.get("value"), (int, float)):
+                        werte[f"{praefix}_{name}"] = int(x["value"])
     d = http(f"{ig}/insights", {**zeit, "metric": "follows_and_unfollows", "breakdown": "follow_type"})
     msg, _ = _fehler(d)
     if msg:
@@ -871,7 +908,8 @@ def ig_abrufen(ig: str, token: str, heute: date, *, tage: int = 3, wochen: int =
     fehler, abgebrochen}."""
     http = http or _http
     tage = max(1, min(int(tage), 30))
-    out = {"tage": {}, "wochen": {}, "stand": {}, "demografie": {}, "beitraege": [], "fehler": {}, "abgebrochen": False,
+    out = {"tage": {}, "wochen": {}, "fenster7": {}, "stand": {}, "demografie": {}, "beitraege": [], "fehler": {},
+           "abgebrochen": False,
            "fehler_ids": [], "begrenzt": False}
 
     p = http(ig, {"fields": "followers_count,follows_count,media_count", "access_token": token})
@@ -900,6 +938,14 @@ def ig_abrufen(ig: str, token: str, heute: date, *, tage: int = 3, wochen: int =
         if grenze:
             out["abgebrochen"] = True
             return out
+    gestern = heute - timedelta(days=1)                 # MZ9: Metas eigener Wert "letzte 7 Tage" (Personen einmal gezaehlt)
+    w, f, grenze = ig_zeitraum(ig, token, gestern - timedelta(days=6), heute, http=http)
+    out["fehler"].update({f"fenster7_{k}": v for k, v in f.items()})
+    if w:
+        out["fenster7"] = {gestern.isoformat(): w}
+    if grenze:
+        out["abgebrochen"] = True
+        return out
     for teil in IG_DEMOGRAFIE:
         d = http(f"{ig}/insights", {"metric": "follower_demographics", "period": "lifetime", "metric_type": "total_value",
                                     "breakdown": teil, "timeframe": "this_month", "access_token": token})
@@ -951,6 +997,7 @@ def instagram_lauf(meta: MetaZahlen, rw, ig: str, token: str, heute: date | None
     d = ig_abrufen(ig, token, heute, tage=tage, http=http, **kw)
     d["stand_je_tag"] = {**meta.tage("instagram", "stand"), **({heute.isoformat(): d["stand"]} if d["stand"] else {})}
     tage_neu = meta.neu_oder_geaendert(d["tage"], "instagram")
+    fenster_neu = meta.neu_oder_geaendert(d.get("fenster7") or {}, "instagram", "fenster7")
     neu: list[dict] = []
     if d["stand"] and meta.letzte("stand").get("") != d["stand"]:
         neu.append({"typ": "stand", "plattform": "instagram", "datum": heute.isoformat(), "werte": d["stand"]})
@@ -968,6 +1015,7 @@ def instagram_lauf(meta: MetaZahlen, rw, ig: str, token: str, heute: date | None
             wochen.append({"woche": m, "werte": werte, "alt": {k: alt.get(k) for k in werte if k in alt}})
     if not probe:
         meta.schreiben(tage_neu, "instagram", von=von)
+        meta.schreiben(fenster_neu, "instagram", von=von, typ="fenster7")
         meta.eintragen(neu, von=von)
         for w in wochen:
             rw.erfassen("instagram", w["woche"], w["werte"], quelle="api",
@@ -1347,7 +1395,8 @@ def dashboard(meta: MetaZahlen, heute: date | None = None) -> dict:
     usd = lambda m: round(sum(float(w.get("summe") or 0) for d, w in ein.items() if d.startswith(m)) * 100)
     return {"stand": max([d for p in tage for d in tage[p]] or [""]), "woche": woche, "reihe": reihe, "follower": follower,
             "engagement": engagement,
-            "bester": ({"plattform": beste["plattform"], "format": beste.get("format", ""), "datum": beste.get("datum", ""),
+            "bester": ({"plattform": beste["plattform"], "id": str(beste.get("id", "")), "format": beste.get("format", ""),
+                        "datum": beste.get("datum", ""),
                         "aufrufe": _aufrufe(beste), "link": beste.get("link", "")} if beste else None),
             "einnahmen": {"monat": monat, "usd_cent": usd(monat), "tage": len([d for d in ein if d.startswith(monat)]),
                           "vormonat": vormonat, "vormonat_usd_cent": usd(vormonat)}}
@@ -1363,9 +1412,120 @@ def beitrag_verlauf(meta: "MetaZahlen", plattform: str, mid: str) -> dict:
     k = staende[-1]
     return {"plattform": plattform, "id": str(mid), "format": k.get("format", ""), "datum": k.get("datum", ""),
             "link": next((e["link"] for e in reversed(staende) if e.get("link")), ""),
+            "zeit": next((e["zeit"] for e in reversed(staende) if e.get("zeit")), ""),
             "staende": [{"stand_am": e.get("stand_am") or str(e.get("ts", ""))[:10], "ts": e.get("ts", ""),
-                         "werte": e.get("werte") or {}, **{x: e[x] for x in ("interaktionen", "er_follower", "er_reichweite")
-                                                            if x in e}} for e in staende]}
+                         "alter_stunden": _alter_stunden(e), "werte": e.get("werte") or {},
+                         **{x: e[x] for x in ("interaktionen", "er_follower", "er_reichweite") if x in e}} for e in staende]}
+
+
+def _alter_stunden(e: dict):
+    """Alter des Inhalts zum Zeitpunkt des Stands in Stunden (Sicherung UTC minus Veroeffentlichung UTC)."""
+    try:
+        if not e.get("zeit"):
+            return None
+        stand = _zp(e.get("ts_utc") or e.get("ts"))
+        return round((stand - _zp(e["zeit"])).total_seconds() / 3600, 1)
+    except (ValueError, TypeError):
+        return None
+
+
+def dashboard_ausbau(meta: "MetaZahlen", heute: date | None = None, *, rw=None) -> dict:
+    """META_ZAHLEN MZ9: Bausteine 1, 2, 3, 5, 6 fuer die Startseite Social-Media.
+    1 Neue Leute: Anteil Nicht-Follower an Aufrufen (Instagram, Facebook) und Reichweite (Instagram) je Woche (8 Wochen).
+    2 Format-Mix: Aufrufe und Interaktionen je Format, letzte 7 Tage (Instagram aus den Konto-Werten, Facebook aus den
+      Beitraegen der letzten 28 Tage).
+    3 Qualitaet: Likes, Shares, Saves, Interaktionen je 1.000 erreichte Konten (Instagram) bzw. Interaktionen je 1.000
+      Zuschauer (Facebook), letzte 7 Tage gegen den Schnitt der 4 Wochen davor (Tagessummen, gleiche Methode).
+    5 Geld je 1.000 Aufrufe (Facebook, Meta-Schaetzung USD) je Monat, 6 Monate.
+    6 Wachstum: Follower je Tag (90 Tage) und Netto-Zuwachs je Woche (12 Wochen)."""
+    heute = heute or date.today()
+    gestern = heute - timedelta(days=1)
+    tage = {p: meta.tage(p) for p in ("facebook", "instagram")}
+
+    def summe(p, ab: date, bis: date, k: str):
+        werte = [w.get(k) for d, w in tage[p].items() if ab.isoformat() <= d <= bis.isoformat()
+                 and isinstance(w.get(k), (int, float))]
+        return sum(werte) if werte else None
+
+    def anteil(p, ab, bis, k):
+        n, f = summe(p, ab, bis, f"{k}_nichtfollower"), summe(p, ab, bis, f"{k}_follower")
+        return round(n * 100 / (n + f), 1) if n is not None and f is not None and (n + f) else None
+
+    fenster = meta.tage("instagram", "fenster7")       # Metas eigene 7-Tage-Werte (je Nacht), sonst Tagessummen
+
+    def f7(bis: date):
+        return fenster.get(bis.isoformat()) or fenster.get((bis - timedelta(days=1)).isoformat())
+
+    def f7_anteil(bis, k):
+        w = f7(bis) or {}
+        n, f = w.get(f"{k}_nichtfollower"), w.get(f"{k}_follower")
+        return round(n * 100 / (n + f), 1) if isinstance(n, (int, float)) and isinstance(f, (int, float)) and (n + f) else None
+
+    # 1 Neue Leute
+    neue = {"wochen": [], "quelle_instagram": "meta_7_tage" if fenster else "tagessummen"}
+    for i in range(7, -1, -1):
+        bis = gestern - timedelta(days=7 * i)
+        ab = bis - timedelta(days=6)
+        neue["wochen"].append({"bis": bis.isoformat(),
+                               "instagram_aufrufe": f7_anteil(bis, "aufrufe") if fenster else anteil("instagram", ab, bis, "aufrufe"),
+                               "instagram_reichweite": f7_anteil(bis, "reichweite") if fenster else anteil("instagram", ab, bis, "reichweite"),
+                               "facebook_aufrufe": anteil("facebook", ab, bis, "aufrufe")})
+    neue["aktuell"], neue["vorwoche"] = neue["wochen"][-1], neue["wochen"][-2]
+    # 2 Format-Mix
+    ab7 = gestern - timedelta(days=6)
+    ig_mix = {f: {"aufrufe": summe("instagram", ab7, gestern, f"aufrufe_{f}"),
+                  "interaktionen": summe("instagram", ab7, gestern, f"interaktionen_{f}")} for f in IG_FORMATE.values()}
+    fb_mix: dict[str, dict] = {}
+    gruppen = {"REEL": "reel", "added_photos": "foto", "added_video": "video", "shared_story": "geteilt", "mobile_status_update": "text"}
+    for e in meta.letzte_ereignisse().values():
+        if e.get("plattform") == "facebook" and e.get("typ") == "beitrag" and str(e.get("datum", "")) >= (heute - timedelta(days=28)).isoformat():
+            g = gruppen.get(e.get("format"), "sonstige")
+            x = fb_mix.setdefault(g, {"aufrufe": 0, "interaktionen": 0, "beitraege": 0})
+            x["aufrufe"] += _aufrufe(e)
+            x["interaktionen"] += _interaktionen(e) or 0
+            x["beitraege"] += 1
+    # 3 Qualitaet je 1.000 Erreichte
+    def je1000(p, ab, bis, oben, unten):
+        o, u = summe(p, ab, bis, oben), summe(p, ab, bis, unten)
+        return round(o * 1000 / u, 1) if o is not None and u else None
+    vor_ab, vor_bis = gestern - timedelta(days=34), gestern - timedelta(days=7)
+    qualitaet = {}
+    for p, nenner, zaehler in (("instagram", "reichweite", ("likes", "shares", "saves", "interaktionen")),
+                               ("facebook", "zuschauer", ("interaktionen",))):
+        qualitaet[p] = {k: {"jetzt": je1000(p, ab7, gestern, k, nenner),
+                            "schnitt": je1000(p, vor_ab, vor_bis, k, nenner)} for k in zaehler}
+    if fenster and f7(gestern):                         # Instagram je 1.000 verschiedene erreichte Konten (wie die App)
+        def q7(bis, k):
+            w = f7(bis) or {}
+            return round(w[k] * 1000 / w["reichweite"], 1) if isinstance(w.get(k), (int, float)) and w.get("reichweite") else None
+        for k in ("likes", "shares", "saves", "interaktionen"):
+            alt = [x for x in (q7(gestern - timedelta(days=7 * i), k) for i in range(1, 5)) if x is not None]
+            qualitaet["instagram"][k] = {"jetzt": q7(gestern, k), "schnitt": round(sum(alt) / len(alt), 1) if alt else None}
+        qualitaet["quelle_instagram"] = "meta_7_tage"
+    # 5 Geld je 1.000 Aufrufe
+    ein = meta.tage("facebook", "einnahmen")
+    rpm = []
+    for i in range(5, -1, -1):
+        m = (heute.replace(day=1) - timedelta(days=1)).replace(day=1) if i else heute.replace(day=1)
+        for _ in range(i - 1 if i else 0):
+            m = (m - timedelta(days=1)).replace(day=1)
+        mon = m.strftime("%Y-%m")
+        usd = sum(float(w.get("summe") or 0) for d, w in ein.items() if d.startswith(mon))
+        aufr = sum(w.get("aufrufe") or 0 for d, w in tage["facebook"].items() if d.startswith(mon) and d in ein)
+        rpm.append({"monat": mon, "usd_cent": round(usd * 100), "aufrufe": aufr,
+                    "je_1000_usd_cent": round(usd * 100 * 1000 / aufr, 1) if aufr and usd else None})
+    # 6 Wachstum
+    ab90 = (heute - timedelta(days=90)).isoformat()
+    fb_f = {d: w["follower"] for d, w in tage["facebook"].items() if d >= ab90 and isinstance(w.get("follower"), (int, float))}
+    ig_f = {d: w["follower"] for d, w in meta.tage("instagram", "stand").items() if d >= ab90 and w.get("follower")}
+    netto = []
+    wochen = rw.wochen() if rw is not None else {}
+    for i in range(12, 0, -1):
+        m = (heute - timedelta(days=heute.weekday() + 7 * i)).isoformat()
+        netto.append({"woche": m, **{p: ((wochen.get(p) or {}).get(m) or {}).get("werte", {}).get("follower_neu")
+                                     for p in ("facebook", "instagram")}})
+    return {"neue_leute": neue, "format_mix": {"instagram": ig_mix, "facebook": fb_mix}, "qualitaet": qualitaet,
+            "geld_je_1000": rpm, "wachstum": {"facebook": fb_f, "instagram": ig_f, "netto_je_woche": netto}}
 
 
 def seite_aus_env(env: dict) -> tuple[str, str]:

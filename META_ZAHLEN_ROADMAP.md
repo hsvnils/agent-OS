@@ -4,7 +4,7 @@
 - Stand: 2026-12-05
 - Arbeitsbranch: `ai/plan-meta-zahlen`
 - Basiscommit: `20c0f50`
-- Naechster Schritt: MZ7 auf `ai/meta-mz7` -- CEO pusht, gibt Merge + Deploy frei, Sichtabnahme der Social-Media-Startseite; danach Nachtlauf 06.12. pruefen, Trockenlauf Rueckblick (Facebook 120 Tage, Instagram 30 Tage, Einnahmen 1 Jahr) zeigen und nach CEO-Go nachtragen; dann Gesamtabnahme.
+- Naechster Schritt: MZ9 auf `ai/meta-mz9` -- CEO pusht, gibt Merge + Deploy frei, Sichtabnahme Startseite Social-Media und Detail je Posting; danach Nachtlauf 06.12. auswerten, Trockenlauf Rueckblick (Facebook 120 Tage, Instagram 30 Tage, Einnahmen 1 Jahr) zeigen und nach CEO-Go nachtragen; dann Gesamtabnahme.
 - Hinweis: Diese Roadmap ist ein geplanter Ablauf und wird nur durch einen ausdruecklichen CEO-Auftrag zur
   aktuellen Arbeit. Sie aktiviert keine Umsetzung automatisch.
 
@@ -334,6 +334,26 @@ sicherst. Jede Nacht, falls das unbedenklich möglich ist, holst du dir die neue
   Posting. „Not enough viewers“ (frische Inhalte) ist kein Fehler mehr (Waechter schwieg sonst nicht). Trockenlauf echte
   Daten (Kopie): Index 76 Inhalte < 0,1 s; Stundenlauf mit leerem Pruefplan 185 Abrufe / 85 s, keine Fehler, Meta-
   Auslastung 1 %. Tests 4 neu (47), Gegenproben rot.
+
+### Etappe MZ9: Dashboard-Ausbau (Bausteine 1, 2, 3, 5, 6) und Detail je Posting (CEO 2026-12-06)
+
+- Status: umgesetzt 2026-12-06 (Branch `ai/meta-mz9`, nicht deployt)
+- Ziel: CEO „Go für MZ9 mit 1, 2, 3, 5 und 6, Diagramme und Details aber erst nach Anklicken des jeweiligen Postings“.
+- Neue Abrufe: Instagram je Tag und im Fenster Aufrufe/Reichweite nach Follower/Nicht-Follower und Aufrufe/Interaktionen
+  nach Format (Reel, Bildbeitrag, Karussell, Story); jede Nacht zusaetzlich **Metas eigener 7-Tage-Wert** (Ereignis
+  `fenster7`, jede Person einmal gezaehlt -- Tagessummen unterschaetzten den Nicht-Follower-Anteil: 56 % statt 79 %);
+  Facebook Aufrufe je Tag nach Follower/Nicht-Follower (`is_from_followers`; Reichweite gibt es so nicht).
+- `dashboard_ausbau()` in `GET /api/reichweite/meta` (`ausbau`): 1 Neue Leute (Anteil Nicht-Follower, 8 Wochen),
+  2 Format-Mix (Instagram 7 Tage aus Kontowerten, Facebook aus den Beitraegen der letzten 28 Tage), 3 Qualitaet je 1.000
+  Erreichte (Instagram aus dem 7-Tage-Wert, Facebook je 1.000 Zuschauer; gegen den Schnitt der 4 Wochen davor),
+  5 Geld je 1.000 Aufrufe (Facebook, 6 Monate; nur mit Finanzrecht), 6 Wachstum (Follower je Tag 90 Tage, netto je Woche).
+  Startseite Social-Media: Kacheln „Neue Leute erreicht“, „Format-Mix“, „Qualitaet je 1.000 Erreichte“, „Geld je 1.000
+  Aufrufe“, „Follower-Wachstum“. **Detail je Posting** erst per Klick (Top-Beitraege, „bester Beitrag“): ganzseitig mit
+  letztem Stand, Kurven Aufrufe/Interaktionen ueber Stunden seit Veroeffentlichung, Zuschauer-Kurve (Facebook-Reels),
+  Tabelle aller Staende. Staende tragen jetzt `ts_utc` (Alter je Stand eindeutig).
+- Echte Daten (Kopie): Instagram 79,1 % der Erreichten Nicht-Follower, Facebook 80,5 % der Aufrufe; Format-Mix und
+  Qualitaet ohne Fehler; Vergleichswerte fuellen sich mit den Naechten bzw. dem Nachtragen. Tests 4 neu (51),
+  Gegenproben rot; headless Rechner/iPad/iPhone ohne Ueberlauf (Tabelle gekuerzt, Kennzahlen kompakt, Legenden).
 
 ## Reihenfolge
 

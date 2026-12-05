@@ -4733,11 +4733,13 @@ def reichweite_meta(request: Request):
     meta = _meta_zahlen()
     u = mz.uebersicht(meta, waechter=mz.Waechter(ROOT / "meta_zahlen" / "waechter.json"))
     u["dashboard"] = mz.dashboard(meta)
+    u["ausbau"] = mz.dashboard_ausbau(meta, rw=_reichweite())                                       # MZ9
     u["nachfuehrung"] = mz.Pruefplan(ROOT / "meta_zahlen" / "pruefplan.json").zusammenfassung()   # MZ10
     if "finanzen" not in erlaubte_apps(getattr(request.state, "user", None) or _ceo_user()):
         u["facebook"].pop("einnahmen_30t_usd_cent", None)
         u["facebook"].pop("einnahmen_tage", None)
         u["dashboard"].pop("einnahmen", None)
+        u["ausbau"].pop("geld_je_1000", None)
     return u
 
 
