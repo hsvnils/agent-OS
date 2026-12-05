@@ -47,6 +47,16 @@ class FakeMeta:
         if pfad.startswith("P_") and pfad.endswith("/insights"):
             return {"data": [{"name": "post_media_view", "values": [{"value": self.tag_basis * 3}]},
                              {"name": "post_activity_by_action_type", "values": [{"value": {"share": 5, "like": 120}}]}]}
+        if p.get("metric") == "monetization_approximate_earnings":     # MZ4: je Tag zwei Quellen (USD)
+            if self.kaputt == "einnahmen":
+                return {"error": {"message": "(#100) nicht verfuegbar", "code": 100}}
+            ab, bis = date.fromisoformat(p["since"]), date.fromisoformat(p["until"])
+            werte, tag = [], ab
+            while tag <= bis:                           # wie Meta: auch der angebrochene Tag kommt mit
+                werte += [{"value": 1.25, "end_time": _ende(tag), "monetization_tool": "content_monetization"},
+                          {"value": 0.5, "end_time": _ende(tag), "monetization_tool": "stars"}]
+                tag += timedelta(days=1)
+            return {"data": [{"name": "content_monetization_earnings", "values": werte}]}
         if p["metric"] == self.kaputt:
             return {"error": {"message": "(#100) The value must be a valid insights metric", "code": 100}}
         ab, bis = date.fromisoformat(p["since"]), date.fromisoformat(p["until"])
@@ -153,6 +163,33 @@ class TestLauf(unittest.TestCase):
         self.assertEqual(mz.facebook_lauf(meta, rw, "P", "T", HEUTE, http=FakeMeta())["beitraege_neu"], 0)
         self.assertEqual(mz.facebook_lauf(meta, rw, "P", "T", HEUTE, http=FakeMeta(tag_basis=101))["beitraege_neu"], 3)
         self.assertEqual(meta.letzte("beitrag", "instagram"), {})
+
+    def test_7_einnahmen(self):
+        ein, f = mz.einnahmen_abrufen("P", "T", HEUTE, tage=10, http=FakeMeta())
+        self.assertEqual((f, max(ein), len(ein)), ({}, "2026-12-04", 10))                       # heute fehlt
+        self.assertEqual(ein["2026-12-04"], {"content_monetization": 1.25, "stars": 0.5, "summe": 1.75})
+        lang, _ = mz.einnahmen_abrufen("P", "T", HEUTE, tage=200, http=FakeMeta())             # mehrere Stuecke
+        self.assertEqual((len(lang), {x["summe"] for x in lang.values()}), (200, {1.75}))       # Grenztage nicht doppelt
+        self.assertIn("monetization_approximate_earnings", mz.einnahmen_abrufen("P", "T", HEUTE, http=FakeMeta(kaputt="einnahmen"))[1])
+        meta, rw = _stores()
+        r = mz.facebook_lauf(meta, rw, "P", "T", HEUTE, tage=40, probe=True, http=FakeMeta())
+        self.assertEqual((r["einnahmen_neu"], meta.tage("facebook", "einnahmen")), (40, {}))       # Probe schreibt nichts
+        mz.facebook_lauf(meta, rw, "P", "T", HEUTE, tage=40, http=FakeMeta())
+        self.assertEqual(mz.facebook_lauf(meta, rw, "P", "T", HEUTE, tage=40, http=FakeMeta())["einnahmen_neu"], 0)
+        self.assertNotIn("summe", meta.tage("facebook"))                                       # getrennt von Seitenwerten
+
+        class Kurse:                                    # 1 EUR = 1,25 USD, am 01.12. kein Kurs
+            def kurs(self, w, tag):
+                return None if tag == "2026-12-01" else (tag, 1.25)
+        mon = {m["monat"]: m for m in mz.einnahmen_monate(meta, 2026, Kurse())}
+        self.assertEqual((mon["2026-11"]["usd_cent"], mon["2026-11"]["eur_cent"], mon["2026-11"]["tage"]), (5250, 4200, 30))
+        self.assertEqual(mon["2026-11"]["quellen"], {"content_monetization": 3750, "stars": 1500})
+        self.assertEqual((mon["2026-12"]["eur_cent"], mon["2026-12"]["kurs_fehlt"]), (None, 1))   # lieber leer als falsch
+        self.assertEqual(mz.einnahmen_monate(meta, 2025, Kurse()), [])
+        ab = mz.abgleich([{"monat": "2026-11", "fremd_cent": 5000}, {"monat": "2026-09", "fremd_cent": 99}],
+                         list(mon.values()))
+        self.assertEqual(ab, [{"monat": "2026-11", "ausgezahlt_usd_cent": 5000, "geschaetzt_usd_cent": 5250,
+                               "abweichung_usd_cent": -250, "abweichung_prozent": -4.8}])
 
     def test_4_schalter(self):
         self.assertTrue(mz.aktiv({}))
@@ -289,6 +326,17 @@ class TestApi(ApiBasis):
         self.assertTrue(r["ok"], r)
         self.assertEqual(r["voll"]["tage_neu"], 3)
         self.assertTrue(meta.letzte("stand"))
+
+    def test_4_einnahmen_in_finanzen(self):
+        meta, _ = _stores()
+        meta.schreiben({"2026-11-03": {"content_monetization": 2.0, "summe": 2.0}}, von="t", typ="einnahmen")
+        with mock.patch.object(self.w, "_meta_zahlen", return_value=meta), \
+                mock.patch("orchestrator.core.wechselkurse.EzbKurse.kurs", return_value=("2026-11-03", 1.25)):
+            d = self.c.get("/api/finanzen/plattform?jahr=2026").json()
+            self.assertEqual(d["geschaetzt"][0]["eur_cent"], 160)
+            s = self.c.get("/api/finanzen/saeulen?jahr=2026").json()
+        self.assertEqual((s["geschaetzt"]["S2a"]["monate"][10], s["geschaetzt"]["S2a"]["summe_usd_cent"]), (160, 200))
+        self.assertTrue(s["stimmig"])                                                          # Summen unveraendert
 
     def test_2_oberflaeche(self):
         js = (Path(self.w.__file__).parent / "static" / "app-v2.js").read_text(encoding="utf-8")

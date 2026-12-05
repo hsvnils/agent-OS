@@ -4224,9 +4224,15 @@ async def beleg_posten(nummer: str, request: Request):
 @app.get("/api/finanzen/plattform")
 def plattform_einnahmen(jahr: int | None = None):
     """Etappe 27: Plattform-Auszahlungen mit Erzielt-Zeitraum (Information; EUeR bleibt beim Zufluss)."""
+    from ...core.meta_zahlen import abgleich, einnahmen_monate
     from ...core.plattform import auswertung
+    from ...core.wechselkurse import EzbKurse
     st = _eingang()
-    return auswertung(list(st._falte(st.bh.eintraege()).values()), jahr or int(jetzt_iso()[:4]))
+    j = jahr or int(jetzt_iso()[:4])
+    a = auswertung(list(st._falte(st.bh.eintraege()).values()), j)
+    g = einnahmen_monate(_meta_zahlen(), j, EzbKurse(kunden_store.bh.dir / "wechselkurse.json"))   # META_ZAHLEN MZ4
+    return a | {"geschaetzt": g, "abgleich": abgleich(a["erzielt"], g),
+                "geschaetzt_hinweis": "Metas eigene Schätzung (USD, ohne Boni) – keine Buchung; maßgeblich ist die Auszahlung."}
 
 
 @app.post("/api/finanzen/belege/{nummer}/zweck")
@@ -4554,8 +4560,17 @@ def finanzen_posten(jahr: int = 0, zeitraum: str = "jahr", art: str = "", katego
 @app.get("/api/finanzen/saeulen")
 def finanzen_saeulen(jahr: int = 0):
     """MONETARISIERUNG M1: Einnahmen, Ausgaben und Stunden je Erloes-Saeule (zusaetzliche Sicht, EUeR unveraendert)."""
+    from ...core.meta_zahlen import einnahmen_monate
     from ...core.saeulen import Saeulen
-    return Saeulen(kunden_store.bh, kunden_store).auswertung(jahr or int(jetzt_iso()[:4]))
+    from ...core.wechselkurse import EzbKurse
+    j = jahr or int(jetzt_iso()[:4])
+    g = einnahmen_monate(_meta_zahlen(), j, EzbKurse(kunden_store.bh.dir / "wechselkurse.json"))   # META_ZAHLEN MZ4
+    monate = [0] * 12
+    for m in g:
+        monate[int(m["monat"][5:]) - 1] = m["eur_cent"] or 0
+    return Saeulen(kunden_store.bh, kunden_store).auswertung(j) | {"geschaetzt": {"S2a": {
+        "name": "Facebook (Meta-Schätzung, nicht gebucht)", "monate": monate, "summe_eur_cent": sum(monate),
+        "summe_usd_cent": sum(m["usd_cent"] for m in g), "kurs_fehlt": sum(m["kurs_fehlt"] for m in g)}}}
 
 
 @app.post("/api/finanzen/saeulen/zuordnen")

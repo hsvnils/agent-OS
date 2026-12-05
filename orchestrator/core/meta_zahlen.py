@@ -143,15 +143,15 @@ class MetaZahlen:
         except FileNotFoundError:
             return []
 
-    def tage(self, plattform: str = "facebook") -> dict[str, dict]:
+    def tage(self, plattform: str = "facebook", typ: str = "tag") -> dict[str, dict]:
         out: dict[str, dict] = {}
         for e in self._ereignisse():
-            if e.get("typ") == "tag" and e.get("plattform") == plattform and e.get("datum"):
+            if e.get("typ") == typ and e.get("plattform") == plattform and e.get("datum"):
                 out.setdefault(e["datum"], {}).update(e.get("werte") or {})
         return dict(sorted(out.items()))
 
-    def neu_oder_geaendert(self, tageswerte: dict[str, dict], plattform: str = "facebook") -> dict[str, dict]:
-        alt = self.tage(plattform)
+    def neu_oder_geaendert(self, tageswerte: dict[str, dict], plattform: str = "facebook", typ: str = "tag") -> dict[str, dict]:
+        alt = self.tage(plattform, typ)
         return {d: {k: v for k, v in w.items() if alt.get(d, {}).get(k) != v}
                 for d, w in tageswerte.items() if any(alt.get(d, {}).get(k) != v for k, v in w.items())}
 
@@ -175,7 +175,8 @@ class MetaZahlen:
                     f.write(json.dumps({"ts": ts, **e, "quelle": "api", "von": von}, ensure_ascii=False) + "\n")
         return len(ereignisse)
 
-    def schreiben(self, aenderungen: dict[str, dict], plattform: str = "facebook", *, von: str = "LUNA") -> int:
+    def schreiben(self, aenderungen: dict[str, dict], plattform: str = "facebook", *, von: str = "LUNA",
+                  typ: str = "tag") -> int:
         if not aenderungen:
             return 0
         ts = datetime.now().isoformat(timespec="seconds")
@@ -183,7 +184,7 @@ class MetaZahlen:
             self.pfad.parent.mkdir(parents=True, exist_ok=True)
             with self.pfad.open("a", encoding="utf-8") as f:
                 for d, w in sorted(aenderungen.items()):
-                    f.write(json.dumps({"ts": ts, "typ": "tag", "plattform": plattform, "datum": d, "werte": w,
+                    f.write(json.dumps({"ts": ts, "typ": typ, "plattform": plattform, "datum": d, "werte": w,
                                         "quelle": "api", "von": von}, ensure_ascii=False) + "\n")
         return len(aenderungen)
 
@@ -289,8 +290,80 @@ def fb_beitraege(page_id: str, token: str, heute: date, *, medien_tage: int = 8,
     return out
 
 
+# ---------------------------------------------------------------------------------------------------------------------
+# Geschaetzte Facebook-Einnahmen (META_ZAHLEN MZ4) -- Metas Schaetzung in USD, ohne Boni; KEINE Buchung, EUeR unveraendert
+# ---------------------------------------------------------------------------------------------------------------------
+def einnahmen_abrufen(page_id: str, token: str, heute: date, *, tage: int = 16, http=None) -> tuple[dict, dict]:
+    """`monetization_approximate_earnings` je Tag und Einnahmequelle (content_monetization, stars, ...) in USD.
+    -> ({datum: {quelle: usd, ..., "summe": usd}}, fehler)."""
+    http = http or _http
+    tage = max(1, min(int(tage), MAX_TAGE))
+    out: dict[str, dict] = {}
+    ab = heute - timedelta(days=tage)
+    while ab < heute:
+        ende = min(ab + timedelta(days=_SPANNE), heute)
+        d = http(f"{page_id}/insights", {"metric": "monetization_approximate_earnings", "period": "day",
+                                         "breakdown": "monetization_tool", "access_token": token,
+                                         "since": ab.isoformat(), "until": ende.isoformat()})
+        msg, _ = _fehler(d)
+        if msg:
+            return out, {"monetization_approximate_earnings": msg}
+        for reihe in d.get("data") or []:
+            for v in reihe.get("values") or []:
+                wert = v.get("value")
+                if not isinstance(wert, (int, float)) or isinstance(wert, bool) or not v.get("end_time"):
+                    continue
+                tag = _tag_aus_ende(v["end_time"])
+                if tag >= heute.isoformat():
+                    continue
+                quelle = str(v.get("monetization_tool") or "gesamt")
+                out.setdefault(tag, {})[quelle] = round(float(wert), 6)    # je Tag und Quelle ein Wert (Stueck-Grenzen ueberlappen)
+        ab = ende
+    for x in out.values():
+        x["summe"] = round(sum(x.values()), 6)
+    return dict(sorted(out.items())), {}
+
+
+def einnahmen_monate(meta: MetaZahlen, jahr: int, kurse=None) -> list[dict]:
+    """Geschaetzte Einnahmen je Monat: USD (Cent) und Euro (Cent) zum EZB-Kurs des jeweiligen Tages (`kurse` =
+    core/wechselkurse.EzbKurse; ohne Kurs bleibt Euro leer und `kurs_fehlt` zaehlt die Tage)."""
+    monate: dict[str, dict] = {}
+    for tag, w in meta.tage("facebook", "einnahmen").items():
+        if not tag.startswith(f"{jahr}-"):
+            continue
+        usd = float(w.get("summe") or 0)
+        m = monate.setdefault(tag[:7], {"monat": tag[:7], "usd": 0.0, "eur": 0.0, "tage": 0, "kurs_fehlt": 0, "quellen": {}})
+        m["usd"] += usd
+        m["tage"] += 1
+        for k, v in w.items():
+            if k != "summe":
+                m["quellen"][k] = m["quellen"].get(k, 0.0) + float(v)
+        k = kurse.kurs("USD", tag) if (kurse and usd) else None
+        if k:
+            m["eur"] += usd / k[1]
+        elif usd:
+            m["kurs_fehlt"] += 1
+    return [{"monat": m["monat"], "usd_cent": round(m["usd"] * 100), "eur_cent": round(m["eur"] * 100) if not m["kurs_fehlt"] else None,
+             "tage": m["tage"], "kurs_fehlt": m["kurs_fehlt"],
+             "quellen": {k: round(v * 100) for k, v in sorted(m["quellen"].items())}} for _, m in sorted(monate.items())]
+
+
+def abgleich(erzielt: list[dict], geschaetzt: list[dict]) -> list[dict]:
+    """Je Monat: tatsaechlich ausgezahlt (Erzielt-Zeitraum laut Meta-Abrechnung, Fremdwaehrung = USD) gegen Schaetzung."""
+    e = {x["monat"]: x for x in erzielt}
+    out = []
+    for g in geschaetzt:
+        x = e.get(g["monat"])
+        if not x or not g["usd_cent"]:
+            continue
+        diff = x["fremd_cent"] - g["usd_cent"]
+        out.append({"monat": g["monat"], "ausgezahlt_usd_cent": x["fremd_cent"], "geschaetzt_usd_cent": g["usd_cent"],
+                    "abweichung_usd_cent": diff, "abweichung_prozent": round(diff * 100 / g["usd_cent"], 1)})
+    return out
+
+
 def facebook_lauf(meta: MetaZahlen, rw, page_id: str, token: str, heute: date | None = None, *, tage: int = 16,
-                  probe: bool = False, von: str = "LUNA", http=None, beitraege: bool = True) -> dict:
+                  probe: bool = False, von: str = "LUNA", http=None, beitraege: bool = True, einnahmen: bool = True) -> dict:
     """Abruf -> Tageswerte + vollstaendige Wochen in die Reichweiten. `probe=True` = Trockenlauf (schreibt nichts).
     -> {tage_neu, wochen: [{woche, werte, alt}], fehler, letzter_tag, probe}."""
     heute = heute or date.today()
@@ -311,15 +384,22 @@ def facebook_lauf(meta: MetaZahlen, rw, page_id: str, token: str, heute: date | 
                 "stand_am": heute.isoformat(), "werte": b["werte"], **({"beitrag_id": b["beitrag_id"]} if b.get("beitrag_id") else {})}
                for b in fb["beitraege"] if alt_b.get(b["id"]) != b["werte"]]
         daten["fehler"].update(fb["fehler"])
+    ein_neu = {}
+    if einnahmen:                                       # MZ4: geschaetzte Einnahmen je Tag und Quelle
+        ein, f = einnahmen_abrufen(page_id, token, heute, tage=tage, http=http)
+        daten["fehler"].update(f)
+        ein_neu = meta.neu_oder_geaendert(ein, "facebook", "einnahmen")
     if not probe:
         meta.schreiben(tage_neu, von=von)
+        meta.schreiben(ein_neu, von=von, typ="einnahmen")
         meta.eintragen(neu, von=von)
         for w in wochen:
             rw.erfassen("facebook", w["woche"], w["werte"], quelle="api",
                         notiz="automatisch (Meta-Schnittstelle, eigene Seite)", von=von)
     return {"probe": probe, "tage_neu": len(tage_neu), "tage_gesamt": len(daten["tage"]), "wochen": wochen,
             "fehler": daten["fehler"], "letzter_tag": max(daten["tage"]) if daten["tage"] else "",
-            "beitraege_geprueft": len(fb["beitraege"]), "beitraege_neu": len(neu), "abgebrochen": fb["abgebrochen"]}
+            "beitraege_geprueft": len(fb["beitraege"]), "beitraege_neu": len(neu), "abgebrochen": fb["abgebrochen"],
+            "einnahmen_neu": len(ein_neu)}
 
 
 # ---------------------------------------------------------------------------------------------------------------------

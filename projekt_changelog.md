@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-05 22:20] — Claude Code
+- **Was:** META_ZAHLEN MZ4 umgesetzt (Branch `ai/meta-mz4`): geschaetzte Facebook-Einnahmen werden jede Nacht je Tag und Quelle (USD) gesichert; Finanzen -> Plattform-Einnahmen zeigt „Meta-Schaetzung je Monat“ in USD und Euro (EZB-Kurs) neben der echten Auszahlung mit Abweichung, die Saeulen-Ansicht einen Hinweis (keine Buchung, EUeR und Summen unveraendert). app-v2.js v=225. Hinweis: bei einer Probe-Abfrage stand der Seiten-Zugangsschluessel im lokalen Sitzungsprotokoll (Meta haengt ihn an den Weiter-Link); nirgends uebertragen, Proben filtern ihn jetzt; CEO informiert.
+- **Warum:** CEO „Go für MZ4“.
+- **Betroffen:** `orchestrator/core/meta_zahlen.py`, `orchestrator/tests/test_meta_zahlen.py`, `orchestrator/channels/web/app.py`, `orchestrator/channels/web/static/app-v2.js`, `index-v2.html`, `docs/datenfluesse.md`, `META_ZAHLEN_ROADMAP.md`, `projekt_changelog.md`
+
 ## [2026-12-05 22:10] — Claude Code
 - **Was:** Branch `ai/meta-mz2` nach `main` gemergt (MZ2 Facebook-Beitraege und Reels einzeln). Deploy: Code-Sync auf die NAS, Neustart `luna-os` und `luna-telegram` durch den CEO.
 - **Warum:** CEO „Push gemacht, Go für Merge, Push und Deploy“.

@@ -4284,11 +4284,13 @@ async function finSaeulen(jahr) {
     <div class="v2-card-actions"><button class="v2-btn pri" data-act="sl-stunden">Speichern</button></div><div id="sl-std-msg"></div>
     ${d.schaetzungen.length ? `<div class="v2-tab-scroll"><table class="v2-table"><thead><tr><th>Monat</th><th>Person</th><th>Säule</th><th style="text-align:right">Stunden</th><th></th></tr></thead><tbody>${d.schaetzungen.map(x => `<tr><td>${esc(FIN_MONATE[x.monat - 1])}</td><td>${esc(x.person_name)}</td><td>${esc(x.saeule + " · " + x.saeule_name)}</td><td style="text-align:right">${esc(dauerTxt(x.minuten))}</td><td style="text-align:right"><button class="v2-btn sm" data-act="sl-stunden-weg" data-val="${x.monat}|${esc(x.person)}|${esc(x.saeule)}" aria-label="Schätzung löschen">✕</button></td></tr>`).join("")}</tbody></table></div>` : emptyRow("Noch keine Schätzung.")}
     <small class="v2-sub">Für Arbeit ohne Kundenauftrag (eigene Kanäle, App, Merch). Zeiten aus der Zeiterfassung zählen automatisch über den Auftrag – die hier nicht noch einmal eintragen. Gleicher Monat, Person und Säule überschreibt den alten Wert.</small>`;
+  const gs = (d.geschaetzt || {}).S2a;   // META_ZAHLEN MZ4: Schaetzung nur als Hinweis, nicht in den Summen
+  const schaetzung = gs && gs.summe_usd_cent ? `<small class="v2-sub">📈 Facebook laut Meta-Schätzung ${d.jahr}: ${fremdTxt(gs.summe_usd_cent, "USD")}${gs.kurs_fehlt ? "" : ` ≈ ${esc(cent2eur(gs.summe_eur_cent))}`} – noch nicht gebucht, zählt erst mit der Auszahlung. Details unter Finanzen → Plattform-Einnahmen.</small>` : "";
   const top = [...d.gruppen].filter(g => g.einnahmen_cent).sort((a, b) => b.einnahmen_cent - a.einnahmen_cent)[0];
   return `${kpiTile("Einnahmen " + d.jahr, cent2eur(d.summe.einnahmen_cent), null, top ? `größte Säule: ${top.name} (${Math.round(top.einnahmen_cent / Math.max(1, d.summe.einnahmen_cent) * 100)} %)` : "noch keine Einnahmen")}
     ${kpiTile("Nicht zugeordnet", cent2eur(o.einnahmen_cent), null, d.offen ? `${d.offen} Einnahme(n) ohne Säule – unten zuordnen` : "alle Einnahmen haben eine Säule")}
     ${kpiTile("Stunden " + d.jahr, h(d.summe.minuten), null, "Zeiterfassung + Schätzungen")}
-    ${tile("Säulen " + d.jahr, tabelle, "w12 v2-sl")}
+    ${tile("Säulen " + d.jahr, tabelle + schaetzung, "w12 v2-sl")}
     ${tile("Einnahmen je Monat und Säule", verlauf, "w12 v2-sl")}
     ${tile("Belege zuordnen", zuordnen, "w8 v2-sl")}
     ${tile("Stunden ohne Auftrag", stunden, "w4 v2-sl")}`;
@@ -4425,15 +4427,25 @@ function finKalkAn() { try { return localStorage.getItem("luna-fin-kalk") !== "a
 // Etappe 27: Plattform-Einnahmen -- erzielt je Monat neben ausgezahlt (Zufluss)
 async function finPlattformTile(jahr) {
   const d = await jget(`/api/finanzen/plattform?jahr=${jahr}`);
-  if (!d || !(d.auszahlungen || []).length) return "";
-  const wg = d.auszahlungen[0].waehrung || "USD", mx = Math.max(...d.erzielt.map(m => m.fremd_cent), 1);
+  if (!d || (!(d.auszahlungen || []).length && !(d.geschaetzt || []).length)) return "";
+  const wg = ((d.auszahlungen || [])[0] || {}).waehrung || "USD", mx = Math.max(...d.erzielt.map(m => m.fremd_cent), 1);
   const MN = ["Jan", "Feb", "Mär", "Apr", "Mai", "Jun", "Jul", "Aug", "Sep", "Okt", "Nov", "Dez"];
   const balken = d.erzielt.map(m => `<div class="v2-pf-m" title="${esc(MN[Number(m.monat.slice(5)) - 1])} ${esc(m.monat.slice(0, 4))}: ${fremdTxt(m.fremd_cent, wg)} ≈ ${esc(cent2eur(m.eur_cent))}">
       <span class="v2-pf-b"><i style="height:${Math.max(3, Math.round(m.fremd_cent / mx * 100))}%"></i></span><small>${esc(MN[Number(m.monat.slice(5)) - 1])}${m.monat.slice(0, 4) !== String(jahr) ? " " + m.monat.slice(2, 4) : ""}</small><b>${fremdTxt(m.fremd_cent, wg).replace(",00", "")}</b></div>`).join("");
   const liste = d.auszahlungen.map(a => `<div class="v2-list-row klick" data-act="bl-detail" data-id="${esc(a.nummer)}" role="button" tabindex="0"><span>💸</span><div class="grow"><b>${esc(datumKurz(a.zufluss))} · ${fremdTxt(a.fremd_cent, a.waehrung)} → ${esc(cent2eur(a.eur_cent))}</b><small>erzielt ${esc(datumKurz(a.von))} – ${esc(datumKurz(a.bis))} · ${esc(a.nummer)}${a.quelle === "hand" ? " · von Hand" : ""}</small></div></div>`).join("");
   return tile(`Plattform-Einnahmen ${jahr} · Facebook`, `<div class="v2-kpi">${esc(cent2eur(d.ausgezahlt_eur_cent))} <span class="v2-sub" style="font-size:13px">ausgezahlt (${fremdTxt(d.ausgezahlt_fremd_cent, wg)})</span></div>
-    <h3 class="v2-h3" style="margin-top:10px">Erzielt je Monat</h3><div class="v2-pf">${balken}</div>
-    <h3 class="v2-h3">Auszahlungen</h3>${liste}<small class="v2-sub">${esc(d.hinweis)}</small>`, "w12");
+    ${balken ? `<h3 class="v2-h3" style="margin-top:10px">Erzielt je Monat</h3><div class="v2-pf">${balken}</div>` : ""}
+    <h3 class="v2-h3">Auszahlungen</h3>${liste || emptyRow("Noch keine Auszahlung in " + jahr + ".")}${finSchaetzung(d, MN)}<small class="v2-sub">${esc(d.hinweis)}</small>`, "w12");
+}
+// META_ZAHLEN MZ4: Metas eigene Schaetzung je Monat (USD + Euro zum EZB-Kurs) und Abgleich mit der Auszahlung
+function finSchaetzung(d, MN) {
+  const g = d.geschaetzt || []; if (!g.length) return "";
+  const ab = Object.fromEntries((d.abgleich || []).map(x => [x.monat, x]));
+  const zeilen = g.map(m => { const a = ab[m.monat]; return `<tr><td>${esc(MN[Number(m.monat.slice(5)) - 1])} ${esc(m.monat.slice(0, 4))}${m.tage < 28 ? ` <small class="v2-sub">(${m.tage} Tage)</small>` : ""}</td>
+      <td style="text-align:right;white-space:nowrap">${fremdTxt(m.usd_cent, "USD")}</td><td style="text-align:right;white-space:nowrap">${m.eur_cent == null ? "–" : "≈ " + esc(cent2eur(m.eur_cent))}</td>
+      <td style="text-align:right;white-space:nowrap">${a ? `${fremdTxt(a.ausgezahlt_usd_cent, "USD")} <small class="v2-sub">(${a.abweichung_prozent > 0 ? "+" : ""}${esc(String(a.abweichung_prozent).replace(".", ","))} %)</small>` : "–"}</td></tr>`; }).join("");
+  return `<h3 class="v2-h3">Meta-Schätzung je Monat</h3><div class="v2-tab-scroll"><table class="v2-table"><thead><tr><th>Monat</th><th style="text-align:right">geschätzt</th><th style="text-align:right">in Euro</th><th style="text-align:right">ausgezahlt</th></tr></thead><tbody>${zeilen}</tbody></table></div>
+    <small class="v2-sub">${esc(d.geschaetzt_hinweis || "")} LUNA holt die Schätzung jede Nacht; „ausgezahlt“ steht, sobald die Abrechnung des Monats als Beleg da ist.</small><br>`;
 }
 function finKalkTile(u, zn) {
   const kk = u.kalkulatorisch; if (!kk) return "";
