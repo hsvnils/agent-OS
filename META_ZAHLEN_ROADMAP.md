@@ -204,7 +204,17 @@ sicherst. Jede Nacht, falls das unbedenklich möglich ist, holst du dir die neue
 
 ### Etappe MZ4: Facebook-Einnahmen (geschaetzt) und Abgleich
 
-- Status: geplant
+- Status: umgesetzt 2026-12-05 (Branch `ai/meta-mz4`, nicht deployt)
+- Ergebnis: `einnahmen_abrufen()` im naechtlichen Facebook-Lauf: `monetization_approximate_earnings` je Tag mit Aufteilung
+  `monetization_tool` (content_monetization, stars) in **USD**, Ereignis `einnahmen` (Plattform facebook, nur Neues/
+  Geaendertes; je Tag und Quelle genau ein Wert, damit Stueck-Grenzen nichts doppelt zaehlen). `einnahmen_monate()`
+  rechnet je Tag zum EZB-Kurs in Euro (fehlt ein Kurs, bleibt der Monat in Euro leer statt falsch); `abgleich()` stellt
+  je Monat die Auszahlung laut Meta-Abrechnung (Etappe 27, USD) neben die Schaetzung. `GET /api/finanzen/plattform`
+  liefert `geschaetzt` + `abgleich`, `GET /api/finanzen/saeulen` `geschaetzt.S2a` (nur Hinweis, Summen und
+  `stimmig` unveraendert, keine Buchung). Anzeige: Finanzen -> Plattform-Einnahmen „Meta-Schaetzung je Monat“, Saeulen-
+  Kachel mit Hinweiszeile. Trockenlauf echte Seite: 365 Tage verfuegbar (ab 05.12.2025), z. B. Okt 2026 165,96 USD,
+  Nov 85,33 USD, Stars praktisch 0. Tests 2 neu (20), Gegenproben rot (eine Gegenprobe fand das Aufaddieren an
+  Stueck-Grenzen -> behoben). Headless Rechner/iPad/iPhone ohne Fehler.
 - Ziel / Scope / Nicht-Scope: `monetization_approximate_earnings` taeglich je Einnahmequelle in `meta_zahlen`; Anzeige
   in der Saeule „Facebook-Monetarisierung“ als **geschaetzt** (nicht gebucht); Monatsabgleich gegen die echten
   Auszahlungen aus Etappe 27 (Plattform-Auszahlungen). Keine Buchung, keine EUeR-Aenderung.
