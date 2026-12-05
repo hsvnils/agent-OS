@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-05 21:53] — Claude Code
+- **Was:** Branch `ai/meta-mz1` nach `main` gemergt (MZ1 Facebook-Seite + MZ3 Instagram naechtlich sichern, Stories stuendlich). Deploy: Code-Sync auf die NAS, Neustart `luna-os` und `luna-telegram` durch den CEO.
+- **Warum:** CEO „Push gemacht, Go für Merge, Push und Deploy“.
+- **Betroffen:** siehe Eintraege MZ1/MZ3; `projekt_changelog.md`
+
 ## [2026-12-05 21:50] — Claude Code
 - **Was:** META_ZAHLEN MZ3 umgesetzt (gleicher Branch `ai/meta-mz1`): Instagram wird jede Nacht vollstaendig gesichert (Kontowerte je Tag, volle Wochen in die Reichweiten, Profil-Stand, Zielgruppe, Werte je Beitrag/Reel), Stories stuendlich in eigenem Bot-Loop; Knopf „Instagram jetzt abrufen“ sichert zusaetzlich alles (app-v2.js v=223). Tagesgrenze Pazifik ohne zoneinfo (gegen zoneinfo fuer 2026-2027 geprueft). Trockenlauf mit echtem Konto ohne Fehler, Meta-Auslastung 1 %.
 - **Warum:** CEO „Go für MZ3, gleich auf denselben Branch“ und Grundsatz „alle Social-Media-Zahlen jede Nacht sichern“.
