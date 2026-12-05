@@ -1135,6 +1135,17 @@ def _po_name(p: dict) -> str:
     return f"{p['titel']} · {p.get('auftrag_titel') or p['auftrag']} ({p['auftrag']})"
 
 
+def _po_meta(p: dict, messpunkt: int = 7) -> dict | None:
+    """META_ZAHLEN MZ6: Vorschlag aus den gesicherten Meta-Zahlen (eigene Seite/eigenes Konto, ueber den Link)."""
+    try:
+        from ...core.meta_zahlen import MetaZahlen, posting_vorschlag
+        return posting_vorschlag(MetaZahlen(ROOT / "meta_zahlen" / "log.jsonl"), p.get("link") or "", p["format"],
+                                 p.get("datum") or "", messpunkt)
+    except Exception as exc:
+        print(f"[postings] Meta-Vorschlag: {exc.__class__.__name__}", flush=True)
+        return None
+
+
 def _kennzahlen_erinnern(token, chat_id, heute=None) -> int:
     """P2: 7 Tage nach der Veroeffentlichung je Posting EINE Erinnerung mit Knopf (Handlungsbedarf zeigt es weiter an).
     Als erinnert gilt ein Posting erst, wenn Telegram die Nachricht angenommen hat (`ok`)."""
@@ -1147,6 +1158,15 @@ def _kennzahlen_erinnern(token, chat_id, heute=None) -> int:
         text = (f"📊 Kennzahlen fällig: {_po_name(p)} – veröffentlicht am {p['datum'][8:10]}.{p['datum'][5:7]}.\n"
                 "Tipp auf den Knopf und schick mir den Screenshot der Statistik (gern 2–3 Seiten). Ich lese die Zahlen "
                 "aus, du bestätigst. Oder trag sie im Auftrag in LUNA-OS ein.")
+        v = _po_meta(p)                                   # MZ6: eigene Seite/eigenes Konto -> Zahlen schon da
+        if v:
+            from ...core.postings import FELDER
+            lbl = dict(FELDER[p["format"]])
+            zeilen = "\n".join(f"• {lbl.get(k, k)}: {n:,}".replace(",", ".") for k, n in v["werte"].items())
+            kb = {"inline_keyboard": [[{"text": "✅ Meta-Zahlen übernehmen", "callback_data": f"pkm:{p['id']}"}],
+                                      [{"text": "📷 Lieber Screenshot", "callback_data": f"pkz:{p['id']}"}]]}
+            text = (f"📊 Kennzahlen fällig: {_po_name(p)} – veröffentlicht am {p['datum'][8:10]}.{p['datum'][5:7]}.\n"
+                    f"Von Meta (Stand {v['stand_am'][8:10]}.{v['stand_am'][5:7]}.):\n{zeilen}\nÜbernehmen?")
         if _api(token, "sendMessage", {"chat_id": chat_id, "reply_markup": json.dumps(kb), "text": fuer_telegram(text)}).get("ok"):
             ps.erinnert(p["id"])
             n += 1
@@ -1182,7 +1202,8 @@ def _po_foto(token, chat_id, foto: dict, name: str) -> None:
 
 
 def _po_knopf(cbchat: str, data: str) -> str:
-    """Knoepfe pkz (Screenshot zu diesem Posting), pkj (✅ Stimmt -> speichern), pkk (✏️ Korrigieren -> LUNA-OS)."""
+    """Knoepfe pkz (Screenshot zu diesem Posting), pkj (✅ Stimmt -> speichern), pkk (✏️ Korrigieren -> LUNA-OS),
+    pkm (✅ Meta-Zahlen uebernehmen, META_ZAHLEN MZ6)."""
     art, pid = data[:3], data[4:]
     try:
         ps = _postings()
@@ -1199,6 +1220,12 @@ def _po_knopf(cbchat: str, data: str) -> str:
                 return f"📷 {len(gesammelt)} Screenshot(s) an {_po_name(p)} – ich lese die Zahlen aus …"
             return f"📷 Schick mir jetzt den Screenshot der Statistik zu {_po_name(p)}."
         _PO_FOTO_WARTET.pop(cbchat, None)
+        if art == "pkm":                                  # MZ6: Zahlen aus den gesicherten Meta-Zahlen
+            v = _po_meta(p)
+            if not v:
+                raise ValueError("Zu diesem Posting gibt es keine Meta-Zahlen mehr – bitte Screenshot schicken.")
+            ps.kennzahlen_setzen(pid, v["werte"], quelle="meta", von="Telegram:CEO")
+            return f"✅ Kennzahlen für {_po_name(p)} aus den Meta-Zahlen gespeichert (Stand {v['stand_am']})."
         if art == "pkj":
             werte = _PO_VORSCHLAG.pop(pid, None)
             if not werte:
@@ -2984,7 +3011,7 @@ def main() -> None:
                             _api(token, "editMessageText", {"chat_id": cbchat, "message_id": mid,
                                                             "reply_markup": json.dumps({"inline_keyboard": []}),
                                                             "text": fuer_telegram(res)})
-                    elif data.startswith(("pkz:", "pkj:", "pkk:")):  # PROJEKTBERICHT P2: Kennzahlen per Screenshot
+                    elif data.startswith(("pkz:", "pkj:", "pkk:", "pkm:")):  # PROJEKTBERICHT P2 / META_ZAHLEN MZ6
                         mid = (cb.get("message") or {}).get("message_id")
                         res = _po_knopf(cbchat, data)
                         _api(token, "answerCallbackQuery", {"callback_query_id": cb["id"], "text": "OK"})

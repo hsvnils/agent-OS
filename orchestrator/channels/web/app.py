@@ -2712,6 +2712,19 @@ async def posting_kennzahlen(pid: str, request: Request):
                                                                 messpunkt=int(body.get("messpunkt") or 7), von=_von(request)))
 
 
+@app.get("/api/crm/postings/{pid}/meta-vorschlag")
+def posting_meta_vorschlag(pid: str, messpunkt: int = 7):
+    """META_ZAHLEN MZ6: Kennzahlen eines Kunden-Postings auf der eigenen Seite/dem eigenen Konto aus den gesicherten
+    Meta-Zahlen (ueber den eingetragenen Link) -- nur Vorschlag, gespeichert wird mit „Kennzahlen speichern“."""
+    from ...core.meta_zahlen import posting_vorschlag
+    p = _postings().get(pid)
+    if not p:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Posting nicht gefunden.")
+    v = posting_vorschlag(_meta_zahlen(), p.get("link") or "", p["format"], p.get("datum") or "", 30 if messpunkt == 30 else 7)
+    return {"vorschlag": v, "hinweis": "" if v else ("Kein Link am Posting." if not p.get("link") else
+                                                     "Zu diesem Link hat LUNA keine Meta-Zahlen (anderes Konto oder noch nicht gesichert).")}
+
+
 @app.post("/api/crm/postings/{pid}/bild")
 async def posting_bild_hochladen(pid: str, request: Request):
     """P2: Insights-Screenshot am Posting ablegen (Rumpf = rohes Bild, Name im Kopf `X-Dateiname`) und von Gemini

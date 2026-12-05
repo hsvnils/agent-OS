@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-05 23:10] — Claude Code
+- **Was:** META_ZAHLEN MZ6 umgesetzt (Branch `ai/meta-mz6`): Kennzahlen von Kunden-Postings auf der eigenen Seite/dem eigenen Konto kommen als Vorschlag aus den gesicherten Meta-Zahlen (Zuordnung ueber den eingetragenen Link; 7 und 30 Tage). LUNA-OS fuellt das Kennzahlen-Formular vor, die Telegram-Erinnerung bietet „✅ Meta-Zahlen übernehmen“ an; gespeichert wird nur nach Bestaetigung (Quelle `meta`), Screenshot-Weg bleibt. Beitraege/Stories werden jetzt mit Link gesichert. app-v2.js v=228.
+- **Warum:** CEO „Danach, direkt Go für MZ6“.
+- **Betroffen:** `orchestrator/core/meta_zahlen.py`, `orchestrator/tests/test_meta_zahlen.py`, `orchestrator/channels/telegram/bot.py`, `orchestrator/channels/web/app.py`, `app-v2.js`, `index-v2.html`, `docs/datenfluesse.md`, `META_ZAHLEN_ROADMAP.md`, `projekt_changelog.md`
+
 ## [2026-12-05 23:04] — Claude Code
 - **Was:** Reichweiten: Knoepfe „Instagram/Facebook abrufen“ stehen auf dem iPhone gleich breit nebeneinander statt versetzt (eigene Zeile `.v2-rw-abruf`, „jetzt“ entfaellt unter 700 px); geprueft 1440/820/402/360 px. app-v2.js v=227, style-v2.css v=118. Sichtabnahme MZ5 sonst bestanden.
 - **Warum:** CEO-Sichtabnahme MZ5: Knoepfe auf dem iPhone versetzt.
