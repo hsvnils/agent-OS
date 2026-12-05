@@ -4,7 +4,7 @@
 - Stand: 2026-12-05
 - Arbeitsbranch: `ai/plan-meta-zahlen`
 - Basiscommit: `20c0f50`
-- Naechster Schritt: CEO waehlt die alten Rechte (`instagram_manage_messages`, `pages_messaging`, `pages_manage_metadata`) unter Facebook -> Einstellungen -> Business-Integrationen -> AGENT-OS ab; danach Go fuer MZ1 (Facebook-Seite taeglich). MZ3 geht unabhaengig.
+- Naechster Schritt: MZ1 umgesetzt auf `ai/meta-mz1` -- CEO pusht, gibt Merge + Deploy frei (Neustart luna-os und luna-telegram); danach Trockenlauf Rueckblick 120 Tage zeigen und erst nach CEO-Go die alten Wochen nachtragen; dann MZ3 (Instagram naechtlich vollstaendig).
 - Hinweis: Diese Roadmap ist ein geplanter Ablauf und wird nur durch einen ausdruecklichen CEO-Auftrag zur
   aktuellen Arbeit. Sie aktiviert keine Umsetzung automatisch.
 
@@ -63,6 +63,17 @@ Token-Store kann einen alten Nutzer-Token ueber den neuen `.env`-Wert stellen --
 **Umfang:** 1 Facebook-Seite, 1 Instagram-Konto, 1 vorhandener Token; neue Verbindungen nur zu `graph.facebook.com`
 (schon in `docs/datenfluesse.md`), neue Abruf-Arten (Seiten-, Video-, Monetarisierungs-Insights).
 
+## Grundsatz: naechtlich alles sichern (CEO 2026-12-05)
+
+CEO: „Ich möchte, dass du alle unsere Social-Media Zahlen die du über die Schnittstelle bekommen kannst, immer fortlaufend
+sicherst. Jede Nacht, falls das unbedenklich möglich ist, holst du dir die neuen Zahlen.“ Daraus fuer alle Etappen:
+- Jede Etappe holt ihre Zahlen **jede Nacht** (Bot-Tageslauf 05:00) und haengt sie **append-only** an einen Speicher auf
+  der NAS mit Backup -- nichts wird ueberschrieben, Korrekturen von Meta kommen als neuer Eintrag dazu.
+- Unbedenklich, weil: nur lesend, nur eigene Seite/eigenes Konto, vorhandener Zugang, keine Kosten, kein Sprachmodell,
+  wenige Abrufe je Nacht (MZ1: 24) weit unter Metas Grenzen.
+- Was Meta nur kurz vorhaelt (Stories 24 h, Tageswerte begrenzt rueckwirkend), wird so dauerhaft gesichert.
+- Faellt ein Abruf aus, holt der naechste Lauf die fehlenden Tage nach (Rueckblick 16 Tage).
+
 ## Scope
 
 - Zugang um `read_insights` erweitern; ungenutzte Postfach-Rechte bei der Gelegenheit abwaehlen (CEO-Entscheidung).
@@ -120,7 +131,15 @@ Token-Store kann einen alten Nutzer-Token ueber den neuen `.env`-Wert stellen --
 
 ### Etappe MZ1: Facebook-Seite taeglich (Follower, Views, Viewers, Interaktionen)
 
-- Status: geplant
+- Status: umgesetzt 2026-12-05 (Branch `ai/meta-mz1`, nicht deployt)
+- Ergebnis: `core/meta_zahlen.py` (8 Seiten-Metriken day/week/days_28, Datum aus `end_time` minus 1 Tag, heutiger Tag
+  ausgelassen, Stuecke zu 90 Tagen, Fehler je Metrik), Speicher `meta_zahlen/log.jsonl` (nur Neues/Geaendertes),
+  volle Wochen als `werte` Quelle `api` in `reichweite/log.jsonl` (Follower, Netto-Follower, Reichweite = Zuschauer der
+  Woche, Aufrufe, Interaktionen, Profilbesuche = Seitenaufrufe, Reichweite 28 Tage); Bot-Tageslauf 05:00 (Schalter
+  `META_ZAHLEN=0`), `POST /api/reichweite/facebook` (`probe`, `tage`), Knopf „Facebook jetzt abrufen“. Tests
+  `test_meta_zahlen.py` (10, alle 9 Gegenproben rot), headless Rechner/iPad/iPhone ohne Fehler. Trockenlauf auf der NAS mit
+  echten Daten (schreibt nichts): 16 Tage bis 04.12., 2 volle Wochen, keine Metrik-Fehler; Rueckblick 120 Tage = 17
+  Wochen ab 03.08.2026.
 - Ziel / Scope / Nicht-Scope: neues Modul `core/meta_zahlen.py` (nur urllib, injizierbares `http` wie `social_kit`).
   Taeglicher Abruf im vorhandenen Bot-Tageslauf 05:00 mit Seiten-Token; Tageswerte in `meta_zahlen/log.jsonl` (NAS,
   append-only, Backup), Wochenwerte (Montag) nach `reichweite/log.jsonl` mit Quelle `api` fuer `facebook`. Metrik-Liste

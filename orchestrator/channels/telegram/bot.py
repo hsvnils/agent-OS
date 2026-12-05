@@ -1537,6 +1537,20 @@ def _start_buchhaltung_loop(ctx) -> None:
                                 print("[reichweite] Instagram-Medienliste nicht abrufbar", flush=True)
                     except Exception as _exc:
                         print(f"[reichweite] Fehler: {_exc.__class__.__name__}", flush=True)
+                    try:                                    # META_ZAHLEN MZ1: Facebook-Seite taeglich (Tage + volle Wochen)
+                        from ...core import meta_zahlen as _mz
+                        from ...core.reichweite import Reichweite as _RW
+                        if _mz.aktiv(ctx.secret_dict or {}):
+                            _pid, _ptok = _mz.seite_aus_env(ctx.secret_dict or {})
+                            if _ptok:
+                                _fb = _mz.facebook_lauf(_mz.MetaZahlen(ROOT / "meta_zahlen" / "log.jsonl"),
+                                                        _RW(ROOT / "reichweite" / "log.jsonl"), _pid, _ptok, jetzt.date())
+                                print(f"[meta_zahlen] Facebook: {_fb['tage_neu']} Tage, {len(_fb['wochen'])} Wochen"
+                                      + (f", Fehler bei {', '.join(sorted(_fb['fehler']))}" if _fb["fehler"] else ""), flush=True)
+                            else:
+                                print("[meta_zahlen] kein Seiten-Zugang", flush=True)
+                    except Exception as _exc:
+                        print(f"[meta_zahlen] Fehler: {_exc.__class__.__name__}", flush=True)
                     try:                                    # MONETARISIERUNG M6: Teilzeit-Antrag rechtzeitig (To-do einmal je Gate)
                         from ...core.aufgaben import AufgabenStore as _AS
                         from ...core.daten_rhythmus import teilzeit_erinnern

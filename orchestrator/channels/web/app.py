@@ -4684,6 +4684,31 @@ async def reichweite_instagram(request: Request):
     return _kunden_aktion(tun)
 
 
+def _meta_zahlen():
+    from ...core.meta_zahlen import MetaZahlen
+    return MetaZahlen(ROOT / "meta_zahlen" / "log.jsonl")
+
+
+@app.post("/api/reichweite/facebook")
+async def reichweite_facebook(request: Request):
+    """META_ZAHLEN MZ1: Facebook-Seite jetzt abrufen (eigene Seite, `read_insights`) -- sonst taeglich der Bot um 05:00.
+    `probe: true` = Trockenlauf (zeigt, was geschrieben wuerde); `tage` = Rueckblick (Standard 16, hoechstens 365)."""
+    from ...core import meta_zahlen as mz
+    b = await _json(request)
+
+    def tun():
+        pid, tok = mz.seite_aus_env(_google_secrets())
+        if not tok:
+            raise ValueError("Facebook-Zugang fehlt (Seiten-Token/Rechte in der NAS-.env prüfen).")
+        try:
+            tage = int(b.get("tage") or 16)
+        except (TypeError, ValueError):
+            raise ValueError("Rückblick bitte als Zahl in Tagen.") from None
+        return mz.facebook_lauf(_meta_zahlen(), _reichweite(), pid, tok, tage=tage, probe=b.get("probe") is True,
+                                von=_von(request))
+    return _kunden_aktion(tun)
+
+
 @app.get("/api/finanzen/ki-kosten")
 def finanzen_ki_kosten(jahr: int = 0):
     """KI-Verbrauch (geschaetzt) je Monat/Anbieter + Monatsbudget -- nur Anzeige, nicht in der EUeR."""
