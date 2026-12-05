@@ -1507,7 +1507,8 @@ def _start_app_kennzahlen_loop(ctx, secrets) -> None:
 
 def _start_meta_stories_loop(ctx, secrets) -> None:
     """META_ZAHLEN MZ3: Instagram-Stories leben 24 Stunden -- stuendlich ihre Zahlen sichern (nur Neues/Geaendertes,
-    append-only in `meta_zahlen/log.jsonl`). Nur lesend, eigenes Konto, kein Modell. Aus mit META_ZAHLEN=0."""
+    append-only). MZ11: im selben Takt die faelligen Beitraege/Reels/Videos nachfuehren (erste 24 h stuendlich ...),
+    ausser um 5 Uhr (Nachtlauf). Nur lesend, eigenes Konto, kein Modell. Aus mit META_ZAHLEN=0."""
     import threading
     import time
 
@@ -1525,6 +1526,19 @@ def _start_meta_stories_loop(ctx, secrets) -> None:
                     r = mz.stories_lauf(mz.MetaZahlen(ROOT / "meta_zahlen" / "log.jsonl"), ig, tok)
                     mz.Waechter(ROOT / "meta_zahlen" / "waechter.json").pruefen(
                         "stories", r["fehler"], notify=ctx.notifications.enqueue if ctx.notifications else None)
+                from zoneinfo import ZoneInfo
+                env = ctx.secret_dict or secrets
+                if datetime.now(ZoneInfo("Europe/Berlin")).hour != 5:     # MZ11: um 5 Uhr laeuft der grosse Nachtlauf
+                    nf = mz.nachfuehren(mz.MetaZahlen(ROOT / "meta_zahlen" / "log.jsonl"),
+                                        mz.Pruefplan(ROOT / "meta_zahlen" / "pruefplan.json"),
+                                        seite=mz.seite_aus_env(env), instagram=mz.instagram_aus_env(env))
+                    fehler = {f"{p}_{k}": v for p, x in nf.items() for k, v in x["fehler"].items()}
+                    mz.Waechter(ROOT / "meta_zahlen" / "waechter.json").pruefen(
+                        "beitraege", fehler, notify=ctx.notifications.enqueue if ctx.notifications else None)
+                    if any(x["neu"] or x["fehler"] or x["begrenzt"] for x in nf.values()):
+                        print("[meta_zahlen] Nachfuehrung: " + ", ".join(
+                            f"{p} {x['geprueft']} geprueft, {x['neu']} neu" + (", begrenzt" if x["begrenzt"] else "")
+                            for p, x in nf.items()), flush=True)
                     if r["neu"] or r["fehler"]:
                         print(f"[meta_zahlen] Stories: {r['stories']} aktiv, {r['neu']} gesichert"
                               + (f", {len(r['fehler'])} Fehler" if r["fehler"] else ""), flush=True)

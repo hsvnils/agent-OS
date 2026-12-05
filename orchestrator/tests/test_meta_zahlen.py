@@ -551,7 +551,21 @@ class TestMZ8(unittest.TestCase):
 
 class TestMZ10(unittest.TestCase):
     def test_1_abstaende(self):
-        self.assertEqual([mz.pruef_abstand(a) for a in (0, 8, 9, 30, 31, 90, 91, 400)], [1, 1, 3, 3, 7, 7, 30, 30])
+        self.assertEqual([mz.pruef_abstand_stunden(h) for h in (0, 23.9, 24, 47, 48, 7 * 24 - 1, 7 * 24, 30 * 24, 31 * 24,
+                                                                90 * 24, 91 * 24)],
+                         [1, 1, 2, 2, 6, 6, 72, 72, 168, 168, 720])
+        from datetime import datetime as DT
+        plan = mz.Pruefplan(Path(tempfile.mkdtemp()) / "p.json")
+        jung = "2026-12-05T08:00:00+0000"                                                         # erste 24 h: stuendlich
+        plan.ergebnis("instagram", "J", jung, DT(2026, 12, 5, 10, 0), geaendert=True)
+        self.assertFalse(plan.faellig("instagram", "J", jung, DT(2026, 12, 5, 10, 30)))
+        self.assertTrue(plan.faellig("instagram", "J", jung, DT(2026, 12, 5, 10, 50)))           # Viertelstunde Spiel
+        plan.ergebnis("instagram", "J", jung, DT(2026, 12, 6, 9, 0), geaendert=True)              # 25 h alt: alle 2 h
+        self.assertFalse(plan.faellig("instagram", "J", jung, DT(2026, 12, 6, 10, 0)))
+        self.assertTrue(plan.faellig("instagram", "J", jung, DT(2026, 12, 6, 11, 0)))
+        plan.ergebnis("instagram", "J", jung, DT(2026, 12, 8, 9, 0), geaendert=True)              # 3 Tage: alle 6 h
+        self.assertFalse(plan.faellig("instagram", "J", jung, DT(2026, 12, 8, 14, 0)))
+        self.assertTrue(plan.faellig("instagram", "J", jung, DT(2026, 12, 8, 15, 0)))
         plan = mz.Pruefplan(Path(tempfile.mkdtemp()) / "p.json")
         self.assertTrue(plan.faellig("instagram", "A", "2026-11-01", HEUTE))                     # unbekannt -> pruefen
         plan.ergebnis("instagram", "A", "2026-11-01", HEUTE, geaendert=True)                     # 34 Tage alt: Abstand 7
@@ -591,7 +605,7 @@ class TestMZ10(unittest.TestCase):
         geholt = {pfad.split("/")[0] for pfad, p in http.aufrufe if pfad.endswith("/insights") and pfad != "IG/insights"}
         self.assertEqual(geholt, {"M1", "M2", "M3", "M4", "ALT"})                               # alles Offene, FERTIG nicht
         self.assertEqual(meta.letzte("beitrag")["ALT"]["views"], 100)
-        self.assertEqual(mz.Pruefplan(plan.pfad).st["instagram:ALT"]["geprueft"], HEUTE.isoformat())
+        self.assertTrue(mz.Pruefplan(plan.pfad).st["instagram:ALT"]["geprueft"].startswith(HEUTE.isoformat()))
         http2 = FakeIG()
         mz.instagram_lauf(meta, rw, "IG", "T", HEUTE + timedelta(days=1), http=http2, plan=mz.Pruefplan(plan.pfad))
         geholt2 = {pfad.split("/")[0] for pfad, p in http2.aufrufe if pfad.endswith("/insights") and pfad != "IG/insights"}
@@ -617,6 +631,82 @@ class TestMZ10(unittest.TestCase):
         self.assertEqual([s["stand_am"] for s in v["staende"]],
                          [HEUTE.isoformat(), (HEUTE + timedelta(days=2)).isoformat(), (HEUTE + timedelta(days=3)).isoformat()])
         self.assertEqual(mz.beitrag_verlauf(meta, "instagram", "GIBTSNICHT"), {})
+
+
+class TestMZ11(unittest.TestCase):
+    def tearDown(self):
+        mz.AUSLASTUNG["prozent"] = 0
+
+    def test_1_speicher_monatsdateien_und_index(self):
+        meta, _ = _stores()
+        meta.eintragen([{"typ": "beitrag", "plattform": "instagram", "id": "ALT", "datum": "2026-11-01", "werte": {"views": 1}}])
+        roh = meta.pfad.read_text() if meta.pfad.exists() else ""
+        self.assertNotIn('"beitrag"', roh)                                                    # nicht mehr im Log
+        monat = list(meta.ordner.glob("*.jsonl"))
+        self.assertEqual(len(monat), 1)
+        meta.schreiben({"2026-12-01": {"aufrufe": 5}}, "instagram")                            # Tageswerte bleiben im Log
+        self.assertIn('"tag"', meta.pfad.read_text())
+        meta.eintragen([{"typ": "beitrag", "plattform": "instagram", "id": "ALT", "datum": "2026-11-01", "werte": {"views": 2}}])
+        self.assertEqual(meta.letzte("beitrag")["ALT"], {"views": 2})
+        meta.index.unlink()                                                                    # Index weg -> neu aufgebaut
+        self.assertEqual(meta.letzte("beitrag")["ALT"], {"views": 2})
+        self.assertTrue(meta.index.exists())
+        with meta.pfad.open("a") as f:                                                         # Altbestand aus der Zeit vor MZ11
+            f.write(json.dumps({"ts": "2026-12-01T10:00:00", "typ": "beitrag", "plattform": "instagram", "id": "VOR",
+                                "datum": "2026-11-30", "werte": {"views": 7}}) + "\n")
+        meta.index.unlink()
+        self.assertEqual(meta.letzte("beitrag")["VOR"], {"views": 7})
+        self.assertEqual([s["werte"]["views"] for s in meta.staende("instagram", "ALT")], [1, 2])   # nichts ueberschrieben
+
+    def test_2_stundenlauf(self):
+        from datetime import datetime as DT
+        meta, rw = _stores()
+        plan = mz.Pruefplan(Path(tempfile.mkdtemp()) / "p.json")
+
+        class Zweiseitig(FakeIG):                       # Medienliste mit zweiter Seite: stuendlich nur die erste
+            def __call__(self, pfad, p):
+                if pfad == "IG/media":
+                    self.aufrufe.append((pfad, dict(p)))
+                    if "after" in p:
+                        return {"data": [{"id": "M4", "timestamp": "2026-10-01T10:00:00+0000", "media_product_type": "FEED"}]}
+                    return {"data": [{"id": "M1", "timestamp": "2026-12-04T10:00:00+0000", "media_product_type": "REELS"},
+                                     {"id": "M2", "timestamp": "2026-11-20T10:00:00+0000", "media_product_type": "FEED"},
+                                     {"id": "M3", "timestamp": "2026-11-28T10:00:00+0000", "media_product_type": "FEED"}],
+                            "paging": {"cursors": {"after": "s2"}}}
+                return super().__call__(pfad, p)
+        http = Zweiseitig()
+        r = mz.nachfuehren(meta, plan, instagram=("IG", "T"), jetzt=DT(2026, 12, 4, 11, 0), http=http)
+        self.assertEqual(r["instagram"]["geprueft"], 3)                                        # erster Lauf: alle der ersten Seite
+        self.assertFalse(any("insights" in pf and pf.startswith("IG/") for pf, _ in http.aufrufe))   # keine Kontozahlen
+        self.assertEqual(sum(1 for pf, p in http.aufrufe if pf == "IG/media"), 1)              # nur die erste Seite
+        http2 = Zweiseitig(basis=120)                                                           # M1 (10 Uhr) ist 2 h alt
+        r = mz.nachfuehren(meta, mz.Pruefplan(plan.pfad), instagram=("IG", "T"), jetzt=DT(2026, 12, 4, 12, 0), http=http2)
+        self.assertEqual((r["instagram"]["geprueft"], r["instagram"]["neu"]), (1, 1))
+        self.assertEqual([s["werte"]["views"] for s in meta.staende("instagram", "M1")], [100, 120])
+        self.assertIn("zeit", meta.staende("instagram", "M1")[-1])
+
+    def test_3_auslastung_bremst(self):
+        meta, rw = _stores()
+        mz._auslastung_merken({"X-Business-Use-Case-Usage": json.dumps({"1": [{"type": "instagram", "call_count": 62,
+                                                                               "total_cputime": 3, "total_time": 5}]})})
+        self.assertEqual(mz.AUSLASTUNG["prozent"], 62)
+        http = FakeIG()
+        r = mz.nachfuehren(meta, mz.Pruefplan(Path(tempfile.mkdtemp()) / "p.json"), instagram=("IG", "T"), http=http)
+        self.assertTrue(r["instagram"]["begrenzt"])
+        self.assertEqual(r["instagram"]["geprueft"], 0)
+        mz._auslastung_merken({"X-App-Usage": json.dumps({"call_count": 4, "total_time": 2})})
+        self.assertFalse(mz._zu_voll())
+
+    def test_4_zu_wenig_zuschauer_ist_kein_fehler(self):
+        meta, _ = _stores()
+
+        class Wenig(FakeIG):
+            def __call__(self, pfad, p):
+                if pfad == "S1/insights":
+                    return {"error": {"message": "(#10) Not enough viewers for the media to show insights", "code": 10}}
+                return super().__call__(pfad, p)
+        r = mz.stories_lauf(meta, "IG", "T", http=Wenig())
+        self.assertEqual((r["fehler"], r["neu"]), ({}, 0))
 
 
 class TestApi(ApiBasis):

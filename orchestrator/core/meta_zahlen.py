@@ -23,7 +23,7 @@ import threading
 import urllib.error
 import urllib.parse
 import urllib.request
-from datetime import date, datetime, timedelta
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 GRAPH = "https://graph.facebook.com/v25.0"
@@ -54,10 +54,35 @@ def _montag(d: date) -> date:
     return d - timedelta(days=d.weekday())
 
 
+AUSLASTUNG = {"prozent": 0}                             # MZ11: Metas Auslastungsanzeige (hoechster Wert der letzten Antwort)
+AUSLASTUNG_GRENZE = 50                                  # darueber holt LUNA in diesem Lauf keine weiteren Beitraege
+
+
+def _auslastung_merken(kopf) -> None:
+    for name in ("X-Business-Use-Case-Usage", "X-App-Usage", "X-Page-Usage"):
+        roh = kopf.get(name) if kopf else None
+        if not roh:
+            continue
+        try:
+            d = json.loads(roh)
+        except ValueError:
+            continue
+        eintraege = [x for v in d.values() for x in (v if isinstance(v, list) else [v])] if "call_count" not in d else [d]
+        werte = [float(x.get(k) or 0) for x in eintraege if isinstance(x, dict)
+                 for k in ("call_count", "total_cputime", "total_time")]
+        if werte:
+            AUSLASTUNG["prozent"] = max(werte)
+
+
+def _zu_voll() -> bool:
+    return AUSLASTUNG["prozent"] >= AUSLASTUNG_GRENZE
+
+
 def _http(pfad: str, params: dict) -> dict:
     url = f"{GRAPH}/{pfad}?{urllib.parse.urlencode(params)}"
     try:
         with urllib.request.urlopen(url, timeout=30) as r:
+            _auslastung_merken(r.headers)
             return json.loads(r.read().decode("utf-8"))
     except urllib.error.HTTPError as e:
         try:
@@ -130,22 +155,76 @@ def wochenwerte(daten: dict) -> dict[str, dict]:
     return out
 
 
+_SPERREN: dict[str, threading.Lock] = {}               # eine Sperre je Speicherordner (Stunden- und Nachtlauf teilen sie)
+_SPERREN_LOCK = threading.Lock()
+STAND_TYPEN = ("beitrag", "story")                      # MZ11: Staende je Inhalt in Monatsdateien
+
+
+def _sperre(pfad: Path) -> threading.Lock:
+    with _SPERREN_LOCK:
+        return _SPERREN.setdefault(str(Path(pfad).resolve()), threading.Lock())
+
+
 class MetaZahlen:
-    """Tageswerte je Plattform (`meta_zahlen/log.jsonl`): Ereignisse `tag` {plattform, datum, werte, quelle}."""
+    """Meta-Zahlen auf der NAS (append-only, nie ueberschrieben):
+    - `meta_zahlen/log.jsonl`: Tageswerte (`tag`), Profil-Stand, Zielgruppe, Einnahmen, Engagement je Tag;
+    - `meta_zahlen/beitraege/JJJJ-MM.jsonl` (MZ11): jeder Stand eines Beitrags/Reels/Videos/einer Story -- die Historie je
+      Inhalt (aeltere Staende aus der Zeit vor MZ11 stehen noch in `log.jsonl` und werden mitgelesen);
+    - `meta_zahlen/beitraege_letzte.json`: neuester Stand je Inhalt (Index fuer schnelle Anzeigen; fehlt er, wird er aus
+      den Monatsdateien neu aufgebaut)."""
 
     def __init__(self, pfad: Path | str):
         self.pfad = Path(pfad)
-        self._lock = threading.Lock()
+        self.ordner = self.pfad.parent / "beitraege"
+        self.index = self.pfad.parent / "beitraege_letzte.json"
+        self._lock = _sperre(self.pfad.parent)
 
-    def _ereignisse(self) -> list[dict]:
+    @staticmethod
+    def _lesen(pfad: Path) -> list[dict]:
         try:
-            return [json.loads(z) for z in self.pfad.read_text(encoding="utf-8").splitlines() if z.strip()]
+            return [json.loads(z) for z in pfad.read_text(encoding="utf-8").splitlines() if z.strip()]
         except FileNotFoundError:
             return []
 
+    def _log(self) -> list[dict]:
+        return self._lesen(self.pfad)
+
+    def staende(self, plattform: str | None = None, mid: str | None = None) -> list[dict]:
+        """Alle Staende von Beitraegen/Stories in zeitlicher Reihenfolge (Altbestand aus log.jsonl + Monatsdateien)."""
+        alle = [e for e in self._log() if e.get("typ") in STAND_TYPEN]
+        for f in sorted(self.ordner.glob("*.jsonl")) if self.ordner.is_dir() else []:
+            alle += self._lesen(f)
+        return [e for e in alle if (plattform is None or e.get("plattform") == plattform)
+                and (mid is None or str(e.get("id")) == str(mid))]
+
+    def _ereignisse(self) -> list[dict]:
+        """Alles (Log + alle Staende) -- nur fuer seltene Gesamtsichten und Tests; Anzeigen nutzen die schnellen Wege."""
+        return self._log() + [e for f in (sorted(self.ordner.glob("*.jsonl")) if self.ordner.is_dir() else [])
+                              for e in self._lesen(f)]
+
+    def letzte_ereignisse(self) -> dict[str, dict]:
+        """Neuester Stand je Inhalt -> {"plattform|typ|id": Ereignis} aus dem Index (bei Bedarf neu aufgebaut)."""
+        try:
+            return json.loads(self.index.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            pass
+        out = {f"{e.get('plattform')}|{e.get('typ')}|{e.get('id')}": e for e in self.staende()}
+        if out:
+            self._index_schreiben(out)
+        return out
+
+    def _index_schreiben(self, idx: dict) -> None:
+        try:
+            self.index.parent.mkdir(parents=True, exist_ok=True)
+            tmp = self.index.with_suffix(".tmp")
+            tmp.write_text(json.dumps(idx, ensure_ascii=False), encoding="utf-8")
+            tmp.replace(self.index)
+        except OSError:
+            pass
+
     def tage(self, plattform: str = "facebook", typ: str = "tag") -> dict[str, dict]:
         out: dict[str, dict] = {}
-        for e in self._ereignisse():
+        for e in self._log():
             if e.get("typ") == typ and e.get("plattform") == plattform and e.get("datum"):
                 out.setdefault(e["datum"], {}).update(e.get("werte") or {})
         return dict(sorted(out.items()))
@@ -157,30 +236,43 @@ class MetaZahlen:
 
     def letzte(self, typ: str, plattform: str = "instagram") -> dict[str, dict]:
         """Letzter Stand je Schluessel (`id` bei Beitrag/Story, sonst '') eines Ereignistyps -> {schluessel: werte}."""
+        if typ in STAND_TYPEN:
+            return {str(e.get("id")): e.get("werte") or {} for e in self.letzte_ereignisse().values()
+                    if e.get("typ") == typ and e.get("plattform") == plattform}
         out: dict[str, dict] = {}
-        for e in self._ereignisse():
+        for e in self._log():
             if e.get("typ") == typ and e.get("plattform") == plattform:
                 out[str(e.get("id") or "")] = e.get("werte") or {}
         return out
 
     def ohne_link(self, typ: str, plattform: str) -> set[str]:
         """IDs, deren letzter Stand noch keinen Link hat (MZ6: Link wird beim naechsten Lauf nachgetragen)."""
-        letzte: dict[str, dict] = {}
-        for e in self._ereignisse():
-            if e.get("typ") == typ and e.get("plattform") == plattform:
-                letzte[str(e.get("id") or "")] = e
-        return {i for i, e in letzte.items() if not e.get("link")}
+        return {str(e.get("id")) for e in self.letzte_ereignisse().values()
+                if e.get("typ") == typ and e.get("plattform") == plattform and not e.get("link")}
 
     def eintragen(self, ereignisse: list[dict], *, von: str = "LUNA") -> int:
-        """Weitere Ereignisse (stand, demografie, beitrag, story) append-only."""
+        """Weitere Ereignisse append-only: Staende von Beitraegen/Stories in die Monatsdatei (und den Index), alles
+        andere (stand, demografie, ...) in log.jsonl."""
         if not ereignisse:
             return 0
         ts = datetime.now().isoformat(timespec="seconds")
+        zeilen = [{"ts": ts, **e, "quelle": "api", "von": von} for e in ereignisse]
+        staende = [z for z in zeilen if z.get("typ") in STAND_TYPEN]
+        rest = [z for z in zeilen if z.get("typ") not in STAND_TYPEN]
         with self._lock:
             self.pfad.parent.mkdir(parents=True, exist_ok=True)
-            with self.pfad.open("a", encoding="utf-8") as f:
-                for e in ereignisse:
-                    f.write(json.dumps({"ts": ts, **e, "quelle": "api", "von": von}, ensure_ascii=False) + "\n")
+            if rest:
+                with self.pfad.open("a", encoding="utf-8") as f:
+                    for z in rest:
+                        f.write(json.dumps(z, ensure_ascii=False) + "\n")
+            if staende:
+                idx = self.letzte_ereignisse()
+                self.ordner.mkdir(parents=True, exist_ok=True)
+                with (self.ordner / f"{ts[:7]}.jsonl").open("a", encoding="utf-8") as f:
+                    for z in staende:
+                        f.write(json.dumps(z, ensure_ascii=False) + "\n")
+                        idx[f"{z.get('plattform')}|{z.get('typ')}|{z.get('id')}"] = z
+                self._index_schreiben(idx)
         return len(ereignisse)
 
     def schreiben(self, aenderungen: dict[str, dict], plattform: str = "facebook", *, von: str = "LUNA",
@@ -210,10 +302,11 @@ def _flach(name: str, wert) -> dict:
     return {name: _zahl(wert)} if isinstance(wert, (int, float)) and not isinstance(wert, bool) else {}
 
 
-def _liste(http, pfad: str, felder: str, token: str, bis_tag: str, fehler: dict, schluessel: str) -> list[dict]:
-    """Seitenweise Liste (Beitraege/Reels) bis `bis_tag` zurueck, hoechstens 6 Seiten."""
+def _liste(http, pfad: str, felder: str, token: str, bis_tag: str, fehler: dict, schluessel: str,
+           seiten_max: int = 6) -> list[dict]:
+    """Seitenweise Liste (Beitraege/Reels) bis `bis_tag` zurueck, hoechstens `seiten_max` Seiten."""
     params, out, seiten = {"fields": felder, "limit": 50, "access_token": token}, [], 0
-    while seiten < 6:
+    while seiten < seiten_max:
         d = http(pfad, params)
         msg, _ = _fehler(d)
         if msg:
@@ -233,14 +326,32 @@ def _liste(http, pfad: str, felder: str, token: str, bis_tag: str, fehler: dict,
 # Pruefplan (META_ZAHLEN MZ10, CEO 2026-12-05): jeden Beitrag so lange nachfuehren, bis die Schnittstelle nichts Neues mehr
 # liefert -- mit wachsendem Abstand, damit die Nachtlaeufe klein bleiben
 # ---------------------------------------------------------------------------------------------------------------------
-MAX_ABRUFE = 200                                        # Insights-Abrufe je Plattform und Lauf; Rest naechste Nacht
+MAX_ABRUFE = 500                                        # harte Obergrenze je Plattform und Lauf (MZ11; vorher 200)
 GLEICH_BIS_FERTIG = 3                                   # so oft unveraendert (und aelter als 30 Tage) -> fertig
 FEHLER_BIS_FERTIG = 3                                   # so oft keine Daten mehr -> fertig
 
 
-def pruef_abstand(alter_tage: int) -> int:
-    """Tage zwischen zwei Pruefungen je nach Alter des Beitrags."""
-    return 1 if alter_tage <= 8 else 3 if alter_tage <= 30 else 7 if alter_tage <= 90 else 30
+def pruef_abstand_stunden(alter_stunden: float) -> float:
+    """MZ11: Stunden zwischen zwei Pruefungen je nach Alter -- erste 24 h stuendlich, bis 48 h alle 2 h, bis 7 Tage
+    alle 6 h, bis 30 Tage alle 3 Tage, bis 90 Tage woechentlich, danach monatlich."""
+    t = alter_stunden / 24
+    return (1 if alter_stunden < 24 else 2 if alter_stunden < 48 else 6 if t < 7 else 72 if t <= 30 else 168 if t <= 90
+            else 720)
+
+
+def _zp(x) -> datetime:
+    """Zeitpunkt (UTC, ohne Zone) aus datetime, date (= 12 Uhr) oder Text ('2026-12-04', '2026-12-04T10:00:00+0000')."""
+    if isinstance(x, datetime):
+        return x.replace(tzinfo=None)
+    if isinstance(x, date):
+        return datetime(x.year, x.month, x.day, 12)
+    s = str(x or "").strip()
+    if len(s) >= 16:
+        try:
+            return datetime.fromisoformat(s[:19].replace("Z", ""))
+        except ValueError:
+            pass
+    return datetime.combine(date.fromisoformat(s[:10]), datetime.min.time()).replace(hour=12)
 
 
 class Pruefplan:
@@ -254,27 +365,31 @@ class Pruefplan:
         except (OSError, ValueError):
             self.st = {}
 
-    def faellig(self, plattform: str, mid: str, datum: str, heute: date) -> bool:
+    def faellig(self, plattform: str, mid: str, zeit, jetzt) -> bool:
+        """`zeit` = Veroeffentlichung, `jetzt` = Pruefzeitpunkt (datetime UTC oder date)."""
         x = self.st.get(f"{plattform}:{mid}")
         if not x:
             return True
         if x.get("fertig"):
             return False
         try:
-            alter = (heute - date.fromisoformat(str(datum)[:10])).days
-            seit = (heute - date.fromisoformat(x["geprueft"])).days
+            j = _zp(jetzt)
+            alter_h = (j - _zp(zeit)).total_seconds() / 3600
+            seit_h = (j - _zp(x["geprueft"])).total_seconds() / 3600
         except (KeyError, ValueError):
             return True
-        return seit >= pruef_abstand(alter)
+        return seit_h >= pruef_abstand_stunden(alter_h) - 0.25          # Viertelstunde Spiel fuer den Stundentakt
 
-    def ergebnis(self, plattform: str, mid: str, datum: str, heute: date, *, geaendert: bool = False,
+    def ergebnis(self, plattform: str, mid: str, zeit, jetzt, *, geaendert: bool = False,
                  fehler: bool = False) -> None:
         x = self.st.setdefault(f"{plattform}:{mid}", {"gleich": 0, "fehler": 0})
-        x["datum"], x["geprueft"] = str(datum)[:10], heute.isoformat()
         try:
-            alter = (heute - date.fromisoformat(str(datum)[:10])).days
+            j, v = _zp(jetzt), _zp(zeit)
         except ValueError:
-            alter = 0
+            j = v = _zp(datetime.now(timezone.utc).replace(tzinfo=None))
+        x["datum"], x["zeit"], x["geprueft"] = v.date().isoformat(), v.isoformat(timespec="minutes"), j.isoformat(timespec="minutes")
+        alter = (j - v).days
+        heute = j.date()
         if fehler:
             x["fehler"] = x.get("fehler", 0) + 1
             if x["fehler"] >= FEHLER_BIS_FERTIG:
@@ -314,28 +429,27 @@ class Pruefplan:
 
 def _bekannte(meta: "MetaZahlen", plattform: str, plan: Pruefplan) -> list[dict]:
     """Schon gesicherte, noch nicht fertige Beitraege (auch aelter als die Medienliste) im Format der Meta-Listen."""
-    letzte: dict[str, dict] = {}
-    for e in meta._ereignisse():
-        if e.get("typ") == "beitrag" and e.get("plattform") == plattform:
-            letzte[str(e.get("id"))] = e
+    letzte = {str(e.get("id")): e for e in meta.letzte_ereignisse().values()
+              if e.get("typ") == "beitrag" and e.get("plattform") == plattform}
     fertig = plan.fertig(plattform)
     out = []
     for mid, e in letzte.items():
         if mid in fertig:
             continue
         if plattform == "instagram":
-            out.append({"id": mid, "timestamp": e.get("datum", ""), "media_product_type": e.get("format", ""),
+            out.append({"id": mid, "timestamp": e.get("zeit") or e.get("datum", ""), "media_product_type": e.get("format", ""),
                         "permalink": e.get("link", "")})
         elif e.get("format") == "REEL":
-            out.append({"id": mid, "created_time": e.get("datum", ""), "post_id": e.get("beitrag_id", ""), "_reel": True})
+            out.append({"id": mid, "created_time": e.get("zeit") or e.get("datum", ""), "post_id": e.get("beitrag_id", ""),
+                        "_reel": True})
         else:
-            out.append({"id": mid, "created_time": e.get("datum", ""), "status_type": e.get("format", ""),
+            out.append({"id": mid, "created_time": e.get("zeit") or e.get("datum", ""), "status_type": e.get("format", ""),
                         "permalink_url": e.get("link", "")})
     return out
 
 
 def fb_beitraege(page_id: str, token: str, heute: date, *, medien_tage: int = 8, http=None, auswahl=None,
-                 bekannte: list | None = None, max_abrufe: int | None = None) -> dict:
+                 bekannte: list | None = None, max_abrufe: int | None = None, seiten_max: int = 6) -> dict:
     """MZ2: Beitraege und Reels der Seite einzeln -- taeglich bis `medien_tage` alt, einmal mit 28-30 Tagen (Endstand).
     -> {beitraege: [{id, format, datum, werte}], fehler, abgebrochen}."""
     http = http or _http
@@ -349,18 +463,19 @@ def fb_beitraege(page_id: str, token: str, heute: date, *, medien_tage: int = 8,
         if not tag:
             return ""
         if auswahl is not None:
-            ok = auswahl(str(x["id"]), tag)
+            ok = auswahl(str(x["id"]), str(x.get("created_time") or tag))
         else:
             td = date.fromisoformat(tag)
             ok = td >= grenze_neu or alt_von <= td <= alt_bis
-        if ok and max_abrufe is not None and abrufe[0] >= max_abrufe:
+        if ok and ((max_abrufe is not None and abrufe[0] >= max_abrufe) or _zu_voll()):
             out["begrenzt"] = True
             return ""
         if ok:
             abrufe[0] += 1
         return tag if ok else ""
 
-    reels = _liste(http, f"{page_id}/video_reels", "id,created_time,post_id", token, bis_tag, out["fehler"], "reels")
+    reels = _liste(http, f"{page_id}/video_reels", "id,created_time,post_id", token, bis_tag, out["fehler"], "reels",
+                   seiten_max)
     ids = {str(x.get("id")) for x in reels}
     reels += [x for x in (bekannte or []) if x.get("_reel") and str(x.get("id")) not in ids]   # MZ10: aeltere
     # Jedes Reel steht auf der Seite zusaetzlich als Video-Beitrag mit eigener Nummer (`post_id`) -> nur einmal zaehlen
@@ -395,10 +510,11 @@ def fb_beitraege(page_id: str, token: str, heute: date, *, medien_tage: int = 8,
                 if reihe.get("values"):
                     w.update(_flach(reihe.get("name", ""), reihe["values"][0].get("value")))
         out["beitraege"].append({"id": str(x["id"]), "format": "REEL", "datum": tag, "werte": w,
+                                 "zeit": str(x.get("created_time") or ""),
                                  "link": f"https://www.facebook.com/reel/{x['id']}/",
                                  "beitrag_id": str(x.get("post_id") or "")})
     posts = _liste(http, f"{page_id}/posts", "id,created_time,status_type,permalink_url", token, bis_tag, out["fehler"],
-                   "beitraege")
+                   "beitraege", seiten_max)
     ids = {str(x.get("id")) for x in posts}
     posts += [x for x in (bekannte or []) if not x.get("_reel") and str(x.get("id")) not in ids]
     for x in posts:
@@ -419,7 +535,7 @@ def fb_beitraege(page_id: str, token: str, heute: date, *, medien_tage: int = 8,
             if reihe.get("values"):
                 w.update(_flach(reihe.get("name", ""), reihe["values"][0].get("value")))
         out["beitraege"].append({"id": str(x["id"]), "format": str(x.get("status_type") or "post"), "datum": tag, "werte": w,
-                                 "link": str(x.get("permalink_url") or "")})
+                                 "link": str(x.get("permalink_url") or ""), "zeit": str(x.get("created_time") or "")})
     return out
 
 
@@ -495,9 +611,52 @@ def abgleich(erzielt: list[dict], geschaetzt: list[dict]) -> list[dict]:
     return out
 
 
+def _beitrag_ereignisse(meta: "MetaZahlen", plattform: str, beitraege: list, heute: date, follower) -> tuple[list, dict]:
+    """Neue Staende (nur geaenderte Zahlen oder nachzutragender Link) -> (Ereignisse, bisherige Werte je ID)."""
+    alt_b, ohne = meta.letzte("beitrag", plattform), meta.ohne_link("beitrag", plattform)
+    neu = [{"typ": "beitrag", "plattform": plattform, "id": b["id"], "format": b["format"], "datum": b["datum"],
+            "stand_am": heute.isoformat(), "werte": b["werte"], **({"zeit": b["zeit"]} if b.get("zeit") else {}),
+            **({"beitrag_id": b["beitrag_id"]} if b.get("beitrag_id") else {}), **({"link": b["link"]} if b.get("link") else {}),
+            **raten(b["werte"], plattform, follower)}
+           for b in beitraege if alt_b.get(b["id"]) != b["werte"] or (b.get("link") and b["id"] in ohne)]
+    return neu, alt_b
+
+
+def _plan_fortschreiben(plan: "Pruefplan", plattform: str, res: dict, alt_b: dict, jetzt) -> None:
+    for b in res["beitraege"]:
+        plan.ergebnis(plattform, b["id"], b.get("zeit") or b["datum"], jetzt, geaendert=alt_b.get(b["id"]) != b["werte"])
+    for mid, tag in res.get("fehler_ids") or []:
+        plan.ergebnis(plattform, mid, tag, jetzt, fehler=True)
+
+
+def nachfuehren(meta: MetaZahlen, plan: "Pruefplan", *, seite: tuple = ("", ""), instagram: tuple = ("", ""),
+                jetzt: datetime | None = None, http=None, von: str = "LUNA", probe: bool = False) -> dict:
+    """MZ11: stuendlicher Lauf ueber den Tag -- nur faellige Beitraege/Reels/Videos (Pruefplan: erste 24 h stuendlich,
+    bis 48 h alle 2 h, bis 7 Tage alle 6 h ...). Keine Kontozahlen (die holt der Nachtlauf). -> {plattform: {...}}."""
+    jetzt = jetzt or datetime.now(timezone.utc).replace(tzinfo=None)
+    heute = date.today()
+    out: dict[str, dict] = {}
+    for plattform, (kennung, tok) in (("facebook", seite), ("instagram", instagram)):
+        if not tok:
+            continue
+        kw = {"auswahl": lambda mid, z, p=plattform: plan.faellig(p, mid, z, jetzt), "max_abrufe": MAX_ABRUFE,
+              "bekannte": _bekannte(meta, plattform, plan), "seiten_max": 1}
+        res = (fb_beitraege(kennung, tok, heute, http=http, **kw) if plattform == "facebook"
+               else ig_beitraege(kennung, tok, heute, http=http, **kw))
+        neu, alt_b = _beitrag_ereignisse(meta, plattform, res["beitraege"], heute, _letzter_follower(meta, plattform))
+        if not probe:
+            meta.eintragen(neu, von=von)
+            _plan_fortschreiben(plan, plattform, res, alt_b, jetzt)
+        out[plattform] = {"geprueft": len(res["beitraege"]), "neu": len(neu), "fehler": res["fehler"],
+                          "begrenzt": res.get("begrenzt", False), "abgebrochen": res.get("abgebrochen", False)}
+    if not probe:
+        plan.speichern()
+    return out
+
+
 def facebook_lauf(meta: MetaZahlen, rw, page_id: str, token: str, heute: date | None = None, *, tage: int = 16,
                   probe: bool = False, von: str = "LUNA", http=None, beitraege: bool = True, einnahmen: bool = True,
-                  plan: "Pruefplan | None" = None) -> dict:
+                  plan: "Pruefplan | None" = None, jetzt: datetime | None = None) -> dict:
     """Abruf -> Tageswerte + vollstaendige Wochen in die Reichweiten. `probe=True` = Trockenlauf (schreibt nichts).
     -> {tage_neu, wochen: [{woche, werte, alt}], fehler, letzter_tag, probe}."""
     heute = heute or date.today()
@@ -512,17 +671,13 @@ def facebook_lauf(meta: MetaZahlen, rw, page_id: str, token: str, heute: date | 
             wochen.append({"woche": m, "werte": werte, "alt": {k: alt.get(k) for k in werte if k in alt}})
     neu, fb = [], {"beitraege": [], "fehler": {}, "abgebrochen": False}
     if beitraege:                                       # MZ2: Beitraege und Reels einzeln
-        kw = ({"auswahl": lambda mid, tag: plan.faellig("facebook", mid, tag, heute), "max_abrufe": MAX_ABRUFE,
+        pj = jetzt or heute
+        kw = ({"auswahl": lambda mid, z: plan.faellig("facebook", mid, z, pj), "max_abrufe": MAX_ABRUFE,
                "bekannte": _bekannte(meta, "facebook", plan)} if plan is not None else {})
         fb = fb_beitraege(page_id, token, heute, http=http, **kw)
-        alt_b, ohne = meta.letzte("beitrag", "facebook"), meta.ohne_link("beitrag", "facebook")
         fb_fol = ([w["follower"] for _, w in sorted(daten["tage"].items()) if isinstance(w.get("follower"), (int, float))]
                   or [_letzter_follower(meta, "facebook")])[-1]
-        neu = [{"typ": "beitrag", "plattform": "facebook", "id": b["id"], "format": b["format"], "datum": b["datum"],
-                "stand_am": heute.isoformat(), "werte": b["werte"], **({"beitrag_id": b["beitrag_id"]} if b.get("beitrag_id") else {}),
-                **({"link": b["link"]} if b.get("link") else {}),
-                **raten(b["werte"], "facebook", fb_fol)}
-               for b in fb["beitraege"] if alt_b.get(b["id"]) != b["werte"] or (b.get("link") and b["id"] in ohne)]
+        neu, alt_b = _beitrag_ereignisse(meta, "facebook", fb["beitraege"], heute, fb_fol)
         daten["fehler"].update(fb["fehler"])
     ein_neu = {}
     if einnahmen:                                       # MZ4: geschaetzte Einnahmen je Tag und Quelle
@@ -534,11 +689,7 @@ def facebook_lauf(meta: MetaZahlen, rw, page_id: str, token: str, heute: date | 
         meta.schreiben(ein_neu, von=von, typ="einnahmen")
         meta.eintragen(neu, von=von)
         if plan is not None and beitraege:              # MZ10: Pruefplan fortschreiben
-            geaendert = {b["id"] for b in fb["beitraege"] if alt_b.get(b["id"]) != b["werte"]}
-            for b in fb["beitraege"]:
-                plan.ergebnis("facebook", b["id"], b["datum"], heute, geaendert=b["id"] in geaendert)
-            for mid, tag in fb.get("fehler_ids") or []:
-                plan.ergebnis("facebook", mid, tag, heute, fehler=True)
+            _plan_fortschreiben(plan, "facebook", fb, alt_b, jetzt or heute)
             plan.speichern()
         for w in wochen:
             rw.erfassen("facebook", w["woche"], w["werte"], quelle="api",
@@ -578,6 +729,11 @@ def _pt_grenze(d: date) -> int:
         return erster + timedelta(days=(6 - erster.weekday()) % 7 + 7 * (n - 1))
     sommer = sonntag(d.year, 3, 2) < d <= sonntag(d.year, 11, 1)
     return calendar.timegm((d.year, d.month, d.day, 7 if sommer else 8, 0, 0))
+
+
+def _zu_wenig_zuschauer(msg: str) -> bool:
+    """Meta gibt fuer frische Inhalte mit wenigen Zuschauern noch keine Zahlen heraus -- das ist kein Fehler."""
+    return "not enough viewers" in str(msg).lower()
 
 
 def _fehler(d) -> tuple[str, int]:
@@ -650,6 +806,64 @@ def _ig_medien_werte(mid: str, metriken: tuple, token: str, http) -> tuple[dict,
     return out, "", 0
 
 
+def ig_beitraege(ig: str, token: str, heute: date, *, medien_tage: int = 8, http=None, auswahl=None,
+                 bekannte: list | None = None, max_abrufe: int | None = None, seiten_max: int = 6) -> dict:
+    """Beitraege/Reels des Instagram-Kontos einzeln (Lebenszeit-Werte). Ohne `auswahl`: bis `medien_tage` alt und einmal
+    mit 28-30 Tagen; mit `auswahl` (Pruefplan, MZ10/MZ11) alles Faellige inkl. `bekannte` aeltere Beitraege."""
+    http = http or _http
+    out = {"beitraege": [], "fehler": {}, "abgebrochen": False, "fehler_ids": [], "begrenzt": False}
+    # Beitraege: Liste seitenweise, bis 31 Tage zurueck
+    grenze_neu, alt_von, alt_bis = heute - timedelta(days=medien_tage), heute - timedelta(days=30), heute - timedelta(days=28)
+    params, seiten, medien = {"fields": "id,timestamp,media_product_type,media_type,permalink", "limit": 50,
+                              "access_token": token}, 0, []
+    pfad = f"{ig}/media"
+    while pfad and seiten < seiten_max:
+        d = http(pfad, params)
+        msg, _ = _fehler(d)
+        if msg:
+            out["fehler"]["medien"] = msg
+            break
+        seiten += 1
+        medien += d.get("data") or []
+        letzte = (d.get("data") or [{}])[-1].get("timestamp", "")[:10]
+        nach = ((d.get("paging") or {}).get("cursors") or {}).get("after")
+        if not nach or not letzte or letzte < (heute - timedelta(days=31)).isoformat():
+            break
+        params = {**params, "after": nach}
+    ids = {str(x.get("id")) for x in medien}
+    medien += [x for x in (bekannte or []) if str(x.get("id")) not in ids]      # MZ10: aeltere, noch nicht fertige
+    abrufe = 0
+    for x in medien:
+        tag = str(x.get("timestamp", ""))[:10]
+        if not tag:
+            continue
+        td = date.fromisoformat(tag)
+        if auswahl is not None:
+            if not auswahl(str(x["id"]), str(x.get("timestamp") or tag)):
+                continue
+        elif not (td >= grenze_neu or alt_von <= td <= alt_bis):
+            continue
+        if (max_abrufe is not None and abrufe >= max_abrufe) or _zu_voll():
+            out["begrenzt"] = True
+            break
+        abrufe += 1
+        reel = x.get("media_product_type") == "REELS"
+        w, msg, code = _ig_medien_werte(x["id"], IG_REELS if reel else IG_MEDIEN, token, http)
+        if msg and _zu_wenig_zuschauer(msg):            # MZ11: Meta zeigt noch keine Zahlen -- naechster Lauf
+            continue
+        if msg:
+            out["fehler"][f"beitrag_{x['id']}"] = msg
+            if code in _LIMIT_CODES:
+                out["abgebrochen"] = True
+                break
+            out["fehler_ids"].append((str(x["id"]), tag))
+            continue
+        out["beitraege"].append({"id": x["id"], "format": x.get("media_product_type") or x.get("media_type") or "",
+                                 "datum": tag, "werte": w, "link": str(x.get("permalink") or ""),
+                                 "zeit": str(x.get("timestamp") or "")})
+    return out
+
+
 def ig_abrufen(ig: str, token: str, heute: date, *, tage: int = 3, wochen: int = 2, medien_tage: int = 8,
                http=None, auswahl=None, bekannte: list | None = None, max_abrufe: int | None = None) -> dict:
     """Ein Lauf: Tageswerte (letzte `tage` ganzen Tage), volle Wochen, Profil-Stand, Zielgruppe, Beitraege der letzten
@@ -697,52 +911,11 @@ def ig_abrufen(ig: str, token: str, heute: date, *, tage: int = 3, wochen: int =
             for b in (reihe.get("total_value") or {}).get("breakdowns") or []:
                 out["demografie"][teil] = {(r.get("dimension_values") or [""])[0]: _zahl(r.get("value"))
                                            for r in b.get("results") or []}
-    # Beitraege: Liste seitenweise, bis 31 Tage zurueck
-    grenze_neu, alt_von, alt_bis = heute - timedelta(days=medien_tage), heute - timedelta(days=30), heute - timedelta(days=28)
-    params, seiten, medien = {"fields": "id,timestamp,media_product_type,media_type,permalink", "limit": 50,
-                              "access_token": token}, 0, []
-    pfad = f"{ig}/media"
-    while pfad and seiten < 6:
-        d = http(pfad, params)
-        msg, _ = _fehler(d)
-        if msg:
-            out["fehler"]["medien"] = msg
-            break
-        seiten += 1
-        medien += d.get("data") or []
-        letzte = (d.get("data") or [{}])[-1].get("timestamp", "")[:10]
-        nach = ((d.get("paging") or {}).get("cursors") or {}).get("after")
-        if not nach or not letzte or letzte < (heute - timedelta(days=31)).isoformat():
-            break
-        params = {**params, "after": nach}
-    ids = {str(x.get("id")) for x in medien}
-    medien += [x for x in (bekannte or []) if str(x.get("id")) not in ids]      # MZ10: aeltere, noch nicht fertige
-    abrufe = 0
-    for x in medien:
-        tag = str(x.get("timestamp", ""))[:10]
-        if not tag:
-            continue
-        td = date.fromisoformat(tag)
-        if auswahl is not None:
-            if not auswahl(str(x["id"]), tag):
-                continue
-        elif not (td >= grenze_neu or alt_von <= td <= alt_bis):
-            continue
-        if max_abrufe is not None and abrufe >= max_abrufe:
-            out["begrenzt"] = True
-            break
-        abrufe += 1
-        reel = x.get("media_product_type") == "REELS"
-        w, msg, code = _ig_medien_werte(x["id"], IG_REELS if reel else IG_MEDIEN, token, http)
-        if msg:
-            out["fehler"][f"beitrag_{x['id']}"] = msg
-            if code in _LIMIT_CODES:
-                out["abgebrochen"] = True
-                break
-            out["fehler_ids"].append((str(x["id"]), tag))
-            continue
-        out["beitraege"].append({"id": x["id"], "format": x.get("media_product_type") or x.get("media_type") or "",
-                                 "datum": tag, "werte": w, "link": str(x.get("permalink") or "")})
+    b = ig_beitraege(ig, token, heute, medien_tage=medien_tage, http=http, auswahl=auswahl, bekannte=bekannte,
+                     max_abrufe=max_abrufe)
+    out["beitraege"], out["fehler_ids"], out["begrenzt"] = b["beitraege"], b["fehler_ids"], b["begrenzt"]
+    out["fehler"].update(b["fehler"])
+    out["abgebrochen"] = out["abgebrochen"] or b["abgebrochen"]
     return out
 
 
@@ -767,11 +940,13 @@ def ig_wochenwerte(daten: dict) -> dict[str, dict]:
 
 
 def instagram_lauf(meta: MetaZahlen, rw, ig: str, token: str, heute: date | None = None, *, tage: int = 3,
-                   probe: bool = False, von: str = "LUNA", http=None, plan: "Pruefplan | None" = None) -> dict:
+                   probe: bool = False, von: str = "LUNA", http=None, plan: "Pruefplan | None" = None,
+                   jetzt: datetime | None = None) -> dict:
     """Naechtlicher Instagram-Lauf: alles Neue/Geaenderte append-only sichern; volle Wochen in die Reichweiten.
     `probe=True` = Trockenlauf (schreibt nichts)."""
     heute = heute or date.today()
-    kw = ({"auswahl": lambda mid, tag: plan.faellig("instagram", mid, tag, heute), "max_abrufe": MAX_ABRUFE,
+    pj = jetzt or heute
+    kw = ({"auswahl": lambda mid, z: plan.faellig("instagram", mid, z, pj), "max_abrufe": MAX_ABRUFE,
            "bekannte": _bekannte(meta, "instagram", plan)} if plan is not None else {})
     d = ig_abrufen(ig, token, heute, tage=tage, http=http, **kw)
     d["stand_je_tag"] = {**meta.tage("instagram", "stand"), **({heute.isoformat(): d["stand"]} if d["stand"] else {})}
@@ -781,13 +956,9 @@ def instagram_lauf(meta: MetaZahlen, rw, ig: str, token: str, heute: date | None
         neu.append({"typ": "stand", "plattform": "instagram", "datum": heute.isoformat(), "werte": d["stand"]})
     if d["demografie"] and meta.letzte("demografie").get("") != d["demografie"]:
         neu.append({"typ": "demografie", "plattform": "instagram", "datum": heute.isoformat(), "werte": d["demografie"]})
-    alt_b, ohne = meta.letzte("beitrag"), meta.ohne_link("beitrag", "instagram")
-    for b in d["beitraege"]:
-        if alt_b.get(b["id"]) != b["werte"] or (b.get("link") and b["id"] in ohne):
-            neu.append({"typ": "beitrag", "plattform": "instagram", "id": b["id"], "format": b["format"],
-                        "datum": b["datum"], "stand_am": heute.isoformat(), "werte": b["werte"],
-                        **({"link": b["link"]} if b.get("link") else {}),
-                        **raten(b["werte"], "instagram", (d["stand"] or {}).get("follower") or _letzter_follower(meta, "instagram"))})
+    b_neu, alt_b = _beitrag_ereignisse(meta, "instagram", d["beitraege"], heute,
+                                       (d["stand"] or {}).get("follower") or _letzter_follower(meta, "instagram"))
+    neu += b_neu
     bestand = rw.wochen().get("instagram", {})
     wochen = []
     for m, werte in ig_wochenwerte(d).items():
@@ -802,11 +973,7 @@ def instagram_lauf(meta: MetaZahlen, rw, ig: str, token: str, heute: date | None
             rw.erfassen("instagram", w["woche"], w["werte"], quelle="api",
                         notiz="automatisch (Meta-Schnittstelle, eigenes Konto)", von=von)
         if plan is not None:                            # MZ10: Pruefplan fortschreiben
-            geaendert = {b["id"] for b in d["beitraege"] if alt_b.get(b["id"]) != b["werte"]}
-            for b in d["beitraege"]:
-                plan.ergebnis("instagram", b["id"], b["datum"], heute, geaendert=b["id"] in geaendert)
-            for mid, tag in d.get("fehler_ids") or []:
-                plan.ergebnis("instagram", mid, tag, heute, fehler=True)
+            _plan_fortschreiben(plan, "instagram", d, alt_b, jetzt or heute)
             plan.speichern()
     return {"probe": probe, "tage_neu": len(tage_neu), "neu": {t: sum(1 for e in neu if e["typ"] == t)
                                                                for t in ("stand", "demografie", "beitrag")},
@@ -830,6 +997,8 @@ def stories_lauf(meta: MetaZahlen, ig: str, token: str, *, probe: bool = False, 
         if not msg:
             nav, msg, code = _ig_medien_werte(s["id"], ("navigation",), token, http)
             w.update(nav)
+        if msg and _zu_wenig_zuschauer(msg):            # MZ11: frische Story mit wenigen Zuschauern -- kein Fehler
+            continue
         if msg:
             fehler[f"story_{s['id']}"] = msg
             if code in _LIMIT_CODES:
@@ -979,10 +1148,7 @@ def _interaktionen(b: dict):
 def uebersicht(meta: MetaZahlen, heute: date | None = None, *, waechter: Waechter | None = None) -> dict:
     heute = heute or date.today()
     ab28, ab30, ab7 = ((heute - timedelta(days=n)).isoformat() for n in (28, 30, 7))
-    letzte: dict[tuple, dict] = {}
-    for e in meta._ereignisse():
-        if e.get("typ") in ("beitrag", "story"):
-            letzte[(e["plattform"], e["typ"], str(e.get("id")))] = e
+    letzte: dict[tuple, dict] = {(e["plattform"], e["typ"], str(e.get("id"))): e for e in meta.letzte_ereignisse().values()}
 
     def top(plattform: str) -> list[dict]:
         bs = [e for (p, t, _), e in letzte.items() if p == plattform and t == "beitrag" and str(e.get("datum", "")) >= ab30]
@@ -1104,7 +1270,7 @@ def posting_vorschlag(meta: MetaZahlen, link: str, fmt: str, datum: str, messpun
     k = link_schluessel(link)
     if not k or not datum:
         return None
-    treffer = [e for e in meta._ereignisse() if e.get("typ") in ("beitrag", "story") and k in _schluessel_von(e)]
+    treffer = [e for e in meta.staende() if k in _schluessel_von(e)]
     if not treffer:
         return None
     ziel = (date.fromisoformat(str(datum)[:10]) + timedelta(days=int(messpunkt))).isoformat()
@@ -1157,10 +1323,8 @@ def dashboard(meta: MetaZahlen, heute: date | None = None) -> dict:
     follower = {"facebook": int(fb_f[-1]) if fb_f else None,
                 "instagram": int((list(ig_stand.values()) or [{}])[-1].get("follower") or 0) or None}
     ab7 = (heute - timedelta(days=7)).isoformat()
-    letzte: dict[tuple, dict] = {}
-    for e in meta._ereignisse():
-        if e.get("typ") == "beitrag":
-            letzte[(e["plattform"], str(e.get("id")))] = e
+    letzte: dict[tuple, dict] = {(e["plattform"], str(e.get("id"))): e for e in meta.letzte_ereignisse().values()
+                                 if e.get("typ") == "beitrag"}
     kandidaten = [e for e in letzte.values() if str(e.get("datum", "")) >= ab7]
     beste = max(kandidaten, key=_aufrufe) if kandidaten else None
     # Engagement-Rate wie ueblich: Interaktionen je Beitrag / Follower, Mittel ueber die Beitraege der letzten 30 Tage
@@ -1193,8 +1357,7 @@ def beitrag_verlauf(meta: "MetaZahlen", plattform: str, mid: str) -> dict:
     """Alle gesicherten Staende eines Beitrags/Reels/einer Story in zeitlicher Reihenfolge (nichts wird ueberschrieben;
     gleiche Zahlen werden nicht doppelt gespeichert -> zwischen zwei Staenden gilt der fruehere) -- Grundlage fuer
     Diagramme je Posting."""
-    staende = [e for e in meta._ereignisse() if e.get("typ") in ("beitrag", "story") and e.get("plattform") == plattform
-               and str(e.get("id")) == str(mid)]
+    staende = meta.staende(plattform, mid)
     if not staende:
         return {}
     k = staende[-1]
