@@ -270,7 +270,7 @@ sicherst. Jede Nacht, falls das unbedenklich möglich ist, holst du dir die neue
 
 ### Etappe MZ7: Social-Media-Dashboard auf der Uebersichtsseite (CEO 2026-12-05, nachtraeglich aufgenommen)
 
-- Status: umgesetzt 2026-12-05 (Branch `ai/meta-mz7`, nicht deployt)
+- Status: gemergt 2026-12-05, Deploy durch CEO; Sichtabnahme CEO offen
 - Ziel / Scope: CEO „Baue mir bitte gleich noch ein Dashboard der Social-Media Zahlen auf der Uebersichtsseite von Social
   Media ... aufnehmen und dann bauen, wenns rein passt“. Passt in diese Roadmap (nur Anzeige der gesicherten Meta-Zahlen).
 - Ergebnis: `dashboard()` (letzte 7 ganze Tage gegen die 7 davor, Aufrufe je Tag 28 Tage je Plattform, Follower-Stand,
