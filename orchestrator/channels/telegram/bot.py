@@ -1574,7 +1574,7 @@ def _start_buchhaltung_loop(ctx) -> None:
                             if _ptok:
                                 _fb = _mz.facebook_lauf(_mz.MetaZahlen(ROOT / "meta_zahlen" / "log.jsonl"),
                                                         _RW(ROOT / "reichweite" / "log.jsonl"), _pid, _ptok, jetzt.date())
-                                print(f"[meta_zahlen] Facebook: {_fb['tage_neu']} Tage, {len(_fb['wochen'])} Wochen"
+                                print(f"[meta_zahlen] Facebook: {_fb['tage_neu']} Tage, {_fb['beitraege_neu']} Beitraege, {len(_fb['wochen'])} Wochen"
                                       + (f", Fehler bei {', '.join(sorted(_fb['fehler']))}" if _fb["fehler"] else ""), flush=True)
                             else:
                                 print("[meta_zahlen] kein Seiten-Zugang", flush=True)

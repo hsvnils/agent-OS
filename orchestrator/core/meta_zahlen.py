@@ -188,8 +188,109 @@ class MetaZahlen:
         return len(aenderungen)
 
 
+FB_POST = ("post_media_view", "post_total_media_view_unique", "post_clicks", "post_reactions_by_type_total",
+           "post_activity_by_action_type")                          # MZ2: je Beitrag (Lebenszeit)
+
+
+def _flach(name: str, wert) -> dict:
+    """Meta-Wert -> flache Felder: Zahl bleibt, dict wird zu name_schluessel, Retention-Kurve zu einer Liste."""
+    if isinstance(wert, dict):
+        if name == "post_video_retention_graph":
+            return {"retention": [round(float(wert[k]), 4) for k in sorted(wert, key=lambda x: int(x))]} if wert else {}
+        return {f"{name}_{str(k).lower()}": _zahl(v) for k, v in wert.items() if isinstance(v, (int, float))}
+    return {name: _zahl(wert)} if isinstance(wert, (int, float)) and not isinstance(wert, bool) else {}
+
+
+def _liste(http, pfad: str, felder: str, token: str, bis_tag: str, fehler: dict, schluessel: str) -> list[dict]:
+    """Seitenweise Liste (Beitraege/Reels) bis `bis_tag` zurueck, hoechstens 6 Seiten."""
+    params, out, seiten = {"fields": felder, "limit": 50, "access_token": token}, [], 0
+    while seiten < 6:
+        d = http(pfad, params)
+        msg, _ = _fehler(d)
+        if msg:
+            fehler[schluessel] = msg
+            break
+        seiten += 1
+        out += d.get("data") or []
+        letzte = str((d.get("data") or [{}])[-1].get("created_time", ""))[:10]
+        nach = ((d.get("paging") or {}).get("cursors") or {}).get("after")
+        if not nach or not letzte or letzte < bis_tag:
+            break
+        params = {**params, "after": nach}
+    return out
+
+
+def fb_beitraege(page_id: str, token: str, heute: date, *, medien_tage: int = 8, http=None) -> dict:
+    """MZ2: Beitraege und Reels der Seite einzeln -- taeglich bis `medien_tage` alt, einmal mit 28-30 Tagen (Endstand).
+    -> {beitraege: [{id, format, datum, werte}], fehler, abgebrochen}."""
+    http = http or _http
+    out = {"beitraege": [], "fehler": {}, "abgebrochen": False}
+    grenze_neu, alt_von, alt_bis = heute - timedelta(days=medien_tage), heute - timedelta(days=30), heute - timedelta(days=28)
+    bis_tag = (heute - timedelta(days=31)).isoformat()
+
+    def faellig(x) -> str:
+        tag = str(x.get("created_time") or "")[:10]
+        if not tag:
+            return ""
+        td = date.fromisoformat(tag)
+        return tag if (td >= grenze_neu or alt_von <= td <= alt_bis) else ""
+
+    reels = _liste(http, f"{page_id}/video_reels", "id,created_time,post_id", token, bis_tag, out["fehler"], "reels")
+    # Jedes Reel steht auf der Seite zusaetzlich als Video-Beitrag mit eigener Nummer (`post_id`) -> nur einmal zaehlen
+    reel_posts = {str(x.get("post_id") or "").split("_")[-1] for x in reels if x.get("post_id")}
+    for x in reels:
+        tag = faellig(x)
+        if not tag:
+            continue
+        d = http(f"{x['id']}/video_insights", {"access_token": token})
+        msg, code = _fehler(d)
+        if msg:
+            out["fehler"][f"reel_{x['id']}"] = msg
+            if code in _LIMIT_CODES:
+                out["abgebrochen"] = True
+                return out
+            continue
+        w = {}
+        for reihe in d.get("data") or []:
+            if reihe.get("period") == "lifetime" and reihe.get("values"):
+                w.update(_flach(reihe.get("name", ""), reihe["values"][0].get("value")))
+        if x.get("post_id"):                             # Shares/Kommentare/Aufrufe haengen am Beitrag des Reels
+            pid_voll = str(x["post_id"]) if "_" in str(x["post_id"]) else f"{page_id}_{x['post_id']}"
+            d = http(f"{pid_voll}/insights", {"metric": ",".join(FB_POST), "period": "lifetime", "access_token": token})
+            msg, code = _fehler(d)
+            if msg:
+                out["fehler"][f"reel_beitrag_{x['id']}"] = msg
+                if code in _LIMIT_CODES:
+                    out["abgebrochen"] = True
+                    return out
+            for reihe in d.get("data") or [] if not msg else []:
+                if reihe.get("values"):
+                    w.update(_flach(reihe.get("name", ""), reihe["values"][0].get("value")))
+        out["beitraege"].append({"id": str(x["id"]), "format": "REEL", "datum": tag, "werte": w,
+                                 "beitrag_id": str(x.get("post_id") or "")})
+    posts = _liste(http, f"{page_id}/posts", "id,created_time,status_type", token, bis_tag, out["fehler"], "beitraege")
+    for x in posts:
+        tag = faellig(x)
+        if not tag or str(x.get("id", "")).split("_")[-1] in reel_posts:     # Reel schon oben mit Video-Werten
+            continue
+        d = http(f"{x['id']}/insights", {"metric": ",".join(FB_POST), "period": "lifetime", "access_token": token})
+        msg, code = _fehler(d)
+        if msg:
+            out["fehler"][f"beitrag_{x['id']}"] = msg
+            if code in _LIMIT_CODES:
+                out["abgebrochen"] = True
+                return out
+            continue
+        w = {}
+        for reihe in d.get("data") or []:
+            if reihe.get("values"):
+                w.update(_flach(reihe.get("name", ""), reihe["values"][0].get("value")))
+        out["beitraege"].append({"id": str(x["id"]), "format": str(x.get("status_type") or "post"), "datum": tag, "werte": w})
+    return out
+
+
 def facebook_lauf(meta: MetaZahlen, rw, page_id: str, token: str, heute: date | None = None, *, tage: int = 16,
-                  probe: bool = False, von: str = "LUNA", http=None) -> dict:
+                  probe: bool = False, von: str = "LUNA", http=None, beitraege: bool = True) -> dict:
     """Abruf -> Tageswerte + vollstaendige Wochen in die Reichweiten. `probe=True` = Trockenlauf (schreibt nichts).
     -> {tage_neu, wochen: [{woche, werte, alt}], fehler, letzter_tag, probe}."""
     heute = heute or date.today()
@@ -202,13 +303,23 @@ def facebook_lauf(meta: MetaZahlen, rw, page_id: str, token: str, heute: date | 
         quellen = (bestand.get(m) or {}).get("quellen") or {}
         if any(alt.get(k) != v or quellen.get(k) != "api" for k, v in werte.items()):
             wochen.append({"woche": m, "werte": werte, "alt": {k: alt.get(k) for k in werte if k in alt}})
+    neu, fb = [], {"beitraege": [], "fehler": {}, "abgebrochen": False}
+    if beitraege:                                       # MZ2: Beitraege und Reels einzeln
+        fb = fb_beitraege(page_id, token, heute, http=http)
+        alt_b = meta.letzte("beitrag", "facebook")
+        neu = [{"typ": "beitrag", "plattform": "facebook", "id": b["id"], "format": b["format"], "datum": b["datum"],
+                "stand_am": heute.isoformat(), "werte": b["werte"], **({"beitrag_id": b["beitrag_id"]} if b.get("beitrag_id") else {})}
+               for b in fb["beitraege"] if alt_b.get(b["id"]) != b["werte"]]
+        daten["fehler"].update(fb["fehler"])
     if not probe:
         meta.schreiben(tage_neu, von=von)
+        meta.eintragen(neu, von=von)
         for w in wochen:
             rw.erfassen("facebook", w["woche"], w["werte"], quelle="api",
                         notiz="automatisch (Meta-Schnittstelle, eigene Seite)", von=von)
     return {"probe": probe, "tage_neu": len(tage_neu), "tage_gesamt": len(daten["tage"]), "wochen": wochen,
-            "fehler": daten["fehler"], "letzter_tag": max(daten["tage"]) if daten["tage"] else ""}
+            "fehler": daten["fehler"], "letzter_tag": max(daten["tage"]) if daten["tage"] else "",
+            "beitraege_geprueft": len(fb["beitraege"]), "beitraege_neu": len(neu), "abgebrochen": fb["abgebrochen"]}
 
 
 # ---------------------------------------------------------------------------------------------------------------------
