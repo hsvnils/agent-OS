@@ -208,10 +208,16 @@ class FakeIG:
     def __call__(self, pfad, p):
         self.aufrufe.append((pfad, dict(p)))
         metrik = p.get("metric", "")
-        if self.limit_bei and self.limit_bei in (metrik, pfad):
+        if self.limit_bei and (self.limit_bei == pfad or self.limit_bei in metrik.split(",")):
             return {"error": {"message": "(#4) Application request limit reached", "code": 4}}
-        if self.kaputt and metrik == self.kaputt:
+        if self.kaputt and self.kaputt in metrik.split(","):   # wie Meta: eine kaputte Metrik -> ganzer Abruf scheitert
             return {"error": {"message": "(#100) metric not available", "code": 100}}
+        if pfad == "IG/insights" and "," in metrik:     # Sammelabruf (seit 2026-12-06): je Metrik eine Reihe
+            reihen = []
+            for m in metrik.split(","):
+                reihen += self(pfad, {**p, "metric": m})["data"]
+                self.aufrufe.pop()                      # zaehlt als EIN Abruf
+            return {"data": reihen}
         if pfad == "IG":
             return {"followers_count": 60075, "follows_count": 743, "media_count": 2626}
         if pfad == "IG/media":
@@ -235,6 +241,110 @@ class FakeIG:
                 {"dimension_values": ["FOLLOWER"], "value": 10 * tage}, {"dimension_values": ["NON_FOLLOWER"], "value": 3 * tage}]}]}}]}
         wert = self.basis * tage - (20 if metrik == "reach" and tage > 1 else 0)
         return {"data": [{"name": metrik, "total_value": {"value": wert}}]}
+
+
+class AlleSeiten(FakeIG):
+    """Konto mit zwei Seiten Beitraegen; A4 ist von 2016 (vor dem Business-Konto) -> Meta liefert keine Zahlen."""
+
+    def __call__(self, pfad, p):
+        if pfad == "IG/media":
+            self.aufrufe.append((pfad, dict(p)))
+            if p.get("after") != "S2":
+                return {"data": [{"id": "A1", "timestamp": "2026-12-01T10:00:00+0000", "media_product_type": "REELS"},
+                                 {"id": "A2", "timestamp": "2023-12-09T10:00:00+0000", "media_product_type": "FEED"}],
+                        "paging": {"cursors": {"after": "S2"}, "next": "https://graph/next"}}
+            return {"data": [{"id": "A3", "timestamp": "2023-05-01T10:00:00+0000", "media_product_type": "FEED"},
+                             {"id": "A4", "timestamp": "2016-02-09T10:00:00+0000", "media_product_type": "FEED"}],
+                    "paging": {"cursors": {"after": "S3"}}}
+        if pfad == "A4/insights":
+            self.aufrufe.append((pfad, dict(p)))
+            return {"error": {"message": "Invalid parameter", "code": 100}}
+        return super().__call__(pfad, p)
+
+
+class TestRueckblick2(unittest.TestCase):           # CEO 2026-12-06: weiter zurueck und schneller
+    def test_1_parallel_gleich_seriell(self):
+        a = mz.ig_abrufen("IG", "T", HEUTE, tage=40, wochen=5, http=FakeIG())
+        http = FakeIG()
+        b = mz.ig_abrufen("IG", "T", HEUTE, tage=40, wochen=5, http=http, parallel=6)
+        self.assertEqual((len(b["tage"]), len(b["wochen"])), (40, 5))
+        self.assertEqual((a["tage"], a["wochen"]), (b["tage"], b["wochen"]))
+        self.assertEqual(list(b["tage"]), sorted(b["tage"]))
+        konto = [p for pf, p in http.aufrufe if pf == "IG/insights" and "since" in p]
+        self.assertEqual(len(konto), (40 + 5 + 1) * 4)                       # 4 Sammelabrufe je Zeitraum
+
+    def test_2_alte_nullen_fallen_weg(self):
+        class Null(FakeIG):
+            def __call__(self, pfad, p):
+                d = super().__call__(pfad, p)
+                if pfad == "IG/insights" and "since" in p:
+                    for r in d.get("data") or []:
+                        if r.get("name") == "views":
+                            r["total_value"]["value"] = 0
+                return d
+        d = mz.ig_abrufen("IG", "T", HEUTE, tage=40, http=Null())
+        alt, jung = (HEUTE - timedelta(days=35)).isoformat(), (HEUTE - timedelta(days=2)).isoformat()
+        self.assertNotIn("aufrufe", d["tage"][alt])                         # zu alt: 0 heisst „nicht geliefert“
+        self.assertEqual(d["tage"][jung]["aufrufe"], 0)                     # jung: echte 0 bleibt
+        self.assertEqual(d["tage"][alt]["reichweite"], 100)
+
+    def test_3_grenze_stoppt_auch_parallel(self):
+        http = FakeIG(limit_bei="views")
+        mz.ig_abrufen("IG", "T", HEUTE, tage=3, http=http)
+        self.assertEqual([pf for pf, _ in http.aufrufe], ["IG", "IG/insights"])   # Grenze im Sammelabruf -> sofort Schluss
+        http = FakeIG(limit_bei="views")
+        d = mz.ig_abrufen("IG", "T", HEUTE, tage=200, http=http, parallel=6)
+        self.assertTrue(d["abgebrochen"])
+        self.assertLess(len(http.aufrufe), 30)
+        mz.AUSLASTUNG["prozent"] = 80                                       # Auslastungsbremse
+        try:
+            http = FakeIG()
+            d = mz.ig_abrufen("IG", "T", HEUTE, tage=200, http=http, parallel=6)
+            self.assertTrue(d["abgebrochen"])
+            self.assertEqual(d["tage"], {})
+        finally:
+            mz.AUSLASTUNG["prozent"] = 0
+
+    def test_4_zwei_jahre(self):
+        self.assertEqual((mz.MAX_TAGE, mz.IG_MAX_TAGE), (730, 730))
+        ein, f = mz.einnahmen_abrufen("P", "T", HEUTE, tage=700, http=FakeMeta())
+        self.assertEqual((len(ein), f), (700, {}))
+        t = mz.ig_abrufen("IG", "T", HEUTE, tage=900, http=FakeIG(), parallel=6)["tage"]      # gedeckelt auf 730
+        self.assertEqual((min(t), max(t)), ((HEUTE - timedelta(days=730)).isoformat(), (HEUTE - timedelta(days=1)).isoformat()))
+
+    def test_5_alle_beitraege(self):
+        http = AlleSeiten()
+        r = mz.ig_alle_beitraege("IG", "T", bekannt={"A3"}, http=http, parallel=4)
+        self.assertEqual((r["gesamt"], r["ohne_zahlen"], r["abgebrochen"]), (4, 1, False))
+        self.assertEqual(sorted(b["id"] for b in r["beitraege"]), ["A1", "A2"])     # A3 schon gesichert, A4 ohne Zahlen
+        self.assertEqual(r["fehler"], {})
+        self.assertIn("ig_reels_avg_watch_time", [b for b in r["beitraege"] if b["id"] == "A1"][0]["werte"])
+        self.assertNotIn(("A3/insights"), [pf for pf, _ in http.aufrufe])
+        r = mz.ig_alle_beitraege("IG", "T", bekannt=set(), http=AlleSeiten(), max_abrufe=2)
+        self.assertEqual((len(r["beitraege"]) + r["ohne_zahlen"], r["begrenzt"]), (2, True))
+        r = mz.ig_alle_beitraege("IG", "T", bekannt=set(), http=FakeIG(limit_bei="IG/media"))
+        self.assertTrue(r["abgebrochen"])
+
+
+class TestAussetzer(unittest.TestCase):              # Rueckblick 2: Metas voruebergehende Fehler einmal wiederholen
+    def test_1_wiederholung(self):
+        antworten = [{"error": {"message": "An unexpected error has occurred. Please retry your request later.",
+                                "code": 2, "is_transient": True}}, {"data": [1]}]
+        with mock.patch.object(mz, "_http_einmal", side_effect=antworten) as m, mock.patch.object(mz.time, "sleep") as sl:
+            self.assertEqual(mz._http("P/insights", {"metric": "x"}), {"data": [1]})
+        self.assertEqual((m.call_count, sl.call_count), (2, 1))
+        dauer = [{"error": {"message": "x", "code": 2}}] * 5
+        with mock.patch.object(mz, "_http_einmal", side_effect=dauer) as m, mock.patch.object(mz.time, "sleep"):
+            self.assertIn("error", mz._http("P", {}))
+        self.assertEqual(m.call_count, 3)                                   # hoechstens 2 Wiederholungen
+        echt = [{"error": {"message": "(#100) Invalid parameter", "code": 100}}, {"data": []}]
+        with mock.patch.object(mz, "_http_einmal", side_effect=echt) as m, mock.patch.object(mz.time, "sleep"):
+            self.assertIn("error", mz._http("P", {}))
+        self.assertEqual(m.call_count, 1)                                   # echte Fehler nicht wiederholen
+        grenze = [{"error": {"message": "(#4) Application request limit reached", "code": 4}}, {"data": []}]
+        with mock.patch.object(mz, "_http_einmal", side_effect=grenze) as m, mock.patch.object(mz.time, "sleep"):
+            mz._http("P", {})
+        self.assertEqual(m.call_count, 1)                                   # Grenze nie wiederholen
 
 
 class TestInstagram(unittest.TestCase):
@@ -717,9 +827,14 @@ class TestMZ9(unittest.TestCase):
                 if pfad == "IG/insights" and bd in ("follow_type", "media_product_type") and p.get("metric") != "follows_and_unfollows":
                     werte = {"follow_type": [["FOLLOWER", 60], ["NON_FOLLOWER", 40], ["UNKNOWN", 1]],
                              "media_product_type": [["REEL", 70], ["POST", 20], ["STORY", 9], ["IGTV", 1]]}[bd]
-                    return {"data": [{"total_value": {"breakdowns": [{"results": [
-                        {"dimension_values": [k], "value": v} for k, v in werte]}]}}]}
+                    return {"data": [{"name": m, "total_value": {"breakdowns": [{"results": [     # je Metrik eine Reihe mit Namen
+                        {"dimension_values": [k], "value": v} for k, v in werte]}]}} for m in p["metric"].split(",")]}
                 return super().__call__(pfad, p)
+        echt, zaehler = MitAufteilung(), []
+        w, f, _ = mz.ig_zeitraum("IG", "T", date(2026, 12, 3), date(2026, 12, 4),
+                                 http=lambda pf, p: zaehler.append(p["metric"]) or echt(pf, p))
+        self.assertEqual(len(zaehler), 4, zaehler)               # Sammelabrufe: Konto, 2 Aufteilungen, Follows (statt 16)
+        self.assertEqual(f, {})
         w, f, _ = mz.ig_zeitraum("IG", "T", date(2026, 12, 3), date(2026, 12, 4), http=MitAufteilung())
         self.assertEqual((w["aufrufe_follower"], w["aufrufe_nichtfollower"], w["reichweite_nichtfollower"]), (60, 40, 40))
         self.assertEqual((w["aufrufe_reel"], w["aufrufe_beitrag"], w["aufrufe_story"], w["interaktionen_reel"]), (70, 20, 9, 70))
@@ -857,7 +972,7 @@ class TestApi(ApiBasis):
             self.assertTrue(r["ok"], r)
             self.assertEqual(r["tage_neu"], 10)
             self.assertEqual(meta.tage("instagram"), {})                      # Gegenprobe: Probe schreibt nichts
-            self.assertFalse(self.c.post("/api/reichweite/instagram/rueckblick", json={"tage": 31}).json()["ok"])
+            self.assertFalse(self.c.post("/api/reichweite/instagram/rueckblick", json={"tage": 731}).json()["ok"])
             self.assertEqual(meta.tage("instagram"), {})
             r = self.c.post("/api/reichweite/instagram/rueckblick", json={}).json()
             self.assertTrue(r["ok"], r)
@@ -866,6 +981,21 @@ class TestApi(ApiBasis):
             self.assertTrue(meta.tage("alle", "engagement"))
         with mock.patch("orchestrator.core.meta_zahlen.instagram_aus_env", return_value=("", "")):
             self.assertFalse(self.c.post("/api/reichweite/instagram/rueckblick", json={}).json()["ok"])
+
+    def test_6_alle_beitraege_route(self):
+        meta, rw = _stores()
+        with mock.patch.object(self.w, "_meta_zahlen", return_value=meta), \
+                mock.patch("orchestrator.core.meta_zahlen.instagram_aus_env", return_value=("IG", "T")), \
+                mock.patch("orchestrator.core.meta_zahlen._http", AlleSeiten()):
+            r = self.c.post("/api/reichweite/instagram/alle-beitraege", json={"probe": True}).json()
+            self.assertTrue(r["ok"], r)
+            self.assertEqual((r["gesamt"], r["neu"], r["ohne_zahlen"], r["je_jahr"]), (4, 3, 1, {"2026": 1, "2023": 2}))
+            self.assertEqual(meta.letzte("beitrag"), {})                     # Gegenprobe: Probe schreibt nichts
+            r = self.c.post("/api/reichweite/instagram/alle-beitraege", json={}).json()
+            self.assertEqual(r["neu"], 3)
+            self.assertEqual(sorted(meta.letzte("beitrag")), ["A1", "A2", "A3"])
+            self.assertNotIn("er_follower", meta.staende("instagram", "A2")[0])   # keine heutige Followerzahl fuer alte Beitraege
+            self.assertEqual(self.c.post("/api/reichweite/instagram/alle-beitraege", json={}).json()["neu"], 0)
 
     def test_4_einnahmen_in_finanzen(self):
         meta, _ = _stores()

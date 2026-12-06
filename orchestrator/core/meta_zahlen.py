@@ -20,6 +20,8 @@ from __future__ import annotations
 
 import json
 import threading
+import time
+from concurrent.futures import ThreadPoolExecutor
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -41,7 +43,9 @@ SEITE = {
 NAMEN = {"follower": "Follower", "follows": "Neue Follower", "unfollows": "Entfolgt", "aufrufe": "Aufrufe",
          "zuschauer": "Zuschauer", "interaktionen": "Interaktionen", "seitenaufrufe": "Seitenaufrufe",
          "videoaufrufe": "Videoaufrufe"}
-MAX_TAGE = 365                                          # Rueckblick hoechstens ein Jahr
+MAX_TAGE = 730                                          # Rueckblick hoechstens zwei Jahre (Meta liefert ca. 2 Jahre, Test 2026-12-06)
+IG_MAX_TAGE = 730                                       # Instagram: Meta „Metrics data is available for the last 2 years“
+ALT_TAGE = 30                                           # Rueckblick: aelter als das -> 0 heisst „nicht geliefert“ (Meta gibt fuer zu alte Tage 0)
 _SPANNE = 90                                            # Meta erlaubt je Abruf hoechstens ~93 Tage
 
 
@@ -78,8 +82,7 @@ def _zu_voll() -> bool:
     return AUSLASTUNG["prozent"] >= AUSLASTUNG_GRENZE
 
 
-def _http(pfad: str, params: dict) -> dict:
-    url = f"{GRAPH}/{pfad}?{urllib.parse.urlencode(params)}"
+def _http_einmal(url: str) -> dict:
     try:
         with urllib.request.urlopen(url, timeout=30) as r:
             _auslastung_merken(r.headers)
@@ -89,6 +92,26 @@ def _http(pfad: str, params: dict) -> dict:
             return json.loads(e.read().decode("utf-8"))
         except Exception:
             return {"error": {"message": f"HTTP {e.code}"}}
+
+
+def _voruebergehend(d) -> bool:
+    """Meta meldet einen Aussetzer („unexpected error, retry later“, `is_transient`, Code 1/2) -- kein echter Fehler."""
+    e = d.get("error") if isinstance(d, dict) else None
+    return bool(e) and (e.get("is_transient") is True or e.get("code") in (1, 2))
+
+
+WIEDERHOLUNGEN = 2                                      # Rueckblick-Test 2026-12-06: Aussetzer wechseln, zweiter Versuch klappt
+
+
+def _http(pfad: str, params: dict) -> dict:
+    url = f"{GRAPH}/{pfad}?{urllib.parse.urlencode(params)}"
+    d = _http_einmal(url)
+    for n in range(WIEDERHOLUNGEN):
+        if not _voruebergehend(d):
+            break
+        time.sleep(1.5 * (n + 1))
+        d = _http_einmal(url)
+    return d
 
 
 def abrufen(page_id: str, token: str, heute: date, *, tage: int = 16, http=None) -> dict:
@@ -772,42 +795,62 @@ def _zahl(v):
     return int(v) if isinstance(v, (int, float)) and not isinstance(v, bool) and float(v).is_integer() else v
 
 
+def _ig_sammel(http, ig: str, zeit: dict, metriken: list, breakdown: str = "") -> tuple[list, dict, bool]:
+    """Mehrere Metriken in EINEM Abruf (Rueckblick-Tempo, CEO 2026-12-06); schlaegt der Sammelabruf fehl (z. B. eine
+    Metrik nicht verfuegbar), einzeln nachholen. -> (Datenreihen, Fehler je Schluessel, Grenze erreicht)."""
+    extra = {"breakdown": breakdown} if breakdown else {}
+    schl = (lambda m: f"{m}_{breakdown}") if breakdown else (lambda m: m)
+    if len(metriken) > 1:
+        d = http(f"{ig}/insights", {**zeit, "metric": ",".join(metriken), **extra})
+        msg, code = _fehler(d)
+        if not msg:
+            return d.get("data") or [], {}, False
+        if code in _LIMIT_CODES:
+            return [], {schl(metriken[0]): msg}, True
+    reihen, fehler = [], {}
+    for m in metriken:
+        d = http(f"{ig}/insights", {**zeit, "metric": m, **extra})
+        msg, code = _fehler(d)
+        if msg:
+            fehler[schl(m)] = msg
+            if code in _LIMIT_CODES:
+                return reihen, fehler, True
+            continue
+        reihen += [{**r, "name": r.get("name") or m} for r in d.get("data") or []]
+    return reihen, fehler, False
+
+
+_IG_AUFTEILUNG = (                                      # MZ9: Follower/Nicht-Follower und Formate
+    ("follow_type", {"views": "aufrufe", "reach": "reichweite"}, {"FOLLOWER": "follower", "NON_FOLLOWER": "nichtfollower"}),
+    ("media_product_type", {"views": "aufrufe", "total_interactions": "interaktionen"}, IG_FORMATE))
+
+
 def ig_zeitraum(ig: str, token: str, von: date, bis: date, *, http=None) -> tuple[dict, dict, bool]:
     """Kontowerte fuer [von, bis) als Metas eigene Summe/Reichweite des Zeitraums (Personen nur einmal gezaehlt).
-    -> (werte, fehler, grenze_erreicht)."""
+    Seit 2026-12-06 gesammelt: 4 statt 16 Abrufe je Zeitraum. -> (werte, fehler, grenze_erreicht)."""
     http = http or _http
     werte, fehler = {}, {}
     zeit = {"since": _pt_grenze(von), "until": _pt_grenze(bis), "access_token": token, "period": "day",
             "metric_type": "total_value"}
-    for metrik, key in IG_KONTO.items():
-        d = http(f"{ig}/insights", {**zeit, "metric": metrik})
-        msg, code = _fehler(d)
-        if msg:
-            fehler[metrik] = msg
-            if code in _LIMIT_CODES:
-                return werte, fehler, True
-            continue
-        for reihe in d.get("data") or []:
-            v = (reihe.get("total_value") or {}).get("value")
-            if isinstance(v, (int, float)):
-                werte[key] = _zahl(v)
-    for metrik, bd, praefix, namen in (                    # MZ9: Follower/Nicht-Follower und Formate
-            ("views", "follow_type", "aufrufe", {"FOLLOWER": "follower", "NON_FOLLOWER": "nichtfollower"}),
-            ("reach", "follow_type", "reichweite", {"FOLLOWER": "follower", "NON_FOLLOWER": "nichtfollower"}),
-            ("views", "media_product_type", "aufrufe", IG_FORMATE),
-            ("total_interactions", "media_product_type", "interaktionen", IG_FORMATE)):
-        r = http(f"{ig}/insights", {**zeit, "metric": metrik, "breakdown": bd})
-        msg, code = _fehler(r)
-        if msg:
-            fehler[f"{metrik}_{bd}"] = msg
-            if code in _LIMIT_CODES:
-                return werte, fehler, True
-            continue
-        for reihe in r.get("data") or []:
+    reihen, f, grenze = _ig_sammel(http, ig, zeit, list(IG_KONTO))
+    fehler.update(f)
+    if grenze:
+        return werte, fehler, True
+    for reihe in reihen:
+        v = (reihe.get("total_value") or {}).get("value")
+        if reihe.get("name") in IG_KONTO and isinstance(v, (int, float)):
+            werte[IG_KONTO[reihe["name"]]] = _zahl(v)
+    for bd, praefixe, namen in _IG_AUFTEILUNG:
+        reihen, f, grenze = _ig_sammel(http, ig, zeit, list(praefixe), bd)
+        fehler.update(f)
+        if grenze:
+            return werte, fehler, True
+        for reihe in reihen:
+            praefix = praefixe.get(reihe.get("name"))
             for b in (reihe.get("total_value") or {}).get("breakdowns") or []:
                 for x in b.get("results") or []:
                     name = namen.get((x.get("dimension_values") or [""])[0])
-                    if name and isinstance(x.get("value"), (int, float)):
+                    if praefix and name and isinstance(x.get("value"), (int, float)):
                         werte[f"{praefix}_{name}"] = int(x["value"])
     d = http(f"{ig}/insights", {**zeit, "metric": "follows_and_unfollows", "breakdown": "follow_type"})
     msg, _ = _fehler(d)
@@ -821,6 +864,39 @@ def ig_zeitraum(ig: str, token: str, von: date, bis: date, *, http=None) -> tupl
                     if art in ("FOLLOWER", "NON_FOLLOWER"):
                         werte["follows" if art == "FOLLOWER" else "unfollows"] = _zahl(r.get("value") or 0)
     return werte, fehler, False
+
+
+def _zeitraeume(ig: str, token: str, raeume: list, http, parallel: int) -> tuple[dict, dict, bool]:
+    """ig_zeitraum fuer viele Zeitraeume, bei `parallel` > 1 gleichzeitig (Rueckblick). Grenze oder Auslastungsbremse
+    -> keine weiteren Abrufe. -> ({von: werte}, fehler, abgebrochen)."""
+    stopp = threading.Event()
+
+    def eins(r):
+        if stopp.is_set() or _zu_voll():
+            stopp.set()
+            return r, None
+        w, f, grenze = ig_zeitraum(ig, token, r[0], r[1], http=http)
+        if grenze:
+            stopp.set()
+        return r, (w, f)
+    if parallel > 1:
+        with ThreadPoolExecutor(max_workers=parallel) as ex:
+            ergebnisse = list(ex.map(eins, raeume))
+    else:
+        ergebnisse = []
+        for r in raeume:
+            ergebnisse.append(eins(r))
+            if stopp.is_set():
+                break
+    out, fehler = {}, {}
+    for (von, _), x in ergebnisse:
+        if x is None:
+            continue
+        w, f = x
+        fehler.update(f)
+        if w:
+            out[von] = w
+    return out, fehler, stopp.is_set()
 
 
 def _ig_medien_werte(mid: str, metriken: tuple, token: str, http) -> tuple[dict, str, int]:
@@ -903,13 +979,71 @@ def ig_beitraege(ig: str, token: str, heute: date, *, medien_tage: int = 8, http
     return out
 
 
+def ig_alle_beitraege(ig: str, token: str, *, bekannt: set, http=None, parallel: int = 1,
+                      max_abrufe: int = 3000) -> dict:
+    """Rueckblick (CEO 2026-12-06): ALLE Beitraege des Kontos (Liste komplett durchblaettern) und fuer jeden noch nicht
+    gesicherten die Lebenszeit-Werte einmal holen, bei `parallel` > 1 gleichzeitig. Sehr alte Beitraege (vor dem
+    Business-Konto) liefert Meta nicht -> `ohne_zahlen`, kein Fehler. -> {beitraege, gesamt, ohne_zahlen, fehler,
+    abgebrochen, begrenzt}."""
+    http = http or _http
+    out = {"beitraege": [], "gesamt": 0, "ohne_zahlen": 0, "fehler": {}, "abgebrochen": False, "begrenzt": False}
+    params = {"fields": "id,timestamp,media_product_type,media_type,permalink", "limit": 100, "access_token": token}
+    medien, seiten = [], 0
+    while seiten < 200:
+        d = http(f"{ig}/media", params)
+        msg, code = _fehler(d)
+        if msg:
+            out["fehler"]["medien"] = msg
+            out["abgebrochen"] = code in _LIMIT_CODES
+            break
+        seiten += 1
+        medien += d.get("data") or []
+        nach = ((d.get("paging") or {}).get("cursors") or {}).get("after")
+        if not nach or not d.get("data") or not (d.get("paging") or {}).get("next"):
+            break
+        params = {**params, "after": nach}
+    out["gesamt"] = len(medien)
+    offen = [x for x in medien if str(x.get("id")) not in bekannt and str(x.get("timestamp", ""))[:10]]
+    if len(offen) > max_abrufe:
+        offen, out["begrenzt"] = offen[:max_abrufe], True
+    stopp = threading.Event()
+
+    def eins(x):
+        if stopp.is_set() or _zu_voll():
+            stopp.set()
+            return x, None
+        reel = x.get("media_product_type") == "REELS"
+        w, msg, code = _ig_medien_werte(x["id"], IG_REELS if reel else IG_MEDIEN, token, http)
+        if code in _LIMIT_CODES:
+            stopp.set()
+        return x, (w, msg)
+    if parallel > 1:
+        with ThreadPoolExecutor(max_workers=parallel) as ex:
+            ergebnisse = list(ex.map(eins, offen))
+    else:
+        ergebnisse = [eins(x) for x in offen]
+    for x, r in ergebnisse:
+        if r is None:
+            continue
+        w, msg = r
+        if msg:
+            out["ohne_zahlen"] += 1
+            continue
+        out["beitraege"].append({"id": x["id"], "format": x.get("media_product_type") or x.get("media_type") or "",
+                                 "datum": str(x["timestamp"])[:10], "werte": w, "link": str(x.get("permalink") or ""),
+                                 "zeit": str(x.get("timestamp") or "")})
+    out["abgebrochen"] = out["abgebrochen"] or stopp.is_set()
+    return out
+
+
 def ig_abrufen(ig: str, token: str, heute: date, *, tage: int = 3, wochen: int = 2, medien_tage: int = 8,
-               http=None, auswahl=None, bekannte: list | None = None, max_abrufe: int | None = None) -> dict:
+               http=None, auswahl=None, bekannte: list | None = None, max_abrufe: int | None = None,
+               parallel: int = 1) -> dict:
     """Ein Lauf: Tageswerte (letzte `tage` ganzen Tage), volle Wochen, Profil-Stand, Zielgruppe, Beitraege der letzten
     `medien_tage` Tage (taeglich) und einmal mit 28-30 Tagen (Endstand). -> {tage, wochen, stand, demografie, beitraege,
     fehler, abgebrochen}."""
     http = http or _http
-    tage = max(1, min(int(tage), 30))
+    tage = max(1, min(int(tage), IG_MAX_TAGE))
     out = {"tage": {}, "wochen": {}, "fenster7": {}, "stand": {}, "demografie": {}, "beitraege": [], "fehler": {},
            "abgebrochen": False,
            "fehler_ids": [], "begrenzt": False}
@@ -921,25 +1055,30 @@ def ig_abrufen(ig: str, token: str, heute: date, *, tage: int = 3, wochen: int =
     else:
         out["stand"] = {"follower": _zahl(p.get("followers_count")), "folgt": _zahl(p.get("follows_count")),
                         "beitraege": _zahl(p.get("media_count"))}
-    for i in range(tage, 0, -1):
-        tag = heute - timedelta(days=i)
-        w, f, grenze = ig_zeitraum(ig, token, tag, tag + timedelta(days=1), http=http)
-        out["fehler"].update(f)
+    raeume = [(heute - timedelta(days=i), heute - timedelta(days=i - 1)) for i in range(tage, 0, -1)]
+    werte, f, grenze = _zeitraeume(ig, token, raeume, http, parallel)
+    out["fehler"].update(f)
+    alt = (heute - timedelta(days=ALT_TAGE)).isoformat()
+    for von, w in werte.items():
+        if von.isoformat() < alt:                       # Rueckblick: fuer zu alte Tage liefert Meta 0 statt nichts
+            w = {k: v for k, v in w.items() if v != 0}
         if w:
-            out["tage"][tag.isoformat()] = w
-        if grenze:
-            out["abgebrochen"] = True
-            return out
+            out["tage"][von.isoformat()] = w
+    if grenze:
+        out["abgebrochen"] = True
+        return out
     m0 = _montag(heute) - timedelta(days=7)
-    for i in range(wochen):
-        m = m0 - timedelta(days=7 * i)
-        w, f, grenze = ig_zeitraum(ig, token, m, m + timedelta(days=7), http=http)
-        out["fehler"].update(f)
+    raeume = [(m0 - timedelta(days=7 * i), m0 - timedelta(days=7 * i - 7)) for i in range(wochen)]
+    werte, f, grenze = _zeitraeume(ig, token, raeume, http, parallel)
+    out["fehler"].update(f)
+    for von, w in werte.items():
+        if von.isoformat() < alt:
+            w = {k: v for k, v in w.items() if v != 0}
         if w:
-            out["wochen"][m.isoformat()] = w
-        if grenze:
-            out["abgebrochen"] = True
-            return out
+            out["wochen"][von.isoformat()] = w
+    if grenze:
+        out["abgebrochen"] = True
+        return out
     gestern = heute - timedelta(days=1)                 # MZ9: Metas eigener Wert "letzte 7 Tage" (Personen einmal gezaehlt)
     w, f, grenze = ig_zeitraum(ig, token, gestern - timedelta(days=6), heute, http=http)
     out["fehler"].update({f"fenster7_{k}": v for k, v in f.items()})
@@ -989,14 +1128,14 @@ def ig_wochenwerte(daten: dict) -> dict[str, dict]:
 
 def instagram_lauf(meta: MetaZahlen, rw, ig: str, token: str, heute: date | None = None, *, tage: int = 3,
                    probe: bool = False, von: str = "LUNA", http=None, plan: "Pruefplan | None" = None,
-                   jetzt: datetime | None = None) -> dict:
+                   jetzt: datetime | None = None, wochen: int = 2, parallel: int = 1) -> dict:
     """Naechtlicher Instagram-Lauf: alles Neue/Geaenderte append-only sichern; volle Wochen in die Reichweiten.
     `probe=True` = Trockenlauf (schreibt nichts)."""
     heute = heute or date.today()
     pj = jetzt or heute
     kw = ({"auswahl": lambda mid, z: plan.faellig("instagram", mid, z, pj), "max_abrufe": MAX_ABRUFE,
            "bekannte": _bekannte(meta, "instagram", plan)} if plan is not None else {})
-    d = ig_abrufen(ig, token, heute, tage=tage, http=http, **kw)
+    d = ig_abrufen(ig, token, heute, tage=tage, http=http, wochen=wochen, parallel=parallel, **kw)
     d["stand_je_tag"] = {**meta.tage("instagram", "stand"), **({heute.isoformat(): d["stand"]} if d["stand"] else {})}
     tage_neu = meta.neu_oder_geaendert(d["tage"], "instagram")
     fenster_neu = meta.neu_oder_geaendert(d.get("fenster7") or {}, "instagram", "fenster7")
