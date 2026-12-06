@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-06 11:03] — Claude Code
+- **Was:** CEO-Sichtabnahme MZ9 bestanden. Rueckblick-Grenzen bei Meta nur lesend getestet (Einzelabrufe, nichts geschrieben): Facebook-Tageswerte bis ca. 2 Jahre (760 Tage ja, 1000 Tage nur Nullen), Facebook-Einnahmen mindestens 760 Tage; Instagram Reichweite je Tag bis 2 Jahre (Meta: „last 2 years“), Aufrufe/Interaktionen mindestens 365 Tage, Konten mit Interaktion ca. 90 Tage; Instagram hat 2471 Beitraege seit 2016, Werte je Beitrag fuer neuere (2023 ja), fuer sehr alte nicht. Bisher nutzt der Code Facebook 365 und Instagram 30 Tage.
+- **Warum:** CEO-Frage „Was ist das weiteste, dass du die Zahlen rueckwirkend ziehen kannst?“
+- **Betroffen:** `META_ZAHLEN_ROADMAP.md` (MZ9 verifiziert), `projekt_changelog.md`
+
 ## [2026-12-06 11:01] — Claude Code
 - **Was:** Rueckblick Meta geschrieben (CEO-Go) ueber LUNA-OS auf der NAS, erst Probe, dann echt: Facebook 120 Tageswerte (08.08.-05.12.), 350 neue Einnahmen-Tage (jetzt 365 ab 06.12.2025, Meta-Schaetzung zusammen 990,21 USD), Instagram 30 Tage (06.11.-05.12.), 17 Facebook-Wochen 03.08.-23.11. im Reichweiten-Speicher (15 neu, 2 aktualisiert), dazu 18 Facebook- und 24 Instagram-Beitragsstaende. Alles append-only, `von: LUNA-OS:ceo`, keine Fehler, Dateibesitzer unveraendert. Deploy Rueckblick verifiziert.
 - **Warum:** CEO-Go „Erweiterung und Schreiben“ (META_ZAHLEN_ROADMAP, Etappe Rueckblick).

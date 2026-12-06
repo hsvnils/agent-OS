@@ -4,7 +4,7 @@
 - Stand: 2026-12-06
 - Arbeitsbranch: `ai/plan-meta-zahlen`
 - Basiscommit: `20c0f50`
-- Naechster Schritt: Sichtabnahme MZ9 (CEO), Montags-Follower Instagram am 07.12. pruefen (BF-115), dann Gesamtabnahme.
+- Naechster Schritt: CEO-Entscheidung zum erweiterten Rueckblick (Facebook ca. 2 Jahre, Instagram bis 1-2 Jahre, alte Beitraege); Montags-Follower Instagram am 07.12. pruefen (BF-115), dann Gesamtabnahme.
 - Hinweis: Diese Roadmap ist ein geplanter Ablauf und wird nur durch einen ausdruecklichen CEO-Auftrag zur
   aktuellen Arbeit. Sie aktiviert keine Umsetzung automatisch.
 
@@ -337,7 +337,7 @@ sicherst. Jede Nacht, falls das unbedenklich möglich ist, holst du dir die neue
 
 ### Etappe MZ9: Dashboard-Ausbau (Bausteine 1, 2, 3, 5, 6) und Detail je Posting (CEO 2026-12-06)
 
-- Status: deployt 2026-12-06 (CEO), verifiziert (NAS: `dashboard_ausbau` + app-v2.js v=234); Sichtabnahme CEO offen
+- Status: abgenommen 2026-12-06 (deployt, NAS verifiziert, CEO-Sichtabnahme bestanden)
 - Ziel: CEO „Go für MZ9 mit 1, 2, 3, 5 und 6, Diagramme und Details aber erst nach Anklicken des jeweiligen Postings“.
 - Neue Abrufe: Instagram je Tag und im Fenster Aufrufe/Reichweite nach Follower/Nicht-Follower und Aufrufe/Interaktionen
   nach Format (Reel, Bildbeitrag, Karussell, Story); jede Nacht zusaetzlich **Metas eigener 7-Tage-Wert** (Ereignis
