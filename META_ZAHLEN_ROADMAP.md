@@ -1,10 +1,10 @@
 # Roadmap: Meta-Zahlen automatisch (Facebook-Seite, Instagram, Reels, Monetarisierung)
 
 - Status: in Umsetzung
-- Stand: 2026-12-05
+- Stand: 2026-12-06
 - Arbeitsbranch: `ai/plan-meta-zahlen`
 - Basiscommit: `20c0f50`
-- Naechster Schritt: MZ9 auf `ai/meta-mz9` -- CEO pusht, gibt Merge + Deploy frei, Sichtabnahme Startseite Social-Media und Detail je Posting; Nachtlauf 06.12. ausgewertet (vollstaendig); Trockenlauf Rueckblick (Facebook 120 Tage, Instagram 30 Tage, Einnahmen 1 Jahr) zeigen und nach CEO-Go nachtragen; dann Gesamtabnahme.
+- Naechster Schritt: Rueckblick auf `ai/meta-rueckblick` -- CEO pusht, gibt Merge + Deploy frei; danach Trockenlauf ueber LUNA-OS, dann schreiben (CEO-Go 2026-12-06 liegt vor) und Readback; Sichtabnahme MZ9; dann Gesamtabnahme.
 - Hinweis: Diese Roadmap ist ein geplanter Ablauf und wird nur durch einen ausdruecklichen CEO-Auftrag zur
   aktuellen Arbeit. Sie aktiviert keine Umsetzung automatisch.
 
@@ -337,7 +337,7 @@ sicherst. Jede Nacht, falls das unbedenklich möglich ist, holst du dir die neue
 
 ### Etappe MZ9: Dashboard-Ausbau (Bausteine 1, 2, 3, 5, 6) und Detail je Posting (CEO 2026-12-06)
 
-- Status: umgesetzt 2026-12-06 (Branch `ai/meta-mz9`, nicht deployt)
+- Status: deployt 2026-12-06 (CEO), verifiziert (NAS: `dashboard_ausbau` + app-v2.js v=234); Sichtabnahme CEO offen
 - Ziel: CEO „Go für MZ9 mit 1, 2, 3, 5 und 6, Diagramme und Details aber erst nach Anklicken des jeweiligen Postings“.
 - Neue Abrufe: Instagram je Tag und im Fenster Aufrufe/Reichweite nach Follower/Nicht-Follower und Aufrufe/Interaktionen
   nach Format (Reel, Bildbeitrag, Karussell, Story); jede Nacht zusaetzlich **Metas eigener 7-Tage-Wert** (Ereignis
@@ -354,6 +354,17 @@ sicherst. Jede Nacht, falls das unbedenklich möglich ist, holst du dir die neue
 - Echte Daten (Kopie): Instagram 79,1 % der Erreichten Nicht-Follower, Facebook 80,5 % der Aufrufe; Format-Mix und
   Qualitaet ohne Fehler; Vergleichswerte fuellen sich mit den Naechten bzw. dem Nachtragen. Tests 4 neu (51),
   Gegenproben rot; headless Rechner/iPad/iPhone ohne Ueberlauf (Tabelle gekuerzt, Kennzahlen kompakt, Legenden).
+
+### Etappe Rueckblick: aeltere Werte nachtragen (CEO 2026-12-06)
+
+- Status: umgesetzt 2026-12-06 (Branch `ai/meta-rueckblick`); Trockenlauf auf Kopie am 06.12. (siehe Changelog)
+- Ziel: CEO-Go „Erweiterung und Schreiben“: Facebook 120 Tage, Instagram 30 Tage, Einnahmen 1 Jahr einmalig nachtragen.
+- Umsetzung: `facebook_lauf(..., einnahmen_tage=)` und Route `POST /api/reichweite/facebook` mit `einnahmen_tage`;
+  neue Route `POST /api/reichweite/instagram/rueckblick` (`tage` 1-30, `probe`), nur der Meta-Lauf ohne die uebrigen
+  Schritte des Abruf-Knopfs. Geschrieben wird ueber LUNA-OS (gleicher Code, gleiche Dateirechte), erst Probe, dann echt.
+- Erwartet laut Trockenlauf: Facebook 120 Tage (08.08.-05.12.) und 15 neue Wochen 03.08.-09.11. (bisher leer),
+  Einnahmen 365 Tage (350 neu), Instagram 30 Tage (06.11.-05.12.). Instagram-7-Tage-Wert gibt es nur fuer heute.
+- Tests: `TestApi.test_5_rueckblick` (5 Gegenproben rot).
 
 ## Reihenfolge
 

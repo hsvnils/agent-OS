@@ -674,8 +674,10 @@ def nachfuehren(meta: MetaZahlen, plan: "Pruefplan", *, seite: tuple = ("", ""),
 
 def facebook_lauf(meta: MetaZahlen, rw, page_id: str, token: str, heute: date | None = None, *, tage: int = 16,
                   probe: bool = False, von: str = "LUNA", http=None, beitraege: bool = True, einnahmen: bool = True,
-                  plan: "Pruefplan | None" = None, jetzt: datetime | None = None) -> dict:
+                  plan: "Pruefplan | None" = None, jetzt: datetime | None = None,
+                  einnahmen_tage: int | None = None) -> dict:
     """Abruf -> Tageswerte + vollstaendige Wochen in die Reichweiten. `probe=True` = Trockenlauf (schreibt nichts).
+    `einnahmen_tage` = eigener Rueckblick fuer die Einnahmen (Standard wie `tage`; Rueckblick CEO 2026-12-06: 365).
     -> {tage_neu, wochen: [{woche, werte, alt}], fehler, letzter_tag, probe}."""
     heute = heute or date.today()
     daten = abrufen(page_id, token, heute, tage=tage, http=http)
@@ -699,7 +701,7 @@ def facebook_lauf(meta: MetaZahlen, rw, page_id: str, token: str, heute: date | 
         daten["fehler"].update(fb["fehler"])
     ein_neu = {}
     if einnahmen:                                       # MZ4: geschaetzte Einnahmen je Tag und Quelle
-        ein, f = einnahmen_abrufen(page_id, token, heute, tage=tage, http=http)
+        ein, f = einnahmen_abrufen(page_id, token, heute, tage=einnahmen_tage or tage, http=http)
         daten["fehler"].update(f)
         ein_neu = meta.neu_oder_geaendert(ein, "facebook", "einnahmen")
     if not probe:
