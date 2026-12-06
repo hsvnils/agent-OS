@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-06 10:39] — Claude Code
+- **Was:** Branch `ai/meta-rueckblick` nach main gemergt (Einnahmen-Rueckblick, Instagram-Rueckblick-Route); Branch lokal und remote geloescht. Deploy durch CEO mit Neustart `luna-os`.
+- **Warum:** CEO-Go fuer Merge, Push und Deploy.
+- **Betroffen:** `orchestrator/core/meta_zahlen.py`, `orchestrator/channels/web/app.py`, `orchestrator/tests/test_meta_zahlen.py`, `projekt_changelog.md`
+
 ## [2026-12-06 10:37] — Claude Code
 - **Was:** META_ZAHLEN Rueckblick (Branch `ai/meta-rueckblick`): `facebook_lauf` und `POST /api/reichweite/facebook` nehmen `einnahmen_tage` (eigener Rueckblick fuer Einnahmen); neue Route `POST /api/reichweite/instagram/rueckblick` (`tage` 1-30, `probe`). Test `test_5_rueckblick` mit 5 Gegenproben. Deploy MZ9 auf der NAS verifiziert. Dazu auf CEO-Wunsch abgelegt (nicht im Git): `strategie/spaeter-pruefen/` mit Haru-Anleitung, Werbevideo-Prompt und Uebersicht inkl. Claude Wrapped und Liquid Glass; im Register als ZU PRUEFEN, in den offenen Punkten als E1 (nach Gesamtabnahme META_ZAHLEN).
 - **Warum:** CEO-Go „Erweiterung und Schreiben“ fuer den Rueckblick; CEO-Wunsch, Unterlagen jetzt abzulegen und spaeter zu pruefen.
