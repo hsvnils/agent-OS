@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-06 18:18] — Claude Code
+- **Was:** Branch `ai/meta-fb-alt` nach `main` gemergt (Rueckblick 3: alle alten Facebook-Reels und -Beitraege; BF-117: negative Meta-Wochenwerte werden weggelassen) und Deploy vorbereitet.
+- **Warum:** CEO-Go fuer Merge, Push und Deploy; danach Schreiben der alten Facebook-Beitraege und Nachholen der fehlenden Instagram-Wochen.
+- **Betroffen:** `orchestrator/core/meta_zahlen.py`, `orchestrator/channels/web/app.py`, Tests, `META_ZAHLEN_ROADMAP.md`, `docs/bekannte-fehler.md`
+
 ## [2026-12-06 12:12] — Claude Code
 - **Was:** Rueckblick 2, Teil Instagram, zweiter Versuch ueber LUNA-OS: 2015 alte Instagram-Beitraege (2020-2026) geschrieben (356 sehr alte ohne Zahlen), 701 Tageswerte (2 Jahre) und 66 Wochen geschrieben; Abbruch bei einer Woche mit negativem Meta-Wert (BF-117). Fix auf `ai/meta-fb-alt`: negative Wochenwerte fallen weg (Test `TestNegativ`, 3 Gegenproben rot); restliche ca. 30 Wochen nach Deploy per erneutem Rueckblick.
 - **Warum:** CEO-Go Schreiben Rueckblick 2.
