@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-06 10:10] — Claude Code
+- **Was:** Trockenlauf Rueckblick Meta auf der NAS (Kopie in tempfile, Token-Kopie, nichts geschrieben): Facebook 120 Tage = 120 Tageswerte (08.08.-05.12.), 15 neue Wochen 03.08.-09.11. im Reichweiten-Speicher (bisher leer, keine Handwerte ueberdeckt); Einnahmen 365 Tage (350 neu); Instagram 30 Tage (06.11.-05.12.), 7-Tage-Wert nur fuer heute lieferbar. Abrufe Facebook ca. 53, Instagram 535, Meta-Auslastung 1 %.
+- **Warum:** CEO-Ja zum Trockenlauf-Angebot (META_ZAHLEN_ROADMAP); Schreiben erst nach CEO-Go.
+- **Betroffen:** keine Dateien im Repo ausser `projekt_changelog.md`; NAS unveraendert
+
 ## [2026-12-06 09:58] — Claude Code
 - **Was:** Branch `ai/meta-mz9` nach main gemergt (MZ9 Dashboard-Ausbau und Detail je Posting, dazu Readback Nachtlauf 06.12.); Testsuite 2345 gruen; Branch lokal und remote geloescht. Deploy durch CEO mit Neustart `luna-os` und `luna-telegram`.
 - **Warum:** CEO-Go fuer Merge, Push und Deploy MZ9.
