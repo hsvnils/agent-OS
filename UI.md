@@ -255,4 +255,9 @@ das einzige Design. UI-V2 ist ein **helles, glasiges, dashboard-/sektionsbasiert
   Interaktionen 7 Tage, neue Follower netto; Vergleich zur Vorwoche nur als Prozent im Badge, Vorwochenwert in der
   Unterzeile), Kurve `w8` „Aufrufe je Tag · 28 Tage“ (Facebook `--v2-ak-0`, Instagram `--v2-ak-2`, gemeinsame Skala,
   Legende immer sichtbar), Kachel `w4` „Diese Woche“. Einnahmen nur mit Recht „finanzen“.
+- **Startseite Social-Media (MZ9):** unter „Diese Woche“ die Kacheln „Neue Leute erreicht“ (`w4`), „Format-Mix“ (`w8`,
+  gestapelte Balken `.v2-mz-stapel` mit Legende), „Qualitaet je 1.000 Erreichte“ (`w6`, Tabelle IG/FB, „Ø davor“),
+  „Geld je 1.000 Aufrufe“ (`w6`, Saeulen `.v2-mz-saeulen`, nur Finanzrecht), „Follower-Wachstum“ (`w12`, zwei Linien +
+  Wochenbalken `.v2-mz-netto`). **Detail je Posting** nur per Klick (`data-act="mz-beitrag"`) als ganzseitiges Modal:
+  Kachel „Letzter Stand“ (`.v2-mz-kpis`), Kurven ueber Stunden seit Veroeffentlichung, Zuschauer-Kurve, Tabelle der Staende.
 

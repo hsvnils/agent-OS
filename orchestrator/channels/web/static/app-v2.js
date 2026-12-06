@@ -463,6 +463,87 @@ async function bereichDaten(b, k) {
   return { kpis: [punkte, ["Freigaben offen", String(antr), "Anträge von LUNA"], ["Telegram-Bot", bot, be && be.bot_alter_min != null ? `Herzschlag vor ${Math.round(be.bot_alter_min)} min` : "kein Herzschlag gemeldet"]],
     zeilen: [["Freigaben offen", String(antr)], ["Telegram-Bot", bot]] };
 }
+// META_ZAHLEN MZ9: Dashboard-Ausbau (Neue Leute, Format-Mix, Qualitaet, Geld je 1.000 Aufrufe, Wachstum) + Detail je Posting
+const MZ_FARBE = { facebook: "var(--v2-ak-0)", instagram: "var(--v2-ak-2)" };
+const MZ_FMT = { reel: "Reels", beitrag: "Bildbeiträge", karussell: "Karussells", story: "Stories", foto: "Fotos", video: "Videos", text: "Text", geteilt: "Geteilt", sonstige: "Sonstige" };
+const mzPz = (x) => x == null ? "–" : Number(x).toLocaleString("de-DE", { maximumFractionDigits: 1 }) + " %";
+const mzZ1 = (x) => x == null ? "–" : Number(x).toLocaleString("de-DE", { maximumFractionDigits: 1 });
+function mzMini(werte, farbe, titel) {   // kleine Linie fuer eine Reihe (null = Luecke)
+  const p = werte.map((v, i) => [i, v]).filter(([, v]) => v != null);
+  if (p.length < 2) return `<small class="v2-sub">Verlauf ab der zweiten Woche.</small>`;
+  const B = 300, H = 46, mn = Math.min(...p.map(x => x[1])), mx = Math.max(...p.map(x => x[1])), sp = Math.max(1, mx - mn);
+  const x = (i) => 4 + i * (B - 8) / (werte.length - 1), y = (v) => H - 4 - (v - mn) / sp * (H - 10);
+  return `<svg class="v2-rw-kurve v2-mz-linie" style="height:46px" viewBox="0 0 ${B} ${H}" preserveAspectRatio="none" role="img" aria-label="${esc(titel)}">
+    <polyline points="${p.map(([i, v]) => `${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(" ")}" fill="none" stroke="${farbe}" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>`;
+}
+function mzStapel(teile, titel) {   // gestapelter Balken mit Legende: teile = [[name, wert, farbe]]
+  const s = teile.reduce((a, [, v]) => a + (v || 0), 0); if (!s) return `<small class="v2-sub">${esc(titel)}: noch keine Werte.</small>`;
+  return `<div class="v2-sub" style="margin:6px 0 3px">${esc(titel)}</div><div class="v2-mz-stapel" role="img" aria-label="${esc(titel)}">${teile.filter(([, v]) => v).map(([n, v, f]) => `<i style="width:${(v * 100 / s).toFixed(2)}%;background:${f}" title="${esc(n)}: ${rwZahl(v)} (${mzPz(v * 100 / s)})"></i>`).join("")}</div>
+    <div class="v2-legend" style="flex-wrap:wrap;row-gap:4px">${teile.filter(([, v]) => v).map(([n, v, f]) => `<span style="white-space:nowrap"><i style="background:${f}"></i>${esc(n)} ${mzPz(v * 100 / s)}</span>`).join("")}</div>`;
+}
+function mzAusbau(a) {
+  if (!a) return "";
+  const n = a.neue_leute || {}, akt = n.aktuell || {}, vw = n.vorwoche || {};
+  const pp = (j, v) => j == null || v == null ? "" : ` <span class="v2-sub">(${j - v >= 0 ? "+" : ""}${mzZ1(j - v)} Pkt.)</span>`;
+  const neue = tile("Neue Leute erreicht", `<div class="v2-kpi">${mzPz(akt.instagram_reichweite)}</div><div class="v2-sub">der erreichten Konten auf Instagram folgen euch nicht${pp(akt.instagram_reichweite, vw.instagram_reichweite)}</div>
+    ${mzMini((n.wochen || []).map(w => w.instagram_reichweite), MZ_FARBE.instagram, "Anteil Nicht-Follower je Woche")}
+    <div class="v2-kv"><span>Instagram-Aufrufe von Nicht-Followern</span><b>${mzPz(akt.instagram_aufrufe)}${pp(akt.instagram_aufrufe, vw.instagram_aufrufe)}</b></div>
+    <div class="v2-kv"><span>Facebook-Aufrufe von Nicht-Followern</span><b>${mzPz(akt.facebook_aufrufe)}${pp(akt.facebook_aufrufe, vw.facebook_aufrufe)}</b></div>
+    <small class="v2-sub">Letzte 7 Tage, in Klammern gegenüber der Vorwoche${n.quelle_instagram === "meta_7_tage" ? "; Instagram wie in der App (jede Person einmal gezählt)" : "; Instagram vorerst aus Tagessummen (unterschätzt den Anteil, ab der nächsten Nacht Metas 7-Tage-Wert)"}. Hoch = ihr wachst über die eigene Fanbase hinaus.</small>`, "w4");
+  const FF = ["var(--v2-ak-2)", "var(--v2-ak-0)", "var(--v2-ak-1)", "var(--v2-muted)", "var(--v2-green)", "var(--v2-amber)"];
+  const ig = (a.format_mix || {}).instagram || {}, fb = (a.format_mix || {}).facebook || {};
+  const igT = (k) => Object.keys(MZ_FMT).filter(f => ig[f]).map((f, i) => [MZ_FMT[f], ig[f][k], FF[i % FF.length]]);
+  const fbT = (k) => Object.keys(fb).map((f, i) => [MZ_FMT[f] || f, fb[f][k], FF[i % FF.length]]);
+  const mix = tile("Format-Mix", `<h3 class="v2-h3">Instagram · 7 Tage</h3>${mzStapel(igT("aufrufe"), "Aufrufe")}${mzStapel(igT("interaktionen"), "Interaktionen")}
+    <h3 class="v2-h3">Facebook · Beiträge der letzten 28 Tage</h3>${mzStapel(fbT("aufrufe"), "Aufrufe")}${mzStapel(fbT("interaktionen"), "Interaktionen")}
+    <small class="v2-sub">${Object.keys(fb).map(f => `${MZ_FMT[f] || f}: ${fb[f].beitraege}`).join(" · ") || ""}${Object.keys(fb).length ? " Beiträge" : ""}</small>`, "w8");
+  const q = a.qualitaet || {}, NAME = { likes: "Likes", shares: "Shares", saves: "Saves", interaktionen: "Interaktionen" };
+  const zeile = (pl, k, v) => { const pfeil = v.jetzt == null || v.schnitt == null ? "" : v.jetzt >= v.schnitt ? `<span class="v2-badge ok">↗</span>` : `<span class="v2-badge wartet">↘</span>`;
+    return `<tr><td>${pl} · ${NAME[k]}</td><td style="text-align:right">${mzZ1(v.jetzt)}</td><td style="text-align:right">${mzZ1(v.schnitt)}</td><td style="text-align:right;padding-left:4px">${pfeil}</td></tr>`; };
+  const qual = tile("Qualität je 1.000 Erreichte", `<div class="v2-tab-scroll"><table class="v2-table"><thead><tr><th>Wert</th><th style="text-align:right">7 Tage</th><th style="text-align:right">Ø davor</th><th></th></tr></thead><tbody>
+    ${Object.entries(q.instagram || {}).filter(([k]) => NAME[k]).map(([k, v]) => zeile("IG", k, v)).join("")}${Object.entries(q.facebook || {}).map(([k, v]) => zeile("FB", k, v)).join("")}</tbody></table></div>
+    <small class="v2-sub">IG = Instagram je 1.000 erreichte Konten${q.quelle_instagram === "meta_7_tage" ? " (Metas 7-Tage-Wert, jede Person einmal)" : " (Tagessummen)"}, FB = Facebook je 1.000 Zuschauer (Tagessummen); „Ø davor“ = Schnitt der 4 Wochen davor. Zeigt, ob der Inhalt ankommt – unabhängig davon, wie viele ihn gesehen haben.</small>`, "w6");
+  const r = a.geld_je_1000, rmx = r ? Math.max(1, ...r.map(x => x.je_1000_usd_cent || 0)) : 1;
+  const geld = r ? tile("Geld je 1.000 Aufrufe", `<div class="v2-mz-saeulen">${r.map(x => `<div title="${esc(x.monat)}: ${x.je_1000_usd_cent == null ? "keine Daten" : fremdTxt(Math.round(x.je_1000_usd_cent), "USD")} je 1.000 Aufrufe"><b>${x.je_1000_usd_cent == null ? "–" : (x.je_1000_usd_cent / 100).toLocaleString("de-DE", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " $"}</b><span><i style="height:${x.je_1000_usd_cent ? Math.max(4, x.je_1000_usd_cent * 100 / rmx) : 0}%"></i></span><small>${esc((FIN_MONATE[Number(x.monat.slice(5)) - 1] || "").slice(0, 3))}</small></div>`).join("")}</div>
+    <small class="v2-sub">Facebook: geschätzte Einnahmen (Meta, ohne Boni) geteilt durch die Aufrufe der Seite im selben Monat. Keine Buchung.</small>`, "w6") : "";
+  const w = a.wachstum || {};
+  const reihe = (o) => Object.keys(o || {}).sort().map(d => o[d]);
+  const folKurve = (pl, name) => { const v = reihe(w[pl]); return `<div><div class="v2-kv"><span>${name}</span><b>${v.length ? rwZahl(v[v.length - 1]) : "–"}</b></div>${v.length > 1 ? `<small class="v2-sub">${v[v.length - 1] - v[0] >= 0 ? "+" : ""}${rwZahl(v[v.length - 1] - v[0])} in ${v.length} Tagen</small>` : ""}${mzMini(v, MZ_FARBE[pl], name + " Follower")}</div>`; };
+  const nw = w.netto_je_woche || [], nmx = Math.max(1, ...nw.flatMap(x => [Math.abs(x.facebook || 0), Math.abs(x.instagram || 0)]));
+  const balken = `<div class="v2-mz-netto">${nw.map(x => `<div title="Woche ab ${esc(datumDe(x.woche))}: Facebook ${x.facebook == null ? "–" : rwZahl(x.facebook)} · Instagram ${x.instagram == null ? "–" : rwZahl(x.instagram)}">${["facebook", "instagram"].map(pl => `<i style="height:${x[pl] ? Math.max(3, Math.abs(x[pl]) * 100 / nmx) : 0}%;background:${MZ_FARBE[pl]};opacity:${x[pl] < 0 ? .45 : 1}"></i>`).join("")}</div>`).join("")}</div>
+    <div class="v2-legend" style="flex-wrap:wrap;row-gap:4px"><span style="white-space:nowrap"><i style="background:${MZ_FARBE.facebook}"></i>Facebook</span><span style="white-space:nowrap"><i style="background:${MZ_FARBE.instagram}"></i>Instagram</span><span style="white-space:nowrap">blass = mehr entfolgt als neu</span></div>`;
+  const wachs = tile("Follower-Wachstum", `<div class="v2-mz-zwei">${folKurve("facebook", "Facebook")}${folKurve("instagram", "Instagram")}</div>
+    <h3 class="v2-h3">Netto neue Follower je Woche (12 Wochen)</h3>${nw.some(x => x.facebook != null || x.instagram != null) ? balken : `<small class="v2-sub">Noch keine Wochenwerte.</small>`}
+    <small class="v2-sub">Follower je Tag seit Beginn der Sicherung (bis 90 Tage).</small>`, "w12");
+  return neue + mix + qual + geld + wachs;
+}
+async function mzBeitragDetail(pl, id) {   // MZ9: Detail eines Postings mit Kurven aus allen gesicherten Staenden
+  const v = await jget(`/api/reichweite/beitrag/${encodeURIComponent(pl)}/${encodeURIComponent(id)}`);
+  if (!v || !v.staende) { openModal("Beitrag", emptyRow("Zu diesem Beitrag sind keine Stände gespeichert."), true); return; }
+  const s = v.staende, letzt = s[s.length - 1], w = letzt.werte || {};
+  const aufr = (x) => x.werte.views ?? x.werte.fb_reels_total_plays ?? x.werte.post_media_view ?? null;
+  const reich = (x) => x.werte.reach ?? x.werte.post_total_media_view_unique ?? null;
+  const FMT = { REEL: "Reel", REELS: "Reel", FEED: "Bildbeitrag", CAROUSEL_ALBUM: "Karussell", added_photos: "Foto", added_video: "Video", VIDEO: "Story", IMAGE: "Story" };
+  const kz = [["Aufrufe", aufr(letzt)], ["Reichweite", reich(letzt)], ["Interaktionen", letzt.interaktionen], ["Engagement (Follower)", letzt.er_follower, "%"], ["je Erreichte", letzt.er_reichweite, "%"],
+    ["Ø Wiedergabe", w.ig_reels_avg_watch_time ?? w.post_video_avg_time_watched, "s"]].filter(([, x]) => x != null);
+  const kpis = `<div class="v2-grid">${tile("Letzter Stand · " + String(letzt.ts || letzt.stand_am).replace("T", " ").slice(0, 16), `<div class="v2-mz-kpis">${kz.map(([n, x, e]) => `<div><small class="v2-sub">${esc(n)}</small><div class="v2-kpi" style="font-size:24px">${e === "%" ? mzPz(x) : e === "s" ? (x / 1000).toLocaleString("de-DE", { maximumFractionDigits: 1 }) + " s" : rwZahl(x)}</div></div>`).join("")}</div>`, "w12")}</div>`;
+  const kurve = (titel, f) => { const pkt = s.map(x => ({ h: x.alter_stunden, v: f(x) })).filter(q => q.h != null && q.v != null);
+    if (pkt.length < 2) return tile(titel, `<small class="v2-sub">Kurve ab dem zweiten gesicherten Stand.</small>`, "w6");
+    const B = 600, H = 150, hx = Math.max(1, ...pkt.map(q => q.h)), vx = Math.max(1, ...pkt.map(q => q.v));
+    const x = (h) => 4 + h / hx * (B - 8), y = (v) => H - 6 - v / vx * (H - 16);
+    return tile(titel, `<svg class="v2-sm-kurve" viewBox="0 0 ${B} ${H}" preserveAspectRatio="none" role="img" aria-label="${esc(titel)}">
+      <polyline points="${pkt.map(q => `${x(q.h).toFixed(1)},${y(q.v).toFixed(1)}`).join(" ")}" fill="none" stroke="${MZ_FARBE[pl] || "var(--v2-accent)"}" stroke-width="2" vector-effect="non-scaling-stroke"/>
+      ${pkt.map(q => `<circle cx="${x(q.h).toFixed(1)}" cy="${y(q.v).toFixed(1)}" r="6" fill="transparent"><title>nach ${mzZ1(q.h)} Std.: ${rwZahl(q.v)}</title></circle>`).join("")}</svg>
+      <small class="v2-sub">x: Stunden seit Veröffentlichung (bis ${mzZ1(hx)} Std.) · ${pkt.length} Stände · höchster Wert ${rwZahl(vx)}</small>`, "w6"); };
+  const ret = w.retention && w.retention.length > 1 ? tile("Zuschauer-Kurve (je Sekunde)", (() => { const r = w.retention, B = 600, H = 150;
+      return `<svg class="v2-sm-kurve" viewBox="0 0 ${B} ${H}" preserveAspectRatio="none" role="img" aria-label="Anteil Zuschauer je Sekunde"><polyline points="${r.map((v, i) => `${(4 + i * (B - 8) / (r.length - 1)).toFixed(1)},${(H - 6 - v * (H - 16)).toFixed(1)}`).join(" ")}" fill="none" stroke="${MZ_FARBE.facebook}" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>
+      <small class="v2-sub">Anteil der Zuschauer, die nach x Sekunden noch dabei sind · Sekunde 3: ${mzPz((r[3] || 0) * 100)} · Ende (${r.length - 1} s): ${mzPz(r[r.length - 1] * 100)}</small>`; })(), "w12") : "";
+  const tab = `<div class="v2-tab-scroll"><table class="v2-table"><thead><tr><th>Stand</th><th style="text-align:right">Alter</th><th style="text-align:right">Aufrufe</th><th style="text-align:right">Reichweite</th><th style="text-align:right">Interaktionen</th><th style="text-align:right">Engagement</th></tr></thead><tbody>
+    ${s.slice().reverse().map(x => `<tr><td>${esc(String(x.ts || x.stand_am).replace("T", " ").slice(0, 16))}</td><td style="text-align:right">${x.alter_stunden == null ? "–" : mzZ1(x.alter_stunden) + " Std."}</td><td style="text-align:right">${rwZahl(aufr(x))}</td><td style="text-align:right">${rwZahl(reich(x))}</td><td style="text-align:right">${rwZahl(x.interaktionen)}</td><td style="text-align:right">${mzPz(x.er_follower)}</td></tr>`).join("")}</tbody></table></div>`;
+  openModal(`${pl === "facebook" ? "Facebook" : "Instagram"} · ${FMT[v.format] || "Beitrag"} vom ${datumDe(v.datum)}`,
+    `${v.link ? `<p><a href="${esc(v.link)}" target="_blank" rel="noopener noreferrer">🔗 Beitrag ansehen</a></p>` : ""}${kpis}
+     <div class="v2-grid">${kurve("Aufrufe seit Veröffentlichung", aufr)}${kurve("Interaktionen seit Veröffentlichung", x => x.interaktionen ?? null)}${ret}${tile("Alle gesicherten Stände", tab, "w12")}</div>`, true);
+}
 // META_ZAHLEN MZ7: Social-Media-Dashboard auf der Bereichs-Startseite (Facebook + Instagram aus den gesicherten Meta-Zahlen)
 function smDelta(jetzt, vorher) {
   if (jetzt == null || !vorher) return null;
@@ -496,7 +577,7 @@ function smDashboard(m, rw) {
   const FMT = { REEL: "Reel", REELS: "Reel", FEED: "Beitrag", added_photos: "Foto", added_video: "Video", CAROUSEL_ALBUM: "Karussell" };
   const b = d.bester, e = d.einnahmen;
   const rechts = `${b ? `<div class="v2-kv"><span>Bester Beitrag (7 Tage)</span><b>${rwZahl(b.aufrufe)} Aufrufe</b></div>
-      <small class="v2-sub">${b.plattform === "facebook" ? "Facebook" : "Instagram"} · ${esc(FMT[b.format] || "Beitrag")} vom ${esc(datumDe(b.datum))}${b.link ? ` · <a href="${esc(b.link)}" target="_blank" rel="noopener noreferrer">🔗 ansehen</a>` : ""}</small>` : `<small class="v2-sub">Noch kein Beitrag aus den letzten 7 Tagen gesichert.</small>`}
+      <small class="v2-sub">${b.plattform === "facebook" ? "Facebook" : "Instagram"} · ${esc(FMT[b.format] || "Beitrag")} vom ${esc(datumDe(b.datum))}${b.id ? ` · <button class="v2-btn sm" data-act="mz-beitrag" data-pl="${esc(b.plattform)}" data-id="${esc(b.id)}">📈 Verlauf</button>` : ""}${b.link ? ` · <a href="${esc(b.link)}" target="_blank" rel="noopener noreferrer">🔗 ansehen</a>` : ""}</small>` : `<small class="v2-sub">Noch kein Beitrag aus den letzten 7 Tagen gesichert.</small>`}
     ${e ? `<div class="v2-kv" style="margin-top:10px"><span>Facebook-Einnahmen ${esc(FIN_MONATE[Number(e.monat.slice(5)) - 1] || e.monat)}</span><b>${e.tage ? fremdTxt(e.usd_cent, "USD") : "–"}</b></div>
       <small class="v2-sub">Meta-Schätzung, ${e.tage} Tag(e) · Vormonat ${fremdTxt(e.vormonat_usd_cent, "USD")} · keine Buchung</small>` : ""}
     <div class="v2-card-actions" style="margin-top:12px"><button class="v2-btn" data-go="reichweite">📊 Alle Zahlen</button></div>`;
@@ -512,6 +593,7 @@ function smDashboard(m, rw) {
     ${kpiTile("Neue Follower 7 Tage", netto == null ? "–" : (netto >= 0 ? "+" : "") + rwZahl(netto), null, `netto (neu minus entfolgt) · ${je(fb.follower_netto, ig.follower_netto)}`).replace('class="v2-tile ', 'class="v2-tile w3 ')}
     ${tile("Aufrufe je Tag · 28 Tage", leer ? emptyRow("Noch keine Tageswerte – LUNA holt sie jede Nacht.") : smKurve(d.reihe || []), "w8")}
     ${tile("Diese Woche", rechts, "w4")}
+    ${mzAusbau(m.ausbau)}
     <small class="v2-sub w12" style="grid-column:1/-1">Letzte 7 ganze Tage gegen die 7 davor · Stand ${esc(datumDe(d.stand || ""))} · Facebook und Instagram jede Nacht von Meta.</small>`;
 }
 async function bereichKopf(b) {
@@ -7165,6 +7247,7 @@ function mzPlattform(name, x, felder) {   // felder: [[schluessel, anzeige]]
     <small class="v2-sub">${t.length} Tage, ${esc(datumDe(t[0].datum))} – ${esc(datumDe(t[t.length - 1].datum))}. Summen je Tag; Personen können an mehreren Tagen zählen.</small>`, "w6");
 }
 function mzTop(name, liste) {
+  const pl = name === "Facebook" ? "facebook" : "instagram";
   const FMT = { REEL: "🎬 Reel", REELS: "🎬 Reel", FEED: "🖼 Beitrag", added_photos: "🖼 Foto", added_video: "🎞 Video", CAROUSEL_ALBUM: "🖼 Karussell", STORY: "⏱ Story" };
   const zeilen = liste.map(b => { const w = b.werte || {}, extra = [];
     const sh = w.shares ?? w.post_activity_by_action_type_share, sa = w.saved, wz = w.ig_reels_avg_watch_time ?? w.post_video_avg_time_watched;
@@ -7172,7 +7255,7 @@ function mzTop(name, liste) {
     if (wz != null) extra.push(`Ø ${(wz / 1000).toFixed(1).replace(".", ",")} s angesehen`);
     const p2 = (x) => Number(x).toLocaleString("de-DE", { maximumFractionDigits: 2 });
     if (b.er_follower != null) extra.push(`Engagement ${p2(b.er_follower)} %${b.er_reichweite != null ? ` (${p2(b.er_reichweite)} % der Erreichten)` : ""}`);
-    return `<div class="v2-list-row"><span>${esc((FMT[b.format] || "📄").split(" ")[0])}</span><div class="grow"><b>${rwZahl(b.aufrufe)} Aufrufe</b><small>${esc((FMT[b.format] || b.format || "Beitrag").replace(/^\S+ /, ""))} vom ${esc(datumDe(b.datum))}${extra.length ? " · " + extra.join(" · ") : ""}</small></div></div>`; }).join("");
+    return `<div class="v2-list-row klick" data-act="mz-beitrag" data-pl="${esc(pl)}" data-id="${esc(b.id)}" role="button" tabindex="0" title="Verlauf ansehen"><span>${esc((FMT[b.format] || "📄").split(" ")[0])}</span><div class="grow"><b>${rwZahl(b.aufrufe)} Aufrufe</b><small>${esc((FMT[b.format] || b.format || "Beitrag").replace(/^\S+ /, ""))} vom ${esc(datumDe(b.datum))}${extra.length ? " · " + extra.join(" · ") : ""}</small></div></div>`; }).join("");
   return zeilen || emptyRow(`Noch keine ${name}-Beiträge gesichert.`);
 }
 function mzBalken(liste) {
@@ -7947,6 +8030,7 @@ async function handleAct(act, el) {
     case "rw-csv-pruefen": return rwCsvSenden(false);
     case "rw-csv-speichern": el.disabled = true; return rwCsvSenden(true);
     case "rw-weg": { if (!confirm(`Werte der Woche ab ${datumDe(val)} entfernen?`)) return; const r = await jpost("/api/reichweite/entfernen", { plattform: id, woche: val }); return renderReichweite(r && r.ok ? "Woche entfernt." : (r && r.hinweis) || "Fehler.", !(r && r.ok)); }
+    case "mz-beitrag": return mzBeitragDetail(el.dataset.pl, el.dataset.id);
     case "rw-fb": { el.disabled = true; el.textContent = "Lade …"; const r = await jpost("/api/reichweite/facebook", {}); RW_PL = "facebook"; return renderReichweite(r && r.ok ? `Facebook: ${r.tage_neu} Tag(e), ${r.beitraege_neu || 0} Beitrag/Beiträge und ${r.wochen.length} Woche(n) aktualisiert${r.letzter_tag ? ` (Stand ${r.letzter_tag})` : ""}${Object.keys(r.fehler || {}).length ? ` – nicht abrufbar: ${Object.keys(r.fehler).join(", ")}` : ""}.` : (r && r.hinweis) || "Fehler.", !(r && r.ok)); }
     case "rw-ig": { el.disabled = true; el.textContent = "Lade …"; const r = await jpost("/api/reichweite/instagram", {}); RW_PL = "instagram"; return renderReichweite(r && r.ok ? `Instagram: ${rwZahl(r.eintrag.werte.follower)} Follower gespeichert${r.beitraege_wochen == null ? ", Beiträge nicht abrufbar" : `, Beiträge gezählt${r.beitraege_wochen.length ? ` (${r.beitraege_wochen.length} Woche(n) aktualisiert)` : ""}`}${r.voll ? `; gesichert: ${r.voll.tage_neu} Tag(e), ${r.voll.neu.beitrag} Beitrag/Beiträge, ${r.voll.wochen.length} Woche(n)${Object.keys(r.voll.fehler || {}).length ? ` – nicht abrufbar: ${Object.keys(r.voll.fehler).length}` : ""}` : ""}.` : (r && r.hinweis) || "Fehler.", !(r && r.ok)); }
     case "rw-speichern": {

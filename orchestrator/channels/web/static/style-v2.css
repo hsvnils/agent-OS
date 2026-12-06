@@ -1320,6 +1320,17 @@ button.v2-chip.on { color: var(--v2-fg); font-weight: 700; background: var(--v2-
 .v2-mz-linie { height: 60px; }
 .v2-sm-kurve { width: 100%; height: 150px; display: block; margin-top: 6px; }   /* MZ7 Dashboard */
 .v2-sm-zwei { display: flex; gap: 18px; align-items: flex-end; flex-wrap: wrap; }
+.v2-mz-kpis { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 10px 16px; }
+.v2-mz-stapel { display: flex; height: 12px; border-radius: 6px; overflow: hidden; gap: 2px; background: var(--v2-line); }   /* MZ9 */
+.v2-mz-stapel i { display: block; height: 100%; }
+.v2-mz-saeulen { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; align-items: end; height: 150px; }
+.v2-mz-saeulen > div { display: flex; flex-direction: column; align-items: center; gap: 4px; height: 100%; justify-content: flex-end; }
+.v2-mz-saeulen span { flex: 1; width: 60%; display: flex; align-items: flex-end; }
+.v2-mz-saeulen span i { display: block; width: 100%; background: var(--v2-ak-0); border-radius: 4px 4px 0 0; }
+.v2-mz-saeulen b { font-size: 11px; white-space: nowrap; } .v2-mz-saeulen small { color: var(--v2-muted); font-size: 11px; }
+.v2-mz-netto { display: grid; grid-template-columns: repeat(12, 1fr); gap: 6px; height: 80px; align-items: end; }
+.v2-mz-netto > div { display: flex; gap: 2px; align-items: flex-end; height: 100%; }
+.v2-mz-netto i { flex: 1; display: block; border-radius: 3px 3px 0 0; }
 .v2-sm-zwei > div + div { padding-left: 18px; border-left: 1px solid var(--v2-line); }
 .v2-mz-kv { margin: 6px 0; }
 .v2-mz-zwei { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }

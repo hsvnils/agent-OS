@@ -4,7 +4,7 @@
 - Stand: 2026-12-05
 - Arbeitsbranch: `ai/plan-meta-zahlen`
 - Basiscommit: `20c0f50`
-- Naechster Schritt: MZ7 auf `ai/meta-mz7` -- CEO pusht, gibt Merge + Deploy frei, Sichtabnahme der Social-Media-Startseite; danach Nachtlauf 06.12. pruefen, Trockenlauf Rueckblick (Facebook 120 Tage, Instagram 30 Tage, Einnahmen 1 Jahr) zeigen und nach CEO-Go nachtragen; dann Gesamtabnahme.
+- Naechster Schritt: MZ9 auf `ai/meta-mz9` -- CEO pusht, gibt Merge + Deploy frei, Sichtabnahme Startseite Social-Media und Detail je Posting; Nachtlauf 06.12. ausgewertet (vollstaendig); Trockenlauf Rueckblick (Facebook 120 Tage, Instagram 30 Tage, Einnahmen 1 Jahr) zeigen und nach CEO-Go nachtragen; dann Gesamtabnahme.
 - Hinweis: Diese Roadmap ist ein geplanter Ablauf und wird nur durch einen ausdruecklichen CEO-Auftrag zur
   aktuellen Arbeit. Sie aktiviert keine Umsetzung automatisch.
 
@@ -156,7 +156,7 @@ sicherst. Jede Nacht, falls das unbedenklich möglich ist, holst du dir die neue
 
 ### Etappe MZ2: Beitraege und Reels der Facebook-Seite einzeln
 
-- Status: gemergt 2026-12-05, Deploy durch CEO; Readback im Nachtlauf 06.12. (Ereignisse `beitrag` Plattform facebook)
+- Status: verifiziert 2026-12-06 (Nachtlauf 05:03: Facebook-Beitragsstaende `von: LUNA` in `beitraege/2026-12.jsonl`)
 - Ergebnis: `fb_beitraege()` im naechtlichen Facebook-Lauf: Reels (`/video_reels`, Lebenszeit-Werte aus `/video_insights`:
   Wiedergaben, Wiederholungen, Ø Wiedergabezeit, gesamte Wiedergabezeit, Likes, neue Follower, Zuschauer-Kurve je Sekunde
   `retention`; dazu Shares/Kommentare/Aufrufe/Klicks vom Beitrag des Reels) und Beitraege (`/posts`, `/insights` Lebenszeit:
@@ -178,7 +178,7 @@ sicherst. Jede Nacht, falls das unbedenklich möglich ist, holst du dir die neue
 
 ### Etappe MZ3: Instagram auf aktuelle Metriken, Zielgruppe, Stories
 
-- Status: deployt 2026-12-05 (Readback: Bot sicherte um 21:57 Uhr 23 Stories, `von: LUNA`; Nachtlauf 06.12. 05:00 offen)
+- Status: verifiziert 2026-12-06 (Nachtlauf 05:03: Instagram `tag` 03.-05.12., `stand`, `demografie`, Beitraege; Stories stuendlich weiter, 72 Staende bis 07:28)
 - Ergebnis: `core/meta_zahlen.py` Instagram-Teil -- naechtlich (Bot 05:00): Kontowerte je ganzem Tag (letzte 3 Tage, Metas
   Tagesgrenze Mitternacht Pazifik ohne zoneinfo) fuer reach, views, accounts_engaged, total_interactions, likes, comments,
   saves, shares, replies, profile_links_taps, follows/unfollows; volle Wochen als Metas eigener Wochenwert (Personen einmal
@@ -204,7 +204,7 @@ sicherst. Jede Nacht, falls das unbedenklich möglich ist, holst du dir die neue
 
 ### Etappe MZ4: Facebook-Einnahmen (geschaetzt) und Abgleich
 
-- Status: gemergt 2026-12-05, Deploy durch CEO; Readback im Nachtlauf 06.12. (Ereignisse `einnahmen` Plattform facebook)
+- Status: verifiziert 2026-12-06 (Nachtlauf: 16 Tageswerte `einnahmen` 20.11.-05.12.)
 - Ergebnis: `einnahmen_abrufen()` im naechtlichen Facebook-Lauf: `monetization_approximate_earnings` je Tag mit Aufteilung
   `monetization_tool` (content_monetization, stars) in **USD**, Ereignis `einnahmen` (Plattform facebook, nur Neues/
   Geaendertes; je Tag und Quelle genau ein Wert, damit Stueck-Grenzen nichts doppelt zaehlen). `einnahmen_monate()`
@@ -288,7 +288,7 @@ sicherst. Jede Nacht, falls das unbedenklich möglich ist, holst du dir die neue
 
 ### Etappe MZ8: Engagement-Rate taeglich und je Inhalt (CEO 2026-12-05, nachtraeglich aufgenommen)
 
-- Status: gemergt 2026-12-05, Deploy durch CEO; Readback: erster Tageswert `engagement` im Nachtlauf 06.12.
+- Status: verifiziert 2026-12-06 (erster Tageswert `engagement` Plattform `alle` im Nachtlauf 05:03)
 - Ziel: CEO „Tracke die Engagement-Rate bitte jeden Tag und speichere sie in der Historie. Wenn du kannst, dann gern auch am
   Content, also an jedem Video, Reel, Beitrag, Story usw.“
 - Ergebnis: `engagement_sichern()` schreibt je Tag den Wert der Startseite (gesamt, Instagram, Facebook, Anzahl Beitraege)
@@ -303,7 +303,7 @@ sicherst. Jede Nacht, falls das unbedenklich möglich ist, holst du dir die neue
 
 ### Etappe MZ10: Zahlen nachfuehren, bis Meta nichts Neues mehr liefert, mit Historie je Beitrag (CEO 2026-12-05)
 
-- Status: gemergt 2026-12-05, Deploy durch CEO; Readback: `meta_zahlen/pruefplan.json` nach dem Nachtlauf 06.12.
+- Status: verifiziert 2026-12-06 (Pruefplan nach Nachtlauf und Stundenlaeufen: 179 Beitraege, 0 Fehler, Waechter leer)
 - Ziel: CEO „grundsaetzlich alle Zahlen ... solange updaten, bis du von der Schnittstelle keine neuen Zahlen mehr zum
   jeweiligen Post bekommst“ und „die Zahlen nicht ueberschreiben, sondern jeden neuen Stand festhalten ... Historie“.
 - Ergebnis: `Pruefplan` (`meta_zahlen/pruefplan.json`): jeder Beitrag/Reel/Video bis Tag 8 taeglich, bis Tag 30 alle
@@ -334,6 +334,26 @@ sicherst. Jede Nacht, falls das unbedenklich möglich ist, holst du dir die neue
   Posting. „Not enough viewers“ (frische Inhalte) ist kein Fehler mehr (Waechter schwieg sonst nicht). Trockenlauf echte
   Daten (Kopie): Index 76 Inhalte < 0,1 s; Stundenlauf mit leerem Pruefplan 185 Abrufe / 85 s, keine Fehler, Meta-
   Auslastung 1 %. Tests 4 neu (47), Gegenproben rot.
+
+### Etappe MZ9: Dashboard-Ausbau (Bausteine 1, 2, 3, 5, 6) und Detail je Posting (CEO 2026-12-06)
+
+- Status: umgesetzt 2026-12-06 (Branch `ai/meta-mz9`, nicht deployt)
+- Ziel: CEO „Go für MZ9 mit 1, 2, 3, 5 und 6, Diagramme und Details aber erst nach Anklicken des jeweiligen Postings“.
+- Neue Abrufe: Instagram je Tag und im Fenster Aufrufe/Reichweite nach Follower/Nicht-Follower und Aufrufe/Interaktionen
+  nach Format (Reel, Bildbeitrag, Karussell, Story); jede Nacht zusaetzlich **Metas eigener 7-Tage-Wert** (Ereignis
+  `fenster7`, jede Person einmal gezaehlt -- Tagessummen unterschaetzten den Nicht-Follower-Anteil: 56 % statt 79 %);
+  Facebook Aufrufe je Tag nach Follower/Nicht-Follower (`is_from_followers`; Reichweite gibt es so nicht).
+- `dashboard_ausbau()` in `GET /api/reichweite/meta` (`ausbau`): 1 Neue Leute (Anteil Nicht-Follower, 8 Wochen),
+  2 Format-Mix (Instagram 7 Tage aus Kontowerten, Facebook aus den Beitraegen der letzten 28 Tage), 3 Qualitaet je 1.000
+  Erreichte (Instagram aus dem 7-Tage-Wert, Facebook je 1.000 Zuschauer; gegen den Schnitt der 4 Wochen davor),
+  5 Geld je 1.000 Aufrufe (Facebook, 6 Monate; nur mit Finanzrecht), 6 Wachstum (Follower je Tag 90 Tage, netto je Woche).
+  Startseite Social-Media: Kacheln „Neue Leute erreicht“, „Format-Mix“, „Qualitaet je 1.000 Erreichte“, „Geld je 1.000
+  Aufrufe“, „Follower-Wachstum“. **Detail je Posting** erst per Klick (Top-Beitraege, „bester Beitrag“): ganzseitig mit
+  letztem Stand, Kurven Aufrufe/Interaktionen ueber Stunden seit Veroeffentlichung, Zuschauer-Kurve (Facebook-Reels),
+  Tabelle aller Staende. Staende tragen jetzt `ts_utc` (Alter je Stand eindeutig).
+- Echte Daten (Kopie): Instagram 79,1 % der Erreichten Nicht-Follower, Facebook 80,5 % der Aufrufe; Format-Mix und
+  Qualitaet ohne Fehler; Vergleichswerte fuellen sich mit den Naechten bzw. dem Nachtragen. Tests 4 neu (51),
+  Gegenproben rot; headless Rechner/iPad/iPhone ohne Ueberlauf (Tabelle gekuerzt, Kennzahlen kompakt, Legenden).
 
 ## Reihenfolge
 
