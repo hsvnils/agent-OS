@@ -189,6 +189,7 @@ def wochenwerte(daten: dict) -> dict[str, dict]:
         z28 = (daten.get("d28", {}).get(sonntag) or {}).get("zuschauer")
         if z28 is not None:
             x["reichweite_28t"] = z28
+        x = {k: v for k, v in x.items() if k == "follower_neu" or v >= 0}    # negative Meta-Werte weglassen (Rueckblick)
         if x:
             out[m] = {k: int(v) for k, v in x.items()}
     return out
@@ -1191,7 +1192,7 @@ def ig_wochenwerte(daten: dict) -> dict[str, dict]:
         for quelle, ziel in (("reichweite", "reichweite"), ("aufrufe", "aufrufe"), ("interaktionen", "interaktionen"),
                              ("shares", "shares"), ("saves", "saves"), ("link_klicks", "link_klicks"),
                              ("profilbesuche", "profilbesuche")):
-            if quelle in w:
+            if quelle in w and w[quelle] >= 0:         # Meta liefert fuer manche alte Wochen negative Werte -> weglassen
                 x[ziel] = int(w[quelle])
         f = (daten.get("stand_je_tag") or {}).get((date.fromisoformat(m) + timedelta(days=7)).isoformat()) or {}
         if f.get("follower"):                           # BF-115: Follower-Stand der Woche aus dem naechtlichen Profil-Stand

@@ -404,6 +404,16 @@ class TestFbAlle(unittest.TestCase):                 # CEO 2026-12-06: alte Face
         self.assertIn("RZ", ids)                                             # Reels ebenso
 
 
+class TestNegativ(unittest.TestCase):               # Rueckblick 2026-12-06: Meta liefert fuer alte Wochen negative Werte
+    def test_1_wochen_ohne_negative(self):
+        ig = mz.ig_wochenwerte({"wochen": {"2025-01-06": {"interaktionen": -3, "reichweite": 500, "follows": 2, "unfollows": 9}}})
+        self.assertEqual(ig["2025-01-06"], {"reichweite": 500, "follower_neu": -7})      # Saldo darf negativ sein
+        fb = mz.wochenwerte({"wochen": {"2025-01-06": {"interaktionen": -1, "aufrufe": 9, "follows": 1, "unfollows": 4}}})
+        self.assertEqual(fb["2025-01-06"], {"aufrufe": 9, "follower_neu": -3})
+        meta, rw = _stores()
+        rw.erfassen("instagram", "2025-01-06", ig["2025-01-06"], quelle="api")             # Speicher nimmt es an
+
+
 class TestInstagram(unittest.TestCase):
     def test_1_tagesgrenze_pazifik(self):
         self.assertEqual(mz._pt_grenze(date(2026, 12, 4)), 1796371200)          # 04.12.2026 08:00 UTC (Winterzeit)
