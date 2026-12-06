@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-06 09:58] — Claude Code
+- **Was:** Branch `ai/meta-mz9` nach main gemergt (MZ9 Dashboard-Ausbau und Detail je Posting, dazu Readback Nachtlauf 06.12.); Testsuite 2345 gruen; Branch lokal und remote geloescht. Deploy durch CEO mit Neustart `luna-os` und `luna-telegram`.
+- **Warum:** CEO-Go fuer Merge, Push und Deploy MZ9.
+- **Betroffen:** `orchestrator/core/meta_zahlen.py`, `orchestrator/channels/web/app.py`, `orchestrator/channels/web/static/app-v2.js`, `style-v2.css`, `index-v2.html`, `META_ZAHLEN_ROADMAP.md`, `projekt_changelog.md`
+
 ## [2026-12-06 07:53] — Claude Code
 - **Was:** Meta-Nachtlauf 06.12. auf der NAS nur lesend geprueft: vollstaendig. `log.jsonl` ab 04:03 UTC (`von: LUNA`): Facebook `tag` + `einnahmen` je 16 Tage (20.11.-05.12.), Instagram `tag` 03.-05.12., `stand`, `demografie`, erster `engagement`-Tageswert; `beitraege/2026-12.jsonl`: 12 Facebook- und 62 Instagram-Beitragsstaende, 72 Story-Staende (stuendlich weiter bis 07:28); `reichweite/log.jsonl` Instagram-Wochen 16.11./23.11. mit Quelle api; Pruefplan 179 Beitraege, 0 Fehler, Waechter leer. Etappen-Status MZ2, MZ3, MZ4, MZ8/Engagement, MZ10 auf verifiziert gesetzt.
 - **Warum:** Geplante Pruefung des ersten Nachtlaufs nach Deploy (META_ZAHLEN_ROADMAP).
