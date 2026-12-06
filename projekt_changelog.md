@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-06 11:01] — Claude Code
+- **Was:** Rueckblick Meta geschrieben (CEO-Go) ueber LUNA-OS auf der NAS, erst Probe, dann echt: Facebook 120 Tageswerte (08.08.-05.12.), 350 neue Einnahmen-Tage (jetzt 365 ab 06.12.2025, Meta-Schaetzung zusammen 990,21 USD), Instagram 30 Tage (06.11.-05.12.), 17 Facebook-Wochen 03.08.-23.11. im Reichweiten-Speicher (15 neu, 2 aktualisiert), dazu 18 Facebook- und 24 Instagram-Beitragsstaende. Alles append-only, `von: LUNA-OS:ceo`, keine Fehler, Dateibesitzer unveraendert. Deploy Rueckblick verifiziert.
+- **Warum:** CEO-Go „Erweiterung und Schreiben“ (META_ZAHLEN_ROADMAP, Etappe Rueckblick).
+- **Betroffen:** NAS `meta_zahlen/log.jsonl`, `meta_zahlen/beitraege/2026-12.jsonl`, `reichweite/log.jsonl`; `META_ZAHLEN_ROADMAP.md`, `projekt_changelog.md`
+
 ## [2026-12-06 10:39] — Claude Code
 - **Was:** Branch `ai/meta-rueckblick` nach main gemergt (Einnahmen-Rueckblick, Instagram-Rueckblick-Route); Branch lokal und remote geloescht. Deploy durch CEO mit Neustart `luna-os`.
 - **Warum:** CEO-Go fuer Merge, Push und Deploy.

@@ -4,7 +4,7 @@
 - Stand: 2026-12-06
 - Arbeitsbranch: `ai/plan-meta-zahlen`
 - Basiscommit: `20c0f50`
-- Naechster Schritt: Rueckblick auf `ai/meta-rueckblick` -- CEO pusht, gibt Merge + Deploy frei; danach Trockenlauf ueber LUNA-OS, dann schreiben (CEO-Go 2026-12-06 liegt vor) und Readback; Sichtabnahme MZ9; dann Gesamtabnahme.
+- Naechster Schritt: Sichtabnahme MZ9 (CEO), Montags-Follower Instagram am 07.12. pruefen (BF-115), dann Gesamtabnahme.
 - Hinweis: Diese Roadmap ist ein geplanter Ablauf und wird nur durch einen ausdruecklichen CEO-Auftrag zur
   aktuellen Arbeit. Sie aktiviert keine Umsetzung automatisch.
 
@@ -357,7 +357,7 @@ sicherst. Jede Nacht, falls das unbedenklich möglich ist, holst du dir die neue
 
 ### Etappe Rueckblick: aeltere Werte nachtragen (CEO 2026-12-06)
 
-- Status: umgesetzt 2026-12-06 (Branch `ai/meta-rueckblick`); Trockenlauf auf Kopie am 06.12. (siehe Changelog)
+- Status: verifiziert 2026-12-06 (deployt, Probe ueber LUNA-OS = Trockenlauf, geschrieben 10:4x; Readback: Facebook 120 Tage 08.08.-05.12., Einnahmen 365 Tage ab 06.12.2025, Instagram 30 Tage 06.11.-05.12., Reichweiten 17 Facebook-Wochen 03.08.-23.11. mit Quelle api)
 - Ziel: CEO-Go „Erweiterung und Schreiben“: Facebook 120 Tage, Instagram 30 Tage, Einnahmen 1 Jahr einmalig nachtragen.
 - Umsetzung: `facebook_lauf(..., einnahmen_tage=)` und Route `POST /api/reichweite/facebook` mit `einnahmen_tage`;
   neue Route `POST /api/reichweite/instagram/rueckblick` (`tage` 1-30, `probe`), nur der Meta-Lauf ohne die uebrigen
