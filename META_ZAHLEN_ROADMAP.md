@@ -4,7 +4,7 @@
 - Stand: 2026-12-06
 - Arbeitsbranch: `ai/plan-meta-zahlen`
 - Basiscommit: `20c0f50`
-- Naechster Schritt: Rueckblick 2 -- Trockenlauf zeigen, CEO pusht `ai/meta-rueckblick2`, Merge + Deploy, dann ueber LUNA-OS schreiben (CEO-Go liegt vor) und Readback; Montags-Follower 07.12.; dann Gesamtabnahme.
+- Naechster Schritt: Montags-Follower Instagram am 07.12. pruefen (BF-115); dann Gesamtabnahme durch den CEO.
 - Hinweis: Diese Roadmap ist ein geplanter Ablauf und wird nur durch einen ausdruecklichen CEO-Auftrag zur
   aktuellen Arbeit. Sie aktiviert keine Umsetzung automatisch.
 
@@ -383,6 +383,10 @@ sicherst. Jede Nacht, falls das unbedenklich möglich ist, holst du dir die neue
   `POST /api/reichweite/instagram/alle-beitraege`; alte Beitraege ohne `er_follower` (heutige Followerzahl waere
   falsch). Instagram-Rueckblick-Route: bis 730 Tage, alle vollen Wochen des Zeitraums.
 - Tests: `TestRueckblick2` (5), `TestApi.test_6_alle_beitraege_route`; 12 Gegenproben rot.
+- Geschrieben 2026-12-06 (verifiziert per Readback auf der NAS): Facebook 730 Tage ab 06.12.2024, 365 Einnahmen-Tage,
+  87 Wochen; Instagram 701 Tage, 2015 alte Beitraege; Instagram-Wochen nach BF-117-Fix vollstaendig (104 Wochen
+  09.12.2024-30.11.2026). Beim Wiederholungslauf am Abend lehnte Meta den aeltesten Tagesabschnitt ab („nur die letzten
+  2 Jahre“ -- Meta rechnet ab der Uhrzeit); diese Tage waren vom Vormittag schon gesichert.
 
 ### Etappe Rueckblick 3: alle alten Facebook-Beitraege (CEO 2026-12-06)
 
@@ -394,6 +398,8 @@ sicherst. Jede Nacht, falls das unbedenklich möglich ist, holst du dir die neue
   `fb_alle_beitraege` (beide Listen komplett, Reels nur einmal, nur noch nicht gesicherte, 6 gleichzeitig) und Route
   `POST /api/reichweite/facebook/alle-beitraege` (ohne Engagement je Follower).
 - Tests: `TestFbAlle` (3), `TestApi.test_7_fb_alle_beitraege_route`; 11 Gegenproben rot.
+- Geschrieben 2026-12-06 (verifiziert per Readback auf der NAS): 1943 alte Facebook-Beitraege (520 Reels, 1359 Fotos,
+  41 Videos, 23 Status; 2014-2026), keine Fehler, 271 s.
 
 ## Reihenfolge
 

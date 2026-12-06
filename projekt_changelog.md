@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-06 18:32] — Claude Code
+- **Was:** Nach Deploy ueber LUNA-OS geschrieben: 1943 alte Facebook-Beitraege (2014-2026) und Instagram-Rueckblick wiederholt (36 fehlende Wochen nachgeholt, jetzt 104 Wochen ab 09.12.2024); Readback auf der NAS geprueft; Roadmap-Status nachgetragen.
+- **Warum:** CEO-Go „Deploy gemacht, Go fuer alte Facebook-Beitraege“ und „Go fuer alle drei ... dringend im System“.
+- **Betroffen:** NAS `meta_zahlen/`, `reichweite/log.jsonl`, `META_ZAHLEN_ROADMAP.md`
+
 ## [2026-12-06 18:18] — Claude Code
 - **Was:** Branch `ai/meta-fb-alt` nach `main` gemergt (Rueckblick 3: alle alten Facebook-Reels und -Beitraege; BF-117: negative Meta-Wochenwerte werden weggelassen) und Deploy vorbereitet.
 - **Warum:** CEO-Go fuer Merge, Push und Deploy; danach Schreiben der alten Facebook-Beitraege und Nachholen der fehlenden Instagram-Wochen.
