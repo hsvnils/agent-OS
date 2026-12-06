@@ -833,6 +833,40 @@ class TestApi(ApiBasis):
         self.assertEqual(r["voll"]["tage_neu"], 3)
         self.assertTrue(meta.letzte("stand"))
 
+    def test_5_rueckblick(self):                         # Rueckblick CEO 2026-12-06
+        meta, rw = _stores()
+        r = mz.facebook_lauf(meta, rw, "P", "T", HEUTE, tage=16, probe=True, http=FakeMeta(), beitraege=False)
+        self.assertEqual(r["einnahmen_neu"], 16)
+        r = mz.facebook_lauf(meta, rw, "P", "T", HEUTE, tage=16, probe=True, http=FakeMeta(), beitraege=False,
+                             einnahmen_tage=40)
+        self.assertEqual(r["einnahmen_neu"], 40)
+        self.assertEqual(r["tage_gesamt"], 16)                              # Tageswerte bleiben beim eigenen Rueckblick
+        with mock.patch.object(self.w, "_reichweite", return_value=rw), \
+                mock.patch.object(self.w, "_meta_zahlen", return_value=meta), \
+                mock.patch("orchestrator.core.meta_zahlen.seite_aus_env", return_value=("P", "T")), \
+                mock.patch("orchestrator.core.meta_zahlen.instagram_aus_env", return_value=("IG", "T")), \
+                mock.patch("orchestrator.core.meta_zahlen._http", FakeMeta()):
+            r = self.c.post("/api/reichweite/facebook", json={"probe": True, "tage": 16, "einnahmen_tage": 40}).json()
+            self.assertEqual(r["einnahmen_neu"], 40, r)
+            self.assertFalse(self.c.post("/api/reichweite/facebook", json={"einnahmen_tage": "x"}).json()["ok"])
+        with mock.patch.object(self.w, "_reichweite", return_value=rw), \
+                mock.patch.object(self.w, "_meta_zahlen", return_value=meta), \
+                mock.patch("orchestrator.core.meta_zahlen.instagram_aus_env", return_value=("IG", "T")), \
+                mock.patch("orchestrator.core.meta_zahlen._http", FakeIG()):
+            r = self.c.post("/api/reichweite/instagram/rueckblick", json={"probe": True, "tage": 10}).json()
+            self.assertTrue(r["ok"], r)
+            self.assertEqual(r["tage_neu"], 10)
+            self.assertEqual(meta.tage("instagram"), {})                      # Gegenprobe: Probe schreibt nichts
+            self.assertFalse(self.c.post("/api/reichweite/instagram/rueckblick", json={"tage": 31}).json()["ok"])
+            self.assertEqual(meta.tage("instagram"), {})
+            r = self.c.post("/api/reichweite/instagram/rueckblick", json={}).json()
+            self.assertTrue(r["ok"], r)
+            self.assertEqual(r["tage_neu"], 30)
+            self.assertEqual(len(meta.tage("instagram")), 30)
+            self.assertTrue(meta.tage("alle", "engagement"))
+        with mock.patch("orchestrator.core.meta_zahlen.instagram_aus_env", return_value=("", "")):
+            self.assertFalse(self.c.post("/api/reichweite/instagram/rueckblick", json={}).json()["ok"])
+
     def test_4_einnahmen_in_finanzen(self):
         meta, _ = _stores()
         meta.schreiben({"2026-11-03": {"content_monetization": 2.0, "summe": 2.0}}, von="t", typ="einnahmen")

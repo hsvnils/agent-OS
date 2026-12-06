@@ -4718,6 +4718,31 @@ async def reichweite_instagram(request: Request):
     return _kunden_aktion(tun)
 
 
+@app.post("/api/reichweite/instagram/rueckblick")
+async def reichweite_instagram_rueckblick(request: Request):
+    """META_ZAHLEN Rueckblick (CEO 2026-12-06): nur der Meta-Lauf fuer Instagram mit `tage` (1-30, Standard 30);
+    `probe: true` = Trockenlauf (schreibt nichts). Ohne die uebrigen Schritte des Abruf-Knopfs."""
+    from ...core import meta_zahlen as mz
+    b = await _json(request)
+
+    def tun():
+        try:
+            tage = int(b.get("tage") or 30)
+        except (TypeError, ValueError):
+            raise ValueError("Rückblick bitte als Zahl in Tagen.") from None
+        if not 1 <= tage <= 30:
+            raise ValueError("Instagram liefert Tageswerte nur für die letzten 30 Tage.")
+        ig, tok = mz.instagram_aus_env(_google_secrets())
+        if not tok:
+            raise ValueError("Instagram-Zugang fehlt (INSTAGRAM_IG_USER_ID + Token in der NAS-.env).")
+        probe = b.get("probe") is True
+        r = mz.instagram_lauf(_meta_zahlen(), _reichweite(), ig, tok, tage=tage, probe=probe, von=_von(request))
+        if not probe:
+            mz.engagement_sichern(_meta_zahlen(), von=_von(request))
+        return r
+    return _kunden_aktion(tun)
+
+
 def _meta_zahlen():
     from ...core.meta_zahlen import MetaZahlen
     return MetaZahlen(ROOT / "meta_zahlen" / "log.jsonl")
@@ -4756,7 +4781,8 @@ def reichweite_beitrag_verlauf(plattform: str, mid: str):
 @app.post("/api/reichweite/facebook")
 async def reichweite_facebook(request: Request):
     """META_ZAHLEN MZ1: Facebook-Seite jetzt abrufen (eigene Seite, `read_insights`) -- sonst taeglich der Bot um 05:00.
-    `probe: true` = Trockenlauf (zeigt, was geschrieben wuerde); `tage` = Rueckblick (Standard 16, hoechstens 365)."""
+    `probe: true` = Trockenlauf (zeigt, was geschrieben wuerde); `tage` = Rueckblick (Standard 16, hoechstens 365);
+    `einnahmen_tage` = eigener Rueckblick fuer die Einnahmen (Standard wie `tage`)."""
     from ...core import meta_zahlen as mz
     b = await _json(request)
 
@@ -4768,8 +4794,12 @@ async def reichweite_facebook(request: Request):
             tage = int(b.get("tage") or 16)
         except (TypeError, ValueError):
             raise ValueError("Rückblick bitte als Zahl in Tagen.") from None
+        try:
+            ein_tage = int(b.get("einnahmen_tage") or 0) or None
+        except (TypeError, ValueError):
+            raise ValueError("Rückblick der Einnahmen bitte als Zahl in Tagen.") from None
         r = mz.facebook_lauf(_meta_zahlen(), _reichweite(), pid, tok, tage=tage, probe=b.get("probe") is True,
-                             von=_von(request))
+                             von=_von(request), einnahmen_tage=ein_tage)
         if not r["probe"]:                                # MZ8: Engagement-Rate des Tages mitschreiben
             mz.engagement_sichern(_meta_zahlen(), von=_von(request))
         return r

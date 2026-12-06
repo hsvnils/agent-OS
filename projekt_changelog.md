@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-06 10:37] — Claude Code
+- **Was:** META_ZAHLEN Rueckblick (Branch `ai/meta-rueckblick`): `facebook_lauf` und `POST /api/reichweite/facebook` nehmen `einnahmen_tage` (eigener Rueckblick fuer Einnahmen); neue Route `POST /api/reichweite/instagram/rueckblick` (`tage` 1-30, `probe`). Test `test_5_rueckblick` mit 5 Gegenproben. Deploy MZ9 auf der NAS verifiziert. Dazu auf CEO-Wunsch abgelegt (nicht im Git): `strategie/spaeter-pruefen/` mit Haru-Anleitung, Werbevideo-Prompt und Uebersicht inkl. Claude Wrapped und Liquid Glass; im Register als ZU PRUEFEN, in den offenen Punkten als E1 (nach Gesamtabnahme META_ZAHLEN).
+- **Warum:** CEO-Go „Erweiterung und Schreiben“ fuer den Rueckblick; CEO-Wunsch, Unterlagen jetzt abzulegen und spaeter zu pruefen.
+- **Betroffen:** `orchestrator/core/meta_zahlen.py`, `orchestrator/channels/web/app.py`, `orchestrator/tests/test_meta_zahlen.py`, `META_ZAHLEN_ROADMAP.md`, `docs/entscheidungs-register.md`, `strategie/` (nicht im Git)
+
 ## [2026-12-06 10:10] — Claude Code
 - **Was:** Trockenlauf Rueckblick Meta auf der NAS (Kopie in tempfile, Token-Kopie, nichts geschrieben): Facebook 120 Tage = 120 Tageswerte (08.08.-05.12.), 15 neue Wochen 03.08.-09.11. im Reichweiten-Speicher (bisher leer, keine Handwerte ueberdeckt); Einnahmen 365 Tage (350 neu); Instagram 30 Tage (06.11.-05.12.), 7-Tage-Wert nur fuer heute lieferbar. Abrufe Facebook ca. 53, Instagram 535, Meta-Auslastung 1 %.
 - **Warum:** CEO-Ja zum Trockenlauf-Angebot (META_ZAHLEN_ROADMAP); Schreiben erst nach CEO-Go.
