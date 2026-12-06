@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-06 07:53] — Claude Code
+- **Was:** Meta-Nachtlauf 06.12. auf der NAS nur lesend geprueft: vollstaendig. `log.jsonl` ab 04:03 UTC (`von: LUNA`): Facebook `tag` + `einnahmen` je 16 Tage (20.11.-05.12.), Instagram `tag` 03.-05.12., `stand`, `demografie`, erster `engagement`-Tageswert; `beitraege/2026-12.jsonl`: 12 Facebook- und 62 Instagram-Beitragsstaende, 72 Story-Staende (stuendlich weiter bis 07:28); `reichweite/log.jsonl` Instagram-Wochen 16.11./23.11. mit Quelle api; Pruefplan 179 Beitraege, 0 Fehler, Waechter leer. Etappen-Status MZ2, MZ3, MZ4, MZ8/Engagement, MZ10 auf verifiziert gesetzt.
+- **Warum:** Geplante Pruefung des ersten Nachtlaufs nach Deploy (META_ZAHLEN_ROADMAP).
+- **Betroffen:** `META_ZAHLEN_ROADMAP.md`, `projekt_changelog.md` (keine Code-Aenderung, kein Deploy)
+
 ## [2026-12-06 00:33] — Claude Code
 - **Was:** META_ZAHLEN MZ9 umgesetzt (Branch `ai/meta-mz9`): Startseite Social-Media mit „Neue Leute erreicht“ (Anteil Nicht-Follower), „Format-Mix“, „Qualität je 1.000 Erreichte“, „Geld je 1.000 Aufrufe“ (nur Finanzrecht) und „Follower-Wachstum“; Detail je Posting per Klick (Kurven seit Veröffentlichung, Zuschauer-Kurve, alle Stände). Neue Abrufe: Instagram nach Follower/Format und Metas 7-Tage-Wert je Nacht, Facebook-Aufrufe nach Follower; Stände tragen `ts_utc`. app-v2.js v=234, style-v2.css v=121.
 - **Warum:** CEO „Go für MZ9 mit 1, 2, 3, 5 und 6, Diagramme und Details aber erst nach Anklicken des jeweiligen Postings“.
