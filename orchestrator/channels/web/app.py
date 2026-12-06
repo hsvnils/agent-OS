@@ -4720,7 +4720,8 @@ async def reichweite_instagram(request: Request):
 
 @app.post("/api/reichweite/instagram/rueckblick")
 async def reichweite_instagram_rueckblick(request: Request):
-    """META_ZAHLEN Rueckblick (CEO 2026-12-06): nur der Meta-Lauf fuer Instagram mit `tage` (1-30, Standard 30);
+    """META_ZAHLEN Rueckblick (CEO 2026-12-06): nur der Meta-Lauf fuer Instagram mit `tage` (1-730, Standard 30; ueber 30
+    Tage gleichzeitig mit 6 Abrufen und mit allen vollen Wochen des Zeitraums);
     `probe: true` = Trockenlauf (schreibt nichts). Ohne die uebrigen Schritte des Abruf-Knopfs."""
     from ...core import meta_zahlen as mz
     b = await _json(request)
@@ -4730,16 +4731,43 @@ async def reichweite_instagram_rueckblick(request: Request):
             tage = int(b.get("tage") or 30)
         except (TypeError, ValueError):
             raise ValueError("Rückblick bitte als Zahl in Tagen.") from None
-        if not 1 <= tage <= 30:
-            raise ValueError("Instagram liefert Tageswerte nur für die letzten 30 Tage.")
+        if not 1 <= tage <= mz.IG_MAX_TAGE:
+            raise ValueError(f"Instagram liefert Tageswerte für höchstens {mz.IG_MAX_TAGE} Tage.")
         ig, tok = mz.instagram_aus_env(_google_secrets())
         if not tok:
             raise ValueError("Instagram-Zugang fehlt (INSTAGRAM_IG_USER_ID + Token in der NAS-.env).")
         probe = b.get("probe") is True
-        r = mz.instagram_lauf(_meta_zahlen(), _reichweite(), ig, tok, tage=tage, probe=probe, von=_von(request))
+        r = mz.instagram_lauf(_meta_zahlen(), _reichweite(), ig, tok, tage=tage, probe=probe, von=_von(request),
+                              wochen=max(2, tage // 7), parallel=6 if tage > 30 else 1)
         if not probe:
             mz.engagement_sichern(_meta_zahlen(), von=_von(request))
         return r
+    return _kunden_aktion(tun)
+
+
+@app.post("/api/reichweite/instagram/alle-beitraege")
+async def reichweite_instagram_alle_beitraege(request: Request):
+    """META_ZAHLEN Rueckblick (CEO 2026-12-06): Endwerte aller noch nicht gesicherten Instagram-Beitraege (bis 2016).
+    `probe: true` = Trockenlauf. Engagement je Follower bleibt bei alten Beitraegen leer (heutige Followerzahl waere falsch)."""
+    from ...core import meta_zahlen as mz
+    b = await _json(request)
+
+    def tun():
+        ig, tok = mz.instagram_aus_env(_google_secrets())
+        if not tok:
+            raise ValueError("Instagram-Zugang fehlt (INSTAGRAM_IG_USER_ID + Token in der NAS-.env).")
+        meta = _meta_zahlen()
+        res = mz.ig_alle_beitraege(ig, tok, bekannt=set(meta.letzte("beitrag", "instagram")), parallel=6,
+                                   max_abrufe=int(b.get("max") or 3000))
+        neu, _ = mz._beitrag_ereignisse(meta, "instagram", res["beitraege"], datetime.now().date(), None)
+        if b.get("probe") is not True:
+            meta.eintragen(neu, von=_von(request))
+        jahre = {}
+        for e in neu:
+            jahre[e["datum"][:4]] = jahre.get(e["datum"][:4], 0) + 1
+        return {"probe": b.get("probe") is True, "gesamt": res["gesamt"], "neu": len(neu), "je_jahr": jahre,
+                "ohne_zahlen": res["ohne_zahlen"], "fehler": res["fehler"], "abgebrochen": res["abgebrochen"],
+                "begrenzt": res["begrenzt"]}
     return _kunden_aktion(tun)
 
 

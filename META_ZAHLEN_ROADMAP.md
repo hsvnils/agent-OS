@@ -4,7 +4,7 @@
 - Stand: 2026-12-06
 - Arbeitsbranch: `ai/plan-meta-zahlen`
 - Basiscommit: `20c0f50`
-- Naechster Schritt: CEO-Entscheidung zum erweiterten Rueckblick (Facebook ca. 2 Jahre, Instagram bis 1-2 Jahre, alte Beitraege); Montags-Follower Instagram am 07.12. pruefen (BF-115), dann Gesamtabnahme.
+- Naechster Schritt: Rueckblick 2 -- Trockenlauf zeigen, CEO pusht `ai/meta-rueckblick2`, Merge + Deploy, dann ueber LUNA-OS schreiben (CEO-Go liegt vor) und Readback; Montags-Follower 07.12.; dann Gesamtabnahme.
 - Hinweis: Diese Roadmap ist ein geplanter Ablauf und wird nur durch einen ausdruecklichen CEO-Auftrag zur
   aktuellen Arbeit. Sie aktiviert keine Umsetzung automatisch.
 
@@ -365,6 +365,24 @@ sicherst. Jede Nacht, falls das unbedenklich möglich ist, holst du dir die neue
 - Erwartet laut Trockenlauf: Facebook 120 Tage (08.08.-05.12.) und 15 neue Wochen 03.08.-09.11. (bisher leer),
   Einnahmen 365 Tage (350 neu), Instagram 30 Tage (06.11.-05.12.). Instagram-7-Tage-Wert gibt es nur fuer heute.
 - Tests: `TestApi.test_5_rueckblick` (5 Gegenproben rot).
+
+### Etappe Rueckblick 2: zwei Jahre, schneller, alle alten Beitraege (CEO 2026-12-06)
+
+- Status: umgesetzt 2026-12-06 (Branch `ai/meta-rueckblick2`); Trockenlauf auf NAS-Kopie: Facebook 712 neue/geaenderte
+  Tage ab 06.12.2024, 365 neue Einnahmen-Tage, 87 neue Wochen; Instagram 701 Tage, 96 neue Wochen; 2015 alte Beitraege
+  (2020-2026), 356 sehr alte ohne Zahlen; keine Handwerte ueberdeckt; ca. 6200 Abrufe in 13 Minuten, Auslastung 1 %.
+  Metas Aussetzer („retry later“, `is_transient`) werden jetzt bis zu zweimal wiederholt (`_http`, `TestAussetzer`).
+- Ziel: CEO „Go fuer alle drei, erst Trockenlauf ... die Zahlen schneller reinbekommen, dringend“.
+- Grenzen bei Meta (Test 2026-12-06): Facebook ca. 2 Jahre, Instagram Reichweite 2 Jahre, Aufrufe/Interaktionen
+  mind. 1 Jahr, Konten mit Interaktion ca. 90 Tage, Follows nur fortlaufend; 2471 Instagram-Beitraege seit 2016.
+- Umsetzung: `MAX_TAGE` und `IG_MAX_TAGE` = 730. Tempo: Instagram-Kontowerte als Sammelabruf (4 statt 16 Abrufe je
+  Zeitraum, bei Fehler einzeln nachgeholt, Fehler-Schluessel wie bisher; gilt auch fuer den Nachtlauf) und im
+  Rueckblick 6 Abrufe gleichzeitig (`_zeitraeume`, Grenze/Auslastungsbremse stoppt alle). Fuer Tage aelter als 30 Tage
+  gilt 0 als „nicht geliefert“ (Meta gibt fuer zu alte Tage 0 statt nichts). Neue Funktion `ig_alle_beitraege` (Liste
+  komplett, nur noch nicht gesicherte, 6 gleichzeitig, sehr alte ohne Zahlen = kein Fehler) und Route
+  `POST /api/reichweite/instagram/alle-beitraege`; alte Beitraege ohne `er_follower` (heutige Followerzahl waere
+  falsch). Instagram-Rueckblick-Route: bis 730 Tage, alle vollen Wochen des Zeitraums.
+- Tests: `TestRueckblick2` (5), `TestApi.test_6_alle_beitraege_route`; 12 Gegenproben rot.
 
 ## Reihenfolge
 
