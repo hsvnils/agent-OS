@@ -189,6 +189,7 @@ def wochenwerte(daten: dict) -> dict[str, dict]:
         z28 = (daten.get("d28", {}).get(sonntag) or {}).get("zuschauer")
         if z28 is not None:
             x["reichweite_28t"] = z28
+        x = {k: v for k, v in x.items() if k == "follower_neu" or v >= 0}    # negative Meta-Werte weglassen (Rueckblick)
         if x:
             out[m] = {k: int(v) for k, v in x.items()}
     return out
@@ -525,35 +526,15 @@ def fb_beitraege(page_id: str, token: str, heute: date, *, medien_tage: int = 8,
         tag = faellig(x)
         if not tag:
             continue
-        d = http(f"{x['id']}/video_insights", {"access_token": token})
-        msg, code = _fehler(d)
-        if msg:
-            out["fehler"][f"reel_{x['id']}"] = msg
-            if code in _LIMIT_CODES:
-                out["abgebrochen"] = True
-                return out
+        b, fehler, code = _fb_reel(x, tag, page_id, token, http)
+        out["fehler"].update(fehler)
+        if code in _LIMIT_CODES:
+            out["abgebrochen"] = True
+            return out
+        if b is None:
             out["fehler_ids"].append((str(x["id"]), tag))
             continue
-        w = {}
-        for reihe in d.get("data") or []:
-            if reihe.get("period") == "lifetime" and reihe.get("values"):
-                w.update(_flach(reihe.get("name", ""), reihe["values"][0].get("value")))
-        if x.get("post_id"):                             # Shares/Kommentare/Aufrufe haengen am Beitrag des Reels
-            pid_voll = str(x["post_id"]) if "_" in str(x["post_id"]) else f"{page_id}_{x['post_id']}"
-            d = http(f"{pid_voll}/insights", {"metric": ",".join(FB_POST), "period": "lifetime", "access_token": token})
-            msg, code = _fehler(d)
-            if msg:
-                out["fehler"][f"reel_beitrag_{x['id']}"] = msg
-                if code in _LIMIT_CODES:
-                    out["abgebrochen"] = True
-                    return out
-            for reihe in d.get("data") or [] if not msg else []:
-                if reihe.get("values"):
-                    w.update(_flach(reihe.get("name", ""), reihe["values"][0].get("value")))
-        out["beitraege"].append({"id": str(x["id"]), "format": "REEL", "datum": tag, "werte": w,
-                                 "zeit": str(x.get("created_time") or ""),
-                                 "link": f"https://www.facebook.com/reel/{x['id']}/",
-                                 "beitrag_id": str(x.get("post_id") or "")})
+        out["beitraege"].append(b)
     posts = _liste(http, f"{page_id}/posts", "id,created_time,status_type,permalink_url", token, bis_tag, out["fehler"],
                    "beitraege", seiten_max)
     ids = {str(x.get("id")) for x in posts}
@@ -562,21 +543,116 @@ def fb_beitraege(page_id: str, token: str, heute: date, *, medien_tage: int = 8,
         tag = faellig(x)
         if not tag or str(x.get("id", "")).split("_")[-1] in reel_posts:     # Reel schon oben mit Video-Werten
             continue
-        d = http(f"{x['id']}/insights", {"metric": ",".join(FB_POST), "period": "lifetime", "access_token": token})
-        msg, code = _fehler(d)
-        if msg:
-            out["fehler"][f"beitrag_{x['id']}"] = msg
-            if code in _LIMIT_CODES:
-                out["abgebrochen"] = True
-                return out
+        b, fehler, code = _fb_post(x, tag, token, http)
+        out["fehler"].update(fehler)
+        if code in _LIMIT_CODES:
+            out["abgebrochen"] = True
+            return out
+        if b is None:
             out["fehler_ids"].append((str(x["id"]), tag))
             continue
-        w = {}
-        for reihe in d.get("data") or []:
+        out["beitraege"].append(b)
+    return out
+
+
+def _fb_reel(x: dict, tag: str, page_id: str, token: str, http) -> tuple[dict | None, dict, int]:
+    """Lebenszeit-Werte eines Reels (Video + zugehoeriger Beitrag). -> (Eintrag oder None, Fehler, Fehlercode)."""
+    d = http(f"{x['id']}/video_insights", {"access_token": token})
+    msg, code = _fehler(d)
+    if msg:
+        return None, {f"reel_{x['id']}": msg}, code
+    w, fehler = {}, {}
+    for reihe in d.get("data") or []:
+        if reihe.get("period") == "lifetime" and reihe.get("values"):
+            w.update(_flach(reihe.get("name", ""), reihe["values"][0].get("value")))
+    if x.get("post_id"):                                # Shares/Kommentare/Aufrufe haengen am Beitrag des Reels
+        pid_voll = str(x["post_id"]) if "_" in str(x["post_id"]) else f"{page_id}_{x['post_id']}"
+        d = http(f"{pid_voll}/insights", {"metric": ",".join(FB_POST), "period": "lifetime", "access_token": token})
+        msg, code = _fehler(d)
+        if msg:
+            fehler[f"reel_beitrag_{x['id']}"] = msg
+            if code in _LIMIT_CODES:
+                return None, fehler, code
+        for reihe in d.get("data") or [] if not msg else []:
             if reihe.get("values"):
                 w.update(_flach(reihe.get("name", ""), reihe["values"][0].get("value")))
-        out["beitraege"].append({"id": str(x["id"]), "format": str(x.get("status_type") or "post"), "datum": tag, "werte": w,
-                                 "link": str(x.get("permalink_url") or ""), "zeit": str(x.get("created_time") or "")})
+    return ({"id": str(x["id"]), "format": "REEL", "datum": tag, "werte": w, "zeit": str(x.get("created_time") or ""),
+             "link": f"https://www.facebook.com/reel/{x['id']}/", "beitrag_id": str(x.get("post_id") or "")}, fehler, 0)
+
+
+def _fb_post(x: dict, tag: str, token: str, http) -> tuple[dict | None, dict, int]:
+    """Lebenszeit-Werte eines Beitrags. -> (Eintrag oder None, Fehler, Fehlercode)."""
+    d = http(f"{x['id']}/insights", {"metric": ",".join(FB_POST), "period": "lifetime", "access_token": token})
+    msg, code = _fehler(d)
+    if msg:
+        return None, {f"beitrag_{x['id']}": msg}, code
+    w = {}
+    for reihe in d.get("data") or []:
+        if reihe.get("values"):
+            w.update(_flach(reihe.get("name", ""), reihe["values"][0].get("value")))
+    return ({"id": str(x["id"]), "format": str(x.get("status_type") or "post"), "datum": tag, "werte": w,
+             "link": str(x.get("permalink_url") or ""), "zeit": str(x.get("created_time") or "")}, {}, 0)
+
+
+def _parallel_holen(fn, eintraege: list, parallel: int) -> tuple[list, bool]:
+    """fn(x) -> (ergebnis, grenze_erreicht) fuer viele Eintraege, bei `parallel` > 1 gleichzeitig; Grenze oder
+    Auslastungsbremse -> keine weiteren Abrufe. -> ([(x, ergebnis oder None)], abgebrochen)."""
+    stopp = threading.Event()
+
+    def eins(x):
+        if stopp.is_set() or _zu_voll():
+            stopp.set()
+            return x, None
+        r, grenze = fn(x)
+        if grenze:
+            stopp.set()
+        return x, r
+    if parallel > 1:
+        with ThreadPoolExecutor(max_workers=parallel) as ex:
+            return list(ex.map(eins, eintraege)), stopp.is_set()
+    out = []
+    for x in eintraege:
+        out.append(eins(x))
+        if stopp.is_set():
+            break
+    return out, stopp.is_set()
+
+
+def fb_alle_beitraege(page_id: str, token: str, *, bekannt: set, http=None, parallel: int = 1,
+                      max_abrufe: int = 5000) -> dict:
+    """Rueckblick (CEO 2026-12-06): ALLE Reels und Beitraege der Seite (Listen komplett) und fuer jeden noch nicht
+    gesicherten die Lebenszeit-Werte einmal holen. Reels nur einmal (der Video-Beitrag mit gleicher `post_id` faellt weg).
+    Werte 0 fallen weg (Meta zaehlt z. B. Aufrufe erst seit Ende 2024 und gibt fuer aeltere 0). -> {beitraege, gesamt,
+    ohne_zahlen, fehler, abgebrochen, begrenzt}."""
+    http = http or _http
+    out = {"beitraege": [], "gesamt": 0, "ohne_zahlen": 0, "fehler": {}, "abgebrochen": False, "begrenzt": False}
+    reels = _liste(http, f"{page_id}/video_reels", "id,created_time,post_id", token, "", out["fehler"], "reels", 400)
+    reel_posts = {str(x.get("post_id") or "").split("_")[-1] for x in reels if x.get("post_id")}
+    posts = [x for x in _liste(http, f"{page_id}/posts", "id,created_time,status_type,permalink_url", token, "",
+                               out["fehler"], "beitraege", 400)
+             if str(x.get("id", "")).split("_")[-1] not in reel_posts]
+    out["gesamt"] = len(reels) + len(posts)
+    offen = [(x, True) for x in reels if str(x.get("id")) not in bekannt and x.get("created_time")]
+    offen += [(x, False) for x in posts if str(x.get("id")) not in bekannt and x.get("created_time")]
+    if len(offen) > max_abrufe:
+        offen, out["begrenzt"] = offen[:max_abrufe], True
+
+    def eins(paar):
+        x, reel = paar
+        tag = str(x["created_time"])[:10]
+        b, fehler, code = (_fb_reel(x, tag, page_id, token, http) if reel else _fb_post(x, tag, token, http))
+        return (b, fehler), code in _LIMIT_CODES
+    ergebnisse, abgebrochen = _parallel_holen(eins, offen, parallel)
+    for _, r in ergebnisse:
+        if r is None:
+            continue
+        b, fehler = r
+        if b is None:
+            out["ohne_zahlen"] += 1
+            continue
+        b["werte"] = {k: v for k, v in b["werte"].items() if v != 0}
+        out["beitraege"].append(b)
+    out["abgebrochen"] = abgebrochen
     return out
 
 
@@ -1116,7 +1192,7 @@ def ig_wochenwerte(daten: dict) -> dict[str, dict]:
         for quelle, ziel in (("reichweite", "reichweite"), ("aufrufe", "aufrufe"), ("interaktionen", "interaktionen"),
                              ("shares", "shares"), ("saves", "saves"), ("link_klicks", "link_klicks"),
                              ("profilbesuche", "profilbesuche")):
-            if quelle in w:
+            if quelle in w and w[quelle] >= 0:         # Meta liefert fuer manche alte Wochen negative Werte -> weglassen
                 x[ziel] = int(w[quelle])
         f = (daten.get("stand_je_tag") or {}).get((date.fromisoformat(m) + timedelta(days=7)).isoformat()) or {}
         if f.get("follower"):                           # BF-115: Follower-Stand der Woche aus dem naechtlichen Profil-Stand

@@ -384,6 +384,17 @@ sicherst. Jede Nacht, falls das unbedenklich möglich ist, holst du dir die neue
   falsch). Instagram-Rueckblick-Route: bis 730 Tage, alle vollen Wochen des Zeitraums.
 - Tests: `TestRueckblick2` (5), `TestApi.test_6_alle_beitraege_route`; 12 Gegenproben rot.
 
+### Etappe Rueckblick 3: alle alten Facebook-Beitraege (CEO 2026-12-06)
+
+- Status: umgesetzt 2026-12-06 (Branch `ai/meta-fb-alt`); Trockenlauf auf NAS-Kopie: 2022 Reels/Beitraege (520 Reels
+  seit 2022, Beitraege seit 2014), 1943 neu, keine ohne Zahlen, 252 s, Auslastung 1 %.
+- Grenze bei Meta (Test 2026-12-06): Reels mit vollen Endwerten bis 2022; Beitraege liefern Werte, „Aufrufe“
+  (`post_media_view`) zaehlt Meta aber erst ab ca. Ende 2024 (aeltere 0-13) -> Werte 0 fallen weg.
+- Umsetzung: `_fb_reel`/`_fb_post` aus `fb_beitraege` herausgeloest (Verhalten gleich), `_parallel_holen`,
+  `fb_alle_beitraege` (beide Listen komplett, Reels nur einmal, nur noch nicht gesicherte, 6 gleichzeitig) und Route
+  `POST /api/reichweite/facebook/alle-beitraege` (ohne Engagement je Follower).
+- Tests: `TestFbAlle` (3), `TestApi.test_7_fb_alle_beitraege_route`; 11 Gegenproben rot.
+
 ## Reihenfolge
 
 MZ0 -> MZ1 -> MZ2 -> MZ4 -> MZ5; MZ3 unabhaengig (kann auch vor MZ0); MZ6 zuletzt und optional.

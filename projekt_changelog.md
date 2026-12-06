@@ -17,6 +17,16 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-06 12:12] — Claude Code
+- **Was:** Rueckblick 2, Teil Instagram, zweiter Versuch ueber LUNA-OS: 2015 alte Instagram-Beitraege (2020-2026) geschrieben (356 sehr alte ohne Zahlen), 701 Tageswerte (2 Jahre) und 66 Wochen geschrieben; Abbruch bei einer Woche mit negativem Meta-Wert (BF-117). Fix auf `ai/meta-fb-alt`: negative Wochenwerte fallen weg (Test `TestNegativ`, 3 Gegenproben rot); restliche ca. 30 Wochen nach Deploy per erneutem Rueckblick.
+- **Warum:** CEO-Go Schreiben Rueckblick 2.
+- **Betroffen:** NAS `meta_zahlen/log.jsonl`, `meta_zahlen/beitraege/2026-12.jsonl`, `reichweite/log.jsonl`; `orchestrator/core/meta_zahlen.py`, `orchestrator/tests/test_meta_zahlen.py`, `docs/bekannte-fehler.md`, `projekt_changelog.md`
+
+## [2026-12-06 11:53] — Claude Code
+- **Was:** (1) Rueckblick 2 geschrieben, Teil Facebook: 611 Tageswerte (jetzt ab 06.12.2024), 365 Einnahmen-Tage (jetzt 2 Jahre), 87 Wochen im Reichweiten-Speicher, 12 Beitragsstaende. Teil Instagram (730 Tage und alte Beitraege): beide Aufrufe mit HTTP 500 abgebrochen, **nichts geschrieben** (Fehler beim Abholen, vor dem Speichern); kleine Probeaufrufe laufen, Ursache wird eingegrenzt. (2) Etappe Rueckblick 3 (Branch `ai/meta-fb-alt`): `fb_alle_beitraege` + Route `POST /api/reichweite/facebook/alle-beitraege`; Trockenlauf auf NAS-Kopie 1943 neue Reels/Beitraege 2014-2026. Suite 2357 gruen, 11 Gegenproben rot.
+- **Warum:** CEO-Go „alte Facebook-Beitraege“ und Schreiben Rueckblick 2.
+- **Betroffen:** NAS `meta_zahlen/log.jsonl`, `meta_zahlen/beitraege/2026-12.jsonl`, `reichweite/log.jsonl`; `orchestrator/core/meta_zahlen.py`, `orchestrator/channels/web/app.py`, `orchestrator/tests/test_meta_zahlen.py`, `META_ZAHLEN_ROADMAP.md`, `projekt_changelog.md`
+
 ## [2026-12-06 11:35] — Claude Code
 - **Was:** Branch `ai/meta-rueckblick2` nach main gemergt (Rueckblick zwei Jahre, Sammelabrufe, parallel, alte Instagram-Beitraege, Wiederholung bei Aussetzern); Branch lokal und remote geloescht. Deploy durch CEO mit Neustart `luna-os` und `luna-telegram`.
 - **Warum:** CEO-Go fuer Merge, Push und Deploy.

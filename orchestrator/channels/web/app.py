@@ -4745,6 +4745,33 @@ async def reichweite_instagram_rueckblick(request: Request):
     return _kunden_aktion(tun)
 
 
+@app.post("/api/reichweite/facebook/alle-beitraege")
+async def reichweite_facebook_alle_beitraege(request: Request):
+    """META_ZAHLEN Rueckblick (CEO 2026-12-06): Endwerte aller noch nicht gesicherten Facebook-Reels und -Beitraege.
+    `probe: true` = Trockenlauf. Ohne Engagement je Follower (heutige Followerzahl waere fuer alte Beitraege falsch)."""
+    from ...core import meta_zahlen as mz
+    b = await _json(request)
+
+    def tun():
+        pid, tok = mz.seite_aus_env(_google_secrets())
+        if not tok:
+            raise ValueError("Facebook-Zugang fehlt (Seiten-Token/Rechte in der NAS-.env prüfen).")
+        meta = _meta_zahlen()
+        res = mz.fb_alle_beitraege(pid, tok, bekannt=set(meta.letzte("beitrag", "facebook")), parallel=6,
+                                   max_abrufe=int(b.get("max") or 5000))
+        neu, _ = mz._beitrag_ereignisse(meta, "facebook", res["beitraege"], datetime.now().date(), None)
+        if b.get("probe") is not True:
+            meta.eintragen(neu, von=_von(request))
+        jahre, formate = {}, {}
+        for e in neu:
+            jahre[e["datum"][:4]] = jahre.get(e["datum"][:4], 0) + 1
+            formate[e["format"]] = formate.get(e["format"], 0) + 1
+        return {"probe": b.get("probe") is True, "gesamt": res["gesamt"], "neu": len(neu), "je_jahr": jahre,
+                "je_format": formate, "ohne_zahlen": res["ohne_zahlen"], "fehler": res["fehler"],
+                "abgebrochen": res["abgebrochen"], "begrenzt": res["begrenzt"]}
+    return _kunden_aktion(tun)
+
+
 @app.post("/api/reichweite/instagram/alle-beitraege")
 async def reichweite_instagram_alle_beitraege(request: Request):
     """META_ZAHLEN Rueckblick (CEO 2026-12-06): Endwerte aller noch nicht gesicherten Instagram-Beitraege (bis 2016).
