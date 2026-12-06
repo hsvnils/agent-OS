@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-06 11:35] — Claude Code
+- **Was:** Branch `ai/meta-rueckblick2` nach main gemergt (Rueckblick zwei Jahre, Sammelabrufe, parallel, alte Instagram-Beitraege, Wiederholung bei Aussetzern); Branch lokal und remote geloescht. Deploy durch CEO mit Neustart `luna-os` und `luna-telegram`.
+- **Warum:** CEO-Go fuer Merge, Push und Deploy.
+- **Betroffen:** `orchestrator/core/meta_zahlen.py`, `orchestrator/channels/web/app.py`, `orchestrator/tests/`, `projekt_changelog.md`
+
 ## [2026-12-06 11:31] — Claude Code
 - **Was:** META_ZAHLEN Rueckblick 2 (Branch `ai/meta-rueckblick2`): Facebook und Instagram bis 730 Tage; Instagram-Kontowerte als Sammelabruf (4 statt 16 Abrufe je Zeitraum, auch im Nachtlauf), Rueckblick mit 6 gleichzeitigen Abrufen (Grenze/Auslastungsbremse stoppt alle); fuer Tage aelter als 30 Tage gilt 0 als nicht geliefert; `ig_alle_beitraege` + Route `POST /api/reichweite/instagram/alle-beitraege` (alle alten Beitraege einmal, ohne Engagement je Follower); Wiederholung bei Metas voruebergehenden Aussetzern (bis 2x). Tests `TestRueckblick2`, `TestAussetzer`, `test_6_alle_beitraege_route`, 15 Gegenproben rot; Netz-Wache auf `_http_einmal` umgestellt (gleiche Meta-Schnittstelle, nur umbenannt); Suite 2353 gruen. Trockenlauf auf NAS-Kopie (nichts geschrieben): Facebook 712 Tage ab 06.12.2024 + 365 Einnahmen-Tage + 87 Wochen, Instagram 701 Tage + 96 Wochen, 2015 alte Beitraege; keine Handwerte ueberdeckt; ca. 6200 Abrufe, 13 Minuten, Auslastung 1 %.
 - **Warum:** CEO-Go „alle drei, erst Trockenlauf ... schneller reinbekommen, dringend“.
