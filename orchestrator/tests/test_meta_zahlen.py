@@ -347,6 +347,63 @@ class TestAussetzer(unittest.TestCase):              # Rueckblick 2: Metas vorue
         self.assertEqual(m.call_count, 1)                                   # Grenze nie wiederholen
 
 
+class TestFbAlle(unittest.TestCase):                 # CEO 2026-12-06: alte Facebook-Beitraege
+    def test_1_alle(self):
+        class Null(FakeMeta):
+            def __call__(self, pfad, p):
+                d = super().__call__(pfad, p)
+                if pfad == "P_B2/insights":             # alter Beitrag: Meta zaehlt Aufrufe noch nicht -> 0
+                    d = {"data": [{"name": "post_media_view", "values": [{"value": 0}]},
+                                  {"name": "post_activity_by_action_type", "values": [{"value": {"like": 4}}]}]}
+                return d
+        http = Null()
+        r = mz.fb_alle_beitraege("P", "T", bekannt={"R3"}, http=http, parallel=4)
+        self.assertEqual((r["gesamt"], r["ohne_zahlen"], r["abgebrochen"], r["fehler"]), (5, 0, False, {}))
+        self.assertEqual(sorted(b["id"] for b in r["beitraege"]), ["P_B1", "P_B2", "R1", "R2"])   # P_9001 = Reel R1
+        b2 = [b for b in r["beitraege"] if b["id"] == "P_B2"][0]
+        self.assertNotIn("post_media_view", b2["werte"])                     # 0 = nicht geliefert
+        self.assertEqual(b2["werte"]["post_activity_by_action_type_like"], 4)
+        self.assertIn("fb_reels_total_plays", [b for b in r["beitraege"] if b["id"] == "R1"][0]["werte"])
+        self.assertNotIn("R3/video_insights", [pf for pf, _ in http.aufrufe])
+        r = mz.fb_alle_beitraege("P", "T", bekannt=set(), http=FakeMeta(kaputt="video_insights"))
+        self.assertEqual((r["ohne_zahlen"], len(r["beitraege"])), (3, 2))   # Reels ohne Zahlen, Beitraege da
+        r = mz.fb_alle_beitraege("P", "T", bekannt=set(), http=FakeMeta(), max_abrufe=2)
+        self.assertEqual((len(r["beitraege"]), r["begrenzt"]), (2, True))
+
+    def test_2_grenze_stoppt(self):
+        class Grenze(FakeMeta):
+            def __call__(self, pfad, p):
+                if pfad.endswith("/video_insights"):
+                    self.aufrufe.append((pfad, dict(p)))
+                    return {"error": {"message": "(#4) Application request limit reached", "code": 4}}
+                return super().__call__(pfad, p)
+        http = Grenze()
+        r = mz.fb_alle_beitraege("P", "T", bekannt=set(), http=http)
+        self.assertTrue(r["abgebrochen"])
+        self.assertEqual(len([pf for pf, _ in http.aufrufe if "insights" in pf]), 1)    # sofort Schluss
+
+    def test_3_alte_liste_komplett(self):
+        class Seiten(FakeMeta):
+            def __call__(self, pfad, p):
+                if pfad == "P/posts":
+                    self.aufrufe.append((pfad, dict(p)))
+                    if p.get("after") != "N":
+                        return {"data": [{"id": "P_A", "created_time": "2021-01-01T09:00:00+0000"}],
+                                "paging": {"cursors": {"after": "N"}}}
+                    return {"data": [{"id": "P_Z", "created_time": "2014-02-26T09:00:00+0000"}]}
+                if pfad == "P/video_reels":
+                    self.aufrufe.append((pfad, dict(p)))
+                    if p.get("after") != "R":
+                        return {"data": [{"id": "RA", "created_time": "2024-01-01T09:00:00+0000"}],
+                                "paging": {"cursors": {"after": "R"}}}
+                    return {"data": [{"id": "RZ", "created_time": "2022-08-27T09:00:00+0000"}]}
+                return super().__call__(pfad, p)
+        r = mz.fb_alle_beitraege("P", "T", bekannt=set(), http=Seiten())
+        ids = [b["id"] for b in r["beitraege"]]
+        self.assertIn("P_Z", ids)                                            # bis 2014 durchgeblaettert
+        self.assertIn("RZ", ids)                                             # Reels ebenso
+
+
 class TestInstagram(unittest.TestCase):
     def test_1_tagesgrenze_pazifik(self):
         self.assertEqual(mz._pt_grenze(date(2026, 12, 4)), 1796371200)          # 04.12.2026 08:00 UTC (Winterzeit)
@@ -996,6 +1053,22 @@ class TestApi(ApiBasis):
             self.assertEqual(sorted(meta.letzte("beitrag")), ["A1", "A2", "A3"])
             self.assertNotIn("er_follower", meta.staende("instagram", "A2")[0])   # keine heutige Followerzahl fuer alte Beitraege
             self.assertEqual(self.c.post("/api/reichweite/instagram/alle-beitraege", json={}).json()["neu"], 0)
+
+    def test_7_fb_alle_beitraege_route(self):
+        meta, rw = _stores()
+        with mock.patch.object(self.w, "_meta_zahlen", return_value=meta), \
+                mock.patch("orchestrator.core.meta_zahlen.seite_aus_env", return_value=("P", "T")), \
+                mock.patch("orchestrator.core.meta_zahlen._http", FakeMeta()):
+            r = self.c.post("/api/reichweite/facebook/alle-beitraege", json={"probe": True}).json()
+            self.assertTrue(r["ok"], r)
+            self.assertEqual((r["gesamt"], r["neu"], r["je_format"]["REEL"]), (5, 5, 3))
+            self.assertEqual(meta.letzte("beitrag", "facebook"), {})          # Gegenprobe: Probe schreibt nichts
+            self.assertEqual(self.c.post("/api/reichweite/facebook/alle-beitraege", json={}).json()["neu"], 5)
+            self.assertEqual(len(meta.letzte("beitrag", "facebook")), 5)
+            self.assertNotIn("er_follower", meta.staende("facebook", "R1")[0])
+            self.assertEqual(self.c.post("/api/reichweite/facebook/alle-beitraege", json={}).json()["neu"], 0)
+        with mock.patch("orchestrator.core.meta_zahlen.seite_aus_env", return_value=("", "")):
+            self.assertFalse(self.c.post("/api/reichweite/facebook/alle-beitraege", json={}).json()["ok"])
 
     def test_4_einnahmen_in_finanzen(self):
         meta, _ = _stores()
