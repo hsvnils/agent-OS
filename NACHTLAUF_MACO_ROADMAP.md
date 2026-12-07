@@ -4,8 +4,8 @@
 - Stand: 2026-12-07
 - Arbeitsbranch: `ai/plan-nachtlauf-maco` (Plan); Umsetzung je Etappe auf eigenem Branch `ai/nachtlauf-n<n>`
 - Basiscommit: `44408e9`
-- Naechster Schritt: N3 auf `ai/nachtlauf-n3` gebaut -> CEO pusht, Merge + Deploy (`luna-os`), dann DSM-Aufgabe auf 04:30
-  mit `--nur-falls-fehlt` und Timer auf dem MACO470 installieren (Befehle im Chat). Danach N4: eine Woche beobachten.
+- Naechster Schritt: N1-N3 deployt 2026-12-07 13:19 (NAS-Code geprueft, LUNA-OS antwortet, Worker neu, DSM 04:30 mit
+  `--nur-falls-fehlt`, MACO-Timer aktiv). N4: Nachtlauf 08.12. 10:00 pruefen; Wochenauswertung To-do `A-2bfde83c` (15.12.).
 - Hinweis: Diese Roadmap ist ein geplanter Ablauf und wird nur durch einen ausdruecklichen CEO-Auftrag zur
   aktuellen Arbeit. Sie aktiviert keine Umsetzung automatisch.
 

@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-07 13:19] — Claude Code
+- **Was:** Deploy N1-N3 verifiziert (Archiv, `--nur-falls-fehlt`, Feld `art` auf der NAS; LUNA-OS antwortet; Cutter-Worker 13:19; Timer MACO470 naechster Lauf 08.12. 03:00). To-do `A-2bfde83c` fuer die Wochenauswertung N4 am 15.12. angelegt.
+- **Warum:** CEO „Deploy gemacht“.
+- **Betroffen:** `NACHTLAUF_MACO_ROADMAP.md`, LUNA-OS To-dos
+
 ## [2026-12-07 13:08] — Claude Code
 - **Was:** Branch `ai/nachtlauf-n3` nach `main` gemergt. CEO hat DSM-Aufgabe „Reel taeglich“ auf 04:30 mit `--nur-falls-fehlt` umgestellt und `luna-reel-nacht.timer` auf dem MACO470 installiert (naechster Lauf 08.12. 03:00, geprueft). Befund: NAS-Code noch ohne N1-N3 -> Deploy (N1+N2+N3 zusammen) vor 03:00 noetig.
 - **Warum:** CEO „Punkt 1, 2 und 3 erledigt … Go für Merge, Push und Deploy“.
