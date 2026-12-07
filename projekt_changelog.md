@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-07 19:14] — Claude Code
+- **Was:** GLAS G6 gebaut (Branch `ai/glas-g6` auf `ai/glas-standard`): BF-119 behoben (iPhone-Seite liess sich seitlich schieben, OFC-Knopfleiste 1256 px breit) + Sicherheitsnetz `overflow-x: clip`; Menuebaender (Untermenue, Knopfleiste im Seitenkopf, Leiste unten) wischbar mit weichem Ausblenden am Rand und aktivem Punkt in der Mitte; Leiste unten = Start + alle Bereiche ohne LUNA-Knopf; Seitenmenue mit klappbaren Bereichen (Standard zu), eingerueckten Unterpunkten und Glas-Hintergrund; Cache v127/v237; Tests `TestGlasG6` mit Gegenproben.
+- **Warum:** CEO 2026-12-07 (dringend): Seite auf dem iPhone seitlich verschiebbar; Wunsch nach wischbaren Baendern, klappbarem Seitenmenue und echtem Glas im Seitenmenue.
+- **Betroffen:** `orchestrator/channels/web/static/app-v2.js`, `style-v2.css`, `index-v2.html`, `orchestrator/tests/test_ui_glas.py`, `UI.md`, `LUNA_OS_UI_ROADMAP.md`, `docs/bekannte-fehler.md` (BF-119), `docs/entscheidungs-register.md`
+
 ## [2026-12-07 14:58] — Claude Code
 - **Was:** LUNA-OS: Glas ist Standard-Stil (Kopf-Skript und `stilWahl`: nur eine gespeicherte Wahl „jarvis“ zeigt Jarvis; ohne Browser-Speicher Glas). Tests angepasst, 2 Gegenproben rot. Cache app-v2.js v236.
 - **Warum:** CEO-Entscheidung „Ja, Glas als Standard“.

@@ -3,8 +3,8 @@
 - Stand: 2026-12-07
 - Arbeitsbranch: `ai/plan-ui-navigation` (Plan); Umsetzung je Etappe auf eigenem Branch `ai/ui-etappe-<n>`
 - Basiscommit: `86393dc`
-- Naechster Schritt: Glas als Standard gebaut (Branch `ai/glas-standard`, CEO-Entscheid 2026-12-07) -> Push, Merge, Deploy; danach
-  Roadmap-Abnahme (GLAS G1-G5 + Standard).
+- Naechster Schritt: GLAS G6 gebaut auf Branch `ai/glas-g6` (enthaelt `ai/glas-standard`) -> Push, Merge, Deploy `luna-os`;
+  danach CEO-Sichtabnahme am iPhone (OFC-Band wischen, Leiste unten, Seitenmenue) und Roadmap-Abnahme (GLAS G1-G6 + Standard).
 - Hinweis: Diese Roadmap ist ein geplanter Ablauf und wird nur durch einen ausdruecklichen CEO-Auftrag zur
   aktuellen Arbeit. Sie aktiviert keine Umsetzung automatisch.
 
@@ -176,6 +176,20 @@ uebernommen); Glocke zaehlt allen dringenden Handlungsbedarf.
 - Umsetzung: siehe `UI.md` Abschnitt 11 (GLAS G4). Headless geprueft bei 1900, 1440, 1366, 1180 px (hell/dunkel); bei 1440 px
   wurde „LUNA fragen“ zuerst abgeschnitten, bei 1180 px rutschten Glocke/Profil aus dem Bild -> behoben.
 - Tests: `TestGlasG4` (5), 4 von 5 Gegenproben rot (durchsichtigerer Chip bleibt lesbar -> Test bleibt gruen, gewollt).
+
+### Etappe GLAS G6: Menuebaender zum Wischen, Seitenmenue klappbar und aus Glas (CEO 2026-12-07, dringend)
+
+- Status: gebaut 2026-12-07 (Branch `ai/glas-g6`, auf `ai/glas-standard`)
+- Anlass: iPhone, OFC -- die Seite liess sich seitlich schieben (BF-119). Wunsch: Band „Saison ... Wallet-Links holen“ wischen,
+  am Bildschirmrand im Glas-Design ausblenden; Leiste unten genauso, LUNA-Knopf raus; Seitenmenue mit klappbaren Unterpunkten
+  (Standard zu, deutlich von Hauptpunkten unterschieden); Seitenmenue war weiss statt Glas.
+- Umsetzung: Ursache BF-119 behoben + Sicherheitsnetz `overflow-x: clip` (schmal); Baender `#v2-unter`, Knopfleiste im Seitenkopf
+  (`stapel`) und Leiste unten wischen, blenden nur dort aus, wo noch Punkte liegen, und holen den aktiven Punkt in die Mitte;
+  Leiste unten = Start + alle Bereiche; Seitenmenue mit Hauptpunkten (Symbol, 16 px) und eingerueckten Unterpunkten (14 px, Linie),
+  klappbar per Pfeil; Glas 42 % mit Unschaerfe 30 px.
+- Geprueft headless (iPhone 402 px ueber Rahmen, iPad 820 px, Rechner 1440 px; hell/dunkel; Jarvis): 19 Seiten ohne seitlichen
+  Ueberlauf (OFC vorher 1266 px Seitenbreite bei 387 px Bildschirm). Tests `TestGlasG6` (5); Gegenproben rot.
+- Hinweis: Auf dem iPhone gibt es im Glas-Stil damit keinen Sprech-Knopf mehr; „LUNA fragen“ (Chat) steht im Seitenmenue.
 
 ## Reihenfolge
 

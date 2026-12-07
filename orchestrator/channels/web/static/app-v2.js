@@ -169,19 +169,33 @@ const istGlas = () => document.documentElement.classList.contains("v2-glas");
 function stilWahl() { try { return localStorage.getItem("luna-v2-stil") === "jarvis" ? "jarvis" : "glas"; } catch { return "glas"; } }   // Standard Glas (CEO 2026-12-07)
 function applyStil() { document.documentElement.classList.toggle("v2-glas", stilWahl() === "glas"); }
 function stilSetzen(s) { try { localStorage.setItem("luna-v2-stil", s === "glas" ? "glas" : "jarvis"); } catch { } applyStil(); applyAvatar(); }
-// Menueleiste unten (iPhone, nur Glas): Start + bis zu 3 Bereiche, LUNA in der Mitte -> immer symmetrisch
+// GLAS G6 (CEO 2026-12-07): Menueleiste unten (iPhone, nur Glas) = wischbares Band mit Start und allen Bereichen, ohne LUNA-Knopf
 function buildTabbar() {
   const tb = $("#v2-tabbar"); if (!tb) return;
-  const KURZ = { content: "Social" };
+  const KURZ = { content: "Social", luna: "System" };
   const ziele = [{ go: "dash", icon: "🏠", label: "Start", bereich: "" }]
-    .concat(["todos", "geschaeft", "content", "ofc", "investment"].map(id => BEREICHE.find(b => b.id === id && teilErlaubt(b).length)).filter(Boolean)
-      .map(b => ({ go: bereichZiel(b), icon: b.icon, label: KURZ[b.id] || b.label, bereich: b.id })));
-  const n = Math.min(4, ziele.length - (ziele.length % 2)), wahl = ziele.slice(0, Math.max(n, 0));
+    .concat(BEREICHE.filter(b => teilErlaubt(b).length).map(b => ({ go: bereichZiel(b), icon: b.icon, label: KURZ[b.id] || b.label, bereich: b.id })));
   const knopf = (z) => `<button data-go="${esc(z.go)}" data-tabziel="${esc(z.bereich || "start")}"><span class="i" aria-hidden="true">${z.icon}</span><span class="t">${esc(z.label)}</span></button>`;
-  const mitte = `<button class="v2-tab-luna" data-act="tab-luna" title="Mit LUNA sprechen" aria-label="Mit LUNA sprechen"><span class="v2-luna-bild" aria-hidden="true"></span></button>`;
-  tb.style.setProperty("--tabs", String(wahl.length + 1));
-  tb.innerHTML = wahl.slice(0, wahl.length / 2).map(knopf).join("") + mitte + wahl.slice(wahl.length / 2).map(knopf).join("");
+  tb.innerHTML = `<div class="v2-tabbar-band">${ziele.map(knopf).join("")}</div>`;
 }
+/* GLAS G6: Menuebaender (Untermenue, Knopfleisten im Seitenkopf, Leiste unten) seitlich wischen; am Rand blendet das Band
+   weich aus, solange dort noch Punkte liegen (Klassen rand-l/rand-r). Der aktive Punkt wird beim Seitenwechsel in die Mitte geholt. */
+const BAND_SEL = "#v2-unter, .v2-sec-head.stapel .actions, #v2-tabbar .v2-tabbar-band";
+function bandRand(el) {
+  const max = el.scrollWidth - el.clientWidth;
+  el.classList.toggle("rand-l", max > 1 && el.scrollLeft > 2);
+  el.classList.toggle("rand-r", max > 1 && el.scrollLeft < max - 2);
+}
+function baender(mitte) {
+  document.querySelectorAll(BAND_SEL).forEach(el => {
+    const a = mitte && el.querySelector(".active");
+    if (a && el.scrollWidth > el.clientWidth) el.scrollLeft = a.offsetLeft - (el.clientWidth - a.offsetWidth) / 2;
+    bandRand(el);
+  });
+}
+document.addEventListener("scroll", e => { const t = e.target; if (t instanceof Element && t.matches(BAND_SEL)) bandRand(t); }, true);
+addEventListener("resize", () => baender(false));
+(() => { const a = document.getElementById("v2-app"); if (a) new MutationObserver(() => requestAnimationFrame(() => baender(false))).observe(a, { childList: true }); })();
 function themeSetzen(m) { try { localStorage.setItem("luna-v2-theme", m); } catch { } applyTheme(); }   // KOPFZEILE K4: Einstellungen
 try { matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => { if ((localStorage.getItem("luna-v2-theme") || "light") === "auto") applyTheme(); }); } catch { }
 function buildShell() {
@@ -219,18 +233,31 @@ function navAktualisieren() {
   $("#v2-titel-mobil").textContent = seitenName(AKTIV);
   document.querySelectorAll("#v2-tabbar [data-tabziel]").forEach(x => { const an = x.dataset.tabziel === (b ? b.id : (AKTIV === "dash" ? "start" : "")); x.classList.toggle("active", an); x.setAttribute("aria-current", an ? "page" : "false"); });
   document.title = "LUNA · " + seitenName(AKTIV);
+  requestAnimationFrame(() => baender(true));
 }
 function ladeAuf() {
-  const zeile = (id, n, extra = "") => `<button class="v2-lade-e ${id === AKTIV ? "active" : ""}" data-go="${id}">${n}${extra}</button>`;
+  // GLAS G6 (CEO 2026-12-07): Hauptpunkte mit Symbol; Bereiche mit Unterpunkten auf-/zuklappbar, Standard zugeklappt
+  const zeile = (id, n, extra = "", art = "haupt") => `<button class="v2-lade-e ${art} ${id === AKTIV ? "active" : ""}" data-go="${id}"${id === AKTIV ? ' aria-current="page"' : ""}>${n}${extra}</button>`;
+  const sym = (i) => `<span class="i" aria-hidden="true">${i}</span>`;
+  const drin = AKTIV === "dash" || AKTIV === "handlung" ? null : bereichVon(AKTIV);
   const n = GLOCKE_N ? ` <span class="v2-zaehler an">${GLOCKE_N}</span>` : "";
   $("#v2-lade").innerHTML = `<div class="v2-lade-kopf"><button class="v2-brand" data-go="dash"><span class="v2-logo"><span></span></span><b>LUNA</b></button><button class="v2-icon" id="v2-lade-zu" aria-label="Menü schließen">✕</button></div>`
-    + zeile("dash", "🏠 Start") + zeile("handlung", "⚡ Handlungsbedarf", n)
-    + (darf("finanzen") ? `<button class="v2-lade-e" data-act="zt-fenster">⏱ Zeit${ZEIT.laufend ? ` <span class="v2-zeit-mini" data-zeit-uhr>${zeitDauer(ZEIT.laufend)}</span>` : ""}</button>` : "")
-    + BEREICHE.filter(b => teilErlaubt(b).length).map(b => `<div class="v2-lade-g">${esc(b.label)}</div>`
-      + (teilErlaubt(b).length > 1 ? zeile("b-" + b.id, b.icon + " Übersicht") : "")
-      + teilErlaubt(b).map(t => zeile(t, esc(seitenName(t)))).join("")).join("")
+    + zeile("dash", sym("🏠") + "Start") + zeile("handlung", sym("⚡") + "Handlungsbedarf", n)
+    + (darf("finanzen") ? `<button class="v2-lade-e haupt" data-act="zt-fenster">${sym("⏱")}Zeit${ZEIT.laufend ? ` <span class="v2-zeit-mini" data-zeit-uhr>${zeitDauer(ZEIT.laufend)}</span>` : ""}</button>` : "")
+    + BEREICHE.filter(b => teilErlaubt(b).length).map(b => {
+      const t = teilErlaubt(b);
+      if (t.length === 1) return zeile(t[0], sym(b.icon) + esc(b.label));
+      const uid = "v2-lade-u-" + b.id;
+      return `<button class="v2-lade-e haupt v2-lade-gruppe${drin && drin.id === b.id ? " drin" : ""}" data-act="lade-gruppe" aria-expanded="false" aria-controls="${uid}">${sym(b.icon)}${esc(b.label)}<span class="pfeil" aria-hidden="true"></span></button>`
+        + `<div class="v2-lade-unter" id="${uid}" inert><div>${zeile("b-" + b.id, "Übersicht", "", "unter")}${t.map(x => zeile(x, esc(seitenName(x)), "", "unter")).join("")}</div></div>`;
+    }).join("")
     + `<button class="v2-lade-luna" data-toggle-chat>💬 LUNA fragen</button>`;
   $("#v2-lade").hidden = false; $("#v2-schleier").hidden = false; document.body.classList.add("v2-lade-offen");
+}
+function ladeGruppe(btn) {
+  const u = document.getElementById(btn.getAttribute("aria-controls")); if (!u) return;
+  const auf = btn.getAttribute("aria-expanded") !== "true";
+  btn.setAttribute("aria-expanded", String(auf)); u.classList.toggle("offen", auf); u.inert = !auf;
 }
 function ladeZu() { const l = $("#v2-lade"); if (!l || l.hidden) return; l.hidden = true; $("#v2-schleier").hidden = true; document.body.classList.remove("v2-lade-offen"); }
 /* KOPFZEILE K1/K2: Suchleiste mit Vorschlaegen beim Tippen (nutzt die globale Suche /api/suche) */
@@ -7778,7 +7805,7 @@ async function handleAct(act, el) {
     case "ew-widerruf": return ewWiderruf(id);
     case "theme-setzen": themeSetzen(val); return renderEinstellungen();
     case "stil-setzen": stilSetzen(val); return renderEinstellungen();
-    case "tab-luna": toggleVoice(); return;
+    case "lade-gruppe": return ladeGruppe(el);
     case "avatar-setzen": await setAvatarPref(val); return renderEinstellungen();
     case "anb-filter": ANB_FILTER = val; return renderAnbieter();
     case "an-entsperren": { const grund = (prompt("Das Angebot ist schon versendet. Warum wird es geändert? (steht im Verlauf; die Erinnerungen der alten Fassung entfallen, danach neue Fassung senden)", "") || "").trim();
@@ -8544,7 +8571,6 @@ function addMsg(who, text) { const log = $("#v2-log"); if (!log) return; const d
 async function sendChat(text) { addMsg("me", text); setOrb("thinking"); const r = await jpost("/api/chat", { text }); const reply = (r && (r.reply || r.antwort)) || "…"; addMsg("luna", reply); lunaSpeak(reply); }
 function setOrb(state) {
   const o = $("#v2-orb"); if (o) o.className = "v2-orb " + state;
-  const tl = $("#v2-tabbar .v2-tab-luna"); if (tl) tl.dataset.zustand = state;
   if (AVATAR) AVATAR.setState(state);
   const holo = $("#luna-holo"); if (holo) holo.classList.toggle("big", state === "speaking" || state === "listening");
 }

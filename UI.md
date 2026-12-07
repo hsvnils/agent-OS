@@ -276,6 +276,10 @@ das einzige Design. UI-V2 ist ein **helles, glasiges, dashboard-/sektionsbasiert
   (`--g-chip`, eigene Unschaerfe, 8 px Abstand); aktiver Bereich als hellerer Chip. 901-1320 px: nur Symbole, aktiver Bereich
   mit Namen (Name sonst als Tooltip). „LUNA fragen“ wird nie abgeschnitten (die Suche gibt nach). Schmal (iPhone/iPad hoch)
   bleibt die Glasleiste.
+- **GLAS G6 (CEO 2026-12-07):** Menuebaender (Untermenue, Knopfleiste im Seitenkopf, Leiste unten) wischen seitlich und blenden
+  am Rand weich aus, solange dort noch Punkte liegen; die Seite selbst verschiebt sich nie seitlich. Leiste unten = Start + alle
+  Bereiche, ohne LUNA-Knopf. Seitenmenue: Hauptpunkte mit Symbol, Bereiche klappbar (Standard zu), Unterpunkte eingerueckt an einer
+  Linie; Hintergrund Glas (`--g-lade`, Lesbarkeit >= 4,5:1 im Test).
 - **GLAS G5 (CEO 2026-12-07):** LUNA-Logo und Schriftzug oben links ohne Chip/Rahmen, frei auf dem Hintergrund.
 - **Standard seit 2026-12-07 (CEO):** Glas ist der Standard-Stil (auch ohne gespeicherte Wahl bzw. ohne Browser-Speicher); Jarvis
   bleibt in Einstellungen -> Darstellung je Geraet waehlbar.
