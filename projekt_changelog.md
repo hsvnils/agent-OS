@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-07 19:46] — Claude Code
+- **Was:** Deploy MENUE M1-M3 auf der NAS geprueft (read-only): `app-v2.js`, `style-v2.css`, `index-v2.html` md5-gleich mit `main`, LUNA-OS liefert v128/v238 mit dem neuen Code aus, Login-Seite antwortet.
+- **Warum:** CEO „Deploy gemacht“ 2026-12-07.
+- **Betroffen:** `LUNA_OS_UI_ROADMAP.md`
+
 ## [2026-12-07 19:42] — Claude Code
 - **Was:** `ai/menue-anordnen` nach `main` gemergt (MENUE M1-M3).
 - **Warum:** CEO-Go „Merge, Push und Deploy“ 2026-12-07.

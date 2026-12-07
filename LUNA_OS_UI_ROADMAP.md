@@ -3,7 +3,7 @@
 - Stand: 2026-12-07
 - Arbeitsbranch: `ai/plan-ui-navigation` (Plan); Umsetzung je Etappe auf eigenem Branch `ai/ui-etappe-<n>`
 - Basiscommit: `86393dc`
-- Naechster Schritt: MENUE M1-M3 gebaut (Branch `ai/menue-anordnen`) -> Push, Merge, Deploy `luna-os`. GLAS G6 + Glas als
+- Naechster Schritt: MENUE M1-M3 deployt 2026-12-07 (NAS md5-gleich mit `main`, v128/v238 ausgeliefert). GLAS G6 + Glas als
   Standard deployt 2026-12-07 (NAS: Dateien identisch mit `main`, v127/v237 ausgeliefert); offen: CEO-Sichtabnahme am iPhone (OFC-Band wischen, Leiste unten, Seitenmenue) und Roadmap-Abnahme (GLAS G1-G6 + Standard).
 - Hinweis: Diese Roadmap ist ein geplanter Ablauf und wird nur durch einen ausdruecklichen CEO-Auftrag zur
   aktuellen Arbeit. Sie aktiviert keine Umsetzung automatisch.
