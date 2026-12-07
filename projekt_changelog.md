@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-07 23:58] — Claude Code
+- **Was:** Deploy der UI-Nacharbeit (vier groesste ungleiche Reihen) auf der NAS geprueft: `app-v2.js`, `style-v2.css`, `index-v2.html` auf der NAS md5-gleich mit main, der laufende Container `luna-os` liefert dieselben Dateien aus (app v252, style v146), Login-Seite antwortet 200.
+- **Warum:** CEO meldet „Deploy gemacht“; Abnahme read-only.
+- **Betroffen:** `projekt_changelog.md`
+
 ## [2026-12-07 23:44] — Claude Code
 - **Was:** `ai/ui-nacharbeit` und `ai/plan-social-netz` nach `main` gemergt (Changelog-Konflikt zeitlich sortiert aufgeloest).
 - **Warum:** CEO-Go „Merge, Push und Deploy“ 2026-12-07.
