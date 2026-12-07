@@ -3,8 +3,8 @@
 - Stand: 2026-12-07
 - Arbeitsbranch: `ai/plan-ui-navigation` (Plan); Umsetzung je Etappe auf eigenem Branch `ai/ui-etappe-<n>`
 - Basiscommit: `86393dc`
-- Naechster Schritt: GLAS G1-G5 live (v126, NAS geprueft 2026-12-07). CEO vergleicht Jarvis und Glas im Alltag, dann Entscheidung
-  ueber den Standard (Glas als Standard, beide behalten oder Glas entfernen). Etappen 1-6 abgeschlossen 2026-11-15.
+- Naechster Schritt: Glas als Standard gebaut (Branch `ai/glas-standard`, CEO-Entscheid 2026-12-07) -> Push, Merge, Deploy; danach
+  Roadmap-Abnahme (GLAS G1-G5 + Standard).
 - Hinweis: Diese Roadmap ist ein geplanter Ablauf und wird nur durch einen ausdruecklichen CEO-Auftrag zur
   aktuellen Arbeit. Sie aktiviert keine Umsetzung automatisch.
 

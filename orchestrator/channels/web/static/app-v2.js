@@ -166,7 +166,7 @@ function applyTheme() {
 function toggleTheme() { const m = localStorage.getItem("luna-v2-theme") || "light"; localStorage.setItem("luna-v2-theme", m === "dark" ? "light" : "dark"); applyTheme(); }
 /* GLAS G1 (CEO 2026-12-07): Stil Jarvis oder Glas, je Geraet wie hell/dunkel; im Glas-Stil zeigt LUNA ihr Bild statt Orb/Hologramm */
 const istGlas = () => document.documentElement.classList.contains("v2-glas");
-function stilWahl() { try { return localStorage.getItem("luna-v2-stil") === "glas" ? "glas" : "jarvis"; } catch { return "jarvis"; } }
+function stilWahl() { try { return localStorage.getItem("luna-v2-stil") === "jarvis" ? "jarvis" : "glas"; } catch { return "glas"; } }   // Standard Glas (CEO 2026-12-07)
 function applyStil() { document.documentElement.classList.toggle("v2-glas", stilWahl() === "glas"); }
 function stilSetzen(s) { try { localStorage.setItem("luna-v2-stil", s === "glas" ? "glas" : "jarvis"); } catch { } applyStil(); applyAvatar(); }
 // Menueleiste unten (iPhone, nur Glas): Start + bis zu 3 Bereiche, LUNA in der Mitte -> immer symmetrisch

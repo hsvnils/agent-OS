@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-07 14:58] — Claude Code
+- **Was:** LUNA-OS: Glas ist Standard-Stil (Kopf-Skript und `stilWahl`: nur eine gespeicherte Wahl „jarvis“ zeigt Jarvis; ohne Browser-Speicher Glas). Tests angepasst, 2 Gegenproben rot. Cache app-v2.js v236.
+- **Warum:** CEO-Entscheidung „Ja, Glas als Standard“.
+- **Betroffen:** `orchestrator/channels/web/static/index-v2.html`, `app-v2.js`, `orchestrator/tests/test_ui_glas.py`, `UI.md`, `LUNA_OS_UI_ROADMAP.md`
+
 ## [2026-12-07 14:57] — Claude Code
 - **Was:** CEO-Abfrage offene Punkte (6 Runden) umgesetzt, Teil 1: 11 Roadmaps abgeschlossen (EMPFAENGER_MEHRERE, PARTNERLISTE, ZEITERFASSUNG_GRUND, PROJEKTZEITEN, IMPRESSUM_SUCHE, JARVIS_ALLTAG, SERIEN_UND_VORSTELLUNG, SKILL_WERKSTATT, KONZEPT_MAPPE, PROJEKTBERICHT, MODELL_RADAR nach Pruefung); Kopfzeilen von RECHNER_STEUERUNG, CLAUDE_AKTIV (Gemini aus belegt, Schluessel noch da), VERTRAGSWERK, FRONTDESK_BACKOFFICE (BF-98 belegt: RAM nachts), NETZWERK_WACHE fortgeschrieben; NAS-Sicherungen `.env.vor-mz0`/`instagram_token.json.vor-mz0` geloescht (CEO-Go); Register: Glas Standard, Vertragsvorlagen ohne Anwalt, Doppel-Loeschregel, Mail-Absender, Rechner-Steuerung zurueckgestellt.
 - **Warum:** CEO „Stell mir ja/nein/sonstiges Fragen zu allen offenen Punkten, dann hake ich die ab“.

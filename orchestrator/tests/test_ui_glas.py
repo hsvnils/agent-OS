@@ -15,9 +15,13 @@ class TestGlasStil(unittest.TestCase):
     def test_1_flackerfrei_im_kopf(self):
         html = TestClient(app).get("/").text
         kopf = html.split("</head>")[0]
-        self.assertIn('localStorage.getItem("luna-v2-stil") === "glas"', kopf)        # vor dem ersten Bild gesetzt
+        self.assertIn('glas = localStorage.getItem("luna-v2-stil") !== "jarvis"', kopf)   # Standard Glas, vor dem ersten Bild
+        self.assertIn('var glas = true;', kopf)                                            # auch ohne Speicher (Safari privat)
         self.assertIn('classList.add("v2-glas")', kopf)
         self.assertIn('id="v2-tabbar"', html)
+
+    def test_2b_standard_glas(self):
+        self.assertIn('localStorage.getItem("luna-v2-stil") === "jarvis" ? "jarvis" : "glas"; } catch { return "glas"; }', JS)
 
     def test_2_umschalter_in_den_einstellungen(self):
         self.assertIn('seg("stil-setzen", stilWahl(), [["jarvis", "✦ Jarvis"], ["glas", "◌ Glas"]])', JS)

@@ -277,6 +277,8 @@ das einzige Design. UI-V2 ist ein **helles, glasiges, dashboard-/sektionsbasiert
   mit Namen (Name sonst als Tooltip). „LUNA fragen“ wird nie abgeschnitten (die Suche gibt nach). Schmal (iPhone/iPad hoch)
   bleibt die Glasleiste.
 - **GLAS G5 (CEO 2026-12-07):** LUNA-Logo und Schriftzug oben links ohne Chip/Rahmen, frei auf dem Hintergrund.
+- **Standard seit 2026-12-07 (CEO):** Glas ist der Standard-Stil (auch ohne gespeicherte Wahl bzw. ohne Browser-Speicher); Jarvis
+  bleibt in Einstellungen -> Darstellung je Geraet waehlbar.
 
 ### Social-Media -> Reichweiten: Meta-Zahlen (META_ZAHLEN MZ5, 2026-12-05)
 
