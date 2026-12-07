@@ -54,6 +54,12 @@ Gesichtspunkte (Augen/Mund) sind im Modul als Konstanten justierbar. Der frueher
 (Three.js/Ready-Player-Me) wurde zugunsten des bildtreuen 2D-Portraits **verworfen** (Aehnlichkeit zum
 Kunstbild nur so erreichbar, ohne kostenpflichtige Foto-Avatar-Dienste).
 
+**Stil „Glas“ (CEO 2026-12-07, GLAS G1):** Im Glas-Stil zeigt der LUNA-Knopf (`#v2-orb`) **LUNAs Bild**
+(`static/luna-portrait.png`) statt Mond-Orb oder Hologramm (CEO: „lass den Orb weg und nutze Lunas Bild -- ueberall,
+wo LUNA dargestellt wird“). Der Knopf bleibt der Einstieg ins Gespraech (`toggleVoice`), die Zustaende bleiben
+(listening = Puls). Auf dem iPhone sitzt LUNAs Bild in der Mitte der Menueleiste unten. Im Stil „Jarvis“ bleibt
+alles wie oben beschrieben.
+
 ---
 
 ## 2. Farb-Tokens (CSS-Variablen in `:root`)
@@ -242,6 +248,18 @@ das einzige Design. UI-V2 ist ein **helles, glasiges, dashboard-/sektionsbasiert
   Kacheln je Art (kleine Gruppen nebeneinander, ab 3 Dateien volle Breite), Mails/Projekte/Verlauf in Spalten (`.v2-spalten`).
 - **Neue Funktion in V2:** als Kachel (Dashboard) und/oder als Sektion; nur `--v2-*`-Tokens/`.v2-*`-Komponenten
   (`.v2-tile`, `.v2-kpi`, `.v2-badge`, `.v2-table`, Gauge) verwenden; Daten ueber vorhandene `/api/...`-Endpunkte.
+
+### Stil „Glas“ neben „Jarvis“ (GLAS G1, CEO 2026-12-07)
+
+- Umschalter in Einstellungen -> Darstellung: **Stil Jarvis / Glas**, je Geraet (`localStorage luna-v2-stil`), flackerfrei
+  im Kopf von `index-v2.html` gesetzt (Klasse `html.v2-glas`). Hell/Dunkel gilt in beiden Stilen.
+- Glas: farbige weiche Flaechen im Hintergrund, Karten/Leisten mit `backdrop-filter: blur(22px) saturate(180%)`, helle
+  Lichtkante oben, Glanz-Verlauf; Text auf ausreichend deckenden Flaechen (hell `.52`/`.78`, dunkel `.55`/`.82`).
+  Am Rechner schwebt die Kopfzeile als Glas-Leiste.
+- iPhone (bis 700 px): schlanke, symmetrische Menueleiste unten (`#v2-tabbar`, 54 px hoch, gleich breite Felder):
+  Start, To-dos, **LUNA (Bild) in der Mitte**, Geschaeft, Social -- immer gerade Zahl Ziele links/rechts; Safe Area unten.
+  Der schwebende LUNA-Knopf entfaellt dort.
+- Alle Glas-Regeln haengen an `html.v2-glas`; Jarvis bleibt unveraendert (Test `test_ui_glas.py`).
 
 ### Social-Media -> Reichweiten: Meta-Zahlen (META_ZAHLEN MZ5, 2026-12-05)
 

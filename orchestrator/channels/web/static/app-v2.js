@@ -164,6 +164,24 @@ function applyTheme() {
   document.documentElement.classList.toggle("v2-light", !dark);
 }
 function toggleTheme() { const m = localStorage.getItem("luna-v2-theme") || "light"; localStorage.setItem("luna-v2-theme", m === "dark" ? "light" : "dark"); applyTheme(); }
+/* GLAS G1 (CEO 2026-12-07): Stil Jarvis oder Glas, je Geraet wie hell/dunkel; im Glas-Stil zeigt LUNA ihr Bild statt Orb/Hologramm */
+const istGlas = () => document.documentElement.classList.contains("v2-glas");
+function stilWahl() { try { return localStorage.getItem("luna-v2-stil") === "glas" ? "glas" : "jarvis"; } catch { return "jarvis"; } }
+function applyStil() { document.documentElement.classList.toggle("v2-glas", stilWahl() === "glas"); }
+function stilSetzen(s) { try { localStorage.setItem("luna-v2-stil", s === "glas" ? "glas" : "jarvis"); } catch { } applyStil(); applyAvatar(); }
+// Menueleiste unten (iPhone, nur Glas): Start + bis zu 3 Bereiche, LUNA in der Mitte -> immer symmetrisch
+function buildTabbar() {
+  const tb = $("#v2-tabbar"); if (!tb) return;
+  const KURZ = { content: "Social" };
+  const ziele = [{ go: "dash", icon: "🏠", label: "Start", bereich: "" }]
+    .concat(["todos", "geschaeft", "content", "ofc", "investment"].map(id => BEREICHE.find(b => b.id === id && teilErlaubt(b).length)).filter(Boolean)
+      .map(b => ({ go: bereichZiel(b), icon: b.icon, label: KURZ[b.id] || b.label, bereich: b.id })));
+  const n = Math.min(4, ziele.length - (ziele.length % 2)), wahl = ziele.slice(0, Math.max(n, 0));
+  const knopf = (z) => `<button data-go="${esc(z.go)}" data-tabziel="${esc(z.bereich || "start")}"><span class="i" aria-hidden="true">${z.icon}</span><span class="t">${esc(z.label)}</span></button>`;
+  const mitte = `<button class="v2-tab-luna" data-act="tab-luna" title="Mit LUNA sprechen" aria-label="Mit LUNA sprechen"><span class="v2-luna-bild" aria-hidden="true"></span></button>`;
+  tb.style.setProperty("--tabs", String(wahl.length + 1));
+  tb.innerHTML = wahl.slice(0, wahl.length / 2).map(knopf).join("") + mitte + wahl.slice(wahl.length / 2).map(knopf).join("");
+}
 function themeSetzen(m) { try { localStorage.setItem("luna-v2-theme", m); } catch { } applyTheme(); }   // KOPFZEILE K4: Einstellungen
 try { matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => { if ((localStorage.getItem("luna-v2-theme") || "light") === "auto") applyTheme(); }); } catch { }
 function buildShell() {
@@ -171,6 +189,7 @@ function buildShell() {
     `<button data-go="${bereichZiel(b)}" data-bereich="${b.id}" title="${esc(b.label)}"><span class="i">${b.icon}</span><span class="t">${esc(b.label)}</span></button>`).join("");
   $("#v2-pills").innerHTML = `<button class="v2-pill" data-toggle-chat>💬 LUNA fragen</button>`;
   const nm = (ME.display_name || ME.username || "L").trim();
+  buildTabbar();
   $("#v2-avatar").textContent = nm.slice(0, 1).toUpperCase(); $("#v2-avatar").title = nm + (ME.role === "owner" ? " · Voll-Zugriff" : " · " + (ME.role || ""));
 }
 
@@ -198,6 +217,7 @@ function navAktualisieren() {
     u.hidden = false;
   } else { u.hidden = true; u.innerHTML = ""; }
   $("#v2-titel-mobil").textContent = seitenName(AKTIV);
+  document.querySelectorAll("#v2-tabbar [data-tabziel]").forEach(x => { const an = x.dataset.tabziel === (b ? b.id : (AKTIV === "dash" ? "start" : "")); x.classList.toggle("active", an); x.setAttribute("aria-current", an ? "page" : "false"); });
   document.title = "LUNA · " + seitenName(AKTIV);
 }
 function ladeAuf() {
@@ -7562,7 +7582,8 @@ function darstellungHtml() {
   let m = "light"; try { m = localStorage.getItem("luna-v2-theme") || "light"; } catch { }
   const seg = (act, wahl, opts) => `<div class="v2-seg" role="group">${opts.map(([v, l]) => `<button class="${wahl === v ? "on" : ""}" data-act="${act}" data-val="${v}" aria-pressed="${wahl === v}">${l}</button>`).join("")}</div>`;
   return `<div class="v2-set-row"><span class="v2-set-lbl">Erscheinungsbild<small>gilt für dieses Gerät</small></span>${seg("theme-setzen", m, [["light", "☀ Hell"], ["dark", "🌙 Dunkel"], ["auto", "◐ System"]])}</div>`
-    + (ME.avatar_enabled === false ? "" : `<div class="v2-set-row"><span class="v2-set-lbl">LUNA erscheint als<small>Orb oder 3D-Hologramm – auf allen Geräten</small></span>${seg("avatar-setzen", PREFS.avatar === "hologramm" ? "hologramm" : "orb", [["orb", "● Orb"], ["hologramm", "✦ Hologramm"]])}</div>`);
+    + `<div class="v2-set-row"><span class="v2-set-lbl">Stil<small>Jarvis oder Glas – gilt für dieses Gerät</small></span>${seg("stil-setzen", stilWahl(), [["jarvis", "✦ Jarvis"], ["glas", "◌ Glas"]])}</div>`
+    + (ME.avatar_enabled === false || istGlas() ? "" : `<div class="v2-set-row"><span class="v2-set-lbl">LUNA erscheint als<small>Orb oder 3D-Hologramm – auf allen Geräten</small></span>${seg("avatar-setzen", PREFS.avatar === "hologramm" ? "hologramm" : "orb", [["orb", "● Orb"], ["hologramm", "✦ Hologramm"]])}</div>`);
 }
 async function renderEinstellungen() {
   const [cfg0, pause] = await Promise.all([jget("/api/settings"), jget("/api/investment/pause")]);
@@ -7756,6 +7777,8 @@ async function handleAct(act, el) {
     case "ew-senden-jetzt": return ewSendenJetzt(id);
     case "ew-widerruf": return ewWiderruf(id);
     case "theme-setzen": themeSetzen(val); return renderEinstellungen();
+    case "stil-setzen": stilSetzen(val); return renderEinstellungen();
+    case "tab-luna": toggleVoice(); return;
     case "avatar-setzen": await setAvatarPref(val); return renderEinstellungen();
     case "anb-filter": ANB_FILTER = val; return renderAnbieter();
     case "an-entsperren": { const grund = (prompt("Das Angebot ist schon versendet. Warum wird es geändert? (steht im Verlauf; die Erinnerungen der alten Fassung entfallen, danach neue Fassung senden)", "") || "").trim();
@@ -8489,7 +8512,7 @@ function updateHoloToggle() {
 async function applyAvatar() {
   updateHoloToggle();
   const holo = $("#luna-holo"), orb = $("#v2-orb"); if (!holo || !orb) return;
-  const on = ME.avatar_enabled !== false && PREFS.avatar === "hologramm";
+  const on = ME.avatar_enabled !== false && PREFS.avatar === "hologramm" && !istGlas();   // GLAS G1: im Glas-Stil immer LUNAs Bild
   if (on) {
     holo.hidden = false; orb.style.display = "none";
     if (!AVATAR) {
@@ -8521,6 +8544,7 @@ function addMsg(who, text) { const log = $("#v2-log"); if (!log) return; const d
 async function sendChat(text) { addMsg("me", text); setOrb("thinking"); const r = await jpost("/api/chat", { text }); const reply = (r && (r.reply || r.antwort)) || "…"; addMsg("luna", reply); lunaSpeak(reply); }
 function setOrb(state) {
   const o = $("#v2-orb"); if (o) o.className = "v2-orb " + state;
+  const tl = $("#v2-tabbar .v2-tab-luna"); if (tl) tl.dataset.zustand = state;
   if (AVATAR) AVATAR.setState(state);
   const holo = $("#luna-holo"); if (holo) holo.classList.toggle("big", state === "speaking" || state === "listening");
 }
@@ -8589,7 +8613,7 @@ document.addEventListener("dragover", (e) => { if (EDIT2 && DRAG2) e.preventDefa
 document.addEventListener("drop", (e) => { if (!EDIT2 || !DRAG2) return; const t = e.target.closest("[data-wid]"); if (!t || t.dataset.wid === DRAG2) return; e.preventDefault(); reorder2(DRAG2, t.dataset.wid); });
 
 (async function boot() {
-  applyTheme();
+  applyTheme(); applyStil();
   [ME, PREFS] = await Promise.all([jget("/api/me").then(x => x || ME), jget("/api/prefs").then(x => (x && x.prefs) || {})]);
   let saved = PREFS.v2_dashboard; if (!saved) { try { saved = JSON.parse(localStorage.getItem("luna-v2-dash") || "null"); } catch { } }
   DASH2 = normDash2(saved);

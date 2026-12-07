@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-07 09:38] — Claude Code
+- **Was:** LUNA-OS: Stil-Umschalter Jarvis/Glas (Einstellungen -> Darstellung, je Geraet); Glas-Stil mit Glas-Karten, schwebender Kopfzeile am Rechner, schlanker symmetrischer Menueleiste unten auf dem iPhone (LUNA in der Mitte) und LUNAs Bild statt Orb/Hologramm. Tests `test_ui_glas.py` mit 7 Gegenproben, headless Rechner/iPhone hell/dunkel geprueft.
+- **Warum:** CEO „Bau den Umschalter Jarvis/Glas, dann vergleiche ich im Alltag … Menübar schlank, symmetrisch … lass den ORB weg und nutze Lunas Bild“.
+- **Betroffen:** `orchestrator/channels/web/static/index-v2.html`, `app-v2.js`, `style-v2.css`, `orchestrator/tests/test_ui_glas.py`, `UI.md`, `LUNA_OS_UI_ROADMAP.md`, `ROADMAP.md`, `docs/entscheidungs-register.md`
+
 ## [2026-12-07 09:28] — Claude Code
 - **Was:** Beispielansichten LUNA-OS im Liquid-Glass-Stil gebaut (eigene Nachbildung, kein tein-Code; Startseite Rechner + iPhone 402 px, hell/dunkel, echte Zahlen) und dem CEO als Screenshots gezeigt; nur Entwurf ausserhalb des Repos, LUNA-OS unveraendert.
 - **Warum:** CEO „würde gern mal sehen, wie es aussieht, wenn wir Liquid Glass statt Jarvis-Look nutzen“.
