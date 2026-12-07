@@ -106,7 +106,7 @@ sicherst. Jede Nacht, falls das unbedenklich möglich ist, holst du dir die neue
 
 ### Etappe MZ0: Zugang erweitern (CEO + CISO, kein Code)
 
-- Status: verifiziert 2026-12-05 (Rest: alte Rechte bei Facebook abwaehlen)
+- Status: verifiziert 2026-12-05 (alte Rechte bleiben vorerst, CEO 2026-12-07; Abwahl bei Erneuerung ca. 2027-03-05)
 - Ergebnis: Neuanmeldung App AGENT-OS durch den CEO; Seed per verdecktem Skript ersetzt (Sicherung `.env.vor-mz0`), alter Store als
   `instagram_token.json.vor-mz0` beiseitegelegt, beide Container neu gestartet. Readback: Nutzer-Token gueltig, `expires_at=0`, Store neu
   (60 Tage, Rechte 600), `read_insights` vorhanden, Seiten-Token gueltig und ohne Ablauf; Probe `/{page}/insights` period=day HTTP 200
@@ -427,7 +427,8 @@ Pruefliste CEO:
 1. Stichprobe Business Suite gegen LUNA-OS (Follower, Aufrufe einer Woche, ein Beitrag).
 2. Sichtabnahme MZ7 -- **abgenommen** (CEO 2026-12-07).
 3. Facebook-CSV-Export wird nicht mehr gebraucht -- **bestaetigt** (CEO 2026-12-07).
-4. MZ0-Rest: alte Rechte in Facebook > Business-Integrationen > AGENT-OS abwaehlen.
+4. MZ0-Rest: alte Rechte -- **bleiben vorerst** (CEO 2026-12-07, stoeren den Betrieb nicht); bei der Erneuerung des
+   Datenzugangs (ca. 2027-03-05) abwaehlen.
 5. MZ6-Gate -- **Beobachtung** beim naechsten Kunden-Posting (CEO 2026-12-07); To-do `A-71c80e6b` faellig 21.12. 10:00.
 
 ## Definition of Done

@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-07 08:58] — Claude Code
+- **Was:** Alte Meta-Rechte bleiben vorerst (Entscheidung ZURUECKGESTELLT im Register, Abwahl bei Erneuerung ca. 2027-03-05); Abnahmepunkt 4 erledigt.
+- **Warum:** CEO „Ich würde die Rechte erstmal drin lassen, sie stören ja nicht?“
+- **Betroffen:** `META_ZAHLEN_ROADMAP.md`, `docs/entscheidungs-register.md`
+
 ## [2026-12-07 08:57] — Claude Code
 - **Was:** Deploy Cutter-Sperre verifiziert (NAS-Code mit `SPERR_TAGE`, Cutter-Worker auf dem MACO470 laeuft seit 08:56); Pruef-To-do `A-69a54bb6` fuer den Nachtlauf 08.12. in LUNA-OS angelegt.
 - **Warum:** CEO „Deploy gemacht“; Beobachtung nachhalten (roadmap-workflow F4).
