@@ -634,6 +634,20 @@ body.v2-lade-offen { overflow: hidden; }
 .v2-zeit-leiste .v2-zeit-kachel { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; flex: 1; justify-content: space-between; }
 .v2-zeit-leiste .v2-zeit-gross { font-size: 26px; }
 .v2-zeit-leiste .v2-zeit-knopf { min-height: 40px; }
+/* UI_FEINSCHLIFF F3 (CEO 2026-12-07): „Direkt zu“-Karten fuellen die Breite, Reihen ausgeglichen; iPad/iPhone 2 Spalten kompakt */
+.v2-sprung.v2-sprung-reihe { grid-template-columns: repeat(var(--sp-n, 4), minmax(0, 1fr)); }
+@media (max-width: 1000px) {
+  .v2-sprung.v2-sprung-reihe:not([data-n="3"]) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .v2-sprung.v2-sprung-reihe:not([data-n="3"]) > .v2-sprung-k:last-child:nth-child(odd) { grid-column: 1 / -1; }
+}
+@media (max-width: 620px) {
+  .v2-sprung.v2-sprung-reihe { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .v2-sprung.v2-sprung-reihe > .v2-sprung-k:last-child:nth-child(odd) { grid-column: 1 / -1; }
+  .v2-sprung-reihe .v2-sprung-k { padding: 12px 14px; gap: 2px; }
+  .v2-sprung-reihe .v2-sprung-k .i { font-size: 18px; }
+  .v2-sprung-reihe .v2-sprung-k b { font-size: 14px; }
+  .v2-sprung-reihe .v2-sprung-k small { font-size: 11.5px; }
+}
 /* GLAS G6: Sicherheitsnetz -- auf Handy/iPad verschiebt sich die Seite nie seitlich (Baender wischen in sich) */
 @media (max-width: 900px) { html, body { overflow-x: clip; } }
 /* Handlungsbedarf (LUNA_OS_UI_ROADMAP Etappe 3) */

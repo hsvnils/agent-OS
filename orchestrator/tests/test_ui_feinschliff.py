@@ -92,6 +92,28 @@ class TestF2KurzeKacheln(unittest.TestCase):
         self.assertIn("@media (max-width: 1000px) { .v2-stapel.w4, .v2-stapel.w6, .v2-stapel.w8 { grid-column: span 12; } }", CSS)
 
 
+class TestF3DirektZu(unittest.TestCase):
+    def test_1_karten_fuellen_die_breite_ausgeglichen(self):
+        f = _funktion("renderBereich")
+        self.assertIn("const nSp = teilErlaubt(b).length, spSpalten = nSp <= 4 ? nSp : Math.ceil(nSp / Math.ceil(nSp / 4));", f)
+        self.assertIn('class="v2-sprung v2-sprung-reihe" style="--sp-n:${spSpalten}" data-n="${nSp}"', f)
+        self.assertIn(".v2-sprung.v2-sprung-reihe { grid-template-columns: repeat(var(--sp-n, 4), minmax(0, 1fr)); }", CSS)
+        # Rechnung wie im Browser: 3 -> 3, 7 -> 4+3, 11 -> 4+4+3
+        sp = lambda n: n if n <= 4 else -(-n // -(-n // 4))
+        self.assertEqual([sp(n) for n in (3, 7, 11)], [3, 4, 4])
+
+    def test_2_ipad_und_iphone_zwei_spalten(self):
+        ipad = CSS.split("@media (max-width: 1000px) {\n  .v2-sprung.v2-sprung-reihe")[1].split("\n}\n")[0]
+        self.assertIn("grid-template-columns: repeat(2, minmax(0, 1fr));", ipad)
+        self.assertIn("> .v2-sprung-k:last-child:nth-child(odd) { grid-column: 1 / -1; }", ipad)
+        iphone = CSS.split("@media (max-width: 620px) {\n  .v2-sprung.v2-sprung-reihe")[1].split("\n}\n")[0]
+        self.assertIn("grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px;", iphone)
+        self.assertIn(".v2-sprung-reihe .v2-sprung-k { padding: 12px 14px;", iphone)
+
+    def test_3_ein_seiten_bereich_direkt(self):
+        self.assertIn("if (teilErlaubt(b).length === 1) return go(teilErlaubt(b)[0]);", _funktion("renderBereich"))
+
+
 def _lade(name):
     spec = importlib.util.spec_from_file_location(f"ui_pruefung_{name}", WERKZEUG / f"{name}.py")
     mod = importlib.util.module_from_spec(spec)

@@ -4,8 +4,8 @@
 - Stand: 2026-12-07
 - Arbeitsbranch: `ai/plan-ui-feinschliff` (Plan); Umsetzung je Etappe auf eigenem Branch `ai/ui-feinschliff-f<n>`
 - Basiscommit: `df497f0`
-- Naechster Schritt: F2 gebaut 2026-12-07 (Branch `ai/ui-feinschliff-f2`, Beispiele vom CEO abgenommen) -> Push, Merge, Deploy
-  `luna-os`. F0 + F1 deployt und auf der NAS geprueft 2026-12-07. Danach F3 (erst Beispiele, dann finaler Einbau).
+- Naechster Schritt: F3 gebaut 2026-12-07 (Branch `ai/ui-feinschliff-f3`, Beispiele in drei Groessen vom CEO abgenommen) -> Push,
+  Merge, Deploy `luna-os`. F0-F2 live (F2 auf der NAS geprueft 2026-12-07). Danach F4 (erst Beispiele in allen drei Groessen).
 - Hinweis: Diese Roadmap ist ein geplanter Ablauf und wird nur durch einen ausdruecklichen CEO-Auftrag zur aktuellen Arbeit.
   Sie aktiviert keine Umsetzung automatisch.
 
@@ -176,6 +176,11 @@ Reihenfolge: F0 -> F1 -> F2 -> F3, danach F4-F7 in beliebiger Folge. Alles nur O
   (`stapel()`). Messung: alle 35 leeren Kachelflaechen weg, 0 JS-Fehler, iPad geprueft; danach 25 Reihen mit ungleich hohen
   Kacheln (Hintergrund statt Weiss, meist 120-300 px), groesste offen: Preisliste 551 px (F5), Investment Watchlist 484 px,
   Reichweiten Stories 354 px. Beispiele vom CEO abgenommen („Passt“). Tests `TestF2KurzeKacheln`, Gegenproben rot.
+
+- **F3 gebaut 2026-12-07:** „Direkt zu“-Karten fuellen die Breite, Reihen ausgeglichen (3 -> 3, 7 -> 4+3, 11 -> 4+4+3); iPad und
+  iPhone 2 Spalten (iPhone kompakter), ungerade letzte volle Breite; Uebersicht eines Ein-Seiten-Bereichs (App, Investment, OFC,
+  To-dos) leitet auf die Seite weiter (keine fremden Kennzahlen mehr). Messung 9 Seiten x 3 Groessen: 0 JS-Fehler, keine neuen
+  Befunde. Beispiele vom CEO abgenommen („Passt“). Tests `TestF3DirektZu`, Gegenproben rot.
 
 ## Gate je Etappe (Verifikation vorab)
 
