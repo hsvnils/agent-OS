@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-07 21:20] — Claude Code
+- **Was:** `ai/ui-feinschliff-f3` nach `main` gemergt (UI_FEINSCHLIFF F3).
+- **Warum:** CEO-Go „Merge, Push und Deploy“ 2026-12-07.
+- **Betroffen:** `main`; Deploy `luna-os` (Cache v133/v243)
+
 ## [2026-12-07 21:17] — Claude Code
 - **Was:** UI_FEINSCHLIFF F3 gebaut (Branch `ai/ui-feinschliff-f3`): „Direkt zu“-Karten fuellen die Breite mit ausgeglichenen Reihen (7 -> 4+3, 11 -> 4+4+3), iPad/iPhone 2 Spalten kompakt; Ein-Seiten-Bereiche leiten von der Uebersicht direkt auf die Seite; Cache v133/v243; Tests `TestF3DirektZu` mit Gegenproben. Vorher: Deploy F2 auf der NAS geprueft (read-only, md5-gleich mit `main`, `kurzeKacheln` ausgeliefert).
 - **Warum:** CEO-Go F3 2026-12-07, Beispiele in drei Groessen abgenommen („Passt, bau F3 final ein“); „Deploy gemacht“ fuer F2.
