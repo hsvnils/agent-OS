@@ -4,8 +4,8 @@
 - Stand: 2026-12-07
 - Arbeitsbranch: `ai/frontdesk-backoffice`
 - Basiscommit: `ec1173c`
-- Naechster Schritt: BF-98 belegt 2026-12-07: seit 16.11. 56 Fehlschlaege gegen 17 fertig, 46 davon nachts wegen RAM (frei 5-8 GB < 11 GB);
-  Vorschlag an CEO (WSL-Speicher erhoehen oder Nachtfenster verlegen).
+- Naechster Schritt: BF-98: CEO-Entscheid 2026-12-07 „mehr Speicher fuer Linux“ -- CEO setzt in `C:\Users\Nils\.wslconfig`
+  `[wsl2] memory=24GB` und startet WSL neu; danach eine Woche Nachtlaeufe des Backoffice auswerten (Ziel: kaum noch RAM-Fehlschlaege).
 - Hinweis: Diese Roadmap ist ein geplanter Ablauf und wird nur durch einen ausdruecklichen CEO-Auftrag zur
   aktuellen Arbeit. Sie aktiviert keine Umsetzung automatisch.
 

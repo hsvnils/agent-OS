@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-07 15:12] — Claude Code
+- **Was:** BF-98-Entscheid eingetragen (WSL 24 GB, CEO setzt `.wslconfig`; heute ohne `memory`-Zeile = ca. 14 GB von 29,6 GB); Anleitung fuer Cloud-Sync-Richtung und WSL-Speicher an den CEO.
+- **Warum:** CEO-Antworten „Mehr Speicher für Linux“, Cloud-Sync-Richtung „weiß ich nicht“.
+- **Betroffen:** `FRONTDESK_BACKOFFICE_ROADMAP.md`, `docs/entscheidungs-register.md`
+
 ## [2026-12-07 15:06] — Claude Code
 - **Was:** Trockenlauf Clip-Doppel (read-only auf der NAS): 198 Videos, 33 Gruppen exakt gleicher Dateien (SHA-256), 34 ueberzaehlige, 1,64 GB, alle im selben Spielordner mit Namensmuster „Name - IMG_x“ / „IMG_x Name“; Liste in `strategie/clip-doppel-2026-12-07.json` (nicht im Git). Nicht geloescht: Ordner `Dropbox-Medien` wird vermutlich per Cloud Sync mit Dropbox abgeglichen (Paket CloudSync installiert) -- Sync-Richtung vorher klaeren.
 - **Warum:** CEO „Bei exakt doppelten Videos kannst du immer einen Doppler loeschen. Aber dieser Mechanismus muss gut funktionieren.“

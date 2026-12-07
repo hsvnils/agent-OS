@@ -22,6 +22,7 @@
 
 | Quelle / Idee | Geprueft | Entscheidung | Ergebnis / wohin |
 |---|---|---|---|
+| **MACO470: WSL bekommt 24 statt ca. 14 GB Arbeitsspeicher** (`.wslconfig` `[wsl2] memory=24GB`, Windows behaelt ca. 6 GB) gegen BF-98 (Backoffice nachts ohne RAM) | 2026-12-07 | **BESCHLOSSEN** (CEO: „Mehr Speicher für Linux“) -- Einstellung setzt der CEO | `FRONTDESK_BACKOFFICE_ROADMAP.md`, BF-98 |
 | **LUNA-OS Stil Glas als Standard** (Jarvis bleibt per Umschalter waehlbar) | 2026-12-07 | **BESCHLOSSEN** (CEO-Abfrage) -- Umsetzung auf eigenem Branch | `LUNA_OS_UI_ROADMAP.md` |
 | **Vertragsvorlagen v2 ohne Anwaltspruefung freigegeben** (CEO bestaetigt: Dokumente freigegeben und zu nutzen; Status „geprueft“ setzt der CEO je Vorlage in LUNA-OS) | 2026-12-07 | **BESCHLOSSEN** (CEO) -- Hinweis: rechtliche Pruefung bewusst entfallen | `VERTRAGSWERK_ROADMAP.md` |
 | **Exakt doppelte Rohvideos im Clip-Archiv: je eine Kopie loeschen** -- nur bei nachgewiesen gleichem Inhalt (vollstaendige Pruefsumme), Mechanismus muss zuverlaessig sein; erst Trockenlauf mit Liste | 2026-12-07 | **BESCHLOSSEN** (CEO: „bei exakt doppelten Videos kannst du immer einen Doppler loeschen, aber dieser Mechanismus muss gut funktionieren“) | Cutter-Archiv, BF-118 |
