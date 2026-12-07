@@ -1,10 +1,10 @@
 # Roadmap: Kundendaten aus dem Impressum beim Anlegen einer Firma
 
-- Status: in Umsetzung
-- Stand: 2026-11-15
+- Status: abgeschlossen
+- Stand: 2026-12-07
 - Arbeitsbranch: `ai/impressum-suche`
 - Basiscommit: `1120e1f`
-- Naechster Schritt: Pruefung 2026-11-15: live, Nutzung unbelegt (6 Neukunden ohne Impressum-URL) -- CEO sagt, ob er die Suche benutzt; dann abschliessen, I2 zurueckstellen.
+- Naechster Schritt: keiner -- abgeschlossen 2026-12-07 (CEO-Sammelabnahme: CEO nutzt die Suche).
 - Hinweis: Diese Roadmap ist ein geplanter Ablauf und wird nur durch einen ausdruecklichen CEO-Auftrag zur
   aktuellen Arbeit. Sie aktiviert keine Umsetzung automatisch.
 

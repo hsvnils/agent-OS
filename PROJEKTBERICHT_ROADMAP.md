@@ -1,9 +1,9 @@
 # Roadmap: Social-Kennzahlen je Posting und Projektbericht zum Abschluss
-- Status: in Umsetzung
-- Stand: 2026-11-15
+- Status: abgeschlossen
+- Stand: 2026-12-07
 - Arbeitsbranch: `ai/plan-zeit-bericht` (Plan); Umsetzung je Etappe auf eigenem Branch
 - Basiscommit: `6d66942`
-- Naechster Schritt: BF-96 behoben 2026-11-15 auf `ai/entscheidungen-1115` (unveraenderter Fazit-Vorschlag bleibt aktuell, Hinweis bei veraltetem Text) -- nach Deploy korrigierten Bericht AB-2026-0004 an den Kunden (CEO, To-do 20.11.), dann OCR-Probe und Abnahme.
+- Naechster Schritt: keiner -- abgeschlossen 2026-12-07 (CEO-Sammelabnahme: BF-96 behoben und in main; korrigierter Bericht AB-2026-0004 wird nicht nachgesendet (CEO)).
 - Hinweis: Diese Roadmap ist ein geplanter Ablauf und wird nur durch einen ausdruecklichen CEO-Auftrag zur
   aktuellen Arbeit. Sie aktiviert keine Umsetzung automatisch.
 

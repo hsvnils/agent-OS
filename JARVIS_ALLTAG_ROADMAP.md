@@ -1,10 +1,10 @@
 # Roadmap: LUNA als Jarvis im Alltag (Gesamtroadmap in Paketen)
 
-- Status: in Umsetzung
-- Stand: 2026-11-15
+- Status: abgeschlossen
+- Stand: 2026-12-07
 - Arbeitsbranch: `ai/jarvis-alltag`
 - Basiscommit: `d4ae65d`
-- Naechster Schritt: Pruefung 2026-11-15: Pakete A und C im Betrieb (J2c taeglich, Mail-Auftraege 2x); J3/J7/J8 ohne Beleg -- CEO nimmt J2c und Mail-Auftrag ab, Rest bei Gelegenheit; danach Paket D.
+- Naechster Schritt: keiner -- abgeschlossen 2026-12-07 (CEO-Sammelabnahme: alles abgenommen (A, B, C inkl. J3/J7/J8 ohne Test); Paket D = RECHNER_STEUERUNG, zurueckgestellt bis Hardware-Upgrade).
 - Hinweis: Diese Roadmap ist ein geplanter Ablauf und wird nur durch einen ausdruecklichen CEO-Auftrag zur
   aktuellen Arbeit. Sie aktiviert keine Umsetzung automatisch.
 

@@ -1,10 +1,10 @@
 # Roadmap: Grund der Arbeitszeit und Zeiten nachtragen
 
-- Status: in Umsetzung
-- Stand: 2026-11-15
+- Status: abgeschlossen
+- Stand: 2026-12-07
 - Arbeitsbranch: `ai/zeitgrund-partnerliste`
 - Basiscommit: `a680e53`
-- Naechster Schritt: Pruefung 2026-11-15: live, seit dem Deploy nie benutzt -- CEO stoppt eine Zeit per Telegram und traegt eine nach, dann abschliessen.
+- Naechster Schritt: keiner -- abgeschlossen 2026-12-07 (CEO-Sammelabnahme: ohne Test (live)).
 - Hinweis: Diese Roadmap ist ein geplanter Ablauf und wird nur durch einen ausdruecklichen CEO-Auftrag zur
   aktuellen Arbeit. Sie aktiviert keine Umsetzung automatisch.
 

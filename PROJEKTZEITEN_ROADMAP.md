@@ -1,9 +1,9 @@
 # Roadmap: Projektzeiten als Stundenzettel und optional in der Rechnung
-- Status: in Umsetzung
-- Stand: 2026-11-15
+- Status: abgeschlossen
+- Stand: 2026-12-07
 - Arbeitsbranch: `ai/plan-zeit-bericht` (Plan); Umsetzung je Etappe auf eigenem Branch
 - Basiscommit: `6d66942`
-- Naechster Schritt: Pruefung 2026-11-15: live, nie mit echten Zeiten benutzt (ein Eintrag vom 02.10.) -- CEO stempelt einen echten Auftrag mit Taetigkeit und Pause, dann Abnahme Stundenzettel.
+- Naechster Schritt: keiner -- abgeschlossen 2026-12-07 (CEO-Sammelabnahme: ohne Test (live)).
 - Hinweis: Diese Roadmap ist ein geplanter Ablauf und wird nur durch einen ausdruecklichen CEO-Auftrag zur
   aktuellen Arbeit. Sie aktiviert keine Umsetzung automatisch.
 

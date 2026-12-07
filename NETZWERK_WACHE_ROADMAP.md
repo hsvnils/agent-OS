@@ -1,10 +1,10 @@
 # Roadmap: Netzwerk-Wache (Fritz!Box, NAS, Aussensicht)
 
 - Status: in Umsetzung
-- Stand: 2026-11-15
+- Stand: 2026-12-07
 - Arbeitsbranch: `ai/netzwerk-wache`
 - Basiscommit: `6f20343`
-- Naechster Schritt: Pruefung 2026-11-15: Code deployt, nie gelaufen -- CEO legt Lesekonten in Fritz!Box und DSM an, traegt sie mit NETZWERK_WACHE=1 in die NAS-.env ein, Neustart; dann erster Lauf.
+- Naechster Schritt: CEO legt Lesekonten in Fritz!Box und DSM an (Anleitung 2026-12-07 im Chat), dann ersten Lauf pruefen.
 - Hinweis: Diese Roadmap ist ein geplanter Ablauf und wird nur durch einen ausdruecklichen CEO-Auftrag zur
   aktuellen Arbeit. Sie aktiviert keine Umsetzung automatisch.
 

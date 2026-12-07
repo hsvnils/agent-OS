@@ -1,10 +1,10 @@
 # Roadmap: Modell-Radar (Artificial Analysis + Hersteller-News)
 
-- Status: in Umsetzung
-- Stand: 2026-11-15
+- Status: abgeschlossen
+- Stand: 2026-12-07
 - Arbeitsbranch: `ai/modell-radar`
 - Basiscommit: `b40d9d1`
-- Naechster Schritt: BF-97 behoben 2026-11-15 auf `ai/entscheidungen-1115` (neue AA-Schnittstelle, Google-Entwickler-Feed, Ausfall-Meldung ab 3 Tagen) -- nach Deploy ersten Lauf pruefen (To-do), dann Abnahme; offene Radar-Antraege am 2026-11-15 vom CEO entschieden (abgelehnt).
+- Naechster Schritt: keiner -- abgeschlossen 2026-12-07 (CEO-Sammelabnahme: Pruefung 2026-12-07: taeglicher Lauf 07:03, 18 Quellen ok, Artificial Analysis ok (BF-97 behoben); Altquelle gemini-api ersetzt).
 - Hinweis: Diese Roadmap ist ein geplanter Ablauf und wird nur durch einen ausdruecklichen CEO-Auftrag zur
   aktuellen Arbeit. Sie aktiviert keine Umsetzung automatisch.
 

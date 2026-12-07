@@ -1,10 +1,10 @@
 # Roadmap: Skill-Werkstatt -- eigene Skills beobachten, bauen, pruefen und verbessern
 
-- Status: in Umsetzung
-- Stand: 2026-11-15
+- Status: abgeschlossen
+- Stand: 2026-12-07
 - Arbeitsbranch: `ai/skill-werkstatt`
 - Basiscommit: `eac473f`
-- Naechster Schritt: Pruefung 2026-11-15: S1/S2 laufen (35 Ideen, Monatsradar 01.11.); S3/S4 ungeprueft -- CEO startet bei einer Idee „Entwurf bauen“ (Achtung: Backoffice nimmt nachts oft nichts an, siehe FRONTDESK_BACKOFFICE).
+- Naechster Schritt: keiner -- abgeschlossen 2026-12-07 (CEO-Sammelabnahme: S1/S2 laufen, S3/S4 ohne Test).
 - Hinweis: Diese Roadmap ist ein geplanter Ablauf und wird nur durch einen ausdruecklichen CEO-Auftrag zur
   aktuellen Arbeit. Sie aktiviert keine Umsetzung automatisch.
 

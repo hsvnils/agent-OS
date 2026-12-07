@@ -1,10 +1,11 @@
 # Roadmap: Claude wieder aktiv, Gemini abloesen
 
 - Status: in Umsetzung
-- Stand: 2026-11-15
+- Stand: 2026-12-07
 - Arbeitsbranch: `ai/claude-aktiv`
 - Basiscommit: `88708b5`
-- Naechster Schritt: C4 gebaut 2026-11-15 -- CEO setzt `GEMINI_AUS=1` (NAS-.env) und erstellt die Container neu; nach 3 Tagen ohne Bedarf Schluessel entfernen (To-do), dann Abnahme und Abschluss.
+- Naechster Schritt: Pruefung 2026-12-07: `GEMINI_AUS=1` gesetzt, seit 16.11. kein Gemini-Aufruf (Kostenlog); offen nur: CEO entfernt
+  `GEMINI_API_KEY` aus der NAS-`.env` (Befehl im Chat), dann abschliessen.
 - Hinweis: Diese Roadmap ist ein geplanter Ablauf und wird nur durch einen ausdruecklichen CEO-Auftrag zur
   aktuellen Arbeit. Sie aktiviert keine Umsetzung automatisch.
 

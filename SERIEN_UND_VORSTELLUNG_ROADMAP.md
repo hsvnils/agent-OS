@@ -1,10 +1,10 @@
 # Roadmap: Wiederkehrender Content und Vorstellungs-Mails aus LUNA-OS
 
-- Status: in Umsetzung
-- Stand: 2026-11-15
+- Status: abgeschlossen
+- Stand: 2026-12-07
 - Arbeitsbranch: `ai/serien-und-akquise`
 - Basiscommit: `ba6465b`
-- Naechster Schritt: Pruefung 2026-11-15: V1/V2 verifiziert (3 Vorstellungen, alle Antworten erkannt); S1 (Serien im Content-Plan) nie benutzt -- CEO legt eine Serie an oder nimmt S1 ohne Nutzung ab.
+- Naechster Schritt: keiner -- abgeschlossen 2026-12-07 (CEO-Sammelabnahme: V1/V2 verifiziert, S1 ohne Test).
 - Hinweis: Diese Roadmap ist ein geplanter Ablauf und wird nur durch einen ausdruecklichen CEO-Auftrag zur
   aktuellen Arbeit. Sie aktiviert keine Umsetzung automatisch.
 

@@ -1,9 +1,10 @@
 # Roadmap: Vertragswerk (Vorlagen-Bibliothek, Vertrag je Auftrag, AGB am Angebot)
 - Status: in Umsetzung
-- Stand: 2026-11-15
+- Stand: 2026-12-07
 - Arbeitsbranch: `ai/plan-konzept-vertrag` (Plan); Umsetzung auf eigenem Branch
 - Basiscommit: `6636d02`
-- Naechster Schritt: Pruefung 2026-11-15: v2-Fassungen eingespielt (08.10.), keine Vorlage „geprueft“ -- CEO beauftragt die Anwaltspruefung (CEO-Tor); danach Go fuer V3/V4.
+- Naechster Schritt: CEO hat die v2-Vorlagen am 2026-12-07 ohne Anwalt freigegeben; er setzt in LUNA-OS je Vorlage den Status
+  „geprueft“ (Pruefer: CEO), dann abschliessen.
 - Hinweis: Diese Roadmap ist ein geplanter Ablauf und wird nur durch einen ausdruecklichen CEO-Auftrag zur
   aktuellen Arbeit. Sie aktiviert keine Umsetzung automatisch.
 

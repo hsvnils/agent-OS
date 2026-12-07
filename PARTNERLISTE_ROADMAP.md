@@ -1,10 +1,10 @@
 # Roadmap: Liste potenzieller Partner und Kunden (Akquise-Ideen)
 
-- Status: in Umsetzung
-- Stand: 2026-11-15
+- Status: abgeschlossen
+- Stand: 2026-12-07
 - Arbeitsbranch: `ai/zeitgrund-partnerliste`
 - Basiscommit: `a680e53`
-- Naechster Schritt: Pruefung 2026-11-15: live, Telegram-Weg nie benutzt -- CEO schickt eine Idee per Telegram, dann abschliessen.
+- Naechster Schritt: keiner -- abgeschlossen 2026-12-07 (CEO-Sammelabnahme: ohne Test (Telegram-Weg live)).
 - Hinweis: Diese Roadmap ist ein geplanter Ablauf und wird nur durch einen ausdruecklichen CEO-Auftrag zur
   aktuellen Arbeit. Sie aktiviert keine Umsetzung automatisch.
 

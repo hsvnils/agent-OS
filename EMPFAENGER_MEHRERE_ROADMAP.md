@@ -1,10 +1,10 @@
 # Roadmap: Mehrere Empfaenger beim Versand von Belegen
 
-- Status: in Umsetzung
-- Stand: 2026-11-15
+- Status: abgeschlossen
+- Stand: 2026-12-07
 - Arbeitsbranch: `ai/mehrere-empfaenger`
 - Basiscommit: `6a6a87e`
-- Naechster Schritt: Pruefung 2026-11-15: live, CC/BCC nie benutzt -- CEO sendet einen Beleg mit CC und BCC an eigene Adressen, dann abschliessen.
+- Naechster Schritt: keiner -- abgeschlossen 2026-12-07 (CEO-Sammelabnahme: ohne eigenen Test (CC/BCC live, Tests gruen)).
 - Hinweis: Diese Roadmap ist ein geplanter Ablauf und wird nur durch einen ausdruecklichen CEO-Auftrag zur
   aktuellen Arbeit. Sie aktiviert keine Umsetzung automatisch.
 

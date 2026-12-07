@@ -1,10 +1,11 @@
 # Roadmap: LUNA live am Rechner (Jarvis Paket D = Phase 17, MACO470) -- Mischform lokal + Cloud auf Ansage
 
 - Status: geplant
-- Stand: 2026-11-15
+- Stand: 2026-12-07
 - Arbeitsbranch: `ai/rechner-steuerung-plan`
 - Basiscommit: `969acf3`
-- Naechster Schritt: zurueckgestellt 2026-11-15 (CEO-Entscheidung: Monetarisierung hat Vorrang; Live-Test L2 erst bei Wiederaufnahme).
+- Naechster Schritt: zurueckgestellt bis zu einem Hardware-Upgrade (CEO 2026-12-07: MACO470 reicht fuer die Anforderungen nicht);
+  bei Upgrade Live-Test L2.
 - Hinweis: Diese Roadmap ist ein geplanter Ablauf und wird nur durch einen ausdruecklichen CEO-Auftrag zur
   aktuellen Arbeit. Sie aktiviert keine Umsetzung automatisch.
 

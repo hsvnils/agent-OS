@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-07 14:57] — Claude Code
+- **Was:** CEO-Abfrage offene Punkte (6 Runden) umgesetzt, Teil 1: 11 Roadmaps abgeschlossen (EMPFAENGER_MEHRERE, PARTNERLISTE, ZEITERFASSUNG_GRUND, PROJEKTZEITEN, IMPRESSUM_SUCHE, JARVIS_ALLTAG, SERIEN_UND_VORSTELLUNG, SKILL_WERKSTATT, KONZEPT_MAPPE, PROJEKTBERICHT, MODELL_RADAR nach Pruefung); Kopfzeilen von RECHNER_STEUERUNG, CLAUDE_AKTIV (Gemini aus belegt, Schluessel noch da), VERTRAGSWERK, FRONTDESK_BACKOFFICE (BF-98 belegt: RAM nachts), NETZWERK_WACHE fortgeschrieben; NAS-Sicherungen `.env.vor-mz0`/`instagram_token.json.vor-mz0` geloescht (CEO-Go); Register: Glas Standard, Vertragsvorlagen ohne Anwalt, Doppel-Loeschregel, Mail-Absender, Rechner-Steuerung zurueckgestellt.
+- **Warum:** CEO „Stell mir ja/nein/sonstiges Fragen zu allen offenen Punkten, dann hake ich die ab“.
+- **Betroffen:** 16 `*_ROADMAP.md`, `ROADMAP.md`, `docs/entscheidungs-register.md`, `docs/bekannte-fehler.md`; NAS `orchestrator/.env.vor-mz0`, `orchestrator/state/instagram_token.json.vor-mz0`
+
 ## [2026-12-07 14:38] — Claude Code
 - **Was:** Offene-Punkte-Liste fortgeschrieben (E1 entschieden, Abschnitt F mit Stand 07.12.) und dem CEO die offenen Punkte zusammengestellt (Reels wartend 3, Handlungsbedarf 56, 20 Roadmaps mit offener Abnahme).
 - **Warum:** CEO „Was ist sonst noch offen?“
