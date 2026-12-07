@@ -4,8 +4,8 @@
 - Stand: 2026-12-07
 - Arbeitsbranch: `ai/plan-ui-feinschliff` (Plan); Umsetzung je Etappe auf eigenem Branch `ai/ui-feinschliff-f<n>`
 - Basiscommit: `df497f0`
-- Naechster Schritt: F4 gebaut 2026-12-07 (Branch `ai/ui-feinschliff-f4`, Beispiele vom CEO abgenommen) -> Push, Merge, Deploy
-  `luna-os`. F0-F3 live (F3 auf der NAS geprueft 2026-12-07). Danach F5 (erst Beispiele in allen drei Groessen).
+- Naechster Schritt: F5 gebaut 2026-12-07 (Branch `ai/ui-feinschliff-f5`, Beispiele vom CEO abgenommen) -> Push, Merge, Deploy
+  `luna-os`. F0-F4 live (F4 auf der NAS geprueft 2026-12-07). Danach F6 (erst Beispiele in allen drei Groessen).
 - Hinweis: Diese Roadmap ist ein geplanter Ablauf und wird nur durch einen ausdruecklichen CEO-Auftrag zur aktuellen Arbeit.
   Sie aktiviert keine Umsetzung automatisch.
 
@@ -187,6 +187,13 @@ Reihenfolge: F0 -> F1 -> F2 -> F3, danach F4-F7 in beliebiger Folge. Alles nur O
   Datum/Betrag/Status oben und Text in voller Breite (`gestapelteZeilen`, `.v2-zeile-stapel`). Rechner und iPad unveraendert.
   Messung: alle 80 Ansichten iPhone + 6 Seiten Rechner/iPad, 0 JS-Fehler, kein Ueberlauf, keine neuen Befunde. Beispiele vom CEO
   abgenommen („Passt“). Tests `TestF4Iphone`, Gegenproben rot.
+
+- **F5 gebaut 2026-12-07:** Rechner: fehlende Breitenklassen `w5`/`w7` ergaenzt (Team, Preisliste waren nur ein Viertel breit);
+  Preisliste-Formate zweispaltig; Vertragswerk-Liste ohne 900-px-Grenze, zweispaltig; OFC-Listen ab 1200 px zweispaltig
+  (`zweispaltigeListen`, `.v2-liste-zwei`); Anbieter: Hinweis volle Breite, ungerade letzte Gruppe volle Breite zweispaltig; CRM:
+  Kennzahlen als Reihe, Pipeline + To-dos nebeneinander; Finanzen: Verlustvortrag + KI-Kosten gestapelt neben den Quartalen; F2-Regel
+  zaehlt Stapel als Nachbarn. Messung: alle 6 restlichen Reihen-Luecken weg, „Seite schmal“ (Team) weg, 0 JS-Fehler; iPad/iPhone
+  unveraendert einspaltig. Beispiele vom CEO abgenommen („Passt“). Tests `TestF5Rechner`, Gegenproben rot.
 
 ## Gate je Etappe (Verifikation vorab)
 

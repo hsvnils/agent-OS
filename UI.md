@@ -276,6 +276,9 @@ das einzige Design. UI-V2 ist ein **helles, glasiges, dashboard-/sektionsbasiert
   (`--g-chip`, eigene Unschaerfe, 8 px Abstand); aktiver Bereich als hellerer Chip. 901-1320 px: nur Symbole, aktiver Bereich
   mit Namen (Name sonst als Tooltip). „LUNA fragen“ wird nie abgeschnitten (die Suche gibt nach). Schmal (iPhone/iPad hoch)
   bleibt die Glasleiste.
+- **UI_FEINSCHLIFF F5 (CEO 2026-12-07) -- Rechner-Breiten:** Kachelbreiten `w3 w4 w5 w6 w7 w8 w12` (jede benutzte Breite muss im
+  CSS stehen -- Test prueft das). Lange OFC-Listen ab 1200 px zweispaltig (`.v2-liste-zwei`, automatisch). Stapel (`stapel()`)
+  zaehlen fuer die F2-Regel als Nachbar.
 - **UI_FEINSCHLIFF F4 (CEO 2026-12-07) -- iPhone-Tabellen und -Zeilen:** Tabellen mit anklickbaren Zeilen (`tr.klick` oder
   `data-act`) werden unter 620 px automatisch zu Karten (Spaltenueberschrift als `data-label`); wer eine Liste als Tabelle baut,
   braucht nur `<thead>` und anklickbare Zeilen. Rechentabellen ohne anklickbare Zeilen bleiben wischbar. Gequetschte

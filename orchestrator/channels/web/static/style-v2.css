@@ -628,6 +628,8 @@ body.v2-lade-offen { overflow: hidden; }
 .v2-zwei-spalten { columns: 2; column-gap: 24px; }
 .v2-zwei-spalten > * { break-inside: avoid; }
 @media (max-width: 900px) { .v2-zwei-spalten { columns: 1; } }
+.v2-form.v2-zwei-spalten { display: block; }                    /* F5: Spalten brauchen einen Block statt Flex */
+.v2-form.v2-zwei-spalten > * { margin: 0 0 10px; }
 .v2-tile.v2-zeit-leiste { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; padding-top: 12px; padding-bottom: 12px; }
 .v2-zeit-leiste > .v2-tile-h { margin: 0; flex: 0 0 auto; }
 .v2-zeit-leiste > .v2-tile-h .v2-tile-tools { display: none; }
@@ -669,6 +671,17 @@ body.v2-lade-offen { overflow: hidden; }
   #v2-app .v2-zeile-stapel > :is(button, .v2-btn) { order: 3; }
   #v2-app .v2-zeile-stapel > .v2-ofc-datum { display: flex; flex-direction: row; gap: 8px; align-items: baseline; flex-wrap: wrap; min-width: 0; }
   #v2-app .v2-zeile-stapel > .v2-ofc-datum > * { display: inline; }
+}
+/* UI_FEINSCHLIFF F5 (CEO 2026-12-07): fehlende Breiten 5/7 (Team, Preisliste), Vertragswerk volle Breite, OFC-Listen zweispaltig */
+.v2-tile.w5 { grid-column: span 5; } .v2-tile.w7 { grid-column: span 7; }
+@media (max-width: 1000px) { .v2-tile.w5, .v2-tile.w7 { grid-column: span 12; } }
+@media (min-width: 1100px) {
+  #v2-app .v2-vt-liste { max-width: none; grid-template-columns: repeat(2, minmax(0, 1fr)); }   /* staerker als die Grundregel weiter unten */
+  #v2-app .v2-bl-box[style*="max-width:900px"] { max-width: none !important; }
+}
+@media (min-width: 1200px) {
+  #v2-app .v2-liste-zwei { columns: 2; column-gap: 28px; }
+  #v2-app .v2-liste-zwei > * { break-inside: avoid; }
 }
 /* GLAS G6: Sicherheitsnetz -- auf Handy/iPad verschiebt sich die Seite nie seitlich (Baender wischen in sich) */
 @media (max-width: 900px) { html, body { overflow-x: clip; } }

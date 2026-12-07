@@ -227,7 +227,7 @@ function istKennzahl(t) {
 }
 function kzSpalten(el) {                                    // Breite im 12er-Raster laut Klasse (unabhaengig vom Geraet)
   if (!el.classList || !el.classList.contains("v2-tile")) return 12;
-  for (const w of [12, 8, 6, 4, 3]) if (el.classList.contains("w" + w)) return w;
+  for (const w of [12, 8, 7, 6, 5, 4, 3]) if (el.classList.contains("w" + w)) return w;
   return 3;
 }
 function kennzahlReihen(wurzel) {
@@ -257,14 +257,14 @@ function kurzeKacheln(wurzel) {
   (wurzel || document).querySelectorAll("#v2-app .v2-grid").forEach(g => {
     const reihen = new Map();
     [...g.children].forEach(c => {
-      if (!c.classList.contains("v2-tile") || c.classList.contains("v2-kurz")) return;
+      if (!(c.classList.contains("v2-tile") || c.classList.contains("v2-stapel")) || c.classList.contains("v2-kurz")) return;   // F5: Stapel zaehlt als Nachbar
       const r = c.getBoundingClientRect(); if (!r.height) return;
       const k = Math.round(r.top / 6); if (!reihen.has(k)) reihen.set(k, []); reihen.get(k).push([c, r]);
     });
     reihen.forEach(reihe => {
       if (reihe.length < 2) return;
       reihe.forEach(([c, r]) => {
-        const letzt = c.lastElementChild; if (!letzt) return;
+        const letzt = c.lastElementChild; if (!letzt || !c.classList.contains("v2-tile")) return;
         const leer = r.bottom - (parseFloat(getComputedStyle(c).paddingBottom) || 0) - letzt.getBoundingClientRect().bottom;
         if (leer > KURZ_GRENZE) c.classList.add("v2-kurz");
       });
@@ -297,7 +297,20 @@ function gestapelteZeilen(wurzel) {
     const zb = z.getBoundingClientRect().width; if (zb && g.getBoundingClientRect().width < zb * 0.6) z.classList.add("v2-zeile-stapel");
   });
 }
-(() => { const a = document.getElementById("v2-app"); if (a) new MutationObserver(() => { kennzahlReihen(a); kurzeKacheln(a); kartenTabellen(a); gestapelteZeilen(a); }).observe(a, { childList: true, subtree: true }); })();
+/* UI_FEINSCHLIFF F5 (CEO 2026-12-07): am Rechner (ab 1200 px) lange OFC-Listen zweispaltig (von oben nach unten fliessend) --
+   vorher Name links, Knopf ganz rechts, dazwischen 60-70 % leer. Nur Behaelter mit >= 6 Zeilen, die fast nur aus Zeilen bestehen. */
+const BREIT = matchMedia("(min-width: 1200px)");
+function zweispaltigeListen(wurzel) {
+  if (!BREIT.matches || AKTIV !== "ofc") return;
+  (wurzel || document).querySelectorAll("#v2-app .v2-tile").forEach(t => {
+    t.querySelectorAll(".v2-list-row").forEach(r => {
+      const b = r.parentElement; if (!b || b.classList.contains("v2-liste-zwei")) return;
+      const kinder = [...b.children], zeilen = kinder.filter(k => k.classList.contains("v2-list-row"));
+      if (zeilen.length >= 6 && zeilen.length >= kinder.length * 0.8) b.classList.add("v2-liste-zwei");
+    });
+  });
+}
+(() => { const a = document.getElementById("v2-app"); if (a) new MutationObserver(() => { kennzahlReihen(a); kurzeKacheln(a); kartenTabellen(a); gestapelteZeilen(a); zweispaltigeListen(a); }).observe(a, { childList: true, subtree: true }); })();
 function themeSetzen(m) { try { localStorage.setItem("luna-v2-theme", m); } catch { } applyTheme(); }   // KOPFZEILE K4: Einstellungen
 try { matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => { if ((localStorage.getItem("luna-v2-theme") || "light") === "auto") applyTheme(); }); } catch { }
 function buildShell() {
@@ -1283,7 +1296,7 @@ async function renderCrm() {
     const pipeHtml = ["neu", "in_gespraech", "angebot", "vereinbart", "abgelehnt"].map(s => `<div class="v2-kv"><span>${esc(s)}</span><b>${pipe[s] || 0}</b></div>`).join("");
     const todos = (c.todos || []).map(t => `<div class="v2-list-row"><span class="v2-badge wartet">To-do</span><div class="grow"><b>${esc(t.firma)}</b><small>${esc(t.vorschlag || "")}${t.begruendung ? " · " + esc(t.begruendung) : ""}</small></div><button class="v2-btn ok" data-act="crm-todo" data-id="${esc(t.id)}">✓ Erledigt</button></div>`).join("") || emptyRow("Keine offenen To-dos.");
     const firmen = (c.firmen || []).map(f => `<div class="v2-list-row klick" data-act="crm-firma" data-id="${esc(f.firma)}"><span class="v2-badge neutral">${esc(f.status)}</span><div class="grow"><b>${esc(f.firma)}</b><small>${esc(f.quelle || "")} · ${f.nachrichten || 0} Nachr.</small></div><span>›</span></div>`).join("") || emptyRow("Noch keine Anfragen — kommt automatisch per Instagram-Webhook.");
-    body = `${kpiTile("Firmen gesamt", String(u.firmen_gesamt || 0), null, "im CRM")}${kpiTile("Offene To-dos", String(u.offene_todos || 0), null, "zu erledigen")}
+    body = `${kpiTile("Firmen gesamt", String(u.firmen_gesamt || 0), null, "im CRM").replace('class="v2-tile ', 'class="v2-tile w6 ')}${kpiTile("Offene To-dos", String(u.offene_todos || 0), null, "zu erledigen").replace('class="v2-tile ', 'class="v2-tile w6 ')}
       ${tile("Pipeline", pipeHtml, "w6")}${tile("Offene To-dos", todos, "w6")}${tile("Firmen (nach letztem Kontakt)", firmen, "w12")}`;
   }
   $("#v2-app").innerHTML = secHead("Collab-CRM", `<button class="v2-btn" data-act="crm-sync">🔄 DMs synchronisieren</button>`) + tabs("crm", [["pipeline", "Pipeline & Firmen"], ["timeline", "Timeline"]]) + `<div class="v2-grid">${body}</div>`;
@@ -3881,7 +3894,7 @@ async function renderPreisliste() {
     <label class="v2-feld"><small>Ansprechpartner</small><select id="pl-ap"><option value="">— keiner —</option></select></label>
     <button class="v2-btn pri" data-act="pl-pdf">📄 Preisliste als PDF</button>
     <small class="v2-sub">Ohne Nummer und ohne Buchhaltungseintrag. Zuschläge erscheinen als „Zusätzliche Leistungen“.</small></div>`;
-  $("#v2-app").innerHTML = anKopf() + `<div class="v2-grid">${tile("Preisliste erstellen", form, "w5")}${tile("Formate", `<div class="v2-form">${wahl}</div>`, "w7")}</div>`;
+  $("#v2-app").innerHTML = anKopf() + `<div class="v2-grid">${tile("Preisliste erstellen", form, "w5")}${tile("Formate", `<div class="v2-form v2-zwei-spalten">${wahl}</div>`, "w7")}</div>`;
   $("#pl-firma").addEventListener("change", async () => { const nr = $("#pl-firma").value; const sel = $("#pl-ap"); sel.innerHTML = `<option value="">— keiner —</option>`; if (!nr) return;
     const d = await jget("/api/crm/kunden/" + encodeURIComponent(nr)); sel.innerHTML += ((d && d.firma && d.firma.ansprechpartner_liste) || []).filter(x => x.aktiv).map(x => `<option value="${esc(x.nummer)}">${esc(x.nummer)} · ${esc([x.vorname, x.nachname].filter(Boolean).join(" "))}</option>`).join(""); });
 }
@@ -4595,9 +4608,8 @@ async function finUebersicht(u) {
     ${pfTile}
     ${tile("Monatsverlauf " + u.jahr, monate, "w8")}
     ${tile("Kleinunternehmer-Grenze " + u.jahr, grenze, "w4")}
-    ${u.verlustvortrag ? tile("Verlustvortrag aus " + u.verlustvortrag.aus_jahr, vvHtml(u.verlustvortrag), "w4") : ""}
+    ${stapel("w4", (u.verlustvortrag ? tile("Verlustvortrag aus " + u.verlustvortrag.aus_jahr, vvHtml(u.verlustvortrag), "w12") : "") + tile("KI-Kosten " + u.jahr, kiHtml, "w12"))}
     ${tile("Quartale " + u.jahr, quartale, "w8")}
-    ${tile("KI-Kosten " + u.jahr, kiHtml, "w4")}
     ${tile("Vom Angebot zum Geld", pipeline, "w12")}
     ${tile("Wir bekommen (" + f.anzahl + ")", posten(f.liste, "re-detail") || emptyRow("Keine offenen Rechnungen."), "w6")}
     ${tile("Wir zahlen (" + vb.anzahl + ")", posten(vb.liste, "bl-detail") || emptyRow("Keine offenen Eingangsrechnungen."), "w6")}
@@ -5409,9 +5421,10 @@ async function renderAnbieter() {
     ${kpiTile("Eingerichtet", String(d.eingerichtet), null, `von ${d.anbieter.length} Anbietern`)}
     ${kpiTile("Können Kosten verursachen", String(d.kann_kosten), null, "eingerichtet, nicht gratis")}
     ${K ? kpiTile("Abos (laufend)", cent2eur(K.abos_monat_cent), null, "je Monat – nur Abos") + kpiTile(`Einzelkosten ${K.jahr}`, cent2eur(K.einzel_jahr_cent), null, "Credits, Aufladungen, Nutzung – getrennt von den Abos") : ""}
-    ${tile("Hinweis", `<small class="v2-sub">„Eingerichtet“ heißt: der Zugang ist hinterlegt (nur der Name des Schlüssels wird gezeigt, nie der Wert). Die Kosten stammen aus deinen gebuchten Belegen und Abos: <b>Abo</b> und <b>Einzelkosten</b> (Credits, Aufladungen) stehen immer getrennt. Fehlt ein Beleg, fehlt er auch hier – im Zweifel über „Konto / Abrechnung“ prüfen.</small>`, "w6")}
+    ${tile("Hinweis", `<small class="v2-sub">„Eingerichtet“ heißt: der Zugang ist hinterlegt (nur der Name des Schlüssels wird gezeigt, nie der Wert). Die Kosten stammen aus deinen gebuchten Belegen und Abos: <b>Abo</b> und <b>Einzelkosten</b> (Credits, Aufladungen) stehen immer getrennt. Fehlt ein Beleg, fehlt er auch hier – im Zweifel über „Konto / Abrechnung“ prüfen.</small>`, "w12")}
     ${tile("Filter", `<div class="v2-chips">${chips}</div>`, "w12")}
-    ${bereiche.map(b => { const z = liste.filter(a => a.bereich === b); return z.length ? tile(b, z.map(a => anbieterZeile(a, K && K.anbieter[a.id])).join(""), "w6") : ""; }).join("")}
+    ${bereiche.filter(b => liste.some(a => a.bereich === b)).map((b, i, alle) => { const z = liste.filter(a => a.bereich === b), letzteUngerade = alle.length % 2 === 1 && i === alle.length - 1;   // F5
+      return tile(b, letzteUngerade ? `<div class="v2-zwei-spalten">${z.map(a => anbieterZeile(a, K && K.anbieter[a.id])).join("")}</div>` : z.map(a => anbieterZeile(a, K && K.anbieter[a.id])).join(""), letzteUngerade ? "w12" : "w6"); }).join("")}
   </div>`;
 }
 /* SKILL_WERKSTATT S1-S4: eigene Skills -- Werkstatt (Entwurf -> Probelauf mit/ohne -> Freigabe), Rueckmeldungen, Skill-Radar */
