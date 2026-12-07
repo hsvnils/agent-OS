@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-07 14:12] — Claude Code
+- **Was:** Branch `ai/ui-glas5` nach `main` gemergt (GLAS G5); ein Deploy fuer G3-G5 vorbereitet (`luna-os`, Cache v126).
+- **Warum:** CEO-Go fuer Merge, Push und Deploy.
+- **Betroffen:** `orchestrator/channels/web/static/style-v2.css`, `index-v2.html`
+
 ## [2026-12-07 14:07] — Claude Code
 - **Was:** Branch `ai/ui-glas4` nach `main` gemergt (GLAS G4). GLAS G5 gebaut: LUNA-Logo und Schriftzug oben links ohne Chip/Rahmen (Test `TestGlasG5`), Cache v126.
 - **Warum:** CEO „Push gemacht, Go für Merge, Push und Deploy. Jetzt bitte noch oben links das LUNA und das LUNA-Logo komplett freistellen ohne irgendwelche Pillen/Container“.
