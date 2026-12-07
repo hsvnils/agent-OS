@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-07 13:58] — Claude Code
+- **Was:** Branch `ai/ui-glas3` nach `main` gemergt (GLAS G3) und Deploy vorbereitet (`luna-os`).
+- **Warum:** CEO-Go fuer Merge, Push und Deploy.
+- **Betroffen:** `orchestrator/channels/web/static/style-v2.css`, `index-v2.html`
+
 ## [2026-12-07 13:51] — Claude Code
 - **Was:** GLAS G3: leichtere Glas-Optik -- Kopfzeile eine Glasleiste ohne Kasten im Kasten, Untermenue nur Schrift mit lesbarer aktiver Glaspille (Fehler weiss auf weiss behoben), Karten als mattes Material 50/56 % mit blasserem Hintergrund, Eingaben halbdurchsichtig; Textfarben fuer >= 4,5:1 nachjustiert, dunkles Akzentblau fuer weisse Schrift. Tests `TestGlasG3` + Kontrasttest liest Werte aus dem CSS. Cache v124.
 - **Warum:** CEO „Der Glas Stil ist aber nicht wirklich Glas Stil … zartes Feeling, leicht wirken … nochmal an die Glas Optik ran, aber vernünftig“.
