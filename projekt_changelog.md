@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-07 22:40] — Claude Code
+- **Was:** `ai/ui-feinschliff-f6` nach `main` gemergt (UI_FEINSCHLIFF F6, BF-120).
+- **Warum:** CEO-Go „Merge, Push und Deploy“ 2026-12-07.
+- **Betroffen:** `main`; Deploy `luna-os` (Cache v141/248, `app.py` geaendert)
+
 ## [2026-12-07 22:35] — Claude Code
 - **Was:** UI_FEINSCHLIFF F6 gebaut (Branch `ai/ui-feinschliff-f6`): BF-120 behoben (AI-Inbox ohne HTML-Codes, Umwandlung beim Ausliefern, Daten unveraendert); AI-Inbox gekuerzt mit „mehr“; Kartenraster als Mauerwerk ab 621 px, iPad 2 Spalten, Kartenkopf bricht um; Cache v141/248; Tests `TestF6Karten` mit 3 Gegenproben, F5-Test an den Seitenaufbau angepasst. Vorher: Deploy F5 auf der NAS geprueft (read-only, md5-gleich mit `main`).
 - **Warum:** CEO-Go F6 2026-12-07, Beispiele abgenommen („Passt, bau F6 final ein“); „Deploy gemacht“ fuer F5.
