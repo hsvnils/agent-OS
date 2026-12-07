@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-07 09:48] — Claude Code
+- **Was:** apple-design-skill (dickwu) gelesen und bewertet (nicht installiert): Sicherheit niedrig, Apple-HIG-Text im Wortlaut, ueberwiegend iOS/macOS; Vorschlag: nicht installieren, Kriterien einmalig fuer die Pruefung des Glas-Stils nutzen.
+- **Warum:** CEO „Schau dir mal das hier an … würde uns auch helfen bzgl Design?“
+- **Betroffen:** `docs/entscheidungs-register.md`
+
 ## [2026-12-07 09:47] — Claude Code
 - **Was:** Branch `ai/ui-glas` nach `main` gemergt (Stil-Umschalter Jarvis/Glas, GLAS G1) und Deploy vorbereitet.
 - **Warum:** CEO-Go fuer Merge, Push und Deploy.
