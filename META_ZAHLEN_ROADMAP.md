@@ -270,7 +270,7 @@ sicherst. Jede Nacht, falls das unbedenklich möglich ist, holst du dir die neue
 
 ### Etappe MZ7: Social-Media-Dashboard auf der Uebersichtsseite (CEO 2026-12-05, nachtraeglich aufgenommen)
 
-- Status: gemergt 2026-12-05, Deploy durch CEO; Sichtabnahme CEO offen
+- Status: abgenommen 2026-12-07 (Sichtabnahme CEO)
 - Ziel / Scope: CEO „Baue mir bitte gleich noch ein Dashboard der Social-Media Zahlen auf der Uebersichtsseite von Social
   Media ... aufnehmen und dann bauen, wenns rein passt“. Passt in diese Roadmap (nur Anzeige der gesicherten Meta-Zahlen).
 - Ergebnis: `dashboard()` (letzte 7 ganze Tage gegen die 7 davor, Aufrufe je Tag 28 Tage je Plattform, Follower-Stand,
@@ -425,10 +425,10 @@ Vorpruefung durch Claude Code am 2026-12-07 (read-only auf der NAS, Belege):
 
 Pruefliste CEO:
 1. Stichprobe Business Suite gegen LUNA-OS (Follower, Aufrufe einer Woche, ein Beitrag).
-2. Sichtabnahme MZ7 (Uebersichtsseite Social Media) -- gilt mit der MZ9-Abnahme als erledigt?
-3. Facebook-CSV-Export wird nicht mehr gebraucht (Definition of Done).
+2. Sichtabnahme MZ7 -- **abgenommen** (CEO 2026-12-07).
+3. Facebook-CSV-Export wird nicht mehr gebraucht -- **bestaetigt** (CEO 2026-12-07).
 4. MZ0-Rest: alte Rechte in Facebook > Business-Integrationen > AGENT-OS abwaehlen.
-5. MZ6-Gate (echtes Kunden-Posting zeigt den Vorschlag) -- abnehmen oder als Beobachtung beim naechsten Posting.
+5. MZ6-Gate -- **Beobachtung** beim naechsten Kunden-Posting (CEO 2026-12-07); To-do `A-71c80e6b` faellig 21.12. 10:00.
 
 ## Definition of Done
 

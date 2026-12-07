@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-07 08:41] — Claude Code
+- **Was:** Gesamtabnahme Meta-Zahlen: MZ7 abgenommen, Facebook-CSV nicht mehr noetig, MZ6 als Beobachtung mit To-do `A-71c80e6b` (21.12., in LUNA-OS angelegt). Offen: Stichprobe Business Suite, alte Rechte abwaehlen.
+- **Warum:** CEO „MZ7 passt, CSV brauche ich nicht mehr, MZ6 wie vorgeschlagen“.
+- **Betroffen:** `META_ZAHLEN_ROADMAP.md`, LUNA-OS To-dos
+
 ## [2026-12-07 08:20] — Claude Code
 - **Was:** Gesamtabnahme META_ZAHLEN_ROADMAP gestartet: Vorpruefung read-only auf der NAS (Nachtlauf 07.12. vollstaendig, 0 Fehler, Waechter leer, LUNA-OS 0,7 s), BF-115 (Montags-Follower) verifiziert, Pruefliste fuer den CEO in die Roadmap.
 - **Warum:** CEO „Lass uns mit der Gesamtabnahme der Roadmap starten“.
