@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-07 09:21] — Claude Code
+- **Was:** Liquid Glass nach CEO-Screenshot bewertet (12 Apple-Szenen in Canvas/WebGL, MIT-Code, Apple-Material nicht frei, Download mit tein-Konto); Vorschlag: nicht in LUNA-OS, hoechstens als Stil fuer Reel-Einblendungen.
+- **Warum:** CEO schickte die Seite als Screenshot.
+- **Betroffen:** `docs/entscheidungs-register.md`
+
 ## [2026-12-07 09:17] — Claude Code
 - **Was:** Pruefpunkte E1 bewertet: Haru (laeuft nicht auf MACO470, Basismodell ohne Werkzeuge), Werbevideo-Prompt (Arbeitsweise fuer den Cutter nutzbar, Higgsfield/Blender/Markenmaterial nicht), Claude Wrapped (Code gelesen, Risiko niedrig, Nutzen gering, nicht installiert), Liquid Glass (Seite nicht ladbar). Ergebnisse im Entscheidungs-Register, Entscheidungen beim CEO.
 - **Warum:** CEO „Ja, fang mit der Einschätzung aller vier an“.
