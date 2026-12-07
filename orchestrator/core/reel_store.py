@@ -18,7 +18,7 @@ STATUS = ("wartet", "freigegeben", "abgelehnt", "gepostet", "fehler", "verfallen
 VERFALL_TAGE = 30            # REELS_ROADMAP (CEO 2026-10-01): ohne Entscheidung nach 30 Tagen verfallen
 LOESCH_TAGE = 14             # Video abgelehnter/verfallener Reels 14 Tage nach der Entscheidung loeschen
 BREMSE_AB = 10               # ab so vielen wartenden Reels schneidet der Nachtlauf kein neues
-_FELDER = ("id", "datum", "thema", "caption", "video", "spiele", "dauer_sek", "clips", "status", "kontaktbogen")
+_FELDER = ("id", "datum", "thema", "caption", "video", "spiele", "dauer_sek", "clips", "status", "kontaktbogen", "art")
 
 
 class ReelStore:
@@ -46,13 +46,14 @@ class ReelStore:
 
     def einreichen(self, *, datum: str, thema: str, caption: str, video: str, rid: str | None = None,
                    spiele: list | None = None, dauer_sek: float | None = None,
-                   clips: list | None = None, kontaktbogen: str | None = None) -> str:
+                   clips: list | None = None, kontaktbogen: str | None = None, art: str | None = None) -> str:
         """Neues Reel im Status 'wartet' anlegen -> Reel-ID. `kontaktbogen` (W3): Pfad zum JPEG, optional."""
         rid = rid or uuid.uuid4().hex[:12]
         self._append({"typ": "einreichen", "id": rid, "datum": datum, "thema": thema, "caption": caption,
                       "video": video, "spiele": spiele or [], "dauer_sek": dauer_sek,
                       "clips": clips or [], "status": "wartet",
-                      **({"kontaktbogen": kontaktbogen} if kontaktbogen else {})})
+                      **({"kontaktbogen": kontaktbogen} if kontaktbogen else {}),
+                      **({"art": art} if art else {})})                   # NACHTLAUF N3: "nacht" = Nachtlauf-Reel
         return rid
 
     def status_setzen(self, rid: str, status: str, **felder) -> bool:
