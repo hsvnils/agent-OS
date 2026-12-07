@@ -168,6 +168,13 @@ Aeltere Roadmaps und Plaene (`ROADMAP.md`, `INVESTMENT_ROADMAP.md`, `HCC_INTEGRA
 bleiben gueltig); `scripts/doku_check.py` fuehrt sie als Bestand. Wer eine Bestands-Roadmap inhaltlich
 weiterfuehrt, ruestet dabei den Pflicht-Header nach und nimmt sie aus der Bestandsliste.
 
+## Sammel-Roadmaps (CEO 2026-12-07)
+
+Offene Punkte aus mehreren Roadmaps koennen in einer `SAMMEL_<THEMA>_ROADMAP.md` gebuendelt (und z. B. zurueckgestellt)
+werden. Jede Zeile nennt ihre **Quell-Roadmap** und ob sie die Quelle **schliesst** (letzter offener Punkt) oder nur
+**Teil** ist. Wird ein Punkt erledigt, wird **immer auch die Quell-Roadmap** fortgeschrieben; bei „schliesst“ wird sie
+abgeschlossen (Status, Roadmap-Verzeichnis, Changelog). `scripts/doku_check.py` (`pruefe_sammel`) wird sonst rot.
+
 ## Kurz-Checkliste
 
 1. Branch `ai/<thema>` angelegt.

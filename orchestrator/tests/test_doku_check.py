@@ -113,5 +113,30 @@ class TestDokuCheck(unittest.TestCase):
             z = self.dc.liegengeblieben(date(2026, 11, 15))
         self.assertEqual(z, ["ALT_ROADMAP.md: seit 45 Tagen unveraendert -- Abnahme CEO"])
 
+    def test_7_sammel_roadmap_zieht_quellen_mit(self):
+        """CEO 2026-12-07: erledigter Punkt mit „schliesst“ -> Quell-Roadmap muss abgeschlossen sein."""
+        d = Path(tempfile.mkdtemp())
+        kopf = "# Roadmap\n\n- Status: {s}\n- Stand: 2026-12-07\n"
+        (d / "QUELLE_ROADMAP.md").write_text(kopf.format(s="in Umsetzung"), encoding="utf-8")
+        (d / "ANDERE_ROADMAP.md").write_text(kopf.format(s="in Umsetzung"), encoding="utf-8")
+        tab = ("| Nr | Punkt | Wer | Quelle | Abschluss | Stand |\n|---|---|---|---|---|---|\n"
+               "| S01 | a | CEO | `QUELLE_ROADMAP.md` | schliesst | {s1} |\n"
+               "| S02 | b | CEO | `ANDERE_ROADMAP.md` | Teil | ✅ 07.12. |\n"
+               "| S03 | c | CEO | `WEG_ROADMAP.md` | Teil | ⏳ |\n")
+        sammel = d / "SAMMEL_TEST_ROADMAP.md"
+        sammel.write_text(kopf.format(s="geplant") + tab.format(s1="⏳"), encoding="utf-8")
+        with mock.patch.object(self.dc, "ROOT", d):
+            self.assertEqual(self.dc.pruefe_sammel(), ["SAMMEL_TEST_ROADMAP.md S03: Quell-Roadmap WEG_ROADMAP.md fehlt"])
+            sammel.write_text(kopf.format(s="geplant") + tab.format(s1="✅ 07.12."), encoding="utf-8")
+            f = self.dc.pruefe_sammel()
+            self.assertEqual(len(f), 2)
+            self.assertIn("S01: erledigt und „schliesst“, aber QUELLE_ROADMAP.md", f[0])   # Teil (S02) meldet nichts
+            (d / "QUELLE_ROADMAP.md").write_text(kopf.format(s="abgeschlossen"), encoding="utf-8")
+            self.assertEqual(len(self.dc.pruefe_sammel()), 1)
+
+    def test_7b_echte_sammel_roadmap_ist_konsistent(self):
+        self.assertEqual(self.dc.pruefe_sammel(), [])
+
+
 if __name__ == "__main__":
     unittest.main()

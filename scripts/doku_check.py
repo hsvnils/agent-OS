@@ -16,6 +16,8 @@ Prueft:
   7. Anbieter  -- jeder Zugangs-Schluessel im Code (`…_API_KEY`, `…_TOKEN`, `…_SECRET` …) gehoert zu einem Anbieter
                   in `orchestrator/governance/dienste_register.py` (Seite „Anbieter & Datenquellen“), und jeder
                   dort gefuehrte Schluessel kommt im Code noch vor (VORSCHLAGSPAUSE_ANBIETER P2).
+  8. Sammel    -- in `SAMMEL_*_ROADMAP.md` existiert jede genannte Quell-Roadmap; ein erledigter Punkt (✅) mit
+                  Abschluss „schliesst“ verlangt, dass die Quell-Roadmap abgeschlossen ist (CEO 2026-12-07).
 
 Zusaetzlich (nur Hinweis, kein Fehler): Roadmaps, die seit mehr als `LIEGEN_TAGE` Tagen „in Umsetzung“ oder „geplant“
 stehen, ohne dass ihr `Stand` fortgeschrieben wurde -- dort wartet meist eine Abnahme oder Beobachtung, die niemand mehr
@@ -262,6 +264,37 @@ def pruefe_anbieter() -> list[str]:
     return fehler
 
 
+RE_SAMMEL_ZEILE = re.compile(r"^\|\s*S\d+\s*\|")
+
+
+def _roadmap_status(p: Path) -> str:
+    m = re.search(r"^-\s*Status:\s*(.+)$", "\n".join(p.read_text(encoding="utf-8").splitlines()[:25]), re.M)
+    return m.group(1).strip() if m else ""
+
+
+def pruefe_sammel() -> list[str]:
+    """Sammel-Roadmaps (`SAMMEL_*_ROADMAP.md`, CEO 2026-12-07): jede Quell-Roadmap existiert; ein erledigter Punkt
+    mit Abschluss „schliesst“ verlangt, dass seine Quell-Roadmap abgeschlossen ist."""
+    fehler = []
+    for p in sorted(ROOT.glob("SAMMEL_*_ROADMAP.md")):
+        for z in p.read_text(encoding="utf-8").splitlines():
+            if not RE_SAMMEL_ZEILE.match(z):
+                continue
+            sp = [x.strip() for x in z.strip().strip("|").split("|")]
+            if len(sp) < 6:
+                fehler.append(f"{p.name}: Zeile {sp[0]} hat nicht 6 Spalten (Nr|Punkt|Wer|Quelle|Abschluss|Stand)")
+                continue
+            nr, quelle, abschluss, stand = sp[0], sp[3], sp[4].lower(), sp[5]
+            for name in re.findall(r"[A-Z0-9_]+_ROADMAP\.md", quelle):
+                q = ROOT / name
+                if not q.exists():
+                    fehler.append(f"{p.name} {nr}: Quell-Roadmap {name} fehlt")
+                elif stand.startswith("✅") and abschluss == "schliesst" and _roadmap_status(q) not in ("abgeschlossen", "verworfen"):
+                    fehler.append(f"{p.name} {nr}: erledigt und „schliesst“, aber {name} ist noch „{_roadmap_status(q)}“ "
+                                  "-> Quell-Roadmap abschliessen")
+    return fehler
+
+
 LIEGEN_TAGE = 14
 
 
@@ -294,7 +327,8 @@ def main(argv: list[str]) -> int:
             for w, dateien in sorted(werte.items()):
                 print(f"{w:45s} # {', '.join(sorted(dateien)[:3])}")
         return 0
-    fehler = pruefe_roadmaps() + pruefe_datenfluesse() + pruefe_speicherschutz() + pruefe_changelog() + pruefe_anbieter()
+    fehler = (pruefe_roadmaps() + pruefe_datenfluesse() + pruefe_speicherschutz() + pruefe_changelog() + pruefe_anbieter()
+              + pruefe_sammel())
     if fehler:
         print(f"Doku-Check: {len(fehler)} Abweichung(en)")
         for f in fehler:
