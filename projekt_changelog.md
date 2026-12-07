@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-07 14:38] — Claude Code
+- **Was:** Offene-Punkte-Liste fortgeschrieben (E1 entschieden, Abschnitt F mit Stand 07.12.) und dem CEO die offenen Punkte zusammengestellt (Reels wartend 3, Handlungsbedarf 56, 20 Roadmaps mit offener Abnahme).
+- **Warum:** CEO „Was ist sonst noch offen?“
+- **Betroffen:** `strategie/offene-punkte-ceo.md` (nicht im Git)
+
 ## [2026-12-07 14:13] — Claude Code
 - **Was:** Deploy GLAS G3-G5 verifiziert (NAS: `style-v2.css?v=126`, alle drei Abschnitte vorhanden; LUNA-OS antwortet).
 - **Warum:** CEO „Deploy gemacht“.
