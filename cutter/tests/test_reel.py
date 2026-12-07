@@ -274,5 +274,55 @@ class TestPostingText(unittest.TestCase):
             shutil.rmtree(tmp, ignore_errors=True)
 
 
+class TestSperre10Tage(unittest.TestCase):
+    """CEO 2026-12-07: ein Rohvideo fruehestens 10 Tage nach seiner Nutzung wieder in einem Reel."""
+    def _used(self, d, zeilen):
+        p = Path(d) / "used.jsonl"
+        p.write_text("".join(json.dumps(z) + "\n" for z in zeilen), "utf-8")
+        return p
+
+    def test_sperre_nach_kalendertagen(self):
+        with tempfile.TemporaryDirectory() as d:
+            p = self._used(d, [{"ts": 0, "datum": "2026-11-27", "clips": ["frei.mov"]},     # vor 10 Tagen -> frei
+                               {"ts": 0, "datum": "2026-11-28", "clips": ["neun.mov"]},     # vor 9 Tagen -> gesperrt
+                               {"ts": 0, "datum": "2026-12-06", "clips": ["gestern.mov"]}])
+            g = rs.lade_gesperrte(p, date(2026, 12, 7))
+            self.assertEqual(g, {"neun.mov", "gestern.mov"})
+            self.assertEqual(rs.SPERR_TAGE, 10)
+
+    def test_gesperrte_nie_auch_nicht_als_rueckfall(self):
+        index = [_clip(f"g{i % 2}/{i}.mp4", f"S{i % 2}", 0.5) for i in range(6)]
+        gesperrt = {"g0/0.mp4", "g1/1.mp4", "g0/2.mp4", "g1/3.mp4"}
+        aus = rs.waehle_clips(index, ("Beste Momente", "mix", "x"), genutzt=set(gesperrt), gesperrt=gesperrt,
+                              seed="fix", max_clips=6)
+        self.assertEqual(sorted(c["pfad"] for c in aus), ["g0/4.mp4", "g1/5.mp4"])   # lieber weniger Clips
+
+    def test_kopie_unter_anderem_namen_gesperrt(self):
+        a = {**_clip("S/Dennis - IMG_4702.mov", "S", 0.5), "sig": [1, 5000], "dauer": 7.04}
+        b = {**_clip("T/IMG_4702 Dennis.mov", "T", 0.5), "sig": [2, 5000], "dauer": 7.0}
+        c = {**_clip("T/anders.mov", "T", 0.5), "sig": [3, 5000], "dauer": 9.0}
+        aus = rs.waehle_clips([a, b, c], ("Beste Momente", "mix", "x"), gesperrt={a["pfad"]}, seed="fix")
+        self.assertEqual([x["pfad"] for x in aus], ["T/anders.mov"])
+
+    def test_lauf_meldet_alles_gesperrt(self):
+        from unittest import mock
+        tmp = Path(tempfile.mkdtemp())
+        try:
+            (tmp / "st").mkdir()
+            clips = [_clip("S/a.mp4", "S", 0.9), _clip("S/b.mp4", "S", 0.9)]
+            heute = date(2026, 12, 7)
+            self._used(tmp / "st", [{"ts": 0, "datum": "2026-12-06", "clips": ["S/a.mp4", "S/b.mp4"]}])
+            with mock.patch.object(rd, "_spielordner", return_value=["S"]), \
+                    mock.patch.object(rq, "baue_index", return_value={"ok": True}), \
+                    mock.patch.object(rq, "lade_index", return_value=clips), \
+                    mock.patch.object(rd, "schneide_ordner") as schnitt:
+                r = rd.lauf(source=tmp / "src", outbox=tmp / "out", state=tmp / "st", tag=heute, alle_spiele=True)
+            self.assertFalse(r["ok"])
+            self.assertIn("10 Tagen", r["fehler"])
+            schnitt.assert_not_called()
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+
+
 if __name__ == "__main__":
     unittest.main()

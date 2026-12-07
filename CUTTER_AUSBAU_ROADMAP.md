@@ -1,6 +1,6 @@
 # Roadmap: Cutter-Ausbau (Schnittwissen ins echte Video)
 - Status: in Umsetzung
-- Stand: 2026-12-04
+- Stand: 2026-12-07
 - Arbeitsbranch: `ai/plan-cutter-ausbau` (Plan); Umsetzung je Etappe auf eigenem `ai/`-Branch
 - Basiscommit: `ea47a7b`
 - Naechster Schritt: Nachtlauf 2026-12-05 pruefen (Folge-Hinweis im Reel, `schnitt.folge_hinweis.ok`, keine Clips ohne Ton, Ton bei Zeitlupe in Echtzeit). C6: CEO importiert die FCPXML-Probe in Resolve Free.
@@ -117,6 +117,21 @@ Reihenfolge: C1 zuerst, weil sie jede weitere Etappe messbar macht. C2 vor C3. C
 - **CEO-Wahl 2026-12-04:** „Hinweis wie in G3, aber direkt am Anfang des Videos“ -> `cutter/einblendungen/folge_g4/` (Pille ab 0,3 s, 3,6 s lang, Abspann wie G3), Test per Telegram. Naechster Schritt: Anbindung an den Nachtlauf nach CEO-Go und CISO-Freigabe.
 - **Im Nachtlauf (CEO-Go 2026-12-04 „Einbau in den Nachtlauf“):** Pille und Abspann werden einmalig mit HyperFrames gerendert (`cutter/einblendungen/folge_pille/`, `folge_abspann/`) und als durchsichtige Bausteine (VP9 mit Alpha, zusammen 0,5 MB) in `cutter/einblendungen/fertig/` abgelegt; `cutter/folge_hinweis.py` legt sie im Nachtlauf per ffmpeg ueber das fertige Reel (Pille ab 0,3 s, Abspann in den letzten 2,8 s, Ton unveraendert) und ersetzt das Reel; scheitert es, bleibt das Reel ohne Hinweis (Bericht `schnitt.folge_hinweis`). Damit laeuft im Betrieb **kein HyperFrames und kein Browser** -- die CISO-Frage zum Dauerbetrieb entfaellt; neue Bausteine entstehen nur bei Text-/Designaenderung (manuell auf dem MACO470). Echtlauf am Reel vom 04.12.: 15 s. Schalter `CUTTER_FOLGE_HINWEIS=0`. Tests `cutter/tests/test_folge_hinweis.py` (5, echte Renders: Pille vorn, Bild sonst unveraendert, Abspann am Ende, Laenge und Ton bleiben, Fehler/Schalter lassen das Original), Gegenproben rot. Offen: erster Nachtlauf auf der NAS (Container-ffmpeg muss `libvpx-vp9` dekodieren koennen; sonst steht der Fehler im Bericht).
 - **Bewertung:** funktioniert, Alpha sauber, Laufzeit fuer den Nachtlauf tragbar (+~1,5 min je Reel). Risiken: Version vor 1.0, Werkzeug mit eingebauter Telemetrie und Cloud-Funktionen, Node + Chrome als neue Abhaengigkeit. Rueckbau: Ordner `~/hyperframes-probe` und `~/.cache/hyperframes` loeschen.
+
+### CEO-Vorgabe 2026-12-07: Rohvideo-Sperre 10 Tage (Branch `ai/cutter-sperre`)
+
+- Vorgabe (CEO): ein Rohvideo darf fruehestens 10 Tage nach seiner Nutzung wieder in einem Video vorkommen.
+- Befund: `reel_work/state/used.jsonl` (61 Laeufe seit 08.07.) zeigt 103 Wiederholungen innerhalb von 10 Tagen in
+  16 Laeufen, z. B. `IMG_2221` am 05., 06. und 07.12. Ursache: die 14-Tage-Regel war nur eine Vorliebe mit Rueckfall auf
+  genutzte Clips, und die Streuung reihum ueber die Spiele mischte genutzte Clips eines Spiels vor frische anderer.
+  Ausserdem liegen Videos doppelt im Archiv (gleiche Datei, Name umgedreht).
+- Umsetzung: `reel_select.SPERR_TAGE = 10`, `lade_gesperrte` (Kalendertage nach Reel-Datum), `ohne_gesperrte` (auch Kopien
+  gleicher Groesse und Dauer); `waehle_clips(gesperrt=...)` waehlt gesperrte nie, lieber weniger Clips; `reel_daily.lauf`
+  meldet „alle Rohvideos in den letzten 10 Tagen genutzt“, wenn nichts frei ist. Gilt fuer Nachtlauf und Themen-Reels;
+  manuelle Ordner-Auftraege des CEO bleiben unveraendert.
+- Tests: `TestSperre10Tage` (4), 6 Gegenproben rot. Trockenlauf echte Daten: 08.12. 79 gesperrt (+12 Kopien), 99 frei,
+  Auswahl 12 Clips ohne gesperrten; 09.12. 105 frei.
+- Verifikation nach Deploy: Nachtlauf 08.12. -> kein Clip aus `used.jsonl` der letzten 10 Tage im neuen Eintrag.
 
 ## Dokumentationspflicht
 

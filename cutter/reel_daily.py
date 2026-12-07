@@ -164,11 +164,15 @@ def lauf(*, source: Path, outbox: Path, state: Path, tag: date | None = None,
 
     thema = rs.thema_by_name(thema_name) or rs.thema_fuer_tag(tag)
     genutzt = rs.lade_genutzte(used_pfad)
+    gesperrt = rs.lade_gesperrte(used_pfad, tag)       # CEO 2026-12-07: Rohvideo fruehestens nach 10 Tagen wieder
     # Nur so viele Clips waehlen (+ kleiner Puffer), wie ins Budget passen -> keine unnoetige Clip-Analyse.
     max_clips = int(ziel_dauer / max(1.0, clip_laenge)) + 3
-    auswahl = rs.waehle_clips(index, thema, genutzt=genutzt, max_clips=max_clips,
+    auswahl = rs.waehle_clips(index, thema, genutzt=genutzt, gesperrt=gesperrt, max_clips=max_clips,
                               seed=(thema_name or "") + tag.isoformat())
     if not auswahl:
+        if index and not rs.ohne_gesperrte(index, gesperrt):
+            return {"ok": False, "fehler": f"Keine freien Clips ({label}): alle Rohvideos wurden in den letzten "
+                                           f"{rs.SPERR_TAGE} Tagen schon genutzt."}
         return {"ok": False, "fehler": "Keine passenden Clips fuer die Auswahl."}
 
     tag_dir = Path(outbox) / tag.isoformat()
