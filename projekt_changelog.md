@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-07 13:44] — Claude Code
+- **Was:** Claude Wrapped im Entscheidungs-Register auf VERWORFEN gesetzt (nicht installiert, nichts geladen).
+- **Warum:** CEO „Claude Wrapped nicht installieren“.
+- **Betroffen:** `docs/entscheidungs-register.md`
+
 ## [2026-12-07 13:43] — Claude Code
 - **Was:** W3b Look-Test gestrichen (und Alternative Clip-Tausch vom iPhone verworfen); Roadmap und Register nachgetragen. Kein Code geaendert.
 - **Warum:** CEO-Entscheidung „Nichts davon“ nach Hinweis, dass der Zweck mit dem MACO470-Nachtlauf entfallen ist.
