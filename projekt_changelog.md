@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-07 11:00] — Claude Code
+- **Was:** CUTTER_ARBEITSWEISE W1 + W2: Produktionsablauf in Phasen mit Freigabe im Skill `reel-dramaturgie` (1.1.0); Ereignistabelle je Reel (`cutter/ereignisse.py`, Bericht + `metadata.json`) und Clip-Tausch mit festem Timing (`reel_daily --tauschen`), Pipeline-Modus `fest`. Tests `test_ereignisse.py` (8, echter Schnitt) mit 7 Gegenproben. Kostenvoranschlag CFO zur Ausstattung laut Anleitung: fuer W1-W4 0 €, Optionales einzeln als CEO-Tor.
+- **Warum:** CEO „Go für W1 und W2. Gib mir … Hinweise und Kostenvoranschlag.“
+- **Betroffen:** `cutter/ereignisse.py`, `cutter/pipeline.py`, `cutter/reel_daily.py`, `cutter/folge_hinweis.py`, `cutter/tests/test_ereignisse.py`, `skills/cco/reel-dramaturgie/SKILL.md`, `CUTTER_ARBEITSWEISE_ROADMAP.md`
+
 ## [2026-12-07 10:49] — Claude Code
 - **Was:** Roadmap `CUTTER_ARBEITSWEISE_ROADMAP.md` angelegt (Plan, keine Umsetzung): W1 Produktionsablauf als Skill-Wissen, W2 Ereignistabelle und Clip-Tausch, W3 Kontaktbogen als Vorschau/Beleg, W4 Toneffekte aus Code auf Bildereignisse, W5 optional weitere Formate; Analyse mit Belegen gegen den heutigen Cutter; im Roadmap-Verzeichnis und Register eingetragen.
 - **Warum:** CEO „Go für den Plan zur Werbevideo-Arbeitsweise im Cutter“.

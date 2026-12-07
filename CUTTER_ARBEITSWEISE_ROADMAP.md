@@ -1,10 +1,11 @@
 # Roadmap: Werbevideo-Arbeitsweise im Cutter (Ereignistabelle, Kontaktbogen, Ton auf Bildereignisse)
 
-- Status: geplant
+- Status: in Umsetzung
 - Stand: 2026-12-07
 - Arbeitsbranch: `ai/plan-cutter-arbeitsweise` (Plan); Umsetzung je Etappe auf eigenem Branch `ai/cutter-w<n>`
 - Basiscommit: `a754b19`
-- Naechster Schritt: CEO prueft den Plan und gibt je Etappe ein Go (Vorschlag: W1 und W2 zuerst).
+- Naechster Schritt: W1/W2 auf `ai/cutter-w1w2` gebaut -> CEO pusht, Merge + Deploy (Code auf NAS und MACO470);
+  nach dem naechsten Nachtlauf `ereignisse` in `metadata.json` pruefen; dann Go fuer W3.
 - Hinweis: Diese Roadmap ist ein geplanter Ablauf und wird nur durch einen ausdruecklichen CEO-Auftrag zur
   aktuellen Arbeit. Sie aktiviert keine Umsetzung automatisch.
 
@@ -59,6 +60,9 @@ Rueckweg jeweils: Schalter aus.
 - **Ort:** neuer Abschnitt in `skills/cco/reel-dramaturgie/SKILL.md` (bestehender Skill, keine Dublette).
 - **Gate:** Doku-Check gruen; CEO liest den Abschnitt.
 - **Aufwand/Risiko:** klein / keins.
+- **Stand 2026-12-07 (CEO-Go):** Abschnitt „Produktionsablauf fuer groessere Videos“ in
+  `skills/cco/reel-dramaturgie/SKILL.md` (Version 1.1.0): sechs Phasen mit Freigabe, Regeln (Timing fest, roter Faden,
+  klarer Look, nur eigenes/freigegebenes Material), Befehl fuer den Clip-Tausch.
 
 ### Etappe W2: Ereignistabelle und Clip-Tausch
 
@@ -70,6 +74,15 @@ Rueckweg jeweils: Schalter aus.
   nur den getauschten Abschnitt (alle anderen Zeitpunkte identisch); Gegenproben rot.
 - **Pruefung:** ein echtes Reel neu planen, Tabelle gegen ffprobe des Ergebnisses (Schnittpunkte +/- 1 Bild).
 - **Aufwand/Risiko:** mittel / niedrig (Bild unveraendert, nur zusaetzliche Daten und eine Tausch-Funktion).
+- **Stand 2026-12-07 (CEO-Go):** `cutter/ereignisse.py` rechnet die Tabelle aus den wirklich geschnittenen Segmenten
+  (Segmentdauer, Ueberblendung 0,35 s, Zeitlupe vor dem Moment eingerechnet); `pipeline.schneide_ordner` liefert
+  `ereignisse` und `ablauf` im Bericht, der Nachtlauf schreibt beide in `metadata.json` (mit Folge-Hinweis und Abspann).
+  Clip-Tausch: `reel_daily.tauschen` bzw. `python -m cutter.reel_daily --tauschen <metadata.json> --nr N --durch <clip>`
+  -> `reel_tausch_<N>.mp4` + `metadata_tausch_<N>.json` daneben; neuer Clip bekommt eigenen Ausschnitt gleicher Laenge
+  ohne Effekt, Uebergaenge und Plan der anderen Clips bleiben; Vergleich alt/neu meldet jede Verschiebung; der neue Clip
+  zaehlt fuer die 10-Tage-Sperre. Kein Upload, Freigabe beim CEO. Bild des Nachtlaufs unveraendert.
+- **Tests:** `cutter/tests/test_ereignisse.py` (8, davon ein echter Schnitt aus drei erzeugten Clips in zwei Spielen:
+  Tabelle = Bildanzahl des Videos +/- 1, Tausch ohne Verschiebung), 7 Gegenproben rot.
 
 ### Etappe W3: Kontaktbogen (Vorschau und Beleg)
 
@@ -97,6 +110,35 @@ Rueckweg jeweils: Schalter aus.
 - **Ziel:** Aus derselben Ereignistabelle zusaetzlich 4:5 oder 1:1 (Feed) neu kadriert statt beschnitten, ueber den
   Motiv-Zuschnitt aus C3a. 16:9 nur, wenn die Quellen quer sind (Handyclips meist hochkant).
 - **Vorab:** CEO entscheidet, ob ein zweites Format gebraucht wird.
+
+## Kostenvoranschlag (CFO) zur Ausstattung laut Anleitung (2026-12-07)
+
+Die PDF nennt unter „What you need“ eine Ausstattung. Je Posten: brauchen wir es, und was kostet es. Preise laut
+Anbieterseiten bzw. Fachpresse, Stand Dezember 2026, ohne Gewaehr (vor einem Kauf live pruefen); Dollarpreise ohne
+Steuern, Euro grob umgerechnet.
+
+| Posten laut Anleitung | Brauchen wir es? | Einmalig | Monatlich |
+|---|---|---|---|
+| Python, numpy, Pillow, OpenCV, ffmpeg | vorhanden auf dem MACO470 | 0 € | 0 € |
+| Blender (Cycles auf Grafikkarte) | fuer Fan-Reels nein; ohne Grafikkarte sehr langsam | 0 € (Programm frei) | 0 € |
+| Schriften SF Pro | nein -- Apple-Lizenz nur fuer Apple-Apps; freie Schrift (z. B. Inter, OFL) nehmen | 0 € | 0 € |
+| 3D-Modell iPhone, WhatsApp-Logo und -Toene | nein -- nur nicht-kommerziell/Spec; Partner-Logos nur mit Erlaubnis | 0 € | 0 € |
+| NASA Black Marble, Stockfotos | bei Bedarf -- gemeinfrei bzw. freie Lizenzen (Pexels, Unsplash) | 0 € | 0 € |
+| Toneffekt-Bibliothek | nein -- W4 erzeugt die Effekte im Code | 0 € | 0 € |
+| Sprecherstimme ElevenLabs | nur fuer Sponsorvideos (Folgethema); LUNA nutzt ElevenLabs schon. Tarife: Starter ca. 6 $, Creator ca. 22 $, Pro ca. 99 $ im Monat; ein 20-s-Text sind etwa 300 Zeichen. Alternative: lokale Stimme (Register 2026-10-28) | 0 € | 0 € bis ca. 6 € (falls eigener Tarif noetig) |
+| DaVinci Resolve | Free ist installiert; Studio nur, wenn C6 (Import) scheitert | 0 € (Studio: ca. 295 $ einmalig, ca. 250-280 €) | 0 € |
+| Musik/Toene von Epidemic Sound (Alternative) | nicht noetig; Achtung: der Creator-Tarif deckt keine Werbung fuer Kunden (dafuer Pro) | 0 € | Creator ca. 10-18 $ |
+| Higgsfield (Werbelink in der PDF) | nein -- KI-Video brauchen wir nicht | 0 € | 15-129 $ |
+| Grafikkarte fuer Blender (und Haru, lokales LLM) | nur bei Hardware-Upgrade; RTX 5060 Ti 16 GB ca. 630 € + Oculink-Gehaeuse ca. 100-180 € (Fertiggeraet Morefine G2 ca. 1.099 $) | ca. 750-850 € | 0 € |
+
+**Ergebnis:** Fuer W1-W4 entstehen **keine Kosten** (0 € einmalig, 0 € monatlich). Kostenpflichtig waere nur Optionales:
+eigene ElevenLabs-Sprecherstimme (ab ca. 6 $/Monat), Resolve Studio (ca. 295 $ einmalig) oder die Grafikkarte
+(ca. 750-850 € einmalig). Budget-Check (HoA): Monatsbudget 100 €/Monat laut `finance/budget.md`; in
+`finance/kosten-statistik.md` sind noch keine Ist-Kosten erfasst, der Restbetrag laesst sich daher nicht belegen. Jede
+der optionalen Positionen ist ein CEO-Tor und wird erst bei Bedarf einzeln vorgelegt.
+
+Quellen: elevenlabs.io/pricing, blackmagicdesign.com (Resolve Studio), epidemicsound.com (Creator-Tarif),
+higgsfield.ai/blog (Preise), notebookcheck.com (RTX 5060 Ti eGPU, Euro-Preis), wccftech.com (Morefine G2).
 
 ## Reihenfolge
 

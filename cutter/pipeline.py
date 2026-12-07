@@ -38,13 +38,17 @@ def schneide_ordner(ordner, ausgabe=None, *, ziel_dauer: float = 45.0,
                     transkribieren: bool = True, gemini: bool = True,
                     untertitel: bool = False, sprache: str = "de", stil: str | None = None,
                     uebergang: str | None = None, gruppen: dict | None = None,
-                    clip_texte_dir=None) -> dict:
+                    clip_texte_dir=None, fest: list[dict] | None = None,
+                    fest_uebergaenge: list[str] | None = None) -> dict:
     """Schneidet alle Clips eines Ordners zu einem Reel. Gibt einen Bericht (dict) zurueck.
 
     `stil` v1/v2 und `uebergang` weich/hart/spielwechsel: Ohne Angabe gelten `CUTTER_STIL` und `CUTTER_UEBERGANG`,
     Standard seit CEO-Wahl 2026-12-03 (C2, „Kombi aus B und C“) **v2 + spielwechsel**: harte Schnitte innerhalb
     eines Spiels, Ueberblenden nur beim Wechsel in ein anderes Spiel; Clips eines Spiels stehen dafuer beieinander.
-    `gruppen` ordnet Dateinamen einem Spiel zu (Nachtlauf); ohne Eintrag zaehlt der echte Ordner der Datei."""
+    `gruppen` ordnet Dateinamen einem Spiel zu (Nachtlauf); ohne Eintrag zaehlt der echte Ordner der Datei.
+    `fest` (CUTTER_ARBEITSWEISE W2, Clip-Tausch): je Datei des Ordners (in Ordner-Reihenfolge) Ausschnitt, Art und
+    Plan-Eintrag eines frueheren Schnitts -> keine neue Auswahl/Reihenfolge/Kuerzung, gleiche Zeitleiste; ein Eintrag mit
+    `neu` bekommt einen frischen Ausschnitt gleicher Laenge. `fest_uebergaenge` legt die Uebergaenge fest."""
     ordner = Path(ordner)
     if not fo.ffmpeg_vorhanden():
         return {"ok": False, "fehler": "ffmpeg/ffprobe nicht gefunden (brew install ffmpeg)."}
@@ -67,7 +71,19 @@ def schneide_ordner(ordner, ausgabe=None, *, ziel_dauer: float = 45.0,
 
     texte = _clip_texte(env, clip_texte_dir)                # C5: gespeicherte Beschreibungen statt neu messen
     auswahlen: list[Auswahl] = []
-    for pfad in clips:
+    if fest is not None:                                    # W2: Clip-Tausch mit fester Zeitleiste
+        if len(fest) != len(clips):
+            return {"ok": False, "fehler": f"Ablauf hat {len(fest)} Clips, Ordner hat {len(clips)}."}
+        for pfad, f in zip(clips, fest):
+            info = fo.probe(pfad)
+            dauer = float(f["quell_dauer"])
+            if info is None or info.dauer + 0.01 < dauer:
+                return {"ok": False, "fehler": f"{pfad.name}: zu kurz fuer den Platz ({dauer:.1f} s noetig)."}
+            start = float(f.get("start") or 0)
+            if f.get("neu"):
+                start = max(0.0, min(_broll_start(info, dauer, env), info.dauer - dauer))
+            auswahlen.append(Auswahl(info, f.get("typ") or "broll", start, dauer))
+    for pfad in (clips if fest is None else []):
         info = fo.probe(pfad)
         if info is None or info.dauer <= 0:
             continue
@@ -77,12 +93,12 @@ def schneide_ordner(ordner, ausgabe=None, *, ziel_dauer: float = 45.0,
     if not auswahlen:
         return {"ok": False, "fehler": "Keine lesbaren Clips."}
     ohne_ton = []
-    if stil == "v2" and any(a.clip.hat_audio for a in auswahlen):     # Clips ohne Tonspur meiden (CEO 2026-12-04)
+    if fest is None and stil == "v2" and any(a.clip.hat_audio for a in auswahlen):     # Clips ohne Tonspur meiden (CEO 2026-12-04)
         ohne_ton = [a.clip.pfad.name for a in auswahlen if not a.clip.hat_audio]
         auswahlen = [a for a in auswahlen if a.clip.hat_audio]
 
     reihenfolge_methode = "dateiname"
-    if gemini and env.get("GEMINI_API_KEY") and len(auswahlen) > 1:
+    if fest is None and gemini and env.get("GEMINI_API_KEY") and len(auswahlen) > 1:
         order = None
         # OPT-IN Video-Verstaendnis (CUTTER_VIDEO_KI=1): Clips werden zu Gemini hochgeladen (CEO-Tor, Paid-Tier).
         if str(env.get("CUTTER_VIDEO_KI", "")).strip().lower() in ("1", "true", "yes", "on"):
@@ -102,14 +118,16 @@ def schneide_ordner(ordner, ausgabe=None, *, ziel_dauer: float = 45.0,
         if order:
             auswahlen = [auswahlen[i] for i in order if 0 <= i < len(auswahlen)] or auswahlen
 
-    if stil == "v2" and reihenfolge_methode == "dateiname":
-        auswahlen, verschoben = _staerkster_nach_vorn(auswahlen)
-        if verschoben:
-            reihenfolge_methode = "staerkster-clip-vorn"
-    if modus == "spielwechsel":
-        auswahlen = _spiele_zusammen(auswahlen, gruppen)
-
-    auswahlen = _auf_budget(auswahlen, ziel_dauer)
+    if fest is not None:
+        reihenfolge_methode = "fest"
+    else:
+        if stil == "v2" and reihenfolge_methode == "dateiname":
+            auswahlen, verschoben = _staerkster_nach_vorn(auswahlen)
+            if verschoben:
+                reihenfolge_methode = "staerkster-clip-vorn"
+        if modus == "spielwechsel":
+            auswahlen = _spiele_zusammen(auswahlen, gruppen)
+        auswahlen = _auf_budget(auswahlen, ziel_dauer)
 
     # C4: Lautheit je Ausschnitt einmal messen (auch fuer den Schnittplan: wie stark ragt der Moment heraus)
     arten_ton = [("sprache" if a.typ == "sprache" else "atmo") if (ton_c4 and a.clip.hat_audio) else None
@@ -117,11 +135,22 @@ def schneide_ordner(ordner, ausgabe=None, *, ziel_dauer: float = 45.0,
     gemessen_alle = [fo.segment_lautheit(a.clip.pfad, a.start, a.dauer) if art else None
                      for a, art in zip(auswahlen, arten_ton)]
     plan, plan_fehler = (_schnittplan(auswahlen, gruppen, gemessen_alle, uebergang_art) if mit_plan else (None, []))
+    if fest is not None and mit_plan:                       # W2: frueheren Plan uebernehmen, neuer Clip ohne Effekt
+        from . import schnittplan as sp
+        plan_clips = []
+        for a, f in zip(auswahlen, fest):
+            e = dict(f.get("plan") or {}) if not f.get("neu") else {}
+            if not e:
+                e = {"reserve": sp.reserve(a.clip.breite, a.clip.hoehe), "effekt": None, "bewegung": "statisch"}
+            e["datei"] = a.clip.pfad.name
+            plan_clips.append(e)
+        plan, plan_fehler = {"version": 1, "clips": plan_clips, "uebergaenge": list(fest_uebergaenge or [])}, []
 
     # Segmente normalisieren + Untertitel-Zeiten global aufbauen.
     arbeit = Path(tempfile.mkdtemp(prefix="cutter_"))
     segmente, ass_events, cursor, spiele_der_segmente, ton_bericht = [], [], 0.0, [], []
     plan_genutzt: list[dict] = []
+    stuecke: list[dict] = []                               # W2: Grundlage der Ereignistabelle
     for i, a in enumerate(auswahlen):
         seg = arbeit / f"seg_{i:03d}.mp4"
         art = arten_ton[i]
@@ -146,7 +175,10 @@ def schneide_ordner(ordner, ausgabe=None, *, ziel_dauer: float = 45.0,
                 if ge > gs and t.get("text"):
                     ass_events.append((gs, ge, t["text"]))
         segmente.append(seg)
-        cursor += fo.dauer_von(seg) if eintrag and eintrag.get("effekt") in ("ramp", "freeze") else a.dauer
+        seg_dauer = fo.dauer_von(seg) if eintrag and eintrag.get("effekt") in ("ramp", "freeze") else a.dauer
+        stuecke.append({"datei": a.clip.pfad.name, "start": round(a.start, 3), "quell_dauer": round(a.dauer, 3),
+                        "dauer": round(seg_dauer, 3), "typ": a.typ, "spiel": _gruppe(a, gruppen), "plan": eintrag})
+        cursor += seg_dauer
     if not segmente:
         return {"ok": False, "fehler": "Segment-Erzeugung fehlgeschlagen."}
 
@@ -167,11 +199,14 @@ def schneide_ordner(ordner, ausgabe=None, *, ziel_dauer: float = 45.0,
     schnitt_weg, uebergang_fehler = "weich", None
     ton_ziel = fo.ZIEL_LUFS_BROLL if nur_broll else fo.ZIEL_LUFS_V2
     weich_an = [x != y for x, y in zip(spiele_der_segmente, spiele_der_segmente[1:])]
+    if fest_uebergaenge is not None and len(fest_uebergaenge) == len(weich_an):   # W2: Uebergaenge wie im Original
+        weich_an = [u != "hart" for u in fest_uebergaenge]
     arten_xf = None
     if plan:                                           # C3: Uebergangsart je Schnitt laut Plan
         from .schnittplan import XFADE
         plan["clips"] = plan_genutzt
-        plan["uebergaenge"] = [(uebergang_art if w else "hart") for w in weich_an]
+        plan["uebergaenge"] = (list(fest_uebergaenge) if fest_uebergaenge is not None and len(fest_uebergaenge) == len(weich_an)
+                               else [(uebergang_art if w else "hart") for w in weich_an])
         arten_xf = [XFADE.get(u, "fade") for u in plan["uebergaenge"]]
     if stil == "v2":
         if modus == "spielwechsel" and not ass and any(weich_an):
@@ -205,6 +240,20 @@ def schneide_ordner(ordner, ausgabe=None, *, ziel_dauer: float = 45.0,
     else:
         qualitaets_bericht = None
 
+    tabelle, ablauf = None, None
+    if ok:                                             # W2: Ereignistabelle aus den wirklich geschnittenen Stuecken
+        from . import ereignisse
+        n = len(stuecke)
+        if schnitt_weg == "spielwechsel":
+            arten = plan["uebergaenge"] if plan else [("weich" if w else "hart") for w in weich_an]
+        else:
+            arten = [("weich" if schnitt_weg == "weich" else "hart")] * max(0, n - 1)
+        try:
+            tabelle = ereignisse.tabelle(stuecke, list(arten))
+            ablauf = {"clips": stuecke, "uebergaenge": list(arten)}
+        except (ValueError, KeyError, TypeError) as exc:
+            tabelle = {"fehler": str(exc)[:200]}
+
     if untertitel and ass_events:
         untertitel_status = "eingebrannt" if (ok and ass) else (f"als .srt ({srt.name})" if srt else False)
     else:
@@ -233,6 +282,8 @@ def schneide_ordner(ordner, ausgabe=None, *, ziel_dauer: float = 45.0,
         "ueberblendungen": (sum(weich_an) if schnitt_weg == "spielwechsel" else
                             len(segmente) - 1 if schnitt_weg == "weich" else 0),
         "uebergang_fehler": uebergang_fehler,
+        "ereignisse": tabelle,
+        "ablauf": ablauf,
         "hinweis": "Fertiges Reel als Datei. Instagram-Posten + Musik machst du in der App (CEO-Tor).",
     }
 
