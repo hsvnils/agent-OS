@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-07 23:20] — Claude Code
+- **Was:** `UI_FEINSCHLIFF_ROADMAP.md` abgeschlossen (F0-F7 live, Gesamtmessung ohne Luecken/leere Kachelflaechen); Roadmap-Verzeichnis fortgeschrieben.
+- **Warum:** CEO 2026-12-07 „Sichtabnahme passt, schließ die Roadmap ab“.
+- **Betroffen:** `UI_FEINSCHLIFF_ROADMAP.md`, `ROADMAP.md`
+
 ## [2026-12-07 23:17] — Claude Code
 - **Was:** Deploy UI_FEINSCHLIFF F7 auf der NAS geprueft (read-only): `app-v2.js`, `style-v2.css`, `index-v2.html` md5-gleich mit `main`, v143/v249 ausgeliefert, F7-Regeln enthalten; alle Etappen F0-F7 live, offen nur die CEO-Gesamtabnahme.
 - **Warum:** CEO „Deploy gemacht“ 2026-12-07.

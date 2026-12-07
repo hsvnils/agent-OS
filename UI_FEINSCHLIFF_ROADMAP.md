@@ -1,12 +1,11 @@
 # Roadmap: LUNA-OS Feinschliff -- leere Flaechen und Asymmetrien (Rechner und iPhone)
 
-- Status: in Umsetzung
+- Status: abgeschlossen
 - Stand: 2026-12-07
 - Arbeitsbranch: `ai/plan-ui-feinschliff` (Plan); Umsetzung je Etappe auf eigenem Branch `ai/ui-feinschliff-f<n>`
 - Basiscommit: `df497f0`
-- Naechster Schritt: F0-F7 live (F7 auf der NAS geprueft 2026-12-07: md5-gleich mit `main`, v143/v249 ausgeliefert). Offen nur die
-  CEO-Gesamtabnahme am Geraet (iPhone, iPad, Rechner); danach Status abgeschlossen. Optionale Nacharbeit: die vier groessten
-  ungleichen Reihen (siehe Gesamtmessung).
+- Naechster Schritt: keiner -- abgeschlossen 2026-12-07 nach CEO-Sichtabnahme („Sichtabnahme passt“): F0-F7 live. Optionale Nacharbeit
+  (nur auf Wunsch): die vier groessten ungleichen Reihen (Saeulen, EUeR, Investment-Watchlist, Reichweiten-Stories).
 - Hinweis: Diese Roadmap ist ein geplanter Ablauf und wird nur durch einen ausdruecklichen CEO-Auftrag zur aktuellen Arbeit.
   Sie aktiviert keine Umsetzung automatisch.
 
