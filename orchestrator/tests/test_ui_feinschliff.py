@@ -12,6 +12,7 @@ import re
 import tempfile
 import threading
 import unittest
+from unittest import mock
 
 from orchestrator.channels.web.app import STATIC
 
@@ -156,7 +157,7 @@ class TestF5Rechner(unittest.TestCase):
         self.assertIn("if (zeilen.length >= 6 && zeilen.length >= kinder.length * 0.8)", f)
         self.assertIn('const BREIT = matchMedia("(min-width: 1200px)");', JS)
         self.assertIn("#v2-app .v2-liste-zwei { columns: 2; column-gap: 28px; }", CSS)
-        self.assertIn("zweispaltigeListen(a); }", JS)
+        self.assertIn("zweispaltigeListen(a);", JS.split("new MutationObserver(() => { kennzahlReihen(a);")[1].split(".observe(")[0])
 
     def test_3_vertragswerk_volle_breite(self):
         self.assertIn("#v2-app .v2-vt-liste { max-width: none; grid-template-columns: repeat(2, minmax(0, 1fr)); }", CSS)
@@ -168,6 +169,36 @@ class TestF5Rechner(unittest.TestCase):
         self.assertIn('letzteUngerade = alle.length % 2 === 1 && i === alle.length - 1', JS)
         self.assertIn('kpiTile("Firmen gesamt", String(u.firmen_gesamt || 0), null, "im CRM").replace(\'class="v2-tile \', \'class="v2-tile w6 \')', JS)
         self.assertIn('c.classList.contains("v2-stapel")', _funktion("kurzeKacheln"))   # Stapel zaehlt als Nachbar
+
+
+class TestF6Karten(unittest.TestCase):
+    def test_1_bf120_html_codes_werden_zeichen(self):
+        from orchestrator.channels.web import app as web
+        roh = [{"id": "1", "title": "7 tools &#x2014; and they&#039;re FREE &#x1f4d3;", "summary": "a &amp; b", "score": 5}]
+        aus = web._ohne_html_codes(roh)
+        self.assertEqual(aus[0]["title"], "7 tools \u2014 and they're FREE \U0001f4d3")
+        self.assertEqual((aus[0]["summary"], aus[0]["score"]), ("a & b", 5))
+        self.assertEqual(roh[0]["summary"], "a &amp; b")                                # Daten bleiben unveraendert
+        with mock.patch.object(web.aiinbox_store, "list", return_value=roh):
+            self.assertNotIn("&#", json.dumps(web.ai_inbox(), ensure_ascii=False))
+
+    def test_2_mauerwerk(self):
+        f = _funktion("mauerwerk")
+        self.assertIn("const an = !SCHMAL.matches;", f)                               # iPhone ohne Mauerwerk
+        self.assertIn('c.style.gridRowEnd = "span " + Math.ceil((c.getBoundingClientRect().height + MAUER_ABSTAND) / (MAUER_ZEILE + MAUER_ABSTAND));', f)
+        self.assertIn("#v2-app .v2-cards.v2-mauer { grid-auto-rows: 8px; grid-auto-flow: row dense; row-gap: 16px; align-items: start; }", CSS)
+        self.assertIn("mauerwerk(a); }", JS)
+
+    def test_3_ipad_zwei_spalten_und_umbruch(self):
+        self.assertIn("@media (min-width: 621px) and (max-width: 1000px) { #v2-app .v2-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }", CSS)
+        self.assertIn("#v2-app .v2-cards .v2-card-h { flex-wrap: wrap; }", CSS)
+        self.assertIn("#v2-app .v2-cards .v2-card { overflow-wrap: anywhere; min-width: 0; }", CSS)
+
+    def test_4_ai_inbox_gekuerzt(self):
+        self.assertIn('<div class="v2-kuerzen">${esc(it.summary || "")}</div><button class="v2-mehr" data-act="mehr-zeigen" hidden>mehr …</button>', JS)
+        self.assertIn('case "mehr-zeigen":', JS)
+        self.assertRegex(CSS, r"\.v2-kuerzen \{[^}]*-webkit-line-clamp: 6")
+        self.assertRegex(CSS, r"#v2-app \.v2-ai-inbox \.v2-card-h b \{[^}]*-webkit-line-clamp: 4")
 
 
 def _lade(name):

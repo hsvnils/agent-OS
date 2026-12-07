@@ -310,7 +310,25 @@ function zweispaltigeListen(wurzel) {
     });
   });
 }
-(() => { const a = document.getElementById("v2-app"); if (a) new MutationObserver(() => { kennzahlReihen(a); kurzeKacheln(a); kartenTabellen(a); gestapelteZeilen(a); zweispaltigeListen(a); }).observe(a, { childList: true, subtree: true }); })();
+/* UI_FEINSCHLIFF F6 (CEO 2026-12-07): Kartenraster (.v2-cards: Freigaben, Content, Reels) als Mauerwerk -- jede Karte schliesst in
+   ihrer Spalte nach oben an, statt auf die hoechste Karte der Reihe zu warten (Raster mit 8-px-Zeilen, Karte belegt so viele, wie
+   sie hoch ist). Ab 621 px (iPad 2 Spalten, Rechner automatisch); auf dem iPhone eine Spalte ohne Mauerwerk. Gekuerzte Texte
+   (.v2-kuerzen) zeigen „mehr …“ nur, wenn wirklich etwas abgeschnitten ist. */
+const MAUER_ZEILE = 8, MAUER_ABSTAND = 16;
+function mauerwerk(wurzel) {
+  (wurzel || document).querySelectorAll("#v2-app .v2-kuerzen").forEach(t => {
+    const k = t.nextElementSibling; if (k && k.classList.contains("v2-mehr")) k.hidden = !t.classList.contains("offen") && t.scrollHeight <= t.clientHeight + 2;
+  });
+  (wurzel || document).querySelectorAll("#v2-app .v2-cards").forEach(g => {
+    const an = !SCHMAL.matches; g.classList.toggle("v2-mauer", an);
+    [...g.children].forEach(c => {
+      c.style.gridRowEnd = "";
+      if (an) c.style.gridRowEnd = "span " + Math.ceil((c.getBoundingClientRect().height + MAUER_ABSTAND) / (MAUER_ZEILE + MAUER_ABSTAND));
+    });
+  });
+}
+addEventListener("resize", () => mauerwerk());
+(() => { const a = document.getElementById("v2-app"); if (a) new MutationObserver(() => { kennzahlReihen(a); kurzeKacheln(a); kartenTabellen(a); gestapelteZeilen(a); zweispaltigeListen(a); mauerwerk(a); }).observe(a, { childList: true, subtree: true }); })();
 function themeSetzen(m) { try { localStorage.setItem("luna-v2-theme", m); } catch { } applyTheme(); }   // KOPFZEILE K4: Einstellungen
 try { matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => { if ((localStorage.getItem("luna-v2-theme") || "light") === "auto") applyTheme(); }); } catch { }
 function buildShell() {
@@ -5016,8 +5034,8 @@ async function renderContent() {
   if (sub === "ideen") rows = (d.ideas || []).map(x => card(ideaLbl[x.status], x.title, `${esc(x.description || "")}${x.ai_summary ? `<br><small>KI: ${esc(x.ai_summary)}</small>` : ""}${x.next_steps ? `<br><small>Nächste Schritte: ${esc(x.next_steps)}</small>` : ""}`, ["sorted", "planned", "done", "archived"].map(s => btn("idea", x.id, s, ideaLbl[s])).join(""), x.status === "done")).join("");
   if (sub === "drafts") rows = (d.drafts || []).map(x => card(draftLbl[x.status], x.title, `${x.hook ? `<b>Hook:</b> ${esc(x.hook)}<br>` : ""}${esc(x.caption || "")}${(x.hashtags && x.hashtags.length) ? `<br><small>${x.hashtags.map(h => "#" + esc(h)).join(" ")}</small>` : ""}<br><small>${esc(x.platform || "")}${x.content_format ? " · " + esc(x.content_format) : ""}</small>`, ["in_progress", "review", "approved", "scheduled", "published"].map(s => btn("draft", x.id, s, draftLbl[s])).join(""), ["approved", "published", "scheduled"].includes(x.status))).join("");
   if (sub === "quellen") rows = (d.sources || []).map(s => card(s.is_active ? "Aktiv" : "Inaktiv", s.name, `${esc(s.source_type || "")}${s.priority != null ? " · Prio " + s.priority : ""}${s.url ? ` · <a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.url)} ↗</a>` : ""}`, `<button class="v2-btn" data-act="src-toggle" data-id="${esc(s.id)}" data-val="${s.is_active ? "0" : "1"}">${s.is_active ? "Deaktivieren" : "Aktivieren"}</button>`, s.is_active)).join("");
-  if (sub === "aiinbox") rows = (d.items || []).map(it => card(recLbl[it.recommendation] || it.recommendation, it.title || "(ohne Titel)", `${esc(it.summary || "")}<br><small>${esc(it.source_type || "")}${it.author ? " · " + esc(it.author) : ""} · Relevanz ${it.hcc_relevance_score ?? "?"} · Machbarkeit ${it.feasibility_score ?? "?"} · Risiko ${it.risk_score ?? "?"}</small>${it.source_url ? ` · <a href="${esc(it.source_url)}" target="_blank" rel="noopener">Quelle ↗</a>` : ""}`, ["use", "investigate", "later", "ignore"].map(rc => btn("ai", it.id, rc, recLbl[rc])).join(""), it.recommendation === "use")).join("");
-  $("#v2-app").innerHTML = secHead("Content-Ops") + tabs("content", [["trends", "Trends"], ["ideen", "Ideen-Labor"], ["drafts", "Drafts"], ["quellen", "Quellen"], ["aiinbox", "AI-Inbox"]]) + `<div class="v2-cards">${rows || emptyRow("Leer.")}</div>`;
+  if (sub === "aiinbox") rows = (d.items || []).map(it => card(recLbl[it.recommendation] || it.recommendation, it.title || "(ohne Titel)", `<div class="v2-kuerzen">${esc(it.summary || "")}</div><button class="v2-mehr" data-act="mehr-zeigen" hidden>mehr …</button><small>${esc(it.source_type || "")}${it.author ? " · " + esc(it.author) : ""} · Relevanz ${it.hcc_relevance_score ?? "?"} · Machbarkeit ${it.feasibility_score ?? "?"} · Risiko ${it.risk_score ?? "?"}</small>${it.source_url ? ` · <a href="${esc(it.source_url)}" target="_blank" rel="noopener">Quelle ↗</a>` : ""}`, ["use", "investigate", "later", "ignore"].map(rc => btn("ai", it.id, rc, recLbl[rc])).join(""), it.recommendation === "use")).join("");
+  $("#v2-app").innerHTML = secHead("Content-Ops") + tabs("content", [["trends", "Trends"], ["ideen", "Ideen-Labor"], ["drafts", "Drafts"], ["quellen", "Quellen"], ["aiinbox", "AI-Inbox"]]) + `<div class="v2-cards${sub === "aiinbox" ? " v2-ai-inbox" : ""}">${rows || emptyRow("Leer.")}</div>`;
 }
 /* =========================== Content-Plan (CONTENT_PLAN C1-C3) =========================== */
 // Eigene Eintraege + Kunden-Postings (geplant/online) + Drehtermine + Feiertage/Anlaesse in Monat, Woche oder Liste.
@@ -8008,6 +8026,7 @@ async function handleAct(act, el) {
     case "theme-setzen": themeSetzen(val); return renderEinstellungen();
     case "stil-setzen": stilSetzen(val); return renderEinstellungen();
     case "lade-gruppe": return ladeGruppe(el);
+    case "mehr-zeigen": { const t = el.previousElementSibling; if (t) t.classList.toggle("offen"); el.textContent = t && t.classList.contains("offen") ? "weniger" : "mehr …"; return mauerwerk(); }
     case "lade-anordnen": return ladeAnordnen();
     case "leiste-an": return leisteSetzen(id, el.checked);
     case "leiste-zurueck": prefsSpeichern({ leiste: {} }); buildTabbar(); return renderEinstellungen();
