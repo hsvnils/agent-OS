@@ -4,7 +4,7 @@
 - Stand: 2026-12-06
 - Arbeitsbranch: `ai/plan-meta-zahlen`
 - Basiscommit: `20c0f50`
-- Naechster Schritt: Montags-Follower Instagram am 07.12. pruefen (BF-115); dann Gesamtabnahme durch den CEO.
+- Naechster Schritt: Gesamtabnahme durch den CEO (Pruefliste unten, gestartet 2026-12-07).
 - Hinweis: Diese Roadmap ist ein geplanter Ablauf und wird nur durch einen ausdruecklichen CEO-Auftrag zur
   aktuellen Arbeit. Sie aktiviert keine Umsetzung automatisch.
 
@@ -411,6 +411,24 @@ MZ0 -> MZ1 -> MZ2 -> MZ4 -> MZ5; MZ3 unabhaengig (kann auch vor MZ0); MZ6 zuletz
 (CISO-Freigabe MZ0, Rechte-Abwahl, Stories), `docs/datenfluesse.md` (neue Abruf-Arten an `graph.facebook.com`, neue
 Speicher `meta_zahlen/*`), `docs/bekannte-fehler.md` (Metrik-Brueche), `AGENTS.md` Abschnitt 7 (Ordner `meta_zahlen/`),
 `UI.md` (Reichweiten-Ansicht), Backup-Liste (`meta_zahlen/`).
+
+## Gesamtabnahme (gestartet 2026-12-07)
+
+Vorpruefung durch Claude Code am 2026-12-07 (read-only auf der NAS, Belege):
+- Nachtlauf 07.12. 05:03: Facebook 16 Tage + Einnahmen, Instagram Tage 04.-06.12., Stand, Zielgruppe, 7-Tage-Wert,
+  Engagement; 145 Beitragsstaende (Facebook 66, Instagram 79), 0 Fehler; Waechter leer; Pruefplan 4140 Inhalte.
+- BF-115 verifiziert: Montag 07.12. Instagram-Follower fuer die Woche ab 30.11. gespeichert.
+- LUNA-OS: `/api/reichweite/meta` 0,7 s (21 KB) trotz zwei Jahren Daten.
+- Bestand: Facebook und Instagram je ca. 2 Jahre Tageswerte, 104 Instagram-Wochen, 2015 alte Instagram- und 1943 alte
+  Facebook-Beitraege. Nicht lieferbar laut Meta: Stories vor 05.12., Follows rueckwirkend, Konten mit Interaktion
+  aelter 90 Tage, Facebook-„Aufrufe“ je Beitrag vor ca. Ende 2024.
+
+Pruefliste CEO:
+1. Stichprobe Business Suite gegen LUNA-OS (Follower, Aufrufe einer Woche, ein Beitrag).
+2. Sichtabnahme MZ7 (Uebersichtsseite Social Media) -- gilt mit der MZ9-Abnahme als erledigt?
+3. Facebook-CSV-Export wird nicht mehr gebraucht (Definition of Done).
+4. MZ0-Rest: alte Rechte in Facebook > Business-Integrationen > AGENT-OS abwaehlen.
+5. MZ6-Gate (echtes Kunden-Posting zeigt den Vorschlag) -- abnehmen oder als Beobachtung beim naechsten Posting.
 
 ## Definition of Done
 

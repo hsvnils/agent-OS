@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-07 08:20] — Claude Code
+- **Was:** Gesamtabnahme META_ZAHLEN_ROADMAP gestartet: Vorpruefung read-only auf der NAS (Nachtlauf 07.12. vollstaendig, 0 Fehler, Waechter leer, LUNA-OS 0,7 s), BF-115 (Montags-Follower) verifiziert, Pruefliste fuer den CEO in die Roadmap.
+- **Warum:** CEO „Lass uns mit der Gesamtabnahme der Roadmap starten“.
+- **Betroffen:** `META_ZAHLEN_ROADMAP.md`, `docs/bekannte-fehler.md`
+
 ## [2026-12-06 18:32] — Claude Code
 - **Was:** Nach Deploy ueber LUNA-OS geschrieben: 1943 alte Facebook-Beitraege (2014-2026) und Instagram-Rueckblick wiederholt (36 fehlende Wochen nachgeholt, jetzt 104 Wochen ab 09.12.2024); Readback auf der NAS geprueft; Roadmap-Status nachgetragen.
 - **Warum:** CEO-Go „Deploy gemacht, Go fuer alte Facebook-Beitraege“ und „Go fuer alle drei ... dringend im System“.
