@@ -375,9 +375,9 @@ FEHLER_BIS_FERTIG = 3                                   # so oft keine Daten meh
 
 def pruef_abstand_stunden(alter_stunden: float) -> float:
     """MZ11: Stunden zwischen zwei Pruefungen je nach Alter -- erste 24 h stuendlich, bis 48 h alle 2 h, bis 7 Tage
-    alle 6 h, bis 30 Tage alle 3 Tage, bis 90 Tage woechentlich, danach monatlich."""
+    alle 6 h, bis 30 Tage taeglich (SOCIAL_ZAHLEN_NETZ N2, vorher alle 3 Tage), bis 90 Tage woechentlich, danach monatlich."""
     t = alter_stunden / 24
-    return (1 if alter_stunden < 24 else 2 if alter_stunden < 48 else 6 if t < 7 else 72 if t <= 30 else 168 if t <= 90
+    return (1 if alter_stunden < 24 else 2 if alter_stunden < 48 else 6 if t < 7 else 24 if t <= 30 else 168 if t <= 90
             else 720)
 
 
@@ -728,14 +728,22 @@ def abgleich(erzielt: list[dict], geschaetzt: list[dict]) -> list[dict]:
     return out
 
 
+TAGESSTAND_TAGE = 30                                    # SOCIAL_ZAHLEN_NETZ N2: Beitraege so lange mit einem Stand je Tag
+
+
 def _beitrag_ereignisse(meta: "MetaZahlen", plattform: str, beitraege: list, heute: date, follower) -> tuple[list, dict]:
-    """Neue Staende (nur geaenderte Zahlen oder nachzutragender Link) -> (Ereignisse, bisherige Werte je ID)."""
+    """Neue Staende -> (Ereignisse, bisherige Werte je ID). Geschrieben wird bei geaenderten Zahlen, nachzutragendem Link
+    und -- SOCIAL_ZAHLEN_NETZ N2 -- fuer Beitraege der letzten 30 Tage einmal je Tag auch unveraendert (Tagesstand)."""
     alt_b, ohne = meta.letzte("beitrag", plattform), meta.ohne_link("beitrag", plattform)
+    letzt_am = {str(e.get("id")): str(e.get("stand_am") or e.get("ts") or "")[:10] for e in meta.letzte_ereignisse().values()
+                if e.get("typ") == "beitrag" and e.get("plattform") == plattform}
+    grenze = (heute - timedelta(days=TAGESSTAND_TAGE)).isoformat()
+    tagesstand = lambda b: str(b.get("datum") or "") >= grenze and letzt_am.get(str(b["id"])) != heute.isoformat()   # noqa: E731
     neu = [{"typ": "beitrag", "plattform": plattform, "id": b["id"], "format": b["format"], "datum": b["datum"],
             "stand_am": heute.isoformat(), "werte": b["werte"], **({"zeit": b["zeit"]} if b.get("zeit") else {}),
             **({"beitrag_id": b["beitrag_id"]} if b.get("beitrag_id") else {}), **({"link": b["link"]} if b.get("link") else {}),
             **raten(b["werte"], plattform, follower)}
-           for b in beitraege if alt_b.get(b["id"]) != b["werte"] or (b.get("link") and b["id"] in ohne)]
+           for b in beitraege if alt_b.get(b["id"]) != b["werte"] or (b.get("link") and b["id"] in ohne) or tagesstand(b)]
     return neu, alt_b
 
 
@@ -780,6 +788,9 @@ def facebook_lauf(meta: MetaZahlen, rw, page_id: str, token: str, heute: date | 
     -> {tage_neu, wochen: [{woche, werte, alt}], fehler, letzter_tag, probe}."""
     heute = heute or date.today()
     daten = abrufen(page_id, token, heute, tage=tage, http=http)
+    for tag, w in (daten.get("d28") or {}).items():    # SOCIAL_ZAHLEN_NETZ N2: 28-Tage-Werte je Tag sichern (vorher nur Sonntag)
+        if tag in daten["tage"]:
+            daten["tage"][tag].update({f"{k}_28t": v for k, v in w.items() if isinstance(v, (int, float)) and v >= 0})
     tage_neu = meta.neu_oder_geaendert(daten["tage"])
     bestand = rw.wochen().get("facebook", {})
     wochen = []
@@ -1216,9 +1227,12 @@ def instagram_lauf(meta: MetaZahlen, rw, ig: str, token: str, heute: date | None
     tage_neu = meta.neu_oder_geaendert(d["tage"], "instagram")
     fenster_neu = meta.neu_oder_geaendert(d.get("fenster7") or {}, "instagram", "fenster7")
     neu: list[dict] = []
-    if d["stand"] and meta.letzte("stand").get("") != d["stand"]:
+    # SOCIAL_ZAHLEN_NETZ N2: Profil-Stand und Zielgruppe jeden Tag sichern (auch unveraendert) -- sonst ist ein Tag ohne
+    # Eintrag spaeter nicht von „nicht gelaufen“ zu unterscheiden, und beides kann Meta nicht nachliefern
+    if d["stand"] and (meta.letzte("stand").get("") != d["stand"] or heute.isoformat() not in meta.tage("instagram", "stand")):
         neu.append({"typ": "stand", "plattform": "instagram", "datum": heute.isoformat(), "werte": d["stand"]})
-    if d["demografie"] and meta.letzte("demografie").get("") != d["demografie"]:
+    if d["demografie"] and (meta.letzte("demografie").get("") != d["demografie"]
+                            or heute.isoformat() not in meta.tage("instagram", "demografie")):
         neu.append({"typ": "demografie", "plattform": "instagram", "datum": heute.isoformat(), "werte": d["demografie"]})
     b_neu, alt_b = _beitrag_ereignisse(meta, "instagram", d["beitraege"], heute,
                                        (d["stand"] or {}).get("follower") or _letzter_follower(meta, "instagram"))

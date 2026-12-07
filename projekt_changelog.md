@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-07 23:52] — Claude Code
+- **Was:** SOCIAL_ZAHLEN_NETZ N1 + N2 gebaut. N1: eigener Bot-Thread `social-loop` mit Tagesstatus `meta_zahlen/tageslauf.json` (`orchestrator/core/social_tageslauf.py`) -- Reichweite, Facebook, Instagram, Engagement ab 5 Uhr, bei Fehler stuendlich nachversucht bis 23 Uhr (hoechstens 8 Versuche), Aufgegebenes einmal per Telegram; der Social-Teil haengt nicht mehr an der Buchhaltungs-Schleife. N2: Instagram-Profilstand und Zielgruppe jeden Tag (auch unveraendert), Beitraege/Reels bis 30 Tage taeglich ein Stand, Facebook-Tag zusaetzlich mit 28-Tage-Werten (`*_28t`). Befund 7 der Roadmap korrigiert (Stories werden gesichert: 369 Staende am 06.12., 89 am 07.12.), N4 verkleinert.
+- **Warum:** CEO-Go 2026-12-07 fuer N1 und N2 („jede moegliche Zahl JEDEN TAG sichern, dichtes Netz“).
+- **Betroffen:** `orchestrator/core/social_tageslauf.py` (neu), `orchestrator/core/meta_zahlen.py`, `orchestrator/channels/telegram/bot.py`, `orchestrator/tests/test_social_netz.py` (neu, 11 Tests), `orchestrator/tests/test_meta_zahlen.py`, `SOCIAL_ZAHLEN_NETZ_ROADMAP.md`, `ROADMAP.md`, `docs/datenfluesse.md`, `projekt_changelog.md`. Suite 2164 gruen.
+
 ## [2026-12-07 23:44] — Claude Code
 - **Was:** `ai/ui-nacharbeit` und `ai/plan-social-netz` nach `main` gemergt (Changelog-Konflikt zeitlich sortiert aufgeloest).
 - **Warum:** CEO-Go „Merge, Push und Deploy“ 2026-12-07.
