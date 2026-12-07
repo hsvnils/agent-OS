@@ -15,9 +15,13 @@ class TestGlasStil(unittest.TestCase):
     def test_1_flackerfrei_im_kopf(self):
         html = TestClient(app).get("/").text
         kopf = html.split("</head>")[0]
-        self.assertIn('localStorage.getItem("luna-v2-stil") === "glas"', kopf)        # vor dem ersten Bild gesetzt
+        self.assertIn('glas = localStorage.getItem("luna-v2-stil") !== "jarvis"', kopf)   # Standard Glas, vor dem ersten Bild
+        self.assertIn('var glas = true;', kopf)                                            # auch ohne Speicher (Safari privat)
         self.assertIn('classList.add("v2-glas")', kopf)
         self.assertIn('id="v2-tabbar"', html)
+
+    def test_2b_standard_glas(self):
+        self.assertIn('localStorage.getItem("luna-v2-stil") === "jarvis" ? "jarvis" : "glas"; } catch { return "glas"; }', JS)
 
     def test_2_umschalter_in_den_einstellungen(self):
         self.assertIn('seg("stil-setzen", stilWahl(), [["jarvis", "✦ Jarvis"], ["glas", "◌ Glas"]])', JS)
@@ -30,19 +34,16 @@ class TestGlasStil(unittest.TestCase):
         self.assertRegex(CSS, r'html\.v2-glas \.v2-orb \{[^}]*luna-portrait\.png')
         self.assertRegex(CSS, r'html\.v2-glas \.v2-orb \.moon \{ display: none; \}')
         self.assertRegex(CSS, r'html\.v2-glas \.luna-holo \{ display: none !important; \}')
-        self.assertIn('case "tab-luna": toggleVoice(); return;', JS)                      # LUNA in der Leiste = Sprechen
+        self.assertNotIn("tab-luna", JS)                                                   # G6: LUNA-Knopf unten ganz raus
 
-    def test_4_leiste_schlank_symmetrisch_nur_glas_iphone(self):
+    def test_4_leiste_schlank_nur_glas_iphone(self):
         self.assertIn(".v2-tabbar { display: none; }", CSS)                               # Jarvis/Rechner: keine Leiste
-        m = re.search(r"@media \(max-width: 700px\) \{\s*html\.v2-glas \.v2-tabbar \{([^}]*)\}", CSS)
+        g6 = CSS.split("GLAS G6 (CEO 2026-12-07)")[-1]
+        m = re.search(r"@media \(max-width: 700px\) \{\s*html\.v2-glas \.v2-tabbar \{([^}]*)\}", g6)
         self.assertTrue(m, "Leiste nur im Glas-Stil auf schmalen Bildschirmen")
         regel = m.group(1)
-        self.assertIn("repeat(var(--tabs, 5), 1fr)", regel)                               # gleich breite Felder
-        self.assertIn("height: 54px", regel)                                              # schlank
+        self.assertIn("height: 56px", regel)                                              # schlank
         self.assertIn("env(safe-area-inset-bottom", regel)                                # iPhone-Rand unten
-        # Symmetrie: gerade Zahl Ziele, LUNA genau in der Mitte
-        self.assertIn("ziele.length - (ziele.length % 2)", JS)
-        self.assertIn("wahl.slice(0, wahl.length / 2).map(knopf).join(\"\") + mitte + wahl.slice(wahl.length / 2)", JS)
 
     def test_5_jarvis_unveraendert(self):
         # Alle Glas-Regeln haengen an html.v2-glas -> ohne die Klasse bleibt Jarvis wie bisher
@@ -229,6 +230,59 @@ class TestGlasG5(unittest.TestCase):
         # die Chip-Regel davor nennt die Marke noch -> die Freistellung muss danach stehen
         self.assertGreater(g4.index("html.v2-glas #v2-top .v2-brand { height: 40px; padding: 0 6px 0 0;"),
                            g4.index("html.v2-glas #v2-nav button, html.v2-glas #v2-top .v2-brand"))
+
+
+class TestGlasG6(unittest.TestCase):
+    """GLAS G6 (CEO 2026-12-07): Seite verschiebt sich nicht seitlich, Menuebaender wischen und blenden am Rand aus,
+    Leiste unten mit allen Bereichen ohne LUNA-Knopf, Seitenmenue klappbar und aus Glas."""
+    G6 = CSS.split("GLAS G6 (CEO 2026-12-07)")[-1]
+
+    def test_1_knopfleiste_schiebt_seite_nicht(self):
+        # Ursache: schmal .v2-sec-head { flex-wrap: wrap; align-items: flex-start } -> Leiste in voller Knopfbreite
+        self.assertIn(".v2-sec-head.stapel { flex-wrap: nowrap; }", CSS)
+        self.assertIn(".v2-sec-head.stapel .actions { align-self: stretch; min-width: 0; }", CSS)
+        self.assertIn("@media (max-width: 900px) { html, body { overflow-x: clip; } }", CSS)   # Sicherheitsnetz
+
+    def test_2_baender_wischen_und_blenden_aus(self):
+        self.assertIn('const BAND_SEL = "#v2-unter, .v2-sec-head.stapel .actions, #v2-tabbar .v2-tabbar-band";', JS)
+        self.assertIn('el.classList.toggle("rand-l", max > 1 && el.scrollLeft > 2);', JS)
+        self.assertIn('el.classList.toggle("rand-r", max > 1 && el.scrollLeft < max - 2);', JS)
+        self.assertIn("requestAnimationFrame(() => baender(true));", JS)                  # aktiver Punkt in die Mitte
+        self.assertIn("mask-image: linear-gradient(90deg, transparent 0, #000 var(--g-fl), #000 calc(100% - var(--g-fr)), transparent 100%);", self.G6)
+        self.assertIn(".rand-l { --g-fl: var(--g-rand-fade); }", self.G6)
+        self.assertIn(".rand-r { --g-fr: var(--g-rand-fade); }", self.G6)
+        # randlos bis an den Bildschirmrand, damit die Punkte dort verschwinden
+        self.assertIn("margin: -6px calc(-1 * var(--g-app-rand, 16px)) -14px;", self.G6)
+
+    def test_3_leiste_unten_alle_bereiche_ohne_luna(self):
+        b = JS.split("function buildTabbar() {")[1].split("\n}\n")[0]
+        self.assertIn("BEREICHE.filter(b => teilErlaubt(b).length)", b)
+        self.assertNotIn("mitte", b)
+        self.assertIn('<div class="v2-tabbar-band">', b)
+        self.assertIn("html.v2-glas .v2-tabbar-band > button { flex: 0 0 66px; height: 48px; }", self.G6)
+
+    def test_4_seitenmenue_klappbar_standard_zu(self):
+        lade = JS.split("function ladeAuf() {")[1].split("function ladeZu()")[0]
+        self.assertIn('data-act="lade-gruppe" aria-expanded="false"', lade)
+        self.assertIn('class="v2-lade-unter" id="${uid}" inert>', lade)                  # zugeklappt nicht erreichbar
+        self.assertNotIn('v2-lade-unter offen', lade)
+        self.assertIn('u.classList.toggle("offen", auf); u.inert = !auf;', lade)
+        self.assertIn('case "lade-gruppe": return ladeGruppe(el);', JS)
+        # Unterpunkte deutlich anders: kleiner, eingerueckt an einer Linie
+        self.assertIn(".v2-lade-e.haupt { font-size: 16px;", CSS)
+        self.assertIn(".v2-lade-e.unter { font-size: 14px;", CSS)
+        self.assertRegex(CSS, r"\.v2-lade-unter > div \{[^}]*border-left: 2px solid")
+
+    def test_5_seitenmenue_ist_glas_und_lesbar(self):
+        regel = re.findall(r"(?m)^html\.v2-glas \.v2-lade \{([^}]*)\}", self.G6)[-1]
+        self.assertIn("backdrop-filter: blur(30px)", regel)
+        self.assertIn("var(--g-lade)", regel)
+        hell, dunkel = _bloecke(self.G6, "html.v2-glas"), _bloecke(self.G6, "html.v2-glas.v2-dark")
+        g2 = TestGlasG2()
+        for blk, alle, grund in ((hell, TestGlasG2.HELL, TestGlasG2.GRUND_HELL), (dunkel, TestGlasG2.DUNKEL, TestGlasG2.GRUND_DUNKEL)):
+            self.assertGreaterEqual(g2._min(blk, grund, "--g-lade", _token(alle, "--v2-muted")), 4.5)
+        self.assertIn("html.v2-glas .v2-lade-gruppe.drin { color: var(--v2-fg);", self.G6)   # Akzentblau waere < 4,5:1
+        self.assertRegex(self.G6, r"prefers-reduced-transparency: reduce\)[^{]*\{\s*html\.v2-glas \.v2-lade \{[^}]*backdrop-filter: none !important")
 
 
 if __name__ == "__main__":

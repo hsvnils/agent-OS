@@ -12,13 +12,14 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <link rel="manifest" href="/static/manifest.webmanifest">
-  <link rel="stylesheet" href="/static/style-v2.css?v=126">
+  <link rel="stylesheet" href="/static/style-v2.css?v=127">
   <!-- Theme flash-frei (V2 Default: hell). Dunkel nur, wenn Nutzer es fuer V2 explizit waehlt. -->
   <script>(function () {
     var m = localStorage.getItem("luna-v2-theme") || "light";
     var dark = m === "dark" || (m === "auto" && window.matchMedia("(prefers-color-scheme: dark)").matches);
     document.documentElement.classList.add(dark ? "v2-dark" : "v2-light");
-    try { if (localStorage.getItem("luna-v2-stil") === "glas") document.documentElement.classList.add("v2-glas"); } catch (e) { }
+    var glas = true; try { glas = localStorage.getItem("luna-v2-stil") !== "jarvis"; } catch (e) { }   /* Standard Glas (CEO 2026-12-07) */
+    if (glas) document.documentElement.classList.add("v2-glas");
   })();</script>
 </head>
 <body class="v2">
@@ -60,6 +61,6 @@
   <section id="v2-chat" class="v2-chat" hidden><!-- Inline-Chat-Panel (kein Fenster) --></section>
 
   <script src="/static/passkey.js?v=1"></script>
-  <script src="/static/app-v2.js?v=235"></script>
+  <script src="/static/app-v2.js?v=237"></script>
 </body>
 </html>

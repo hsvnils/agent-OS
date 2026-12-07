@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-07 19:14] — Claude Code
+- **Was:** GLAS G6 gebaut (Branch `ai/glas-g6` auf `ai/glas-standard`): BF-119 behoben (iPhone-Seite liess sich seitlich schieben, OFC-Knopfleiste 1256 px breit) + Sicherheitsnetz `overflow-x: clip`; Menuebaender (Untermenue, Knopfleiste im Seitenkopf, Leiste unten) wischbar mit weichem Ausblenden am Rand und aktivem Punkt in der Mitte; Leiste unten = Start + alle Bereiche ohne LUNA-Knopf; Seitenmenue mit klappbaren Bereichen (Standard zu), eingerueckten Unterpunkten und Glas-Hintergrund; Cache v127/v237; Tests `TestGlasG6` mit Gegenproben.
+- **Warum:** CEO 2026-12-07 (dringend): Seite auf dem iPhone seitlich verschiebbar; Wunsch nach wischbaren Baendern, klappbarem Seitenmenue und echtem Glas im Seitenmenue.
+- **Betroffen:** `orchestrator/channels/web/static/app-v2.js`, `style-v2.css`, `index-v2.html`, `orchestrator/tests/test_ui_glas.py`, `UI.md`, `LUNA_OS_UI_ROADMAP.md`, `docs/bekannte-fehler.md` (BF-119), `docs/entscheidungs-register.md`
+
 ## [2026-12-07 19:01] — Claude Code
 - **Was:** `ai/sammel-offen` nach `main` gemergt (Sammel-Roadmap S01-S16 zurueckgestellt, Doku-Check `pruefe_sammel`).
 - **Warum:** CEO-Go „Merge und Push“ 2026-12-07; reine Doku/Pruefskript, kein Deploy noetig.
@@ -36,6 +41,11 @@ Eintragsformat:
 - **Was:** Trockenlauf Clip-Doppel (read-only auf der NAS): 198 Videos, 33 Gruppen exakt gleicher Dateien (SHA-256), 34 ueberzaehlige, 1,64 GB, alle im selben Spielordner mit Namensmuster „Name - IMG_x“ / „IMG_x Name“; Liste in `strategie/clip-doppel-2026-12-07.json` (nicht im Git). Nicht geloescht: Ordner `Dropbox-Medien` wird vermutlich per Cloud Sync mit Dropbox abgeglichen (Paket CloudSync installiert) -- Sync-Richtung vorher klaeren.
 - **Warum:** CEO „Bei exakt doppelten Videos kannst du immer einen Doppler loeschen. Aber dieser Mechanismus muss gut funktionieren.“
 - **Betroffen:** `strategie/clip-doppel-2026-12-07.json`
+
+## [2026-12-07 14:58] — Claude Code
+- **Was:** LUNA-OS: Glas ist Standard-Stil (Kopf-Skript und `stilWahl`: nur eine gespeicherte Wahl „jarvis“ zeigt Jarvis; ohne Browser-Speicher Glas). Tests angepasst, 2 Gegenproben rot. Cache app-v2.js v236.
+- **Warum:** CEO-Entscheidung „Ja, Glas als Standard“.
+- **Betroffen:** `orchestrator/channels/web/static/index-v2.html`, `app-v2.js`, `orchestrator/tests/test_ui_glas.py`, `UI.md`, `LUNA_OS_UI_ROADMAP.md`
 
 ## [2026-12-07 14:57] — Claude Code
 - **Was:** CEO-Abfrage offene Punkte (6 Runden) umgesetzt, Teil 1: 11 Roadmaps abgeschlossen (EMPFAENGER_MEHRERE, PARTNERLISTE, ZEITERFASSUNG_GRUND, PROJEKTZEITEN, IMPRESSUM_SUCHE, JARVIS_ALLTAG, SERIEN_UND_VORSTELLUNG, SKILL_WERKSTATT, KONZEPT_MAPPE, PROJEKTBERICHT, MODELL_RADAR nach Pruefung); Kopfzeilen von RECHNER_STEUERUNG, CLAUDE_AKTIV (Gemini aus belegt, Schluessel noch da), VERTRAGSWERK, FRONTDESK_BACKOFFICE (BF-98 belegt: RAM nachts), NETZWERK_WACHE fortgeschrieben; NAS-Sicherungen `.env.vor-mz0`/`instagram_token.json.vor-mz0` geloescht (CEO-Go); Register: Glas Standard, Vertragsvorlagen ohne Anwalt, Doppel-Loeschregel, Mail-Absender, Rechner-Steuerung zurueckgestellt.
