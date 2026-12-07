@@ -159,6 +159,16 @@ uebernommen); Glocke zaehlt allen dringenden Handlungsbedarf.
 - Tests: `TestGlasG2` (6, Kontraste werden aus dem CSS nachgerechnet), 7 Gegenproben rot; headless Rechner/iPhone hell
   und dunkel ohne Skriptfehler.
 
+### Etappe GLAS G3: leichtere Glas-Optik (CEO 2026-12-07)
+
+- Status: gebaut 2026-12-07 (Branch `ai/ui-glas3`)
+- Anlass (CEO-Screenshot Einstellungen): Untermenue klar abgesetzt, Kasten hinter dem Hauptmenue, kaum Unterschied zu
+  Jarvis; dazu aktiver Unterpunkt kaum lesbar (weisse Schrift auf weissem Glas, Fehler aus G2).
+- Umsetzung: siehe `UI.md` Abschnitt 11 (GLAS G3).
+- Tests: `TestGlasG3` (5) + angepasste `TestGlasG2` (Werte und Hintergrund jetzt aus dem CSS, letzte Regel gewinnt);
+  Gegenprobe durch Screenshot: erste Fassung liess den Menue-Kasten stehen (Spezifitaet) -> per ID behoben, Test prueft das.
+  Headless: Einstellungen und Start, Rechner und iPhone, hell und dunkel.
+
 ## Reihenfolge
 
 1 -> 2 -> 3 -> 4 -> 5, 6 optional. Etappe 2 ist unabhaengig und kann vorgezogen werden (taeglicher Aerger, kleiner

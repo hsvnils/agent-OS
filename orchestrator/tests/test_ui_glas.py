@@ -79,18 +79,25 @@ def _mix(fg, a, bg):
 
 
 def _token(block, name):
-    m = re.search(name + r":\s*(#[0-9a-fA-F]{6}|rgba\(([^)]*)\))", block)
+    """Letzte Definition gewinnt (wie im Browser): G3 ueberschreibt G1/G2."""
+    m = list(re.finditer(name + r":\s*(#[0-9a-fA-F]{6}|rgba\(([^)]*)\))", block))[-1]
     return m.group(1) if m.group(1).startswith("#") else m.group(2)
+
+
+def _bloecke(css, kopf):
+    """Alle Regel-Koerper mit genau diesem Selektor, aneinandergehaengt (spaetere zuletzt)."""
+    return "\n".join(re.findall(r"(?m)^" + re.escape(kopf) + r" \{([^}]*)\}", css))
 
 
 class TestGlasG2(unittest.TestCase):
     """GLAS G2 (Glas-Pruefung 2026-12-07): Lesbarkeit >= 4,5:1 ueber allen Hintergrundfarben, Glas nur auf der Bedienebene,
     Weichen fuer „Transparenz reduzieren“ und „Kontrast erhoehen“."""
     G = CSS.split("GLAS G1 (CEO 2026-12-07)")[1]
-    HELL = G.split("html.v2-glas {")[1].split("}")[0]
-    DUNKEL = G.split("html.v2-glas.v2-dark {")[1].split("}")[0]
-    GRUND_HELL = ["#8fb2ff", "#7fd3ff", "#c7b5ff", "#8ff0dd"]
-    GRUND_DUNKEL = ["#1b3fbf", "#0b6fc6", "#3a1d8f", "#08867f"]
+    HELL = _bloecke(G, "html.v2-glas")
+    DUNKEL = _bloecke(G, "html.v2-glas.v2-dark")
+    # Hintergrundfarben aus dem CSS lesen (letzte Regel gewinnt) -- G3 hat den Hintergrund aufgehellt
+    GRUND_HELL = re.findall(r"#[0-9a-fA-F]{6}(?= 0%)", re.findall(r"(?m)^html\.v2-glas #v2-bg \{([^}]*)\}", G)[-1])
+    GRUND_DUNKEL = re.findall(r"#[0-9a-fA-F]{6}(?= 0%)", re.findall(r"(?m)^html\.v2-glas\.v2-dark #v2-bg \{([^}]*)\}", G)[-1])
 
     def _min(self, block, grund, flaeche, farbe):
         fl, a = _rgba(_token(block, flaeche))
@@ -99,24 +106,24 @@ class TestGlasG2(unittest.TestCase):
     def test_1_kontrast_inhalt_hell(self):
         for t in ("--v2-red", "--v2-green", "--v2-amber", "--v2-faint"):
             self.assertGreaterEqual(self._min(self.HELL, self.GRUND_HELL, "--v2-card", _token(self.HELL, t)), 4.5, t)
-        self.assertGreaterEqual(self._min(self.HELL, self.GRUND_HELL, "--v2-card", "#56657c"), 4.5)   # Nebentext (muted)
+        self.assertGreaterEqual(self._min(self.HELL, self.GRUND_HELL, "--v2-card", _token(self.HELL, "--v2-muted") if "--v2-muted" in self.HELL else "#56657c"), 4.5)   # Nebentext (muted)
 
     def test_2_kontrast_inhalt_dunkel(self):
         for t in ("--v2-red", "--v2-green", "--v2-amber", "--v2-faint", "--v2-muted"):
             self.assertGreaterEqual(self._min(self.DUNKEL, self.GRUND_DUNKEL, "--v2-card", _token(self.DUNKEL, t)), 4.5, t)
 
     def test_3_kontrast_leisten(self):
-        self.assertGreaterEqual(self._min(self.HELL, self.GRUND_HELL, "--g-glas", "#56657c"), 4.5)
+        self.assertGreaterEqual(self._min(self.HELL, self.GRUND_HELL, "--g-glas", _token(self.HELL, "--v2-muted") if "--v2-muted" in self.HELL else "#56657c"), 4.5)
         self.assertGreaterEqual(self._min(self.DUNKEL, self.GRUND_DUNKEL, "--g-glas", _token(self.DUNKEL, "--v2-muted")), 4.5)
 
-    def test_4_glas_nur_bedienebene(self):
-        regel = re.search(r"html\.v2-glas :is\(([^)]*)\) \{\s*-webkit-backdrop-filter: none;", self.G)
-        self.assertTrue(regel, "Inhaltskarten ohne Unschaerfe")
-        for k in (".v2-tile", ".v2-card", ".v2-bereich-k", ".v2-sprung-k"):
-            self.assertIn(k, regel.group(1))
-        unscharf = re.search(r"html\.v2-glas :is\(([^)]*)\) \{\s*-webkit-backdrop-filter: blur", self.G).group(1)
-        for k in (".v2-tile", ".v2-card"):
-            self.assertNotIn(k, unscharf)
+    def test_4_inhalt_mattes_material_bedienung_glas(self):
+        self.assertEqual((len(self.GRUND_HELL), len(self.GRUND_DUNKEL)), (4, 4))          # Hintergrund wirklich gelesen
+        g3 = self.G.split("GLAS G3")[1]
+        inhalt = re.search(r"html\.v2-glas :is\(\.v2-tile, \.v2-card, \.v2-bereich-k, \.v2-sprung-k\) \{([^}]*)\}", g3).group(1)
+        self.assertIn("backdrop-filter: blur(20px);", inhalt)                     # matt: Unschaerfe ...
+        self.assertNotIn("saturate", inhalt)                                      # ... ohne Glas-Saettigung
+        bedienung = re.search(r"html\.v2-glas :is\(\.v2-nav, \.v2-unter button[^)]*\) \{([^}]*)\}", self.G).group(1)
+        self.assertIn("saturate(150%)", bedienung)
         self.assertNotIn("saturate(180%)", self.G)
 
     def test_5_bedienungshilfen(self):
@@ -131,6 +138,49 @@ class TestGlasG2(unittest.TestCase):
             m = re.search(r"html\.v2-glas\.v2-dark " + sel, self.G)
             self.assertTrue(m, sel)
             self.assertGreaterEqual(_kontrast((255, 255, 255), _hex(m.group(1))), 4.5)
+
+
+class TestGlasG3(unittest.TestCase):
+    """GLAS G3 (CEO 2026-12-07: „zartes Feeling, leicht wirken“): eine Glasleiste ohne Kasten im Kasten, Untermenue ohne
+    Einzelkaesten, aktiver Unterpunkt lesbar."""
+    G3 = CSS.split("GLAS G3")[1]
+    T = TestGlasG2
+
+    def _regel(self, sel):
+        return re.search(r"(?m)^" + re.escape(sel) + r" \{([^}]*)\}", self.G3).group(1)
+
+    def test_1_menue_ohne_eigenen_kasten(self):
+        # per ID: die aeltere Regel `html.v2-glas :is(.v2-nav, .v2-unter button)` ist spezifischer als `html.v2-glas .v2-nav`
+        # und gewann sonst (Fehler der ersten G3-Fassung, im Screenshot gefunden)
+        r = self._regel("html.v2-glas #v2-nav")
+        for teil in ("background: transparent", "border: 0", "box-shadow: none", "backdrop-filter: none"):
+            self.assertIn(teil, r)
+
+    def test_2_untermenue_ohne_einzelkaesten(self):
+        r = self._regel("html.v2-glas .v2-unter button")
+        self.assertIn("background: transparent", r)
+        self.assertIn("border-color: transparent", r)
+
+    def test_3_aktiver_unterpunkt_lesbar(self):
+        r = self._regel("html.v2-glas .v2-unter button.active")
+        self.assertIn("color: var(--v2-accent)", r)                              # nicht mehr weiss auf weiss
+        self.assertIn("html.v2-glas.v2-dark .v2-unter button.active { color: var(--v2-fg); }", self.G3)
+        for block, grund, schrift in ((self.T.HELL, self.T.GRUND_HELL, "--v2-accent"), (self.T.DUNKEL, self.T.GRUND_DUNKEL, "--v2-fg")):
+            fl, a = _rgba(_token(block, "--g-pille"))
+            farbe = _hex(_token(block, schrift))
+            self.assertGreaterEqual(min(_kontrast(farbe, _mix(fl, a, _hex(b))) for b in grund), 4.5, schrift)
+
+    def test_5_weisse_schrift_auf_akzent_im_dunkeln(self):
+        m = re.search(r"html\.v2-glas\.v2-dark :is\(\.v2-btn\.pri[^)]*\) \{ background: (#[0-9a-f]{6}); \}", self.G3)
+        self.assertTrue(m)
+        self.assertGreaterEqual(_kontrast((255, 255, 255), _hex(m.group(1))), 4.5)
+        self.assertLess(_kontrast((255, 255, 255), _hex(_token(self.T.DUNKEL, "--v2-accent"))), 4.5)   # ohne Regel zu schwach
+
+    def test_4_karten_durchscheinend(self):
+        fl, a = _rgba(_token(self.T.HELL, "--v2-card"))
+        self.assertLessEqual(a, 0.7)                                              # leicht, nicht deckend
+        fl, a = _rgba(_token(self.T.DUNKEL, "--v2-card"))
+        self.assertLessEqual(a, 0.7)
 
 
 if __name__ == "__main__":

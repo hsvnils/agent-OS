@@ -265,6 +265,12 @@ das einzige Design. UI-V2 ist ein **helles, glasiges, dashboard-/sektionsbasiert
   Unschaerfe; Karte in Karte ohne zweiten Glas-Rand. Saettigung 150 %. Statusfarben im Glas-Stil auf mind. 4,5:1 ueber
   allen Hintergrundfarben (hell dunkler, dunkel heller; weisse Schrift auf Statusflaechen dunkel eigene Flaechenfarbe).
   „Transparenz reduzieren“/„Kontrast erhoehen“ (iOS/macOS) schalten auf feste Flaechen. Kontraste rechnet der Test nach.
+- **GLAS G3 (CEO 2026-12-07: „nicht wirklich Glas … zartes Feeling, leicht wirken“):** Kopfzeile ist EINE Glasleiste, das
+  Hauptmenue darin ohne eigenen Kasten (Regel per `#v2-nav`, sonst gewinnt die spezifischere G1-Regel), nur der aktive Punkt
+  als zarte Pille; Untermenue nur Schrift, aktiver Punkt als Glaspille mit Akzentschrift (dunkel: helle Schrift). Inhalt als
+  mattes Material: Karten 50 % (hell) / 56 % (dunkel) mit Unschaerfe ohne Saettigung, weicher Schatten, feine Lichtkante;
+  Hintergrund dafuer blasser. Eingaben/Umschalter halbdurchsichtig. Lesbarkeit weiter >= 4,5:1 (Textfarben im Glas-Stil
+  nachgedunkelt, im Dunkeln Flaechen mit weisser Schrift in dunklerem Blau); der Test liest Werte und Hintergrund aus dem CSS.
 
 ### Social-Media -> Reichweiten: Meta-Zahlen (META_ZAHLEN MZ5, 2026-12-05)
 
