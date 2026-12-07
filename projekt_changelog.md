@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-07 10:46] — Claude Code
+- **Was:** Haru zurueckgestellt bis zu einem Hardware-Upgrade (Register); Installation `~/haru-probe` auf dem MACO470 bleibt liegen.
+- **Warum:** CEO „Lass uns HARU nach hinten stellen, falls wir mal ein Hardwareupgrade machen.“
+- **Betroffen:** `docs/entscheidungs-register.md`, `strategie/spaeter-pruefen/README.md` (nicht im Git)
+
 ## [2026-12-07 10:44] — Claude Code
 - **Was:** Haru Probe H0 auf dem MACO470: Code gelesen (`69442f2`), in eigener Umgebung `~/haru-probe` installiert (PyTorch CPU), Modell Haru-4B (9,9 GB) geladen, Testgespraech mit Windows-Stimme und Rollenkarte „Sponsorin“ gemessen: Deutsch und Rolle funktionieren, aber 374 ms je Schritt statt 133 ms (2,8x zu langsam). 8-Bit-Versuch an der Speichergrenze des Linux (14 GB) abgebrochen, jeweils mit fester Speichergrenze; Cutter-Worker lief durchgehend. Kein Dienst geaendert, nichts im Repo.
 - **Warum:** CEO „Go für H0“ (Haru soll auf dem MACO laufen).
