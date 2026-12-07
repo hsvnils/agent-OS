@@ -132,6 +132,8 @@ Reihenfolge: C1 zuerst, weil sie jede weitere Etappe messbar macht. C2 vor C3. C
 - Tests: `TestSperre10Tage` (4), 6 Gegenproben rot. Trockenlauf echte Daten: 08.12. 79 gesperrt (+12 Kopien), 99 frei,
   Auswahl 12 Clips ohne gesperrten; 09.12. 105 frei.
 - Verifikation nach Deploy: Nachtlauf 08.12. -> kein Clip aus `used.jsonl` der letzten 10 Tage im neuen Eintrag.
+- Status: deployt 2026-12-07 08:56 (NAS-Code geprueft, Cutter-Worker neu gestartet); Pruefung Nachtlauf als To-do
+  `A-69a54bb6` am 08.12. 10:00.
 
 ## Dokumentationspflicht
 

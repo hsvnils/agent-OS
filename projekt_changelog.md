@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-07 08:57] — Claude Code
+- **Was:** Deploy Cutter-Sperre verifiziert (NAS-Code mit `SPERR_TAGE`, Cutter-Worker auf dem MACO470 laeuft seit 08:56); Pruef-To-do `A-69a54bb6` fuer den Nachtlauf 08.12. in LUNA-OS angelegt.
+- **Warum:** CEO „Deploy gemacht“; Beobachtung nachhalten (roadmap-workflow F4).
+- **Betroffen:** `CUTTER_AUSBAU_ROADMAP.md`, LUNA-OS To-dos
+
 ## [2026-12-07 08:49] — Claude Code
 - **Was:** Branch `ai/cutter-sperre` nach `main` gemergt (Rohvideo-Sperre 10 Tage, BF-118) und Deploy vorbereitet.
 - **Warum:** CEO-Go fuer Merge, Push und Deploy.
