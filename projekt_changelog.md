@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-07 19:39] — Claude Code
+- **Was:** MENUE M1-M3 gebaut (Branch `ai/menue-anordnen`): Hauptpunkt „🏛 Selbststaendigkeit“ mit Saeulen, Plan & Meilensteine, Kneipen (aus den Finanz-Reitern umgezogen, Bereichsseite mit Meilenstein und Ampel); Zeit aus dem Seitenmenue; Hauptmenue per Griff ziehen anordnen (Seitenmenue + Einstellungen, Pfeiltasten, geraeteuebergreifend); Leiste unten in den Einstellungen waehlen und anordnen; Kopfzeile am Rechner bei 8 Bereichen bis 1680 px (Glas) bzw. 1320 px (Jarvis) nur Symbole; Cache v128/v238; Tests `test_ui_menue.py`, Alt-Tests Saeulen/Plan/Kneipen umgestellt.
+- **Warum:** CEO 2026-12-07: Zeit nicht im Hauptmenue, neuer Punkt fuer die Saeulen auf dem Weg zur Selbststaendigkeit, Hauptmenue per Drag and Drop, Leiste unten ueber Liste in den Einstellungen.
+- **Betroffen:** `orchestrator/channels/web/static/app-v2.js`, `style-v2.css`, `index-v2.html`, `orchestrator/tests/test_ui_menue.py`, `test_ui_glas.py`, `test_saeulen.py`, `test_plan.py`, `test_kneipen.py`, `UI.md`, `LUNA_OS_UI_ROADMAP.md`, `MONETARISIERUNG_ROADMAP.md`, `docs/entscheidungs-register.md`
+
 ## [2026-12-07 19:20] — Claude Code
 - **Was:** Deploy GLAS G6 + Glas als Standard auf der NAS geprueft (read-only): `app-v2.js`, `style-v2.css`, `index-v2.html` md5-gleich mit `main`, LUNA-OS liefert v127/v237 aus (G6-Code enthalten), Login-Seite antwortet.
 - **Warum:** CEO „Deploy gemacht“ 2026-12-07.

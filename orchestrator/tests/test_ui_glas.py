@@ -205,7 +205,7 @@ class TestGlasG4(unittest.TestCase):
         self.assertIn("html.v2-glas #v2-top .v2-pills { flex-shrink: 0; overflow: visible; }", self.G4)   # nichts abgeschnitten
 
     def test_4_schmaler_rechner_nur_symbole(self):
-        teil = self.G4.split("@media (min-width: 901px) and (max-width: 1320px)")[1].split("\n}\n")[0]
+        teil = self.G4.split("@media (min-width: 901px) and (max-width: 1680px)")[1].split("\n}\n")[0]
         self.assertIn("html.v2-glas #v2-nav button .t { display: none; }", teil)
         self.assertIn("html.v2-glas #v2-nav button.active .t { display: inline; }", teil)
 
@@ -256,7 +256,8 @@ class TestGlasG6(unittest.TestCase):
 
     def test_3_leiste_unten_alle_bereiche_ohne_luna(self):
         b = JS.split("function buildTabbar() {")[1].split("\n}\n")[0]
-        self.assertIn("BEREICHE.filter(b => teilErlaubt(b).length)", b)
+        self.assertIn("leisteGeordnet()", b)                                         # MENUE M3: Inhalt aus den Einstellungen
+        self.assertIn("bereicheSichtbar().map(", JS.split("function leistenZiele() {")[1].split("\n}\n")[0])   # alle Bereiche waehlbar
         self.assertNotIn("mitte", b)
         self.assertIn('<div class="v2-tabbar-band">', b)
         self.assertIn("html.v2-glas .v2-tabbar-band > button { flex: 0 0 66px; height: 48px; }", self.G6)

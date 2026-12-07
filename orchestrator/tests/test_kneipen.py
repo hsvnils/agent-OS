@@ -115,7 +115,7 @@ class TestApi(ApiBasis):
 
     def test_2_oberflaeche(self):
         js = (Path(self.w.__file__).parent / "static" / "app-v2.js").read_text(encoding="utf-8")
-        for teil in ("finKneipen", "/api/finanzen/kneipen", '["kneipen", "Kneipen"]', "KNEIPE_RE"):
+        for teil in ("finKneipen", "/api/finanzen/kneipen", '{ id: "kneipen", icon: "🍺", label: "Kneipen", app: "finanzen" }', "KNEIPE_RE"):
             self.assertIn(teil, js)
 
 
