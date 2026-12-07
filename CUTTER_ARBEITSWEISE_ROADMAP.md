@@ -4,8 +4,8 @@
 - Stand: 2026-12-07
 - Arbeitsbranch: `ai/plan-cutter-arbeitsweise` (Plan); Umsetzung je Etappe auf eigenem Branch `ai/cutter-w<n>`
 - Basiscommit: `a754b19`
-- Naechster Schritt: W1/W2 auf `ai/cutter-w1w2` gebaut -> CEO pusht, Merge + Deploy (Code auf NAS und MACO470);
-  nach dem naechsten Nachtlauf `ereignisse` in `metadata.json` pruefen; dann Go fuer W3.
+- Naechster Schritt: W1/W2 deployt 2026-12-07 11:04 (NAS) / 11:06 (Cutter-Worker). Nachtlauf 08.12. pruefen:
+  `ereignisse` und `ablauf` in `metadata.json`, Tabelle = Bildanzahl des Reels +/- 1; dann CEO-Go fuer W3.
 - Hinweis: Diese Roadmap ist ein geplanter Ablauf und wird nur durch einen ausdruecklichen CEO-Auftrag zur
   aktuellen Arbeit. Sie aktiviert keine Umsetzung automatisch.
 

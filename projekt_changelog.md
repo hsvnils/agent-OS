@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-07 11:06] — Claude Code
+- **Was:** Deploy W1/W2 verifiziert: `cutter/ereignisse.py` und Clip-Tausch auf der NAS (11:04), Cutter-Worker auf dem MACO470 seit 11:06 aktiv. Pruefung Nachtlauf 08.12. (Sperre + Ereignistabelle) vorgemerkt.
+- **Warum:** CEO „Deploy gemacht“.
+- **Betroffen:** `CUTTER_ARBEITSWEISE_ROADMAP.md`
+
 ## [2026-12-07 11:04] — Claude Code
 - **Was:** Branch `ai/cutter-w1w2` (inkl. Plan `ai/plan-cutter-arbeitsweise`) nach `main` gemergt (W1/W2) und Deploy vorbereitet (NAS + Cutter-Worker MACO470).
 - **Warum:** CEO-Go fuer Merge, Push und Deploy.
