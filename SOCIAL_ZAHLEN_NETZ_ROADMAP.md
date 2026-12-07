@@ -1,0 +1,130 @@
+# Roadmap: Dichtes Netz fuer Social-Media-Zahlen -- jede Zahl jeden Tag sichern
+
+- Status: geplant
+- Stand: 2026-12-07
+- Arbeitsbranch: `ai/plan-social-netz` (Plan); Umsetzung je Etappe auf eigenem Branch `ai/social-netz-n<n>`
+- Basiscommit: `229d4e2`
+- Naechster Schritt: CEO liest den Plan und gibt Go je Etappe (Empfehlung: N1 + N2 zusammen zuerst -- schliessen die groessten
+  Verlust-Stellen). Vorher nichts umsetzen.
+- Hinweis: Diese Roadmap ist ein geplanter Ablauf und wird nur durch einen ausdruecklichen CEO-Auftrag zur aktuellen Arbeit.
+  Sie aktiviert keine Umsetzung automatisch.
+
+## Anlass (CEO, 2026-12-07)
+
+„Wir muessen jede moegliche Zahl, die wir haben, JEDEN TAG sichern. Das soll ein dichtes Netz sein, damit uns keine Zahlen durch
+die Lappen gehen.“ Ausloeser: Frage, ob die Engagement-Rate in 8 Monaten als lueckenlose Kurve vorliegt.
+
+## Bestandsaufnahme (read-only, 2026-12-07)
+
+Belege: Code (`orchestrator/core/meta_zahlen.py` = MZ, `orchestrator/channels/telegram/bot.py` = BOT, `core/reichweite.py`) und
+die Live-Daten auf der NAS (`meta_zahlen/log.jsonl`, `meta_zahlen/beitraege/`, `reichweite/log.jsonl`), nur gelesen.
+
+### Was heute gesichert wird
+
+| Plattform | Zahlen | Takt | jeder Tag ein Eintrag? | Rueckblick je Lauf |
+|---|---|---|---|---|
+| Facebook-Seite | Follower (page_follows), neue/entfolgt, Aufrufe, Zuschauer, Interaktionen, Video-Aufrufe, Follower/Nicht-Follower | nachts 5-Uhr-Stunde | nur neue/geaenderte Werte | 16 Tage |
+| Facebook | Einnahmen (Meta-Schaetzung, USD, je Quelle) | nachts | nur neu/geaendert | 16 Tage |
+| Facebook | Beitraege und Reels (Lifetime-Werte) | nachts + stuendlich nach Pruefplan | nur bei Aenderung | Pruefplan bis 30 Tage |
+| Instagram-Konto | Reichweite, Aufrufe, Interaktionen, Likes, Kommentare, Saves, Shares, Profilaufrufe, Link-Taps, follows/unfollows, Aufteilung Follower/Format | nachts | nur neu/geaendert | **nur 3 Tage** |
+| Instagram | Profil-Stand: Follower, folgt, Anzahl Medien | nachts | **nur bei Aenderung** | keiner |
+| Instagram | Zielgruppe (Alter, Geschlecht, Stadt, Land; Monatsstand) | nachts | **nur bei Aenderung** | keiner |
+| Instagram | Metas 7-Tage-Wert „gestern“ (fenster7) | nachts | nur geaendert | nur gestern |
+| Instagram | Beitraege und Reels | nachts + stuendlich | nur bei Aenderung | Pruefplan |
+| Instagram | Stories | stuendlich | nur bei Aenderung | nur gerade sichtbare Stories |
+| alle | Engagement-Rate (gesamt, IG, FB) | nachts | nur geaendert | keiner |
+| Wochenwerte | FB/IG je Woche (reichweite/log.jsonl), IG-Follower montags | nachts / montags | je Woche | 2-3 Wochen |
+| TikTok, YouTube | nur Wochenwerte per CSV-Export oder von Hand | woechentliches To-do | nein | -- |
+
+Live-Daten: Tageswerte FB und IG lueckenlos seit Dezember 2024 (Rueckblick-Import), Einnahmen ebenso; Profil-Stand, Zielgruppe,
+fenster7 und Engagement-Rate erst seit 05./06.12.2026 (MZ live seit dann).
+
+### Wo heute Zahlen verloren gehen koennen
+
+1. **Ein Taktgeber, kein Nachholen:** Der Social-Nachtlauf haengt an der Buchhaltungs-Schleife (BOT:1575, nur in der Stunde 5 Uhr).
+   Ist der Bot zwischen 5:00 und 5:59 aus oder fehlt die Buchhaltungsdatei, faellt der ganze Tag aus -- spaeter am Tag wird nichts
+   nachgeholt. Bei einem Meta-Fehler wird der Tag trotzdem als erledigt markiert (BOT:1647/1677), kein zweiter Versuch.
+2. **„Nur bei Aenderung“:** Tage ohne Aenderung haben keinen Eintrag -- spaeter nicht zu unterscheiden von „nicht gelaufen“.
+3. **Nicht nachholbar:** Instagram-Profil-Stand (Follower je Tag), Zielgruppe nach Monatswechsel, fenster7, Engagement-Rate des Tages,
+   Story-Zwischenstaende bei Ausfall > 24 h, Instagram-Tageswerte aelter als 30 Tage (Meta liefert dann 0).
+4. **Kurzer Rueckblick bei Instagram:** nur 3 Tage je Lauf; ein Ausfall von 4+ Tagen fehlt, bis jemand den Rueckblick-Knopf drueckt.
+5. **Geholt, aber weggeworfen:** Facebook-28-Tage-Werte je Tag (nur der Sonntag kommt in die Woche); aus der Wochen-Abfrage
+   Profilaufrufe 28 Tage, Anzahl Medien, Likes/Kommentare der letzten Posts.
+6. **Keine Frische-Warnung:** Laeuft der Bot nicht, meldet niemand etwas (anders als bei den App-Kennzahlen, die nach 30 h warnen);
+   der Waechter meldet erst nach zwei gleichen Fehlern in Folge.
+7. **Pruefbedarf Stories:** Seit dem 05.12. kein neuer Story-Eintrag. Entweder wurden seitdem keine Stories gepostet, oder der
+   stuendliche Story-Lauf greift nicht -- in N4 klaeren (Frage an den CEO: Stories am 06./07.12. gepostet?).
+8. **TikTok und YouTube:** gar keine Tageswerte, nur Wochenwerte von Hand/CSV (A14 wartet auf Exporte).
+
+## Ziel
+
+Fuer jede Zahl, die wir von Meta (und spaeter TikTok/YouTube) bekommen koennen, liegt **fuer jeden Tag genau ein Eintrag** vor --
+auch wenn sich nichts geaendert hat. Faellt ein Lauf aus, wird er **am selben Tag nachgeholt**; was spaeter noch abrufbar ist, wird
+**automatisch nachgetragen**; was endgueltig fehlt, meldet LUNA **sofort per Telegram**. LUNA-OS zeigt die Abdeckung je Zahl.
+
+## Etappen
+
+### N1 Eigener Taktgeber mit Nachholen und Nachversuch (mittel, Risiko niedrig)
+- Social-Lauf vom Buchhaltungs-Takt loesen: eigener Tagesstatus „Social-Lauf heute erledigt?“.
+- Lauf ab 5:00; war der Bot aus oder ist ein Teil fehlgeschlagen, neuer Versuch zur naechsten vollen Stunde (bis 23 Uhr), je Teil
+  (FB-Tage, FB-Einnahmen, IG-Tage, IG-Stand, Zielgruppe, Engagement) einzeln -- erledigt ist nur, was wirklich geschrieben wurde.
+- Gate: Test „Bot um 5 Uhr aus -> Lauf um 6 Uhr“, „Meta-Fehler -> Nachversuch“, „Buchhaltungsdatei fehlt -> Social laeuft trotzdem“.
+
+### N2 Jeden Tag ein Eintrag fuer jede Zahl (mittel, Risiko niedrig)
+- Tagesschnappschuss fuer alle Reihen schreiben, auch unveraendert: FB/IG-Tageswerte, IG-Profil-Stand, Zielgruppe, fenster7,
+  Einnahmen, Engagement-Rate (gesamt + je Plattform).
+- Alles speichern, was ohnehin geholt wird: FB-28-Tage-Werte je Tag, Profilaufrufe 28 Tage, Anzahl Medien.
+- Beitraege und Reels: zusaetzlich ein Tagesstand je Beitrag fuer die ersten 30 Tage (Lifetime-Werte des Tages), damit Verlaeufe
+  je Beitrag taeglich vorliegen.
+- Speicherbedarf: grob 1-2 MB je Monat (Schaetzung, wird in N2 gemessen) -- im Backup enthalten.
+- Gate: nach 3 Naechten je Reihe 3 Eintraege; Readback-Test.
+
+### N3 Luecken-Waechter und automatischer Nachtrag (mittel, Risiko niedrig)
+- Jede Nacht Pruefung aller Reihen der letzten 30 Tage: fehlt ein Tag, wird nachgeholt, was Meta noch liefert (FB 16 -> 90 Tage,
+  IG-Rueckblick 3 -> 30 Tage), und die Engagement-Rate aus den gesicherten Rohdaten nachgerechnet (markiert „nachgetragen“).
+- Was nicht mehr holbar ist (z. B. IG-Follower-Stand eines Tages): Eintrag „fehlt“ mit Grund + Telegram-Hinweis.
+- Frische-Warnung: kein Social-Lauf seit 26 h -> Telegram (ueber den Waechter auf dem MACO470, damit es auch meldet, wenn der Bot
+  selbst steht).
+- Gate: Test mit kuenstlich geloeschtem Tag -> nachgetragen; Test mit „Bot 2 Tage aus“ -> Warnung + Nachtrag.
+
+### N4 Stories pruefen und absichern (klein, Risiko niedrig)
+- Klaeren, warum seit 05.12. keine Story-Eintraege kommen (keine Stories gepostet oder Lauf greift nicht) -- Beleg aus dem Bot-Log.
+- Story-Lauf mit Lebenszeichen: jede Stunde ein Vermerk „geprueft, n Stories sichtbar“, Warnung bei 3 Stunden ohne Lauf.
+
+### N5 Abdeckung sichtbar machen (klein, Risiko niedrig)
+- LUNA-OS (Social-Media -> Reichweiten): Abdeckungsuebersicht Reihe x letzte 30 Tage (✓ gesichert, ↺ nachgetragen, ✗ fehlt).
+- Verlaufsgrafiken zeigen echte Luecken als Luecke statt sie zu verbinden.
+- Beispiele zuerst zeigen (iPhone, iPad, Rechner), dann finaler Einbau.
+
+### N6 TikTok und YouTube taeglich (Planung, CEO-Tor)
+- Taegliche Zahlen gibt es nur ueber die offiziellen Schnittstellen (YouTube Analytics API, TikTok-API fuer Creator). Das braucht
+  neue Zugaenge (OAuth, App-Anmeldung) -> CEO-Tor nach `AGENTS.md` 5.4/5.7 (CISO-Freigabe, Kosten pruefen); erst nach Go eine eigene
+  Bewertung im Entscheidungsregister. Bis dahin bleiben die Wochenwerte per CSV (A14).
+
+Reihenfolge: N1 -> N2 -> N3 -> N4 -> N5; N6 unabhaengig, nur nach CEO-Go.
+
+## Scope / Nicht-Scope
+
+- Scope: Meta-Abrufe (FB-Seite, IG-Konto) und ihre Speicherung, Taktgeber im Bot, Waechter, Anzeige in LUNA-OS.
+- Nicht-Scope: neue Zugaenge/Token (CEO), Aenderungen an Rechten bei Meta, Posten/Antworten (Meta-Postfach bleibt verworfen),
+  TikTok/YouTube-Zugaenge (N6 nur Planung), Buchhaltung. Kein Datenversand an KI-Modelle (wie bisher).
+
+## Risiko und Umkehrbarkeit
+
+- Mehr Abrufe -> Meta-Abfragegrenzen: bestehende Bremse (Auslastung > 50 %) bleibt, Nachtraege verteilt ueber den Tag.
+- Mehr Daten: Eintraege bleiben JSONL, nur anhaengen; Rueckbau = alte Schreibregel, Daten bleiben.
+- Jede Etappe eigener Commit; Bot-Neustart noetig (luna-telegram) -> CEO.
+
+## Gate je Etappe
+
+Tests mit Gegenprobe, volle Suite gruen, Doku-Check gruen; nach dem Deploy Readback auf der NAS (Eintraege je Reihe und Tag,
+gefiltert auf die Tage seit dem Deploy) und eine Woche Beobachtung ohne Luecke.
+
+## Dokumentationspflicht
+
+`projekt_changelog.md`, diese Roadmap und `ROADMAP.md`, `docs/datenfluesse.md` (neue Felder/Reihen, Waechter), `docs/bekannte-fehler.md`
+(Funde aus N4), `docs/entscheidungs-register.md` (N6), `META_ZAHLEN_ROADMAP.md` (Verweis).
+
+## Definition of Done
+
+N1-N5 umgesetzt, eine Woche ohne Luecke in allen Reihen nachgewiesen, Abdeckung in LUNA-OS sichtbar, CEO-Abnahme.

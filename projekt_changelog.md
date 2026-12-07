@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-07 23:36] — Claude Code
+- **Was:** Neue Roadmap `SOCIAL_ZAHLEN_NETZ_ROADMAP.md` (geplant): Bestandsaufnahme aller Social-Media-Zahlen (Code + Live-Daten auf der NAS, nur gelesen), 8 Verlust-Stellen (u. a. Lauf haengt an der Buchhaltungs-Schleife ohne Nachholen, „nur bei Aenderung“, IG-Rueckblick 3 Tage, keine Frische-Warnung, Stories seit 05.12. ohne Eintrag), Etappen N1-N6; im Verzeichnis eingetragen.
+- **Warum:** CEO 2026-12-07: jede moegliche Social-Zahl jeden Tag sichern, dichtes Netz.
+- **Betroffen:** `SOCIAL_ZAHLEN_NETZ_ROADMAP.md`, `ROADMAP.md`
+
 ## [2026-12-07 23:20] — Claude Code
 - **Was:** `UI_FEINSCHLIFF_ROADMAP.md` abgeschlossen (F0-F7 live, Gesamtmessung ohne Luecken/leere Kachelflaechen); Roadmap-Verzeichnis fortgeschrieben.
 - **Warum:** CEO 2026-12-07 „Sichtabnahme passt, schließ die Roadmap ab“.
