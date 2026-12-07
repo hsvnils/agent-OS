@@ -1705,3 +1705,70 @@ html.v2-glas .v2-orb.listening, html.v2-glas .v2-tab-luna[data-zustand="listenin
   html.v2-glas { --v2-muted: #3b4659; --v2-faint: #3b4659; --g-rand: rgba(23, 32, 46, .35); }
   html.v2-glas.v2-dark { --v2-muted: #dbe5f7; --v2-faint: #dbe5f7; --g-rand: rgba(255, 255, 255, .45); }
 }
+/* ============================================================================
+   GLAS G3 (CEO 2026-12-07: „nicht wirklich Glas … zartes Feeling, leicht wirken“): leichter, aber lesbar.
+   - Hintergrund blasser, damit Karten wieder durchscheinen duerfen (Kontrast bleibt >= 4,5:1, Test rechnet nach)
+   - Inhaltskarten = mattes Material (Unschaerfe ohne Saettigung), Bedienelemente = Glas
+   - Kopfzeile EINE Glasleiste: Menue ohne eigenen Kasten, nur der aktive Punkt als zarte Pille
+   - Untermenue ohne Einzelkaesten; aktiver Punkt lesbar (vorher weisse Schrift auf weissem Glas)
+   ============================================================================ */
+html.v2-glas {
+  --v2-bg1: #eef3ff;
+  --v2-card: rgba(255, 255, 255, .5); --v2-card-solid: rgba(255, 255, 255, .86); --g-glas: rgba(255, 255, 255, .48);
+  --v2-accent: #2456e6; --v2-accent-soft: rgba(36, 86, 230, .10);
+  --v2-green: #0f6a40; --v2-amber: #7d4a06; --v2-muted: #4b5870; --v2-faint: #4a5568;   /* bei 50 % Fuellung >= 4,5:1 */
+  --v2-shadow: 0 6px 24px rgba(40, 70, 140, .08); --v2-shadow-hi: 0 12px 36px rgba(40, 70, 140, .14);
+  --g-rand: rgba(255, 255, 255, .6); --g-kante: rgba(255, 255, 255, .9); --g-kante2: rgba(255, 255, 255, .25);
+  --g-pille: rgba(255, 255, 255, .78); --g-zart: rgba(255, 255, 255, .42);
+  --v2-radius: 26px;
+}
+html.v2-glas.v2-dark {
+  --v2-card: rgba(22, 32, 66, .56); --v2-card-solid: rgba(20, 30, 62, .88); --g-glas: rgba(16, 26, 58, .46);
+  --v2-accent: #7aa2ff; --v2-accent-soft: rgba(122, 162, 255, .16);
+  --v2-faint: #a3b4d4;                                                  /* bei 56 % Fuellung >= 4,5:1 */
+  --v2-shadow: 0 8px 28px rgba(0, 0, 0, .28); --v2-shadow-hi: 0 14px 40px rgba(0, 0, 0, .4);
+  --g-rand: rgba(255, 255, 255, .14); --g-kante: rgba(255, 255, 255, .22); --g-kante2: rgba(255, 255, 255, .06);
+  --g-pille: rgba(255, 255, 255, .16); --g-zart: rgba(255, 255, 255, .07);
+}
+html.v2-glas #v2-bg { background:
+  radial-gradient(70% 55% at 12% 6%, #a9c1ff 0%, transparent 62%),
+  radial-gradient(55% 45% at 88% 22%, #a8dcff 0%, transparent 62%),
+  radial-gradient(60% 60% at 62% 98%, #cdbfff 0%, transparent 62%),
+  radial-gradient(45% 40% at 4% 92%, #aaeedf 0%, transparent 58%), var(--v2-bg1); }
+html.v2-glas.v2-dark #v2-bg { background:
+  radial-gradient(70% 55% at 12% 6%, #1b3a9a 0%, transparent 62%),
+  radial-gradient(55% 45% at 88% 22%, #0d4f8c 0%, transparent 62%),
+  radial-gradient(60% 60% at 62% 98%, #33207a 0%, transparent 62%),
+  radial-gradient(45% 40% at 4% 92%, #0b5e5a 0%, transparent 58%), var(--v2-bg0); }
+html.v2-glas #v2-bg .blob { opacity: .45; }
+/* Inhalt: mattes Material -- durchscheinend, weich, ohne Saettigungs-Glanz */
+html.v2-glas :is(.v2-tile, .v2-card, .v2-bereich-k, .v2-sprung-k) {
+  -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px);
+  border: 1px solid var(--g-rand); box-shadow: var(--v2-shadow), inset 0 1px 0 var(--g-kante); }
+html.v2-glas :is(.v2-tile, .v2-card) :is(.v2-tile, .v2-card) { -webkit-backdrop-filter: none; backdrop-filter: none;
+  background: var(--g-zart); border-color: transparent; box-shadow: none; }
+/* Kopfzeile: eine Glasleiste, darin nichts Eingerahmtes */
+html.v2-glas #v2-top { background: var(--g-glas); }
+html.v2-glas #v2-nav { background: transparent; border: 0; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; padding: 0; }
+html.v2-glas .v2-nav button { color: var(--v2-muted); }
+html.v2-glas .v2-nav button:hover { background: var(--g-zart); color: var(--v2-fg); }
+html.v2-glas .v2-nav button.active { background: var(--g-pille); color: var(--v2-fg);
+  box-shadow: 0 2px 10px rgba(20, 40, 90, .08), inset 0 1px 0 var(--g-kante); }
+html.v2-glas :is(#v2-top .v2-pill, #v2-top .v2-icon) { background: var(--g-zart); border: 1px solid var(--g-rand); box-shadow: none;
+  -webkit-backdrop-filter: none; backdrop-filter: none; }
+html.v2-glas .v2-kopfsuche input { background-color: var(--g-zart); border: 1px solid var(--g-rand); box-shadow: none; }
+html.v2-glas .v2-kopfsuche input:focus { background-color: var(--g-pille); border-color: var(--v2-accent); box-shadow: 0 0 0 3px var(--v2-accent-soft); }
+/* Untermenue: Schrift statt Kaesten; aktiver Punkt als Glaspille mit Akzentschrift */
+html.v2-glas .v2-unter button { background: transparent; border-color: transparent; box-shadow: none;
+  -webkit-backdrop-filter: none; backdrop-filter: none; color: var(--v2-muted); }
+html.v2-glas .v2-unter button:hover { background: var(--g-zart); color: var(--v2-fg); }
+html.v2-glas .v2-unter button.active { background: var(--g-pille); color: var(--v2-accent); border-color: var(--g-rand);
+  box-shadow: 0 2px 10px rgba(20, 40, 90, .08), inset 0 1px 0 var(--g-kante); }
+/* Eingaben und Umschalter: halbdurchsichtig mit feiner Kante */
+html.v2-glas .v2-inp { background: var(--g-zart); border-color: var(--g-rand); }
+html.v2-glas .v2-inp:focus { background: var(--g-pille); border-color: var(--v2-accent); outline: none; }
+html.v2-glas .v2-seg { background: var(--g-zart); border: 1px solid var(--g-rand); box-shadow: none; }
+html.v2-glas :is(.v2-list-row, .v2-set-row) { border-color: var(--v2-line-soft); }
+html.v2-glas.v2-dark .v2-unter button.active { color: var(--v2-fg); }   /* Akzentblau auf blauem Grund nur 2,1:1 -> helle Schrift */
+/* G3: helles Akzentblau ist im Dunkeln Schriftfarbe; Flaechen mit weisser Schrift bekommen ein dunkleres Blau (>= 4,5:1) */
+html.v2-glas.v2-dark :is(.v2-btn.pri, .v2-chat .msg.me, .v2-tabs button.active, .v2-ansicht-wahl button.on) { background: #2f5fd8; }

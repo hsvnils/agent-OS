@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-07 13:51] — Claude Code
+- **Was:** GLAS G3: leichtere Glas-Optik -- Kopfzeile eine Glasleiste ohne Kasten im Kasten, Untermenue nur Schrift mit lesbarer aktiver Glaspille (Fehler weiss auf weiss behoben), Karten als mattes Material 50/56 % mit blasserem Hintergrund, Eingaben halbdurchsichtig; Textfarben fuer >= 4,5:1 nachjustiert, dunkles Akzentblau fuer weisse Schrift. Tests `TestGlasG3` + Kontrasttest liest Werte aus dem CSS. Cache v124.
+- **Warum:** CEO „Der Glas Stil ist aber nicht wirklich Glas Stil … zartes Feeling, leicht wirken … nochmal an die Glas Optik ran, aber vernünftig“.
+- **Betroffen:** `orchestrator/channels/web/static/style-v2.css`, `index-v2.html`, `orchestrator/tests/test_ui_glas.py`, `UI.md`, `LUNA_OS_UI_ROADMAP.md`
+
 ## [2026-12-07 13:44] — Claude Code
 - **Was:** Claude Wrapped im Entscheidungs-Register auf VERWORFEN gesetzt (nicht installiert, nichts geladen).
 - **Warum:** CEO „Claude Wrapped nicht installieren“.
