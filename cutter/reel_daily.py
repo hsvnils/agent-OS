@@ -220,6 +220,12 @@ def lauf(*, source: Path, outbox: Path, state: Path, tag: date | None = None,
             "ziel_dauer": ziel_dauer, "dauer_sek": bericht.get("dauer_sek"), "reel": str(ausgabe),
             "verwendete_clips": [c["pfad"] for c in verwendet],
             "spiel": label, "spiele": spiele, "schnitt": bericht, "ereignisse": tabelle, "ablauf": ablauf}
+    kb = None
+    if tabelle:                                         # W3: Kontaktbogen (Schnitte auf einen Blick)
+        from . import kontaktbogen
+        kb = kontaktbogen.erstellen(ausgabe, tabelle, tag_dir / "kontaktbogen.jpg",
+                                    titel=f"{thema[0]} · {tag.isoformat()}")
+        meta["kontaktbogen"] = kb.get("pfad") if kb.get("ok") else None
     (tag_dir / "metadata.json").write_text(json.dumps(meta, ensure_ascii=False, indent=2), "utf-8")
 
     with used_pfad.open("a", encoding="utf-8") as f:
@@ -231,7 +237,8 @@ def lauf(*, source: Path, outbox: Path, state: Path, tag: date | None = None,
 
     return {"ok": True, "datum": tag.isoformat(), "thema": thema[0], "spiel": label, "reel": str(ausgabe),
             "verwendet": len(verwendet), "dauer_sek": bericht.get("dauer_sek"), "caption": caption,
-            "spiele": spiele, "metadata": str(tag_dir / "metadata.json"), "qualitaet": bericht.get("qualitaet")}
+            "spiele": spiele, "metadata": str(tag_dir / "metadata.json"), "qualitaet": bericht.get("qualitaet"),
+            "kontaktbogen": (kb or {}).get("pfad") if (kb or {}).get("ok") else None}
 
 
 def _tabelle_und_ablauf(bericht: dict, pfade: dict) -> tuple[dict | None, dict | None]:
@@ -302,6 +309,11 @@ def tauschen(metadata, nr: int, durch, *, ausgabe=None, state=None) -> dict:
     neu_meta = dict(meta, reel=str(ausgabe), status="fertig_wartet_auf_freigabe", fb_video_id=None, schnitt=bericht,
                     ereignisse=tab, ablauf=ablauf_neu, getauscht={"nr": nr, "alt": clips[nr - 1]["pfad"], "neu": str(durch)},
                     verwendete_clips=[c["pfad"] for c in (ablauf_neu or {}).get("clips", [])])
+    if tab:                                             # W3: Kontaktbogen auch fuer die getauschte Fassung
+        from . import kontaktbogen
+        kb = kontaktbogen.erstellen(ausgabe, tab, ausgabe.with_name(f"kontaktbogen_tausch_{nr}.jpg"),
+                                    titel=f"Tausch Clip {nr} · {meta.get('datum', '')}")
+        neu_meta["kontaktbogen"] = kb.get("pfad") if kb.get("ok") else None
     meta_pfad = ausgabe.with_name(f"metadata_tausch_{nr}.json")
     meta_pfad.write_text(json.dumps(neu_meta, ensure_ascii=False, indent=2), "utf-8")
     if state:                                           # Sperre: der neue Clip gilt ab dem Reel-Datum als genutzt
@@ -340,7 +352,7 @@ def _einreichen(res: dict) -> dict:
     if not br.aktiv():
         return {"eingereicht": False, "hinweis": "LUNA-OS-Bruecke inaktiv (LUNA_OS_URL/PASSWORD fehlt)."}
     meta = {k: res.get(k) for k in ("datum", "thema", "caption", "dauer_sek", "spiele")}
-    r = br.reel_einreichen(res["reel"], meta)
+    r = br.reel_einreichen(res["reel"], meta, kontaktbogen=res.get("kontaktbogen"))
     return {"eingereicht": bool(r and r.get("ok")), "reel_id": (r or {}).get("id")}
 
 

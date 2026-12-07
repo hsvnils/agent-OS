@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-07 11:14] — Claude Code
+- **Was:** CUTTER_ARBEITSWEISE W3 (a) Kontaktbogen: `cutter/kontaktbogen.py`; Nachtlauf/Themen-Reels/Clip-Tausch legen `kontaktbogen.jpg` an, Einreichen an LUNA-OS mit `kontaktbogen_b64` (nur JPEG, 8 MB), ReelStore-Feld `kontaktbogen`, Bot schickt ihn nach dem Video (`sendPhoto`, Ereignis `telegram_bogen`). Tests `test_kontaktbogen.py` (8) mit 9 Gegenproben; Probe am echten Reel vom 07.12. BF-92 mit Beleg ergaenzt (Ueberblenden scheitert an der 1200-s-Zeitgrenze, 5 von 8 Naechten). W3 (b) Look-Test als eigenes Go offen.
+- **Warum:** CEO „Go für W3 Kontaktbogen“.
+- **Betroffen:** `cutter/kontaktbogen.py`, `cutter/reel_daily.py`, `cutter/worker.py`, `cutter/luna_bridge.py`, `orchestrator/channels/web/app.py`, `orchestrator/core/reel_store.py`, `orchestrator/core/reel_telegram.py`, `orchestrator/channels/telegram/bot.py`, `cutter/tests/test_kontaktbogen.py`, `docs/datenfluesse.md`, `docs/bekannte-fehler.md`, `CUTTER_ARBEITSWEISE_ROADMAP.md`
+
 ## [2026-12-07 11:06] — Claude Code
 - **Was:** Deploy W1/W2 verifiziert: `cutter/ereignisse.py` und Clip-Tausch auf der NAS (11:04), Cutter-Worker auf dem MACO470 seit 11:06 aktiv. Pruefung Nachtlauf 08.12. (Sperre + Ereignistabelle) vorgemerkt.
 - **Warum:** CEO „Deploy gemacht“.

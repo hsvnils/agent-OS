@@ -63,8 +63,12 @@ def video_felder(reply_markup: dict, dauer: float | None = None) -> dict:
     return f
 
 
-def anbieten(store, token: str, chat_id: str, *, senden, jetzt: datetime | None = None) -> list[str]:
-    """Alle offenen Reels anbieten. -> IDs der erfolgreich gesendeten. Wirft nie."""
+BOGEN_TEXT = "🧩 Kontaktbogen: alle Schnitte auf einen Blick (je Schnitt: kurz davor, auf dem Schnitt, kurz danach)."
+
+
+def anbieten(store, token: str, chat_id: str, *, senden, jetzt: datetime | None = None, bild_senden=None) -> list[str]:
+    """Alle offenen Reels anbieten. -> IDs der erfolgreich gesendeten. Wirft nie. `bild_senden` (W3): schickt nach dem
+    Video den Kontaktbogen hinterher (best-effort, eigenes Ereignis `telegram_bogen`)."""
     gesendet = []
     for r in offene(store, jetzt):
         try:
@@ -77,6 +81,14 @@ def anbieten(store, token: str, chat_id: str, *, senden, jetzt: datetime | None 
                           {"fehler": str(res.get("description") or "unbekannt")[:200]})})
         if ok:
             gesendet.append(r["id"])
+            bogen = r.get("kontaktbogen")
+            if bild_senden and bogen and Path(bogen).exists():
+                try:
+                    rb = bild_senden(token, chat_id, Path(bogen), BOGEN_TEXT)
+                except Exception as exc:
+                    rb = {"ok": False, "description": str(exc)[:200]}
+                store._append({"typ": "telegram_bogen", "id": r["id"], "ok": bool(rb.get("ok")),
+                               **({} if rb.get("ok") else {"fehler": str(rb.get("description") or "unbekannt")[:200]})})
     return gesendet
 
 

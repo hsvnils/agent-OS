@@ -4,8 +4,8 @@
 - Stand: 2026-12-07
 - Arbeitsbranch: `ai/plan-cutter-arbeitsweise` (Plan); Umsetzung je Etappe auf eigenem Branch `ai/cutter-w<n>`
 - Basiscommit: `a754b19`
-- Naechster Schritt: W1/W2 deployt 2026-12-07 11:04 (NAS) / 11:06 (Cutter-Worker). Nachtlauf 08.12. pruefen:
-  `ereignisse` und `ablauf` in `metadata.json`, Tabelle = Bildanzahl des Reels +/- 1; dann CEO-Go fuer W3.
+- Naechster Schritt: W3 (a) auf `ai/cutter-w3` gebaut -> CEO pusht, Merge + Deploy (NAS: `luna-os` und `luna-telegram`,
+  MACO470: Cutter-Worker); naechster Nachtlauf: Kontaktbogen kommt per Telegram nach dem Video. Danach Go fuer W3b oder W4.
 - Hinweis: Diese Roadmap ist ein geplanter Ablauf und wird nur durch einen ausdruecklichen CEO-Auftrag zur
   aktuellen Arbeit. Sie aktiviert keine Umsetzung automatisch.
 
@@ -93,6 +93,18 @@ Rueckweg jeweils: Schalter aus.
   **CEO-Sichtabnahme am iPhone**.
 - **Pruefung:** Bild kommt beim Empfaenger an (Telegram `typ:"sent"`), nicht nur erzeugt.
 - **Aufwand/Risiko:** mittel / niedrig (ffmpeg-Standbilder, kein neues Werkzeug).
+- **Stand 2026-12-07 (CEO-Go W3), Teil (a) gebaut:** `cutter/kontaktbogen.py` -- hochkantes JPEG (588 px breit): Einstieg
+  (0 / 0,5 / 1 s), je Schnitt kurz davor / auf dem Schnitt (bei Ueberblendung deren Mitte) / kurz danach, je Effekt und
+  Punch-in das Bild auf dem Moment; beschriftet mit Zeit, Bildnummer, Art; hoechstens 14 Zeilen (Telegram-Grenzen).
+  Nachtlauf und Themen-Reels legen `kontaktbogen.jpg` neben das Reel, er geht mit dem Einreichen an LUNA-OS
+  (`kontaktbogen_b64`, nur JPEG bis 8 MB, `reel_freigabe/<id>_bogen.jpg`), der Bot schickt ihn direkt nach dem Video
+  (`sendPhoto`, Ereignis `telegram_bogen`); auch beim Clip-Tausch. Scheitert der Bogen, laeuft alles ohne ihn weiter.
+- **Probe am echten Reel vom 07.12.:** 11 Zeilen, 588 x 4054 px, 0,5 MB; Tabelle 1242 Bilder gegen 1240 im Video (Tabelle
+  fuer die Probe aus gerundeten Metadaten nachgebaut). Befund dabei: der Nachtlauf fiel auf harte Schnitte zurueck
+  (Ueberblend-Zeitgrenze, BF-92) -- die Tabelle folgt dem wirklichen Schnittweg.
+- **Tests:** `cutter/tests/test_kontaktbogen.py` (8), 9 Gegenproben rot (2 erst nach Nachschaerfen).
+- **Offen Teil (b) Look-Test vor dem Render** bei Auftraegen von Hand: braucht einen Zwischenschritt im Worker (vier
+  Standbilder im geplanten Look, Freigabe, dann Render) und einen Knopf in LUNA-OS/Telegram -> eigenes CEO-Go (W3b).
 
 ### Etappe W4: Ton auf Bildereignisse
 
