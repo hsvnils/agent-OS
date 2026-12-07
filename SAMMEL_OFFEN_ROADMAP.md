@@ -35,7 +35,7 @@ Wer: **CEO** = Schritt bei dir, **Claude** = Schritt bei mir, **beide** = erst d
 
 | Nr | Punkt | Wer | Quelle | Abschluss | Stand |
 |---|---|---|---|---|---|
-| S01 | Glas als Standard: Branch `ai/glas-standard` pushen, dann Merge + Deploy `luna-os`, Pruefung auf der NAS, Roadmap-Abnahme | beide | `LUNA_OS_UI_ROADMAP.md` | schliesst | ⏳ mit GLAS G6 deployt 07.12. (NAS geprueft), Sichtabnahme CEO am iPhone offen |
+| S01 | Glas als Standard: Branch `ai/glas-standard` pushen, dann Merge + Deploy `luna-os`, Pruefung auf der NAS, Roadmap-Abnahme | beide | `LUNA_OS_UI_ROADMAP.md` | schliesst | ✅ 07.12. deployt, CEO-Sichtabnahme ok, Quell-Roadmap abgeschlossen |
 | S02 | BF-116 (OFC-Test zwischen 0 und 1 Uhr rot): Branch `ai/bf116` pushen, Merge + Deploy `luna-os` | beide | BF-116 | - | ⏳ gebaut, Push offen |
 | S03 | Gemini-Schluessel aus der NAS-`.env` entfernen (A20), danach pruefen und Roadmap abschliessen | beide | `CLAUDE_AKTIV_ROADMAP.md` | schliesst | ⏳ Befehl liegt vor |
 | S04 | Netzwerk-Wache: Lesekonten in Fritz!Box und DSM anlegen, `.env` eintragen, Neustart; danach ersten Lauf pruefen | beide | `NETZWERK_WACHE_ROADMAP.md` | schliesst | ⏳ Anleitung liegt vor |

@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-07 19:50] — Claude Code
+- **Was:** `LUNA_OS_UI_ROADMAP.md` abgeschlossen (Etappen 1-6, GLAS G1-G6, Glas als Standard, MENUE M1-M3); Sammel-Roadmap S01 auf ✅; Roadmap-Verzeichnis und offene Punkte fortgeschrieben.
+- **Warum:** CEO 2026-12-07 „Sichtabnahme passt“; Regel Sammel-Roadmap: erledigter Punkt mit „schliesst“ schliesst die Quell-Roadmap.
+- **Betroffen:** `LUNA_OS_UI_ROADMAP.md`, `ROADMAP.md`, `SAMMEL_OFFEN_ROADMAP.md`, `strategie/offene-punkte-ceo.md` (nicht im Git)
+
 ## [2026-12-07 19:46] — Claude Code
 - **Was:** Deploy MENUE M1-M3 auf der NAS geprueft (read-only): `app-v2.js`, `style-v2.css`, `index-v2.html` md5-gleich mit `main`, LUNA-OS liefert v128/v238 mit dem neuen Code aus, Login-Seite antwortet.
 - **Warum:** CEO „Deploy gemacht“ 2026-12-07.

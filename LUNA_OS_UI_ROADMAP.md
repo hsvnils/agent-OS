@@ -1,10 +1,10 @@
 # Roadmap: LUNA-OS Navigation, Handlungsbedarf und WebApp-Login
-- Status: in Umsetzung
+- Status: abgeschlossen
 - Stand: 2026-12-07
 - Arbeitsbranch: `ai/plan-ui-navigation` (Plan); Umsetzung je Etappe auf eigenem Branch `ai/ui-etappe-<n>`
 - Basiscommit: `86393dc`
-- Naechster Schritt: MENUE M1-M3 deployt 2026-12-07 (NAS md5-gleich mit `main`, v128/v238 ausgeliefert). GLAS G6 + Glas als
-  Standard deployt 2026-12-07 (NAS: Dateien identisch mit `main`, v127/v237 ausgeliefert); offen: CEO-Sichtabnahme am iPhone (OFC-Band wischen, Leiste unten, Seitenmenue) und Roadmap-Abnahme (GLAS G1-G6 + Standard).
+- Naechster Schritt: keiner -- abgeschlossen 2026-12-07 nach CEO-Sichtabnahme („Sichtabnahme passt“): Etappen 1-6, GLAS G1-G6,
+  Glas als Standard, MENUE M1-M3 live. Folgearbeit (Pruefung aller Seiten auf leere Flaechen/Asymmetrien) laeuft getrennt.
 - Hinweis: Diese Roadmap ist ein geplanter Ablauf und wird nur durch einen ausdruecklichen CEO-Auftrag zur
   aktuellen Arbeit. Sie aktiviert keine Umsetzung automatisch.
 
