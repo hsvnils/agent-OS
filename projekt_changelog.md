@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-07 23:44] — Claude Code
+- **Was:** `ai/ui-nacharbeit` und `ai/plan-social-netz` nach `main` gemergt (Changelog-Konflikt zeitlich sortiert aufgeloest).
+- **Warum:** CEO-Go „Merge, Push und Deploy“ 2026-12-07.
+- **Betroffen:** `main`; Deploy `luna-os` (Cache v146/252)
+
 ## [2026-12-07 23:36] — Claude Code
 - **Was:** Neue Roadmap `SOCIAL_ZAHLEN_NETZ_ROADMAP.md` (geplant): Bestandsaufnahme aller Social-Media-Zahlen (Code + Live-Daten auf der NAS, nur gelesen), 8 Verlust-Stellen (u. a. Lauf haengt an der Buchhaltungs-Schleife ohne Nachholen, „nur bei Aenderung“, IG-Rueckblick 3 Tage, keine Frische-Warnung, Stories seit 05.12. ohne Eintrag), Etappen N1-N6; im Verzeichnis eingetragen.
 - **Warum:** CEO 2026-12-07: jede moegliche Social-Zahl jeden Tag sichern, dichtes Netz.
