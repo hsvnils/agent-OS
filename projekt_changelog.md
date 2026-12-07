@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-07 09:47] — Claude Code
+- **Was:** Branch `ai/ui-glas` nach `main` gemergt (Stil-Umschalter Jarvis/Glas, GLAS G1) und Deploy vorbereitet.
+- **Warum:** CEO-Go fuer Merge, Push und Deploy.
+- **Betroffen:** `orchestrator/channels/web/static/*` (LUNA-OS), Doku
+
 ## [2026-12-07 09:38] — Claude Code
 - **Was:** LUNA-OS: Stil-Umschalter Jarvis/Glas (Einstellungen -> Darstellung, je Geraet); Glas-Stil mit Glas-Karten, schwebender Kopfzeile am Rechner, schlanker symmetrischer Menueleiste unten auf dem iPhone (LUNA in der Mitte) und LUNAs Bild statt Orb/Hologramm. Tests `test_ui_glas.py` mit 7 Gegenproben, headless Rechner/iPhone hell/dunkel geprueft.
 - **Warum:** CEO „Bau den Umschalter Jarvis/Glas, dann vergleiche ich im Alltag … Menübar schlank, symmetrisch … lass den ORB weg und nutze Lunas Bild“.
