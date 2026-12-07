@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-07 21:02] — Claude Code
+- **Was:** `ai/ui-feinschliff-f2` nach `main` gemergt (UI_FEINSCHLIFF F2).
+- **Warum:** CEO-Go „Merge, Push und Deploy“ 2026-12-07.
+- **Betroffen:** `main`; Deploy `luna-os` (Cache v132/v242)
+
 ## [2026-12-07 21:00] — Claude Code
 - **Was:** UI_FEINSCHLIFF F2 gebaut (Branch `ai/ui-feinschliff-f2`): kurze Kacheln enden mit ihrem Inhalt statt auf Nachbarhoehe gestreckt (`kurzeKacheln`); Start: Zeit als Leiste ueber dem Handlungsbedarf; Einstellungen: Depots nebeneinander, Benachrichtigungen volle Breite zweispaltig; Investment: Shortlist zweispaltig + Stapel Vorschlaege/Insider; Messung: 35 von 35 leeren Kachelflaechen weg, 0 JS-Fehler; Cache v132/v242; Tests `TestF2KurzeKacheln` mit Gegenproben. Vorher: Deploy F0 + F1 auf der NAS geprueft (read-only, Dateien md5-gleich mit `main`, `kennzahlReihen` ausgeliefert).
 - **Warum:** CEO-Go F2 2026-12-07, Beispiele abgenommen („Passt, bau F2 final ein“); „Deploy gemacht“ fuer F0 + F1.
