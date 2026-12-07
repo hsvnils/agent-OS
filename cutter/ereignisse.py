@@ -18,7 +18,7 @@ from __future__ import annotations
 from . import schnittplan as sp
 
 FPS = sp.FPS
-UEBERLAPPUNG = 0.35          # Laenge einer Ueberblendung (ffmpeg_ops.zusammenfuegen_v2, Parameter `uebergang`)
+UEBERLAPPUNG = round(0.35 * FPS) / FPS   # Ueberblendung auf ganze Bilder gerundet (BF-92: ffmpeg_ops._stueckweise)
 REIHENFOLGE = {"uebergang": 0, "clip": 1, "bewegung": 2, "effekt": 3, "einblendung": 4, "ende": 5}
 
 

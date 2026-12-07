@@ -30,15 +30,15 @@ class TestTabelle(unittest.TestCase):
         t = ev.tabelle([_stueck("a", 4.0, {"bewegung": "push_in", "ziel": 1.1}), _stueck("b", 3.0),
                         _stueck("c", 5.0, {"bewegung": "punch_in", "ziel": 1.1, "moment": 1.5})], ["hart", "weich"])
         clips = [e for e in t["ereignisse"] if e["art"] == "clip"]
-        self.assertEqual([c["sek"] for c in clips], [0.0, 4.0, 6.65])          # weich ueberlappt 0,35 s, hart nicht
+        self.assertEqual([c["sek"] for c in clips], [0.0, 4.0, 6.667])         # weich ueberlappt 10 Bilder, hart nicht
         self.assertEqual([c["bild"] for c in clips], [0, 120, 200])
-        self.assertEqual(t["dauer_sek"], 11.65)
+        self.assertEqual(t["dauer_sek"], 11.667)
         self.assertEqual(t["bilder"], 350)
         self.assertEqual(ev.schnittpunkte(t), [120, 200])
         u = [e for e in t["ereignisse"] if e["art"] == "uebergang"]
-        self.assertEqual([(e["typ"], e["dauer"]) for e in u], [("hart", 0.0), ("weich", 0.35)])
+        self.assertEqual([(e["typ"], e["dauer"]) for e in u], [("hart", 0.0), ("weich", 0.333)])
         punch = [e for e in t["ereignisse"] if e.get("typ") == "punch_in"][0]
-        self.assertEqual(punch["sek"], 8.15)
+        self.assertEqual(punch["sek"], 8.167)
         push = [e for e in t["ereignisse"] if e.get("typ") == "push_in"][0]
         self.assertEqual(push["sek"], 0.0)
         bilder = [e["bild"] for e in t["ereignisse"]]

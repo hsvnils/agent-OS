@@ -27,7 +27,7 @@ class TestZeilen(unittest.TestCase):
         z = kb.zeilen(_tab())
         self.assertEqual([x["titel"].split(" ·")[0] for x in z], ["Einstieg (Hook)", "Schnitt 1", "Shake (Clip 2)", "Schnitt 2"])
         self.assertEqual(z[1]["zeiten"], [2.8, 3.0, 3.2])                         # kurz davor, auf, kurz danach
-        self.assertEqual(z[3]["zeiten"], [5.45, 5.825, 6.2])                      # weich: Mitte der Ueberblendung
+        self.assertEqual(z[3]["zeiten"], [5.467, 5.833, 6.2])                     # weich: Mitte der Ueberblendung
         self.assertIn("Bild 90", z[1]["titel"])
         self.assertIn("weich", z[3]["titel"])
         ende = _tab()["dauer_sek"]
