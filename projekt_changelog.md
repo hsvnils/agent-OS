@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-07 19:20] — Claude Code
+- **Was:** Deploy GLAS G6 + Glas als Standard auf der NAS geprueft (read-only): `app-v2.js`, `style-v2.css`, `index-v2.html` md5-gleich mit `main`, LUNA-OS liefert v127/v237 aus (G6-Code enthalten), Login-Seite antwortet.
+- **Warum:** CEO „Deploy gemacht“ 2026-12-07.
+- **Betroffen:** `LUNA_OS_UI_ROADMAP.md`, `SAMMEL_OFFEN_ROADMAP.md`
+
 ## [2026-12-07 19:16] — Claude Code
 - **Was:** `ai/glas-g6` (enthaelt `ai/glas-standard`) nach `main` gemergt: Glas als Standard, GLAS G6 (wischbare Menuebaender, Seitenmenue klappbar aus Glas), BF-119; Changelog-Konflikt zeitlich sortiert aufgeloest; Sammel-Roadmap S01 fortgeschrieben.
 - **Warum:** CEO-Go „Merge, Push und Deploy“ 2026-12-07.

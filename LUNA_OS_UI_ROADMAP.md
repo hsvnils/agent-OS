@@ -3,8 +3,8 @@
 - Stand: 2026-12-07
 - Arbeitsbranch: `ai/plan-ui-navigation` (Plan); Umsetzung je Etappe auf eigenem Branch `ai/ui-etappe-<n>`
 - Basiscommit: `86393dc`
-- Naechster Schritt: GLAS G6 gebaut auf Branch `ai/glas-g6` (enthaelt `ai/glas-standard`) -> Push, Merge, Deploy `luna-os`;
-  danach CEO-Sichtabnahme am iPhone (OFC-Band wischen, Leiste unten, Seitenmenue) und Roadmap-Abnahme (GLAS G1-G6 + Standard).
+- Naechster Schritt: GLAS G6 + Glas als Standard deployt 2026-12-07 (NAS: Dateien identisch mit `main`, v127/v237 ausgeliefert);
+  offen: CEO-Sichtabnahme am iPhone (OFC-Band wischen, Leiste unten, Seitenmenue) und Roadmap-Abnahme (GLAS G1-G6 + Standard).
 - Hinweis: Diese Roadmap ist ein geplanter Ablauf und wird nur durch einen ausdruecklichen CEO-Auftrag zur
   aktuellen Arbeit. Sie aktiviert keine Umsetzung automatisch.
 
