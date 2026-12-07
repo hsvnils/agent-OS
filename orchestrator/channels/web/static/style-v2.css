@@ -708,6 +708,13 @@ body.v2-lade-offen { overflow: hidden; }
   #v2-app .v2-pl-leiter { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); overflow: visible; }
   #v2-app .v2-pl-leiter > .v2-pl-stufe:last-child:nth-child(odd) { grid-column: 1 / -1; }
 }
+/* UI_FEINSCHLIFF Nacharbeit (CEO 2026-12-07): Investment-Datenquellen am Rechner zweispaltig; Saeulen: Stunden-Formular als Leiste */
+@media (min-width: 901px) {
+  #v2-app .v2-sl-std .v2-an-zeile.v2-sl-stdform { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  #v2-app #inv-quellen { columns: 2; column-gap: 28px; }             /* Liste wird nachgeladen (invQuellen) -> Spalten am Behaelter */
+  #v2-app #inv-quellen > * { break-inside: avoid; }
+  #v2-app #inv-quellen > .v2-chips { display: block; }
+}
 /* GLAS G6: Sicherheitsnetz -- auf Handy/iPad verschiebt sich die Seite nie seitlich (Baender wischen in sich) */
 @media (max-width: 900px) { html, body { overflow-x: clip; } }
 /* Handlungsbedarf (LUNA_OS_UI_ROADMAP Etappe 3) */

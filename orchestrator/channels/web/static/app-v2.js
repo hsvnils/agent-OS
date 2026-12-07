@@ -1236,9 +1236,9 @@ async function renderInvestment() {
       ${kpiTile("Richtungsquote", g.n ? pct(g.richtungsquote) : "–", g.n ? { up: (g.anteil_besser_baseline || 0) >= .5, text: pct(g.anteil_besser_baseline) } : null, `n=${g.n || 0} · MAE ${num(g.mae_pct)} vs ${num(g.baseline_mae_pct)}`, sparkFromVerlauf(LOOP.verlauf))}
       ${kpiTile("Watchlist", String((i.watchlist || []).length), null, "beobachtete Werte")}
       ${depotPaperTile(PF)}
-      ${depotEchtTile(DP)}
-      ${tile("Watchlist verwalten", `<div style="margin-bottom:10px" class="v2-inv-search"><input id="inv-sym" placeholder="Aktie/Krypto suchen & hinzufügen…" autocomplete="off"><div id="inv-suggest" class="v2-suggest"></div></div><div class="v2-chips">${wl}</div>`, "w6")}
-      ${tile("Datenquellen", `<div id="inv-quellen"><div class="v2-chips">${prov || "–"}</div></div><div class="v2-sub" style="margin-top:10px">Historie: ${esc(histText)}</div>`, "w6")}
+      ${stapel("w6", depotEchtTile(DP).replace('class="v2-tile w6', 'class="v2-tile w12')
+      + tile("Watchlist verwalten", `<div style="margin-bottom:10px" class="v2-inv-search"><input id="inv-sym" placeholder="Aktie/Krypto suchen & hinzufügen…" autocomplete="off"><div id="inv-suggest" class="v2-suggest"></div></div><div class="v2-chips">${wl}</div>`, "w12"))}
+      ${tile("Datenquellen", `<div id="inv-quellen"><div class="v2-chips">${prov || "–"}</div></div><div class="v2-sub" style="margin-top:10px">Historie: ${esc(histText)}</div>`, "w12")}
       ${tile("Lern-Loop · Fehler-Verlauf", `<div class="v2-sub">${(LOOP.panel || {}).symbole || 0} Werte · ${(LOOP.panel || {}).snapshots || 0} Snapshots · Modell ${esc(LOOP.modell_version || "")}</div>${chartMount()}`, "w8")}
       ${tile("Je Anlageklasse", balken((LOOP.kennzahlen || {}).je_asset), "w4")}
       ${tile("Signal-Attribution", balken((LOOP.kennzahlen || {}).je_signal), "w6")}
@@ -4670,7 +4670,7 @@ async function finSaeulen(jahr) {
   const zuordnen = `${vorschlaege.length ? `<div class="v2-card-actions" style="margin-bottom:8px"><button class="v2-btn pri" data-act="sl-uebernehmen">✓ ${vorschlaege.length} Vorschläge übernehmen</button></div>` : ""}
     <div id="sl-msg"></div>
     <h3 class="v2-h3">Einnahmen ${d.offen ? `<span class="v2-badge wartet">${d.offen} offen</span>` : `<span class="v2-badge ok">alle zugeordnet</span>`}</h3>
-    ${ein.map(beleg).join("") || emptyRow("Keine Einnahmen in " + d.jahr + ".")}
+    ${ein.length ? `<div class="v2-zwei-spalten">${ein.map(beleg).join("")}</div>` : emptyRow("Keine Einnahmen in " + d.jahr + ".")}
     <details class="v2-sl-aus"><summary>Ausgaben einer Säule zuordnen (freiwillig, für den Deckungsbeitrag) · ${aus.length - offenAus} von ${aus.length} zugeordnet</summary>
     ${aus.map(beleg).join("") || emptyRow("Keine Ausgaben.")}</details>
     <small class="v2-sub">Ein „Vorschlag“ zählt erst, wenn ihr ihn übernehmt oder auswählt. Auswahl ändern speichert sofort; „— keine —“ nimmt die Zuordnung zurück.</small>`;
@@ -4692,8 +4692,8 @@ async function finSaeulen(jahr) {
     ${kpiTile("Stunden " + d.jahr, h(d.summe.minuten), null, "Zeiterfassung + Schätzungen")}
     ${tile("Säulen " + d.jahr, tabelle + schaetzung, "w12 v2-sl")}
     ${tile("Einnahmen je Monat und Säule", verlauf, "w12 v2-sl")}
-    ${tile("Belege zuordnen", zuordnen, "w8 v2-sl")}
-    ${tile("Stunden ohne Auftrag", stunden, "w4 v2-sl")}`;
+    ${tile("Stunden ohne Auftrag", stunden, "w12 v2-sl v2-sl-std")}
+    ${tile("Belege zuordnen", zuordnen, "w12 v2-sl")}`;   // UI_FEINSCHLIFF Nacharbeit: Stunden als Leiste oben, Zuordnung volle Breite zweispaltig
 }
 /* ---- Plan, Meilensteine und Ampel (MONETARISIERUNG M2) ---- */
 let PL = null;
@@ -4900,7 +4900,8 @@ async function finEuer(jahr) {
     <tr><th colspan="2">Betriebsausgaben</th></tr>${e.ausgaben.length ? e.ausgaben.map(x => zeile(x.position, x.betrag_cent)).join("") : `<tr><td colspan="2"><small>keine</small></td></tr>`}${zeile("Summe Betriebsausgaben", e.ausgaben_cent, true)}
     <tr class="v2-fin-gewinn"><td><b>${e.gewinn_cent >= 0 ? "Gewinn" : "Verlust"}</b></td><td style="text-align:right"><b>${esc(cent2eur(e.gewinn_cent))}</b></td></tr></tbody></table>`;
   return tile("Einnahmen-Überschuss-Rechnung " + jahr, tab + `<small class="v2-sub">${esc(e.hinweis)}${e.bewirtung_nicht_abziehbar_cent ? ` Nicht abziehbarer Bewirtungsanteil (30 %): ${esc(cent2eur(e.bewirtung_nicht_abziehbar_cent))}.` : ""} Stand: vorläufig, bis das Jahr abgeschlossen ist.</small>`, "w8")
-    + tile("So entsteht die Zahl", `<div class="v2-sub" style="line-height:1.6">Gezählt wird, wann Geld <b>geflossen</b> ist (Zahlungsdatum), nicht das Rechnungsdatum.<br>Als Kleinunternehmer ist der <b>Bruttobetrag</b> die Ausgabe.<br>Bewirtung zählt zu 70 %.<br>Geräte über 800 € werden über die Nutzungsdauer <b>abgeschrieben</b> (Reiter „Anlagen“); Computer und Software dürfen sofort voll abgesetzt werden.</div>`, "w4");
+    + stapel("w4", kpiTile("Einnahmen " + jahr, cent2eur(e.einnahmen_cent), null, "Betriebseinnahmen") + kpiTile("Ausgaben " + jahr, cent2eur(e.ausgaben_cent), null, "Betriebsausgaben")
+      + kpiTile((e.gewinn_cent >= 0 ? "Gewinn " : "Verlust ") + jahr, cent2eur(e.gewinn_cent), null, "laut EÜR") + tile("So entsteht die Zahl", `<div class="v2-sub" style="line-height:1.6">Gezählt wird, wann Geld <b>geflossen</b> ist (Zahlungsdatum), nicht das Rechnungsdatum.<br>Als Kleinunternehmer ist der <b>Bruttobetrag</b> die Ausgabe.<br>Bewirtung zählt zu 70 %.<br>Geräte über 800 € werden über die Nutzungsdauer <b>abgeschrieben</b> (Reiter „Anlagen“); Computer und Software dürfen sofort voll abgesetzt werden.</div>`, "w12"));
 }
 // Jahresabschluss (Etappe 9): Prüfung vor der Steuererklärung, EÜR je Zeile für ELSTER, Export und PDF
 async function finAbschluss(jahr) {
@@ -7537,8 +7538,8 @@ function mzHtml(m) {
   const fb = m.facebook, ig = m.instagram, z = ig.zielgruppe || {}, s = ig.stories_7t || {};
   const GES = { M: "Männer", F: "Frauen", U: "ohne Angabe" };
   const warn = (m.fehler || []).length ? `<div class="v2-msg err w12" style="grid-column:1/-1">📉 ${m.fehler.map(f => `Meta-Zahlen ${esc(f.quelle)}: „${esc(f.art)}“ liefert seit ${f.n} Läufen nichts (${esc((f.text || "").slice(0, 80))})`).join("<br>")}</div>` : "";
-  const ziel = (z.geschlecht || []).length ? `<h3 class="v2-h3">Geschlecht</h3>${mzBalken(z.geschlecht.map(x => ({ ...x, name: GES[x.name] || x.name })))}
-      <h3 class="v2-h3">Alter</h3>${mzBalken(z.alter || [])}<h3 class="v2-h3">Top-Städte</h3>${mzBalken(z.staedte || [])}<h3 class="v2-h3">Top-Länder</h3>${mzBalken(z.laender || [])}
+  const ziel = (z.geschlecht || []).length ? `<div class="v2-mz-zwei"><div><h3 class="v2-h3">Geschlecht</h3>${mzBalken(z.geschlecht.map(x => ({ ...x, name: GES[x.name] || x.name })))}
+      <h3 class="v2-h3">Alter</h3>${mzBalken(z.alter || [])}</div><div><h3 class="v2-h3">Top-Städte</h3>${mzBalken(z.staedte || [])}<h3 class="v2-h3">Top-Länder</h3>${mzBalken(z.laender || [])}</div></div>
       <small class="v2-sub">Follower-Zielgruppe laut Instagram (Stand ${esc(datumDe(ig.stand_am || m.heute))}).</small>` : emptyRow("Zielgruppe kommt mit dem nächsten Nachtlauf.");
   return warn
     + mzPlattform("Facebook", fb, [["aufrufe", "Aufrufe"], ["zuschauer", "Zuschauer (Summe der Tage)"], ["interaktionen", "Interaktionen"]])

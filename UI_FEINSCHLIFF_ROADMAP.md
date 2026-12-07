@@ -208,6 +208,11 @@ Reihenfolge: F0 -> F1 -> F2 -> F3, danach F4-F7 in beliebiger Folge. Alles nur O
   (31 Rechner, 1 iPad; Hintergrund statt Weiss). Groesste, falls gewuenscht als Nacharbeit: Saeulen „Stunden ohne Auftrag“ 516 px,
   EUeR „So entsteht die Zahl“ 510 px, Investment „Watchlist verwalten“ 484 px, Reichweiten „Stories & Einnahmen“ 354 px.
 
+- **Nacharbeit 2026-12-07 (CEO-Go nach Abschluss):** die vier groessten ungleichen Reihen -- Saeulen (Stunden-Formular als Leiste,
+  Zuordnung volle Breite zweispaltig), EUeR (Summen + Erklaerung als Stapel neben der Tabelle), Investment (Echtes Depot + Watchlist
+  gestapelt, Datenquellen volle Breite zweispaltig), Reichweiten (Zielgruppe zweispaltig). Messung 3 Groessen: Saeulen, EUeR,
+  Reichweiten ohne Befund, Investment 484 -> 154 px, 0 JS-Fehler. Beispiele vom CEO abgenommen. Tests `TestNacharbeitVierReihen`.
+
 ## Gate je Etappe (Verifikation vorab)
 
 - Messskript ueber dieselben 80 Ansichten in **allen drei Groessen** (iPhone 402 px, iPad 820 px, Rechner 1440 px; Nachtrag

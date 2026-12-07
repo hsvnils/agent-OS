@@ -223,6 +223,26 @@ class TestF7Kleinigkeiten(unittest.TestCase):
         self.assertIn("#v2-app .v2-zahl-tab td:nth-child(-n+2) { white-space: nowrap; }", CSS)
 
 
+class TestNacharbeitVierReihen(unittest.TestCase):
+    """Nacharbeit nach der Gesamtmessung (CEO-Go 2026-12-07): die vier groessten ungleichen Reihen."""
+
+    def test_1_saeulen_stunden_als_leiste(self):
+        self.assertIn('${tile("Stunden ohne Auftrag", stunden, "w12 v2-sl v2-sl-std")}\n    ${tile("Belege zuordnen", zuordnen, "w12 v2-sl")}', JS)
+        self.assertIn('<div class="v2-zwei-spalten">${ein.map(beleg).join("")}</div>', JS)
+        self.assertIn("#v2-app .v2-sl-std .v2-an-zeile.v2-sl-stdform { grid-template-columns: repeat(4, minmax(0, 1fr)); }", CSS)
+
+    def test_2_euer_mit_summen(self):
+        self.assertIn('stapel("w4", kpiTile("Einnahmen " + jahr, cent2eur(e.einnahmen_cent)', JS)
+        self.assertIn('kpiTile((e.gewinn_cent >= 0 ? "Gewinn " : "Verlust ") + jahr, cent2eur(e.gewinn_cent)', JS)
+
+    def test_3_investment_stapel_und_quellen(self):
+        self.assertIn('${stapel("w6", depotEchtTile(DP)', JS)
+        self.assertIn("#v2-app #inv-quellen { columns: 2; column-gap: 28px; }", CSS)   # Liste wird nachgeladen -> am Behaelter
+
+    def test_4_reichweiten_zielgruppe_zweispaltig(self):
+        self.assertIn('const ziel = (z.geschlecht || []).length ? `<div class="v2-mz-zwei"><div><h3 class="v2-h3">Geschlecht</h3>', JS)
+
+
 def _lade(name):
     spec = importlib.util.spec_from_file_location(f"ui_pruefung_{name}", WERKZEUG / f"{name}.py")
     mod = importlib.util.module_from_spec(spec)
