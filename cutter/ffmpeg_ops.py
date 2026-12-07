@@ -437,6 +437,60 @@ def ton_mastern(roh: Path, ziel: Path, *, ziel_lufs: float) -> bool:
                  "-c:a", "aac", "-b:a", "192k", "-ar", str(ZIEL_HZ_V2), "-ac", "2", "-movflags", "+faststart", str(ziel)])
 
 
+UEBERGANG_FPS = 30
+
+
+def _stueckweise(segmente: list[Path], weich_an: list[bool], uebergang: float, arten: list[str] | None,
+                 roh: Path, bild: list[str]) -> bool:
+    """BF-92 (CEO-Go 2026-12-07): Ueberblenden ohne alle Clips gleichzeitig zu oeffnen. Der fruehere Filtergraph hielt
+    alle Segmente offen und lief auf der NAS (wenig freier Speicher) mal 15, mal ueber 20 Minuten -> Zeitgrenze, harter
+    Notweg (5 von 8 Naechten). Jetzt: je Segment der Mittelteil, je weichem Schnitt ein kurzes Uebergangsstueck aus
+    nur zwei Eingaengen (letzte/erste N Bilder, xfade + acrossfade), alles mit denselben Einstellungen kodiert und
+    per concat ohne Neukodieren aneinandergehaengt. Ueberblend-Laenge auf ganze Bilder gerundet."""
+    fps = UEBERGANG_FPS
+    tf = max(1, round(uebergang * fps))
+    t = tf / fps
+    bilder = [round(dauer_von(x) * fps) for x in segmente]
+    vor = [False] + list(weich_an)
+    nach = list(weich_an) + [False]
+    if any(n - (tf if v else 0) - (tf if w else 0) < 1 for n, v, w in zip(bilder, vor, nach)):
+        return False                                       # Segment zu kurz fuer zwei Ueberblendungen
+    enc = bild[:-1]                                        # gleiche Kodierung wie der harte Weg, ohne Zieldatei
+    arbeit = roh.with_suffix(".stuecke")
+    arbeit.mkdir(exist_ok=True)
+    stuecke: list[Path] = []
+    try:
+        for i, seg in enumerate(segmente):
+            a, b = (tf if vor[i] else 0), bilder[i] - (tf if nach[i] else 0)
+            kern = arbeit / f"k{i:03d}.mkv"
+            graph = (f"[0:v]trim=start_frame={a}:end_frame={b},setpts=PTS-STARTPTS[v];"
+                     f"[0:a]atrim=start={a / fps:.6f}:end={b / fps:.6f},asetpts=PTS-STARTPTS[a]")
+            if not _run(["ffmpeg", "-y", "-i", str(seg), "-filter_complex", graph, "-map", "[v]", "-map", "[a]",
+                         *enc, str(kern)]):
+                return False
+            stuecke.append(kern)
+            if nach[i]:
+                art = (arten[i] if arten and i < len(arten) else None) or "fade"   # Art je Schnitt (C3)
+                ueb = arbeit / f"u{i:03d}.mkv"
+                n = bilder[i]
+                graph = (f"[0:v]trim=start_frame={n - tf}:end_frame={n},setpts=PTS-STARTPTS,settb=AVTB[x];"
+                         f"[1:v]trim=end_frame={tf},setpts=PTS-STARTPTS,settb=AVTB[y];"
+                         f"[x][y]xfade=transition={art}:duration={t:.6f}:offset=0[v];"
+                         f"[0:a]atrim=start={(n - tf) / fps:.6f}:end={n / fps:.6f},asetpts=PTS-STARTPTS[p];"
+                         f"[1:a]atrim=end={t:.6f},asetpts=PTS-STARTPTS[q];[p][q]acrossfade=d={t:.6f}[a]")
+                if not _run(["ffmpeg", "-y", "-i", str(seg), "-i", str(segmente[i + 1]), "-filter_complex", graph,
+                             "-map", "[v]", "-map", "[a]", *enc, str(ueb)]):
+                    return False
+                stuecke.append(ueb)
+        liste = arbeit / "liste.txt"
+        liste.write_text("".join(f"file '{x.as_posix()}'\n" for x in stuecke), encoding="utf-8")
+        return _run(["ffmpeg", "-y", "-f", "concat", "-safe", "0", "-i", str(liste), "-c", "copy", str(roh)])
+    finally:
+        for x in arbeit.glob("*"):
+            x.unlink(missing_ok=True)
+        arbeit.rmdir()
+
+
 def zusammenfuegen_v2(segmente: list[Path], ziel: Path, *, weich: bool, ziel_lufs: float,
                       untertitel_ass: Path | None = None, uebergang: float = 0.35,
                       weich_an: list[bool] | None = None, arten: list[str] | None = None) -> bool:
@@ -453,12 +507,11 @@ def zusammenfuegen_v2(segmente: list[Path], ziel: Path, *, weich: bool, ziel_luf
     roh, liste = ziel.with_suffix(".roh.mkv"), ziel.with_suffix(".concat.txt")
     bild = ["-c:v", "libx264", "-preset", "medium", "-crf", "20", "-pix_fmt", "yuv420p",
             "-c:a", "pcm_s16le", "-ar", str(ZIEL_HZ_V2), "-ac", "2", str(roh)]
-    if weich:
-        filters, vlabel, alabel = _uebergang_graph(segmente, weich_an, uebergang, arten)
-        cmd = ["ffmpeg", "-y"]
-        for s in segmente:
-            cmd += ["-i", str(s)]
-        cmd += ["-filter_complex", ";".join(filters), "-map", vlabel, "-map", alabel] + bild
+    if weich:                                   # BF-92: stueckweise statt ein Graph ueber alle Segmente
+        try:
+            return _stueckweise(segmente, weich_an, uebergang, arten, roh, bild) and ton_mastern(roh, ziel, ziel_lufs=ziel_lufs)
+        finally:
+            roh.unlink(missing_ok=True)
     else:                                       # Concat liest nacheinander und braucht kaum Speicher
         liste.write_text("".join(f"file '{s.as_posix()}'\n" for s in segmente), encoding="utf-8")
         cmd = ["ffmpeg", "-y", "-f", "concat", "-safe", "0", "-i", str(liste)]
