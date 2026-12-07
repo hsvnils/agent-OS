@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-07 12:50] — Claude Code
+- **Was:** Branch `ai/nachtlauf-n1n2` (inkl. Plan) nach `main` gemergt und Deploy vorbereitet (NAS `luna-os`, Cutter-Worker MACO470); Zeitplan des MACO470 wird erst mit N3 installiert.
+- **Warum:** CEO „Go für Merge, Push und Deploy, Go für N3, Backup ja“.
+- **Betroffen:** `cutter/*`, `orchestrator/channels/web/app.py`, `deploy/luna-reel-nacht.*`
+
 ## [2026-12-07 12:22] — Claude Code
 - **Was:** NACHTLAUF_MACO N1+N2: Sperre geraeteuebergreifend ueber LUNA-OS (Clips relativ im Einreichen, Reel-Liste als Sperrquelle), NAS-Sperrhistorie (61 Laeufe) auf den MACO470 uebernommen; Zeitplan `deploy/luna-reel-nacht.*` (noch nicht installiert), `--probe`, Sperrdatei je Zustand; CEO-Vorgabe umgesetzt: LUNA-OS archiviert jedes Reel mit Datum in `reel_work/outbox/<Datum>/`. Probelauf MACO470: 1:53 min, 5 Ueberblendungen, bildgenau. Doku: Datenfluesse (Archiv, Timer, Startzeit DSM 03:00 statt falsch 03:30). Tests `test_nachtlauf.py` (11) mit 10 Gegenproben.
 - **Warum:** CEO „Go für N1 und N2. Auf der NAS müssen die Videos natürlich dann gesichert werden (inkl. Datum)“.
