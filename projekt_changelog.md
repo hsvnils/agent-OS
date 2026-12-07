@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-07 19:01] — Claude Code
+- **Was:** `ai/sammel-offen` nach `main` gemergt (Sammel-Roadmap S01-S16 zurueckgestellt, Doku-Check `pruefe_sammel`).
+- **Warum:** CEO-Go „Merge und Push“ 2026-12-07; reine Doku/Pruefskript, kein Deploy noetig.
+- **Betroffen:** `main`, `SAMMEL_OFFEN_ROADMAP.md`, `scripts/doku_check.py`
+
 ## [2026-12-07 18:57] — Claude Code
 - **Was:** Neue Sammel-Roadmap `SAMMEL_OFFEN_ROADMAP.md` mit allen offenen Punkten vom 07.12. (S01-S16, je mit Quell-Roadmap und Abschluss „schliesst“/„Teil“), zurueckgestellt; im Roadmap-Verzeichnis eingetragen. Doku-Check prueft neu `pruefe_sammel` (Quell-Roadmap existiert; erledigter Punkt mit „schliesst“ verlangt abgeschlossene Quelle), Regel in `governance/roadmap-workflow.md`, Tests mit Gegenprobe.
 - **Warum:** CEO 2026-12-07: offene Aufgaben in eigener Roadmap merken und nach hinten stellen; beim Abschluss eines Punktes die Quell-Roadmaps mit abschliessen; zuerst ein dringendes Thema.
