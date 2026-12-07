@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-07 20:03] — Claude Code
+- **Was:** Seitenpruefung LUNA-OS (read-only): 80 Ansichten auf iPhone 17 Pro (402 px) und Rechner (1440 px) mit echten Daten (lesend von der NAS, nicht im Git) gemessen und als Bild durchgesehen; Befunde und Vorschlaege als `UI_FEINSCHLIFF_ROADMAP.md` (12 Befunde, Etappen F0-F7) angelegt und im Verzeichnis eingetragen; nebenbei BF-120 (AI-Inbox-Zeichensalat) dokumentiert.
+- **Warum:** CEO 2026-12-07: alle Seiten auf leere weisse Bereiche und Asymmetrien pruefen, dokumentieren, Verbesserungen ueberlegen.
+- **Betroffen:** `UI_FEINSCHLIFF_ROADMAP.md`, `ROADMAP.md`, `docs/bekannte-fehler.md`
+
 ## [2026-12-07 19:50] — Claude Code
 - **Was:** `LUNA_OS_UI_ROADMAP.md` abgeschlossen (Etappen 1-6, GLAS G1-G6, Glas als Standard, MENUE M1-M3); Sammel-Roadmap S01 auf ✅; Roadmap-Verzeichnis und offene Punkte fortgeschrieben.
 - **Warum:** CEO 2026-12-07 „Sichtabnahme passt“; Regel Sammel-Roadmap: erledigter Punkt mit „schliesst“ schliesst die Quell-Roadmap.
