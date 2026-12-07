@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-07 14:13] — Claude Code
+- **Was:** Deploy GLAS G3-G5 verifiziert (NAS: `style-v2.css?v=126`, alle drei Abschnitte vorhanden; LUNA-OS antwortet).
+- **Warum:** CEO „Deploy gemacht“.
+- **Betroffen:** `LUNA_OS_UI_ROADMAP.md`
+
 ## [2026-12-07 14:12] — Claude Code
 - **Was:** Branch `ai/ui-glas5` nach `main` gemergt (GLAS G5); ein Deploy fuer G3-G5 vorbereitet (`luna-os`, Cache v126).
 - **Warum:** CEO-Go fuer Merge, Push und Deploy.
