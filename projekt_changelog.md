@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-07 22:02] — Claude Code
+- **Was:** `ai/ui-feinschliff-f4` nach `main` gemergt (UI_FEINSCHLIFF F4).
+- **Warum:** CEO-Go „Merge, Push und Deploy“ 2026-12-07.
+- **Betroffen:** `main`; Deploy `luna-os` (Cache v136/v244)
+
 ## [2026-12-07 21:37] — Claude Code
 - **Was:** UI_FEINSCHLIFF F4 gebaut (Branch `ai/ui-feinschliff-f4`): iPhone -- Listen-Tabellen als Karten (`kartenTabellen`), gequetschte Zeilen gestapelt (`gestapelteZeilen`); Rechner/iPad unveraendert; Cache v136/v244; Tests `TestF4Iphone` mit 4 Gegenproben, Observer-Tests aus F1/F2 an den erweiterten Seitenaufbau angepasst. Vorher: Deploy F3 auf der NAS geprueft (read-only, md5-gleich mit `main`).
 - **Warum:** CEO-Go F4 2026-12-07, Beispiele abgenommen („Passt, bau F4 final ein“); „Deploy gemacht“ fuer F3.
