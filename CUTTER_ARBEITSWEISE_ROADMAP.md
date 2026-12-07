@@ -4,8 +4,8 @@
 - Stand: 2026-12-07
 - Arbeitsbranch: `ai/plan-cutter-arbeitsweise` (Plan); Umsetzung je Etappe auf eigenem Branch `ai/cutter-w<n>`
 - Basiscommit: `a754b19`
-- Naechster Schritt: W4 auf `ai/cutter-w4` gebaut (Schalter Standard aus) -> CEO hoert A/B/C und waehlt die Stufe; dann
-  Push, Merge, Deploy und Schalter in der `.env` von NAS (Ersatzlauf) und MACO470 setzen (CEO, kein Wert im Chat).
+- Naechster Schritt: W4 gemergt, CEO-Wahl Stufe „an“ (Hoerprobe B). CEO setzt `CUTTER_TONEFFEKTE=an` in der `.env` von MACO470
+  und NAS; Nachtlauf pruefen (`toneffekte` im Bericht, Ereignisse `ton`); Hoerabnahme am naechsten Reel. Offen: W3b, W5 (optional).
 - Hinweis: Diese Roadmap ist ein geplanter Ablauf und wird nur durch einen ausdruecklichen CEO-Auftrag zur
   aktuellen Arbeit. Sie aktiviert keine Umsetzung automatisch.
 

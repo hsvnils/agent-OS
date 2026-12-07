@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-07 13:35] — Claude Code
+- **Was:** Branch `ai/cutter-w4` nach `main` gemergt; CEO-Wahl Toneffekte Stufe „an“ im Register (BESCHLOSSEN). Deploy vorbereitet; Schalter `CUTTER_TONEFFEKTE=an` setzt der CEO in den `.env`-Dateien.
+- **Warum:** CEO „B_an, Push gemacht, Go für Merge, Push und Deploy“.
+- **Betroffen:** `cutter/*`, `docs/entscheidungs-register.md`, `CUTTER_ARBEITSWEISE_ROADMAP.md`
+
 ## [2026-12-07 13:26] — Claude Code
 - **Was:** CUTTER_ARBEITSWEISE W4 Toneffekte: `cutter/toneffekte.py` (Whoosh/Impact aus ffmpeg, Schalter `CUTTER_TONEFFEKTE` aus/an/voll, Begrenzer, Mastern), Einbau in die Pipeline nach der Ereignistabelle (vor der Kontrolle), Ereignisse `ton`, C1-Messung Sprache/Hintergrund. Tests `test_toneffekte.py` (8) mit 8 Gegenproben. Hoerprobe A/B/C aus dem Probe-Reel.
 - **Warum:** CEO „Go für W4 Toneffekte“.
