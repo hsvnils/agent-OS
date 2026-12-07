@@ -141,6 +141,35 @@ class TestF4Iphone(unittest.TestCase):
         self.assertIn("kennzahlReihen(a); kurzeKacheln(a); kartenTabellen(a); gestapelteZeilen(a);", JS)
 
 
+class TestF5Rechner(unittest.TestCase):
+    def test_1_jede_verwendete_breite_ist_definiert(self):
+        # Team und Preisliste nutzten w5/w7, die es nicht gab -> nur ein Viertel breit
+        benutzt = set(re.findall(r'"w(\d+)[ "]', JS))
+        definiert = set(re.findall(r"\.v2-tile\.w(\d+) \{ grid-column: span", CSS))
+        self.assertEqual(benutzt - definiert, set())
+        self.assertIn("@media (max-width: 1000px) { .v2-tile.w5, .v2-tile.w7 { grid-column: span 12; } }", CSS)
+        self.assertIn("for (const w of [12, 8, 7, 6, 5, 4, 3])", JS)              # Kennzahl-Reihe rechnet mit
+
+    def test_2_ofc_listen_zweispaltig_nur_breit(self):
+        f = _funktion("zweispaltigeListen")
+        self.assertIn('if (!BREIT.matches || AKTIV !== "ofc") return;', f)
+        self.assertIn("if (zeilen.length >= 6 && zeilen.length >= kinder.length * 0.8)", f)
+        self.assertIn('const BREIT = matchMedia("(min-width: 1200px)");', JS)
+        self.assertIn("#v2-app .v2-liste-zwei { columns: 2; column-gap: 28px; }", CSS)
+        self.assertIn("zweispaltigeListen(a); }", JS)
+
+    def test_3_vertragswerk_volle_breite(self):
+        self.assertIn("#v2-app .v2-vt-liste { max-width: none; grid-template-columns: repeat(2, minmax(0, 1fr)); }", CSS)
+
+    def test_4_seiten(self):
+        self.assertIn('${tile("Formate", `<div class="v2-form v2-zwei-spalten">${wahl}</div>`, "w7")}', JS)
+        self.assertIn(".v2-form.v2-zwei-spalten { display: block; }", CSS)
+        self.assertIn('${stapel("w4", (u.verlustvortrag ? tile("Verlustvortrag aus "', JS)
+        self.assertIn('letzteUngerade = alle.length % 2 === 1 && i === alle.length - 1', JS)
+        self.assertIn('kpiTile("Firmen gesamt", String(u.firmen_gesamt || 0), null, "im CRM").replace(\'class="v2-tile \', \'class="v2-tile w6 \')', JS)
+        self.assertIn('c.classList.contains("v2-stapel")', _funktion("kurzeKacheln"))   # Stapel zaehlt als Nachbar
+
+
 def _lade(name):
     spec = importlib.util.spec_from_file_location(f"ui_pruefung_{name}", WERKZEUG / f"{name}.py")
     mod = importlib.util.module_from_spec(spec)

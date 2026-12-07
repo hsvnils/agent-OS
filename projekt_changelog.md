@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-07 22:15] — Claude Code
+- **Was:** UI_FEINSCHLIFF F5 gebaut (Branch `ai/ui-feinschliff-f5`): BF-121 behoben (`w5`/`w7` fehlten: Team und Preisliste ein Viertel breit); Preisliste-Formate und Vertragswerk zweispaltig; OFC-Listen ab 1200 px zweispaltig; Anbieter, CRM und Finanzen ohne allein stehende Kacheln; Stapel zaehlen fuer kurze Kacheln als Nachbar; Cache v139/246; Tests `TestF5Rechner` mit 4 Gegenproben. Vorher: Deploy F4 auf der NAS geprueft (read-only, md5-gleich mit `main`).
+- **Warum:** CEO-Go F5 2026-12-07, Beispiele abgenommen („Passt, bau F5 final ein“); „Deploy gemacht“ fuer F4.
+- **Betroffen:** `orchestrator/channels/web/static/app-v2.js`, `style-v2.css`, `index-v2.html`, `orchestrator/tests/test_ui_feinschliff.py`, `UI_FEINSCHLIFF_ROADMAP.md`, `ROADMAP.md`, `UI.md`, `docs/bekannte-fehler.md` (BF-121)
+
 ## [2026-12-07 22:02] — Claude Code
 - **Was:** `ai/ui-feinschliff-f4` nach `main` gemergt (UI_FEINSCHLIFF F4).
 - **Warum:** CEO-Go „Merge, Push und Deploy“ 2026-12-07.
