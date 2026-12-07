@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-07 20:29] — Claude Code
+- **Was:** UI_FEINSCHLIFF F0 + F1 gebaut (Branch `ai/ui-feinschliff-f1`): F0 Pruefwerkzeug `scripts/ui_pruefung/` (Testserver ohne Backend, Messskript, Lauf, Vorher-Nachher-Auswertung; Testdaten nur lesend von der NAS nach `~/.cache/luna-ui-pruefung`, nicht im Git). F1 Kennzahl-Reihe (`kennzahlReihen`, `.v2-kz-reihe`): Kennzahlen teilen sich am Rechner die volle Breite, iPhone 2 Spalten; Messung 23 von 29 Luecken weg, 0 neue Befunde; Cache v129/v239; Tests `test_ui_feinschliff.py` (12) mit 7 Gegenproben.
+- **Warum:** CEO-Go „F0 + F1“ 2026-12-07; Beispiele gezeigt und abgenommen („Passt, bau F0 und F1 final ein“).
+- **Betroffen:** `orchestrator/channels/web/static/app-v2.js`, `style-v2.css`, `index-v2.html`, `scripts/ui_pruefung/*`, `orchestrator/tests/test_ui_feinschliff.py`, `UI_FEINSCHLIFF_ROADMAP.md`, `UI.md`, `docs/datenfluesse.md`, `docs/entscheidungs-register.md`
+
 ## [2026-12-07 20:03] — Claude Code
 - **Was:** Seitenpruefung LUNA-OS (read-only): 80 Ansichten auf iPhone 17 Pro (402 px) und Rechner (1440 px) mit echten Daten (lesend von der NAS, nicht im Git) gemessen und als Bild durchgesehen; Befunde und Vorschlaege als `UI_FEINSCHLIFF_ROADMAP.md` (12 Befunde, Etappen F0-F7) angelegt und im Verzeichnis eingetragen; nebenbei BF-120 (AI-Inbox-Zeichensalat) dokumentiert.
 - **Warum:** CEO 2026-12-07: alle Seiten auf leere weisse Bereiche und Asymmetrien pruefen, dokumentieren, Verbesserungen ueberlegen.

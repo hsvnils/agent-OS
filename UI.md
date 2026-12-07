@@ -276,6 +276,11 @@ das einzige Design. UI-V2 ist ein **helles, glasiges, dashboard-/sektionsbasiert
   (`--g-chip`, eigene Unschaerfe, 8 px Abstand); aktiver Bereich als hellerer Chip. 901-1320 px: nur Symbole, aktiver Bereich
   mit Namen (Name sonst als Tooltip). „LUNA fragen“ wird nie abgeschnitten (die Suche gibt nach). Schmal (iPhone/iPad hoch)
   bleibt die Glasleiste.
+- **UI_FEINSCHLIFF F1 (CEO 2026-12-07) -- Kennzahl-Reihe:** Kennzahl-Kacheln nicht mehr von Hand anordnen; aufeinanderfolgende
+  reine Kennzahl-Kacheln (Titel, Zahl, Unterzeile, kleiner Balken), die eine ganze Reihe bilden, fasst `kennzahlReihen` nach jedem
+  Seitenaufbau zu `.v2-kz-reihe` zusammen: Rechner volle Breite gleich verteilt, iPad 2 (bzw. 3) Spalten, iPhone 2 Spalten, ungerade
+  letzte volle Breite. Neue Kennzahl-Kacheln einfach hintereinander in das Raster setzen. Pruefung jeder UI-Aenderung mit
+  `scripts/ui_pruefung/` (F0).
 - **MENUE M1-M3 (CEO 2026-12-07):** Bereich „🏛 Selbststaendigkeit“ (Saeulen, Plan & Meilensteine, Kneipen); Zeit nicht im
   Seitenmenue (Start-Kachel, Auftrag). Hauptmenue frei anordnen (Griff ziehen im Seitenmenue oder in den Einstellungen,
   `PREFS.menue`); Leiste unten in den Einstellungen waehlen und anordnen (`PREFS.leiste`). Sortierlisten: Griff 44 px,

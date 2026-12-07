@@ -1,0 +1,141 @@
+"""UI_FEINSCHLIFF F0 (Pruefwerkzeug) und F1 (Kennzahl-Reihe), CEO-Go 2026-12-07.
+
+F1 wurde headless mit echten Daten gemessen (80 Ansichten, iPhone 402 px + Rechner 1440 px): 23 von 29 Reihen-Luecken weg,
+keine neuen Befunde. Hier werden die Bausteine geprueft (kein Browser noetig) und der Testserver aus F0 echt gestartet.
+"""
+import http.client
+import importlib.util
+import json
+import os
+import pathlib
+import re
+import tempfile
+import threading
+import unittest
+
+from orchestrator.channels.web.app import STATIC
+
+ROOT = pathlib.Path(__file__).resolve().parents[2]
+JS = (STATIC / "app-v2.js").read_text(encoding="utf-8")
+CSS = (STATIC / "style-v2.css").read_text(encoding="utf-8")
+WERKZEUG = ROOT / "scripts" / "ui_pruefung"
+
+
+def _funktion(name):
+    return JS.split(f"function {name}(")[1].split("\n}\n")[0]
+
+
+class TestF1KennzahlReihe(unittest.TestCase):
+    def test_1_nur_reine_kennzahl_kacheln(self):
+        f = _funktion("istKennzahl")
+        self.assertIn('t.hasAttribute("data-wid")', f)                     # Dashboard (frei anordenbar) bleibt aussen vor
+        self.assertIn('t.matches(".w8, .w12, .tall")', f)                  # breite Kacheln sind keine Kennzahlen
+        self.assertIn('[...t.children].every(c => c.matches(KZ_TEILE))', f)  # Kacheln mit Liste/Tabelle bleiben, wie sie sind
+        self.assertIn(".v2-re-balken, .v2-ak-ziel", JS)                     # Fortschrittsbalken (Rechnungen, App) gehoeren dazu
+
+    def test_2_nur_ganze_reihen(self):
+        f = _funktion("kennzahlReihen")
+        # zusammengefasst wird nur, was am Reihenanfang beginnt und mit der Reihe endet (sonst entstuende eine neue Luecke)
+        self.assertIn("if (lauf.length >= 2 && start === 0 && zeilenende) {", f)
+        self.assertIn("const sp = kzSpalten(c), neueReihe = pos + sp > 12; if (neueReihe) pos = 0;", f)
+        self.assertIn('String(n <= 6 ? n : Math.ceil(n / Math.ceil(n / 5)))', f)   # 7 -> 4+3, 9 -> 5+4
+        # Regression aus dem Prototyp: ein Zeilenkommentar hatte das Einfuegen der Reihe verschluckt
+        zeile = [z for z in f.splitlines() if "--kz-n" in z][0]
+        self.assertNotIn("//", zeile)
+        self.assertIn("lauf[0].before(r);", zeile)
+
+    def test_3_nach_jedem_seitenaufbau_vor_dem_zeichnen(self):
+        self.assertIn('new MutationObserver(() => kennzahlReihen(a)).observe(a, { childList: true, subtree: true });', JS)
+
+    def test_4_breiten(self):
+        self.assertIn(".v2-kz-reihe { grid-column: 1 / -1; display: grid; gap: 16px; "
+                      "grid-template-columns: repeat(var(--kz-n, 4), minmax(0, 1fr)); min-width: 0; }", CSS)
+        # muss staerker sein als .v2-tile.w3, das weiter unten steht (sonst verrutschen die App-Kacheln)
+        self.assertIn(".v2-grid .v2-kz-reihe > .v2-tile { grid-column: auto; min-width: 0; }", CSS)
+        self.assertGreater(CSS.index(".v2-tile.w3 { grid-column: span 3; }"), CSS.index(".v2-grid .v2-kz-reihe > .v2-tile"))
+        iphone = CSS.split("@media (max-width: 620px) {\n  .v2-kz-reihe")[1].split("\n}\n")[0]
+        self.assertIn("grid-template-columns: repeat(2, minmax(0, 1fr));", iphone)          # iPhone 2 Spalten
+        self.assertIn(".v2-grid .v2-kz-reihe > .v2-tile:last-child:nth-child(odd) { grid-column: 1 / -1; }", iphone)
+
+    def test_5_cache_neu(self):
+        html = (STATIC / "index-v2.html").read_text(encoding="utf-8")
+        self.assertGreaterEqual(int(re.search(r"app-v2\.js\?v=(\d+)", html).group(1)), 239)
+        self.assertGreaterEqual(int(re.search(r"style-v2\.css\?v=(\d+)", html).group(1)), 129)
+
+
+def _lade(name):
+    spec = importlib.util.spec_from_file_location(f"ui_pruefung_{name}", WERKZEUG / f"{name}.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+class TestF0Werkzeug(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        d = pathlib.Path(self.tmp.name)
+        (d / "daten.json").write_text(json.dumps({"/api/kunden": {"kunden": [1]}}), encoding="utf-8")
+        alt = os.environ.get("UI_PRUEFUNG_DATEN")
+        os.environ["UI_PRUEFUNG_DATEN"] = str(d)
+        self.addCleanup(lambda: os.environ.__setitem__("UI_PRUEFUNG_DATEN", alt) if alt else os.environ.pop("UI_PRUEFUNG_DATEN", None))
+        self.srv = _lade("server")
+        self.http = self.srv.http.server.ThreadingHTTPServer(("127.0.0.1", 0), self.srv.H)
+        threading.Thread(target=self.http.serve_forever, daemon=True).start()
+        self.addCleanup(self.http.shutdown)
+        self.d = d
+
+    def _get(self, pfad, methode="GET"):
+        c = http.client.HTTPConnection("127.0.0.1", self.http.server_address[1], timeout=5)
+        c.request(methode, pfad)
+        r = c.getresponse()
+        return r.status, r.read().decode("utf-8", "replace"), r.getheader("Cache-Control")
+
+    def test_1_seite_mit_messskript_und_ohne_zwischenspeicher(self):
+        code, text, cache = self._get("/?seite=kunden&mess=1")
+        self.assertEqual(code, 200)
+        self.assertIn("window.__audit = function", text)
+        self.assertIn('src="/static/app-v2.js', text)
+        self.assertEqual(cache, "no-store")                                  # sonst misst der Browser einen alten Stand
+
+    def test_2_daten_nur_aus_der_datei_und_fehlende_werden_notiert(self):
+        self.assertEqual(json.loads(self._get("/api/kunden")[1]), {"kunden": [1]})
+        self.assertEqual(self._get("/api/gibtsnicht?x=1")[1], "{}")
+        self.assertIn("/api/gibtsnicht?x=1", (self.d / "fehlt.txt").read_text())
+
+    def test_3_keine_dateien_ausserhalb_von_static(self):
+        self.assertEqual(self._get("/static/../app.py")[0], 404)
+        self.assertEqual(self._get("/static/%2e%2e/app.py")[0], 404)
+
+    def test_4_schreibt_nichts(self):
+        vorher = sorted(p.name for p in self.d.iterdir())
+        self.assertEqual(json.loads(self._get("/api/kunden", "POST")[1]), {"ok": True})
+        self.assertEqual(sorted(p.name for p in self.d.iterdir()), vorher)
+
+    def test_5_iphone_rahmen(self):
+        code, text, _ = self._get("/rahmen?seite=kunden&h=1200")
+        self.assertIn('style="width:402px;height:1200px', text)
+        self.assertIn("seite=kunden", text)
+
+    def test_6_daten_nie_im_repo(self):
+        self.assertTrue(str(_lade("daten_holen").ORDNER).startswith(str(self.d)))
+        self.assertNotIn(str(ROOT), str(self.d))
+        self.assertFalse(list(WERKZEUG.glob("*.json")))                      # keine Geschaeftsdaten neben dem Werkzeug
+        holen = (WERKZEUG / "daten_holen.py").read_text(encoding="utf-8")
+        self.assertNotIn("print(env", holen)                                  # Zugangsdaten werden nie ausgegeben
+        self.assertIn('urllib.request.Request("http://localhost:8765" + p', holen)   # nur GET (kein data=)
+        self.assertNotIn("data=", holen)
+
+    def test_7_auswertung_vergleicht(self):
+        a = _lade("auswerten")
+        for lauf, b in (("vorher", [{"art": "reihe-luecke", "frei": 51, "n": 2, "kacheln": ["A"], "y": 1}]), ("nachher", [])):
+            (self.d / lauf / "mess").mkdir(parents=True)
+            (self.d / lauf / "mess" / "kunden.rechner.json").write_text(json.dumps({"b": b}))
+        a.ORDNER = self.d
+        self.assertEqual(len(a.befunde("vorher")["kunden.rechner"]["b"]), 1)
+        self.assertEqual(a.befunde("nachher")["kunden.rechner"]["b"], [])
+        self.assertIn("Luecke rechts 51 %", a.zeile(a.befunde("vorher")["kunden.rechner"]["b"][0]))
+
+
+if __name__ == "__main__":
+    unittest.main()
