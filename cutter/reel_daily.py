@@ -214,11 +214,12 @@ def lauf(*, source: Path, outbox: Path, state: Path, tag: date | None = None,
 
     spiele = sorted({c.get("spiel", "?") for c in verwendet}) or ([gewaehlt] if gewaehlt else [])
     caption = posting_text(spiele)
+    tabelle, ablauf = _tabelle_und_ablauf(bericht, {s.name: c["pfad"] for c, s in zip(auswahl, staged)})
     meta = {"datum": tag.isoformat(), "thema": thema[0], "caption": caption,
             "status": "fertig_wartet_auf_freigabe", "fb_video_id": None,
             "ziel_dauer": ziel_dauer, "dauer_sek": bericht.get("dauer_sek"), "reel": str(ausgabe),
             "verwendete_clips": [c["pfad"] for c in verwendet],
-            "spiel": label, "spiele": spiele, "schnitt": bericht}
+            "spiel": label, "spiele": spiele, "schnitt": bericht, "ereignisse": tabelle, "ablauf": ablauf}
     (tag_dir / "metadata.json").write_text(json.dumps(meta, ensure_ascii=False, indent=2), "utf-8")
 
     with used_pfad.open("a", encoding="utf-8") as f:
@@ -231,6 +232,84 @@ def lauf(*, source: Path, outbox: Path, state: Path, tag: date | None = None,
     return {"ok": True, "datum": tag.isoformat(), "thema": thema[0], "spiel": label, "reel": str(ausgabe),
             "verwendet": len(verwendet), "dauer_sek": bericht.get("dauer_sek"), "caption": caption,
             "spiele": spiele, "metadata": str(tag_dir / "metadata.json"), "qualitaet": bericht.get("qualitaet")}
+
+
+def _tabelle_und_ablauf(bericht: dict, pfade: dict) -> tuple[dict | None, dict | None]:
+    """W2: Ereignistabelle (mit Folge-Hinweis, falls eingeblendet) und Ablauf mit echten Quellpfaden fuer den Clip-Tausch."""
+    from . import ereignisse, folge_hinweis
+    tab, ablauf = bericht.get("ereignisse"), bericht.get("ablauf")
+    if not (isinstance(tab, dict) and tab.get("ereignisse") and ablauf):
+        return None, None
+    fh = bericht.get("folge_hinweis") or {}
+    if fh.get("ok"):
+        tab = ereignisse.mit_einblendungen(tab, pille=folge_hinweis.PILLE_ZEIT, abspann_ab=fh.get("abspann_ab"))
+    ablauf = {"uebergaenge": ablauf["uebergaenge"],
+              "clips": [dict(c, pfad=pfade.get(c["datei"], c["datei"])) for c in ablauf["clips"]]}
+    return tab, ablauf
+
+
+def tauschen(metadata, nr: int, durch, *, ausgabe=None, state=None) -> dict:
+    """W2 Clip-Tausch: Clip `nr` (ab 1) eines fertigen Reels durch `durch` ersetzen -- alle anderen Ereignisse bleiben
+    auf demselben Bild (gleiche Ausschnitte, gleicher Plan, gleiche Uebergaenge). Der neue Clip bekommt einen
+    Ausschnitt gleicher Laenge, ohne Effekt. Ergebnis: neues Reel daneben (`reel_tausch_<nr>.mp4`) + Metadaten.
+    Kein Upload, die Freigabe bleibt beim CEO."""
+    from . import ereignisse, folge_hinweis
+    from .pipeline import _lade_env
+    metadata = Path(metadata)
+    meta = json.loads(metadata.read_text("utf-8"))
+    ab, alt = meta.get("ablauf"), meta.get("ereignisse")
+    if not ab or not alt:
+        return {"ok": False, "fehler": "Dieses Reel hat noch keine Ereignistabelle (vor W2 geschnitten)."}
+    clips = ab["clips"]
+    if not 1 <= int(nr) <= len(clips):
+        return {"ok": False, "fehler": f"Clip {nr} gibt es nicht (1-{len(clips)})."}
+    durch = Path(durch)
+    if not durch.exists():
+        return {"ok": False, "fehler": f"Datei nicht gefunden: {durch}"}
+    nr = int(nr)
+    hinweis = None
+    if state:
+        if str(durch) in rs.lade_gesperrte(Path(state) / "used.jsonl", date.fromisoformat(meta["datum"])):
+            hinweis = f"Achtung: {durch.name} lief in den letzten {rs.SPERR_TAGE} Tagen schon (Sperre); von Hand gewaehlt."
+    ausgabe = Path(ausgabe) if ausgabe else Path(meta["reel"]).with_name(f"reel_tausch_{nr}.mp4")
+    arbeit = Path(tempfile.mkdtemp(prefix="tausch_"))
+    try:
+        fest, gruppen, pfade = [], {}, {}
+        for i, c in enumerate(clips):
+            neu = i == nr - 1
+            quelle = durch if neu else Path(c["pfad"])
+            ziel = arbeit / f"{i:03d}_{quelle.name}"
+            try:
+                os.symlink(quelle, ziel)
+            except OSError:
+                shutil.copy2(quelle, ziel)
+            pfade[ziel.name] = str(quelle)
+            gruppen[ziel.name] = (durch.parent.name if neu else c.get("spiel")) or ""
+            f = dict(c)
+            if neu:                                     # gleiche Laenge im fertigen Video, ohne Effekt/Zeitlupe
+                f = {"typ": "broll", "quell_dauer": c["dauer"], "start": 0.0, "neu": True}
+            fest.append(f)
+        bericht = schneide_ordner(arbeit, ausgabe, gemini=False, transkribieren=False, gruppen=gruppen,
+                                  fest=fest, fest_uebergaenge=ab["uebergaenge"])
+    finally:
+        shutil.rmtree(arbeit, ignore_errors=True)
+    if not bericht.get("ok"):
+        return {"ok": False, "fehler": bericht.get("fehler", "Schnitt fehlgeschlagen."), "schnitt": bericht}
+    if any(e["art"] == "einblendung" for e in alt["ereignisse"]):    # Hinweis wie im Original
+        bericht["folge_hinweis"] = folge_hinweis.ueber_reel(ausgabe, _lade_env())
+    tab, ablauf_neu = _tabelle_und_ablauf(bericht, pfade)
+    abw = ereignisse.abweichungen(alt, tab, ausser_clip=nr) if tab else ["keine Ereignistabelle"]
+    neu_meta = dict(meta, reel=str(ausgabe), status="fertig_wartet_auf_freigabe", fb_video_id=None, schnitt=bericht,
+                    ereignisse=tab, ablauf=ablauf_neu, getauscht={"nr": nr, "alt": clips[nr - 1]["pfad"], "neu": str(durch)},
+                    verwendete_clips=[c["pfad"] for c in (ablauf_neu or {}).get("clips", [])])
+    meta_pfad = ausgabe.with_name(f"metadata_tausch_{nr}.json")
+    meta_pfad.write_text(json.dumps(neu_meta, ensure_ascii=False, indent=2), "utf-8")
+    if state:                                           # Sperre: der neue Clip gilt ab dem Reel-Datum als genutzt
+        with (Path(state) / "used.jsonl").open("a", encoding="utf-8") as f:
+            f.write(json.dumps({"ts": time.time(), "datum": meta["datum"], "thema": meta.get("thema"),
+                                "spiel": "tausch", "clips": [str(durch)]}) + "\n")
+    return {"ok": not abw, "reel": str(ausgabe), "metadata": str(meta_pfad), "abweichungen": abw,
+            "hinweis": hinweis, "dauer_sek": (tab or {}).get("dauer_sek")}
 
 
 def _bruecke():
@@ -372,7 +451,18 @@ def main(argv=None) -> int:
     p.add_argument("--schnell-index", action="store_true",
                    help="Index ohne Szenen-/Ton-Analyse (nur Auflösung/Dauer) -> viel schneller beim Erst-"
                         "Aufbau grosser Archive (NAS). Inhaltserkennung uebernimmt Gemini-Tagging.")
+    p.add_argument("--tauschen", default=None, metavar="METADATA",
+                   help="W2: Clip eines fertigen Reels tauschen (Pfad zur metadata.json), mit --nr und --durch.")
+    p.add_argument("--nr", type=int, default=None, help="Nummer des Clips (ab 1) fuer --tauschen.")
+    p.add_argument("--durch", default=None, help="Neuer Clip (Pfad) fuer --tauschen.")
     a = p.parse_args(argv)
+
+    if a.tauschen:
+        if not (a.nr and a.durch):
+            p.error("--tauschen braucht --nr und --durch")
+        res = tauschen(a.tauschen, a.nr, a.durch, state=_pfad(a.state, "REEL_STATE", "~/ReelState"))
+        print(json.dumps(res, ensure_ascii=False, indent=2))
+        return 0 if res.get("ok") else 1
 
     source = _pfad(a.source, "REEL_SOURCE", "~/ReelSource")
     outbox = _pfad(a.outbox, "REEL_OUTBOX", "~/ReelOutbox")

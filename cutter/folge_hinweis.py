@@ -20,6 +20,7 @@ ORDNER = Path(__file__).resolve().parent / "einblendungen" / "fertig"
 PILLE = ORDNER / "folge_pille.webm"
 ABSPANN = ORDNER / "folge_abspann.webm"
 ABSPANN_S = 2.8
+PILLE_ZEIT = (0.3, 3.6)          # sichtbar ab 0,3 s fuer 3,6 s (W2: fuer die Ereignistabelle)
 
 
 def an(env: dict | None) -> bool:
