@@ -4,8 +4,8 @@
 - Stand: 2026-12-07
 - Arbeitsbranch: `ai/plan-ui-feinschliff` (Plan); Umsetzung je Etappe auf eigenem Branch `ai/ui-feinschliff-f<n>`
 - Basiscommit: `df497f0`
-- Naechster Schritt: F6 gebaut 2026-12-07 (Branch `ai/ui-feinschliff-f6`, Beispiele vom CEO abgenommen) -> Push, Merge, Deploy
-  `luna-os`. F0-F5 live (F5 auf der NAS geprueft 2026-12-07). Danach F7 (erst Beispiele in allen drei Groessen).
+- Naechster Schritt: F7 gebaut 2026-12-07 (Branch `ai/ui-feinschliff-f7`, Beispiele vom CEO abgenommen) -> Push, Merge, Deploy
+  `luna-os`, Pruefung auf der NAS; danach CEO-Gesamtabnahme (Sichtabnahme iPhone/iPad/Rechner) und Abschluss der Roadmap.
 - Hinweis: Diese Roadmap ist ein geplanter Ablauf und wird nur durch einen ausdruecklichen CEO-Auftrag zur aktuellen Arbeit.
   Sie aktiviert keine Umsetzung automatisch.
 
@@ -199,6 +199,14 @@ Reihenfolge: F0 -> F1 -> F2 -> F3, danach F4-F7 in beliebiger Folge. Alles nur O
   Text auf 6 Zeilen mit „mehr“, Titel auf 4 Zeilen, lange Woerter brechen um; Kartenraster (`.v2-cards`: Freigaben, Content, Reels) als
   Mauerwerk ab 621 px (`mauerwerk`), iPad 2 Spalten, Kartenkopf bricht um statt den Titel zu zerreissen; iPhone eine Spalte. Messung
   24 Pruefungen (8 Seiten x 3 Groessen): 0 JS-Fehler, kein Ueberlauf. Beispiele vom CEO abgenommen („Passt“). Tests `TestF6Karten`.
+
+- **F7 gebaut 2026-12-07:** leere Zustaende als zentrierte Hinweiskarte mit Symbol (Kartenraster ueber die volle Breite); iPhone:
+  Organigramm eingepasst mit „Vergroessern“, Gate-Leiter zweispaltig; Journal: Datum und Belegnummer ohne Umbruch. Messung 8 Seiten x
+  3 Groessen ohne Befund. Beispiele vom CEO abgenommen („Passt“). Tests `TestF7Kleinigkeiten`, Gegenproben rot.
+- **Gesamtmessung nach F7 (2026-12-07, 80 Ansichten x 3 Groessen = 240 Pruefungen):** 0 Reihen-Luecken (vorher 29), 0 leere
+  Kachelflaechen (vorher 35), 0 schmale Seiten (vorher 1), 0 Ueberlauf, 0 JS-Fehler. Verbleibend 32 Reihen mit ungleich hohen Kacheln
+  (31 Rechner, 1 iPad; Hintergrund statt Weiss). Groesste, falls gewuenscht als Nacharbeit: Saeulen „Stunden ohne Auftrag“ 516 px,
+  EUeR „So entsteht die Zahl“ 510 px, Investment „Watchlist verwalten“ 484 px, Reichweiten „Stories & Einnahmen“ 354 px.
 
 ## Gate je Etappe (Verifikation vorab)
 

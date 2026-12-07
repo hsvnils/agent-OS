@@ -64,7 +64,7 @@ Diese Datei ist die **Master-Roadmap**. Neue Roadmaps entstehen nach `governance
 
 | Roadmap | Thema | Art |
 |---|---|---|
-| `UI_FEINSCHLIFF_ROADMAP.md` | LUNA-OS Feinschliff: leere Flaechen und Asymmetrien auf allen Seiten (80 Ansichten, iPhone + Rechner gemessen), 12 Befunde, Etappen F0-F7 | in Umsetzung (F0-F5 live 2026-12-07, F6 gebaut; F7 je CEO-Go, erst Beispiele in drei Groessen) |
+| `UI_FEINSCHLIFF_ROADMAP.md` | LUNA-OS Feinschliff: leere Flaechen und Asymmetrien auf allen Seiten (80 Ansichten, iPhone + Rechner gemessen), 12 Befunde, Etappen F0-F7 | in Umsetzung (F0-F6 live 2026-12-07, F7 gebaut; danach CEO-Gesamtabnahme) |
 | `SAMMEL_OFFEN_ROADMAP.md` | Sammelliste offener Punkte vom 2026-12-07 (16 Punkte, je mit Quell-Roadmap); erledigter Punkt zieht die Quell-Roadmap mit (Doku-Check `pruefe_sammel`) | geplant -- zurueckgestellt (CEO 2026-12-07: Dringendes zuerst) |
 | `META_ZAHLEN_ROADMAP.md` | Meta-Zahlen automatisch: Facebook-Seite, Reels/Beitraege, Instagram (aktuelle Metriken, Zielgruppe, Stories), geschaetzte Facebook-Einnahmen, Metrik-Waechter | abgeschlossen (2026-12-07, CEO-Gesamtabnahme) |
 | `LUNA_GOOGLE_KONTO_ROADMAP.md` | Eigenes Google-Konto fuer LUNA (Gmail, Kalender, Drive, Sheets), hanserautisch@gmail.com entkoppeln | abgeschlossen (2026-09-28) |

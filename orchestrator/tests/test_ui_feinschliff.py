@@ -201,6 +201,28 @@ class TestF6Karten(unittest.TestCase):
         self.assertRegex(CSS, r"#v2-app \.v2-ai-inbox \.v2-card-h b \{[^}]*-webkit-line-clamp: 4")
 
 
+class TestF7Kleinigkeiten(unittest.TestCase):
+    def test_1_leere_zustaende_als_hinweiskarte(self):
+        self.assertIn("#v2-app .v2-cards > .v2-empty { grid-column: 1 / -1; }", CSS)            # Roadmap: nicht in Spalte 1
+        self.assertIn(".v2-tile > .v2-tile-h + .v2-empty:last-child, .v2-tile > .v2-empty:only-child)::before { content: \"◌\";", CSS)
+
+    def test_2_iphone_organigramm_eingepasst(self):
+        self.assertIn('data-act="mm-gross">🔍 Vergrößern</button>', JS)
+        self.assertIn('case "mm-gross":', JS)
+        iphone = CSS.split("UI_FEINSCHLIFF F7 (CEO 2026-12-07)")[1].split("\n}\n")[0]
+        self.assertIn("#v2-app .v2-mm-scroll:not(.gross) .v2-mm-svg { min-width: 0 !important; width: 100%; height: auto; }", iphone)
+        self.assertIn(".v2-nur-schmal { display: inline-flex;", iphone)
+        self.assertIn(".v2-nur-schmal { display: none; }", CSS)                                  # Rechner/iPad ohne Knopf
+
+    def test_3_iphone_gate_leiter_zwei_spalten(self):
+        iphone = CSS.split("UI_FEINSCHLIFF F7 (CEO 2026-12-07)")[1].split("\n}\n")[0]
+        self.assertIn("#v2-app .v2-pl-leiter { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); overflow: visible; }", iphone)
+
+    def test_4_journal_ohne_umbruch(self):
+        self.assertIn('<table class="v2-table v2-zahl-tab"><thead><tr><th>Bezahlt am</th><th>Beleg</th>', JS)
+        self.assertIn("#v2-app .v2-zahl-tab td:nth-child(-n+2) { white-space: nowrap; }", CSS)
+
+
 def _lade(name):
     spec = importlib.util.spec_from_file_location(f"ui_pruefung_{name}", WERKZEUG / f"{name}.py")
     mod = importlib.util.module_from_spec(spec)

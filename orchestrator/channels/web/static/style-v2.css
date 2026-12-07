@@ -694,6 +694,20 @@ body.v2-lade-offen { overflow: hidden; }
 .v2-kuerzen.offen { display: block; -webkit-line-clamp: unset; line-clamp: unset; overflow: visible; }
 .v2-mehr { border: 0; background: none; color: var(--v2-accent); font: inherit; font-size: 13px; font-weight: 600; padding: 4px 0; cursor: pointer; }
 .v2-mehr[hidden] { display: none; }
+/* UI_FEINSCHLIFF F7 (CEO 2026-12-07): leere Zustaende als Hinweiskarte, iPhone: Organigramm eingepasst, Gate-Leiter 2 Spalten;
+   Journal: Datum und Belegnummer ohne Umbruch */
+#v2-app .v2-cards > .v2-empty { grid-column: 1 / -1; }
+#v2-app :is(.v2-cards > .v2-empty, .v2-tile > .v2-tile-h + .v2-empty:last-child, .v2-tile > .v2-empty:only-child) { padding: 34px 22px; display: grid; justify-items: center; gap: 6px; }
+#v2-app :is(.v2-cards > .v2-empty, .v2-tile > .v2-tile-h + .v2-empty:last-child, .v2-tile > .v2-empty:only-child)::before { content: "◌"; font-size: 26px; line-height: 1; opacity: .55; }
+#v2-app .v2-cards > .v2-empty { border: 1px dashed var(--v2-line); border-radius: var(--v2-radius); background: var(--v2-line-soft); }
+#v2-app .v2-zahl-tab td:nth-child(-n+2) { white-space: nowrap; }
+.v2-nur-schmal { display: none; }
+@media (max-width: 620px) {
+  .v2-nur-schmal { display: inline-flex; margin-left: 6px; }
+  #v2-app .v2-mm-scroll:not(.gross) .v2-mm-svg { min-width: 0 !important; width: 100%; height: auto; }
+  #v2-app .v2-pl-leiter { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); overflow: visible; }
+  #v2-app .v2-pl-leiter > .v2-pl-stufe:last-child:nth-child(odd) { grid-column: 1 / -1; }
+}
 /* GLAS G6: Sicherheitsnetz -- auf Handy/iPad verschiebt sich die Seite nie seitlich (Baender wischen in sich) */
 @media (max-width: 900px) { html, body { overflow-x: clip; } }
 /* Handlungsbedarf (LUNA_OS_UI_ROADMAP Etappe 3) */
