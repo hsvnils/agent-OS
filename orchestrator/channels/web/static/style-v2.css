@@ -648,6 +648,28 @@ body.v2-lade-offen { overflow: hidden; }
   .v2-sprung-reihe .v2-sprung-k b { font-size: 14px; }
   .v2-sprung-reihe .v2-sprung-k small { font-size: 11.5px; }
 }
+/* UI_FEINSCHLIFF F4 (CEO 2026-12-07): iPhone -- Tabellen als Karten, gequetschte Zeilen gestapelt (app-v2.js) */
+@media (max-width: 620px) {
+  #v2-app .v2-karten-tab, #v2-app .v2-karten-tab tbody { display: block; width: 100%; overflow: visible; }
+  #v2-app .v2-karten-tab thead { display: none; }
+  #v2-app .v2-karten-tab tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 3px 10px; padding: 12px 2px;
+    border-bottom: 1px solid var(--v2-line-soft); }
+  #v2-app .v2-karten-tab td { display: block; grid-column: 1 / -1; padding: 0; border: 0; min-width: 0;
+    text-align: right !important; white-space: normal !important; overflow-wrap: anywhere; font-size: 13px; }
+  #v2-app .v2-karten-tab td::before { content: attr(data-label); float: left; max-width: 45%; margin-right: 12px; text-align: left;
+    color: var(--v2-muted); font-size: 12px; font-weight: 500; }
+  #v2-app .v2-karten-tab td:first-child { grid-column: 1; grid-row: 1; display: block; text-align: left !important; font-size: 14px; }
+  #v2-app .v2-karten-tab td:first-child::before, #v2-app .v2-karten-tab td[data-rolle="status"]::before { content: none; }
+  #v2-app .v2-karten-tab td[data-rolle="status"] { grid-column: 2; grid-row: 1; }
+  #v2-app .v2-karten-tab td:empty, #v2-app .v2-karten-tab td:not([data-label]):not(:first-child) { display: none; }
+  #v2-app .v2-zeile-stapel { flex-wrap: wrap; row-gap: 6px; }
+  #v2-app .v2-zeile-stapel > .grow { flex: 1 1 100%; order: 2; min-width: 0; }
+  #v2-app .v2-zeile-stapel > :not(.grow):not(button):not(.v2-btn) { order: 1; }
+  #v2-app .v2-zeile-stapel > .grow ~ :not(button):not(.v2-btn) { margin-left: auto; }
+  #v2-app .v2-zeile-stapel > :is(button, .v2-btn) { order: 3; }
+  #v2-app .v2-zeile-stapel > .v2-ofc-datum { display: flex; flex-direction: row; gap: 8px; align-items: baseline; flex-wrap: wrap; min-width: 0; }
+  #v2-app .v2-zeile-stapel > .v2-ofc-datum > * { display: inline; }
+}
 /* GLAS G6: Sicherheitsnetz -- auf Handy/iPad verschiebt sich die Seite nie seitlich (Baender wischen in sich) */
 @media (max-width: 900px) { html, body { overflow-x: clip; } }
 /* Handlungsbedarf (LUNA_OS_UI_ROADMAP Etappe 3) */

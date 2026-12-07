@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-07 21:37] — Claude Code
+- **Was:** UI_FEINSCHLIFF F4 gebaut (Branch `ai/ui-feinschliff-f4`): iPhone -- Listen-Tabellen als Karten (`kartenTabellen`), gequetschte Zeilen gestapelt (`gestapelteZeilen`); Rechner/iPad unveraendert; Cache v136/v244; Tests `TestF4Iphone` mit 4 Gegenproben, Observer-Tests aus F1/F2 an den erweiterten Seitenaufbau angepasst. Vorher: Deploy F3 auf der NAS geprueft (read-only, md5-gleich mit `main`).
+- **Warum:** CEO-Go F4 2026-12-07, Beispiele abgenommen („Passt, bau F4 final ein“); „Deploy gemacht“ fuer F3.
+- **Betroffen:** `orchestrator/channels/web/static/app-v2.js`, `style-v2.css`, `index-v2.html`, `orchestrator/tests/test_ui_feinschliff.py`, `UI_FEINSCHLIFF_ROADMAP.md`, `ROADMAP.md`, `UI.md`
+
 ## [2026-12-07 21:20] — Claude Code
 - **Was:** `ai/ui-feinschliff-f3` nach `main` gemergt (UI_FEINSCHLIFF F3).
 - **Warum:** CEO-Go „Merge, Push und Deploy“ 2026-12-07.

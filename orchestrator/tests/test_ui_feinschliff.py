@@ -45,7 +45,7 @@ class TestF1KennzahlReihe(unittest.TestCase):
         self.assertIn("lauf[0].before(r);", zeile)
 
     def test_3_nach_jedem_seitenaufbau_vor_dem_zeichnen(self):
-        self.assertIn('new MutationObserver(() => { kennzahlReihen(a); kurzeKacheln(a); }).observe(a, { childList: true, subtree: true });', JS)
+        self.assertRegex(JS, r"new MutationObserver\(\(\) => \{ kennzahlReihen\(a\);[^}]*\}\)\.observe\(a, \{ childList: true, subtree: true \}\);")
 
     def test_4_breiten(self):
         self.assertIn(".v2-kz-reihe { grid-column: 1 / -1; display: grid; gap: 16px; "
@@ -70,7 +70,7 @@ class TestF2KurzeKacheln(unittest.TestCase):
         self.assertIn("if (reihe.length < 2) return;", f)                    # nur neben einem Nachbarn
         self.assertIn('if (leer > KURZ_GRENZE) c.classList.add("v2-kurz");', f)
         self.assertIn(".v2-grid > .v2-tile.v2-kurz { align-self: start; }", CSS)
-        self.assertIn("new MutationObserver(() => { kennzahlReihen(a); kurzeKacheln(a); })", JS)
+        self.assertIn("new MutationObserver(() => { kennzahlReihen(a); kurzeKacheln(a);", JS)
 
     def test_2_zeit_als_leiste_ueber_dem_handlungsbedarf(self):
         start = JS.split("const hbKachel = ")[1].split(";\n")[0]
@@ -112,6 +112,33 @@ class TestF3DirektZu(unittest.TestCase):
 
     def test_3_ein_seiten_bereich_direkt(self):
         self.assertIn("if (teilErlaubt(b).length === 1) return go(teilErlaubt(b)[0]);", _funktion("renderBereich"))
+
+
+class TestF4Iphone(unittest.TestCase):
+    IPHONE = CSS.split("UI_FEINSCHLIFF F4 (CEO 2026-12-07)")[1].split("\n}\n")[0]
+
+    def test_1_nur_listen_tabellen_werden_karten(self):
+        f = _funktion("kartenTabellen")
+        self.assertIn('if (!kopf.length || !zeilen.some(r => r.matches(".klick, [data-act]"))) return;', f)   # Rechentabellen bleiben
+        self.assertIn("if (kopf[i]) td.dataset.label = kopf[i];", f)
+        self.assertIn('td.dataset.rolle = "status"', f)
+
+    def test_2_karten_darstellung_nur_iphone(self):
+        self.assertIn("@media (max-width: 620px) {", self.IPHONE)
+        self.assertIn("#v2-app .v2-karten-tab thead { display: none; }", self.IPHONE)
+        self.assertIn("content: attr(data-label); float: left;", self.IPHONE)       # Bezeichnung links, Wert rechts
+        self.assertIn('#v2-app .v2-karten-tab td[data-rolle="status"] { grid-column: 2; grid-row: 1; }', self.IPHONE)
+
+    def test_3_gequetschte_zeilen_gestapelt(self):
+        f = _funktion("gestapelteZeilen")
+        self.assertIn("if (!SCHMAL.matches) return;", f)                            # Rechner und iPad unveraendert
+        self.assertIn("g.getBoundingClientRect().width < zb * 0.6", f)
+        self.assertIn('const SCHMAL = matchMedia("(max-width: 620px)");', JS)
+        self.assertIn("#v2-app .v2-zeile-stapel > .grow { flex: 1 1 100%; order: 2; min-width: 0; }", self.IPHONE)
+        self.assertIn("flex-direction: row;", self.IPHONE)                          # OFC: Datum und Betrag in einer Zeile
+
+    def test_4_im_seitenaufbau(self):
+        self.assertIn("kennzahlReihen(a); kurzeKacheln(a); kartenTabellen(a); gestapelteZeilen(a);", JS)
 
 
 def _lade(name):
