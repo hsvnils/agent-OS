@@ -55,5 +55,83 @@ class TestGlasStil(unittest.TestCase):
             self.assertTrue(all("v2-glas" in t for t in teile if t.strip()), sel)
 
 
+def _lin(c):
+    c = c / 255
+    return c / 12.92 if c <= 0.03928 else ((c + 0.055) / 1.055) ** 2.4
+
+
+def _kontrast(a, b):
+    la, lb = sorted([0.2126 * _lin(x[0]) + 0.7152 * _lin(x[1]) + 0.0722 * _lin(x[2]) for x in (a, b)], reverse=True)
+    return (la + 0.05) / (lb + 0.05)
+
+
+def _hex(s):
+    return tuple(int(s[i:i + 2], 16) for i in (1, 3, 5))
+
+
+def _rgba(s):
+    r, g, b, a = [float(x) for x in s.split(",")]
+    return (r, g, b), a
+
+
+def _mix(fg, a, bg):
+    return tuple(round(f * a + x * (1 - a)) for f, x in zip(fg, bg))
+
+
+def _token(block, name):
+    m = re.search(name + r":\s*(#[0-9a-fA-F]{6}|rgba\(([^)]*)\))", block)
+    return m.group(1) if m.group(1).startswith("#") else m.group(2)
+
+
+class TestGlasG2(unittest.TestCase):
+    """GLAS G2 (Glas-Pruefung 2026-12-07): Lesbarkeit >= 4,5:1 ueber allen Hintergrundfarben, Glas nur auf der Bedienebene,
+    Weichen fuer „Transparenz reduzieren“ und „Kontrast erhoehen“."""
+    G = CSS.split("GLAS G1 (CEO 2026-12-07)")[1]
+    HELL = G.split("html.v2-glas {")[1].split("}")[0]
+    DUNKEL = G.split("html.v2-glas.v2-dark {")[1].split("}")[0]
+    GRUND_HELL = ["#8fb2ff", "#7fd3ff", "#c7b5ff", "#8ff0dd"]
+    GRUND_DUNKEL = ["#1b3fbf", "#0b6fc6", "#3a1d8f", "#08867f"]
+
+    def _min(self, block, grund, flaeche, farbe):
+        fl, a = _rgba(_token(block, flaeche))
+        return min(_kontrast(_hex(farbe), _mix(fl, a, _hex(b))) for b in grund)
+
+    def test_1_kontrast_inhalt_hell(self):
+        for t in ("--v2-red", "--v2-green", "--v2-amber", "--v2-faint"):
+            self.assertGreaterEqual(self._min(self.HELL, self.GRUND_HELL, "--v2-card", _token(self.HELL, t)), 4.5, t)
+        self.assertGreaterEqual(self._min(self.HELL, self.GRUND_HELL, "--v2-card", "#56657c"), 4.5)   # Nebentext (muted)
+
+    def test_2_kontrast_inhalt_dunkel(self):
+        for t in ("--v2-red", "--v2-green", "--v2-amber", "--v2-faint", "--v2-muted"):
+            self.assertGreaterEqual(self._min(self.DUNKEL, self.GRUND_DUNKEL, "--v2-card", _token(self.DUNKEL, t)), 4.5, t)
+
+    def test_3_kontrast_leisten(self):
+        self.assertGreaterEqual(self._min(self.HELL, self.GRUND_HELL, "--g-glas", "#56657c"), 4.5)
+        self.assertGreaterEqual(self._min(self.DUNKEL, self.GRUND_DUNKEL, "--g-glas", _token(self.DUNKEL, "--v2-muted")), 4.5)
+
+    def test_4_glas_nur_bedienebene(self):
+        regel = re.search(r"html\.v2-glas :is\(([^)]*)\) \{\s*-webkit-backdrop-filter: none;", self.G)
+        self.assertTrue(regel, "Inhaltskarten ohne Unschaerfe")
+        for k in (".v2-tile", ".v2-card", ".v2-bereich-k", ".v2-sprung-k"):
+            self.assertIn(k, regel.group(1))
+        unscharf = re.search(r"html\.v2-glas :is\(([^)]*)\) \{\s*-webkit-backdrop-filter: blur", self.G).group(1)
+        for k in (".v2-tile", ".v2-card"):
+            self.assertNotIn(k, unscharf)
+        self.assertNotIn("saturate(180%)", self.G)
+
+    def test_5_bedienungshilfen(self):
+        self.assertIn("@media (prefers-reduced-transparency: reduce), (prefers-contrast: more)", self.G)
+        block = self.G.split("@media (prefers-reduced-transparency: reduce), (prefers-contrast: more)")[1]
+        self.assertIn("backdrop-filter: none !important", block)
+        self.assertIn("@media (prefers-contrast: more)", self.G)
+
+    def test_6_weisse_schrift_auf_status_dunkel(self):
+        for sel, farbe in ((r":is\(\.v2-btn\.ok, \.v2-check\.done \.mark\) \{ background: (#[0-9a-f]{6})", None),
+                           (r":is\(\.v2-btn\.danger, \.v2-zaehler, \.v2-zeit-chip\) \{ background: (#[0-9a-f]{6})", None)):
+            m = re.search(r"html\.v2-glas\.v2-dark " + sel, self.G)
+            self.assertTrue(m, sel)
+            self.assertGreaterEqual(_kontrast((255, 255, 255), _hex(m.group(1))), 4.5)
+
+
 if __name__ == "__main__":
     unittest.main()

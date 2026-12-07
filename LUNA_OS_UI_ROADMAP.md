@@ -150,6 +150,15 @@ uebernommen); Glocke zaehlt allen dringenden Handlungsbedarf.
   (rote Hinweise sonst schlecht lesbar).
 - Verifikation nach Deploy: CEO stellt in Einstellungen auf Glas (iPhone und Rechner) und vergleicht.
 
+### Etappe GLAS G2: Korrekturen aus der Glas-Pruefung (CEO-Go 2026-12-07)
+
+- Status: gebaut 2026-12-07 (Branch `ai/ui-glas2`)
+- Befund (Kriterien apple-design-skill): Kontrast hell Nebentext 4,2 und Status 2,3-2,8, dunkel 3,7-3,9; Glas auch auf
+  Inhaltskarten; Glas auf Glas; keine Weiche fuer Bedienungshilfen; Saettigung 180 %.
+- Umsetzung: siehe `UI.md` Abschnitt 11 (GLAS G2). Jarvis unveraendert.
+- Tests: `TestGlasG2` (6, Kontraste werden aus dem CSS nachgerechnet), 7 Gegenproben rot; headless Rechner/iPhone hell
+  und dunkel ohne Skriptfehler.
+
 ## Reihenfolge
 
 1 -> 2 -> 3 -> 4 -> 5, 6 optional. Etappe 2 ist unabhaengig und kann vorgezogen werden (taeglicher Aerger, kleiner
