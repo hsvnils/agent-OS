@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-07 19:16] — Claude Code
+- **Was:** `ai/glas-g6` (enthaelt `ai/glas-standard`) nach `main` gemergt: Glas als Standard, GLAS G6 (wischbare Menuebaender, Seitenmenue klappbar aus Glas), BF-119; Changelog-Konflikt zeitlich sortiert aufgeloest; Sammel-Roadmap S01 fortgeschrieben.
+- **Warum:** CEO-Go „Merge, Push und Deploy“ 2026-12-07.
+- **Betroffen:** `main`, `SAMMEL_OFFEN_ROADMAP.md`; Deploy `luna-os` (Cache v127/v237)
+
 ## [2026-12-07 19:14] — Claude Code
 - **Was:** GLAS G6 gebaut (Branch `ai/glas-g6` auf `ai/glas-standard`): BF-119 behoben (iPhone-Seite liess sich seitlich schieben, OFC-Knopfleiste 1256 px breit) + Sicherheitsnetz `overflow-x: clip`; Menuebaender (Untermenue, Knopfleiste im Seitenkopf, Leiste unten) wischbar mit weichem Ausblenden am Rand und aktivem Punkt in der Mitte; Leiste unten = Start + alle Bereiche ohne LUNA-Knopf; Seitenmenue mit klappbaren Bereichen (Standard zu), eingerueckten Unterpunkten und Glas-Hintergrund; Cache v127/v237; Tests `TestGlasG6` mit Gegenproben.
 - **Warum:** CEO 2026-12-07 (dringend): Seite auf dem iPhone seitlich verschiebbar; Wunsch nach wischbaren Baendern, klappbarem Seitenmenue und echtem Glas im Seitenmenue.
