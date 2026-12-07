@@ -133,6 +133,16 @@ Reihenfolge nach Wirkung. „Seiten“ nennt die gemessenen bzw. gesehenen Stell
   Vorschlag: auf dem iPhone senkrecht darstellen.
 - Rechner: Finanzen/Journal bricht die Belegnummer um („ER-2026-“ / „0042“), Spalte „Wofuer“ sehr breit -- Spaltenbreiten anpassen.
 
+### 13. iPad (820 px hochkant) -- nachgeholt 2026-12-07 nach F2
+
+- Pruefung aller 80 Ansichten am iPad mit dem Stand nach F2 (Messung + Bild jeder Seite). Messung: nur 2 ungleiche Reihen
+  (Preisliste 491 px -> F5; Start „Provider verbunden“ neben „Compliance-Puls“ 194 px, Dashboard), keine leeren Kachelflaechen,
+  kein Ueberlauf, keine JS-Fehler. Kennzahlen stehen in 2 (bzw. 3) Spalten, Kacheln sonst einspaltig.
+- Sichtpruefung: grosse leere Flaechen gibt es keine; Platz verschenkt wird bei **langen Kartenlisten in einer Spalte** (Content
+  Trends/Ideen/Drafts/AI-Inbox, Reels, Freigaben, Skill-Werkstatt) -- auf 820 px passen 2 Karten nebeneinander. Ausserdem die
+  „Direkt zu“-Karten (eine kleine Karte links, siehe 4) und das Organigramm (rechts abgeschnitten, siehe 12).
+- **Vorschlag:** Kartenlisten am iPad zweispaltig (in F6 mit dem Mauerwerk fuer Kartenraster), sonst wie iPhone kompakt.
+
 ## Etappen (je CEO-Go)
 
 | Etappe | Inhalt | Befunde | Aufwand | Risiko |
@@ -143,7 +153,7 @@ Reihenfolge nach Wirkung. „Seiten“ nennt die gemessenen bzw. gesehenen Stell
 | F3 | Bereichs-Uebersichten: Direkt-zu verteilt und ausgeglichen, Ein-Seiten-Uebersichten umleiten | 4, 5 | mittel | niedrig |
 | F4 | iPhone: Tabellen als Karten, Datums-/Statuszeile oben | 7, 8 | mittel | mittel (viele Tabellen) |
 | F5 | Rechner: breite Listen zweispaltig, Team/Preisliste/Vertragswerk volle Breite | 6 | mittel | niedrig |
-| F6 | AI-Inbox-Fehler (BF-120) und Mauerwerk fuer Kartenraster | 9, 10 | klein-mittel | niedrig |
+| F6 | AI-Inbox-Fehler (BF-120), Mauerwerk fuer Kartenraster, Kartenlisten am iPad zweispaltig | 9, 10, 13 | klein-mittel | niedrig |
 | F7 | Leere Zustaende, Organigramm/Gate-Leiter iPhone, Journal-Spalten | 11, 12 | klein | niedrig |
 
 Reihenfolge: F0 -> F1 -> F2 -> F3, danach F4-F7 in beliebiger Folge. Alles nur Oberflaeche (HTML/CSS/JS), ausser F6
@@ -169,7 +179,8 @@ Reihenfolge: F0 -> F1 -> F2 -> F3, danach F4-F7 in beliebiger Folge. Alles nur O
 
 ## Gate je Etappe (Verifikation vorab)
 
-- Messskript ueber dieselben 80 Ansichten, beide Groessen: die in der Etappe genannten Befunde verschwinden (z. B. F1: 0 Reihen
+- Messskript ueber dieselben 80 Ansichten in **allen drei Groessen** (iPhone 402 px, iPad 820 px, Rechner 1440 px; Nachtrag
+  2026-12-07: F1/F2 waren am iPad nur teilweise geprueft): die in der Etappe genannten Befunde verschwinden (z. B. F1: 0 Reihen
   mit Luecke bei Kennzahlen; F2: keine der unter 3 genannten Kacheln > 110 px leer), keine neuen Befunde, kein Ueberlauf, keine
   JS-Fehler.
 - Vorher-Nachher-Bilder der betroffenen Seiten (iPhone 402 px, iPad 820 px, Rechner 1440 px, hell und dunkel, Glas und Jarvis).

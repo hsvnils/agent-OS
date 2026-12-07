@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-07 21:05] — Claude Code
+- **Was:** iPad-Pruefung nachgeholt (read-only): alle 80 Ansichten am iPad (820 px) mit dem Stand nach F2 gemessen und durchgesehen; Befund 13 in `UI_FEINSCHLIFF_ROADMAP.md` (keine leeren Flaechen, aber lange einspaltige Kartenlisten -> in F6 zweispaltig), Gate jeder Etappe kuenftig mit allen drei Groessen.
+- **Warum:** CEO-Frage 2026-12-07, ob das iPad mitgeprueft und kompakt wie das iPhone gebaut ist -- F1/F2 waren am iPad nur teilweise geprueft.
+- **Betroffen:** `UI_FEINSCHLIFF_ROADMAP.md`
+
 ## [2026-12-07 21:02] — Claude Code
 - **Was:** `ai/ui-feinschliff-f2` nach `main` gemergt (UI_FEINSCHLIFF F2).
 - **Warum:** CEO-Go „Merge, Push und Deploy“ 2026-12-07.
