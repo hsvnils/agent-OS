@@ -4,8 +4,8 @@
 - Stand: 2026-12-07
 - Arbeitsbranch: `ai/plan-ui-feinschliff` (Plan); Umsetzung je Etappe auf eigenem Branch `ai/ui-feinschliff-f<n>`
 - Basiscommit: `df497f0`
-- Naechster Schritt: F3 gebaut 2026-12-07 (Branch `ai/ui-feinschliff-f3`, Beispiele in drei Groessen vom CEO abgenommen) -> Push,
-  Merge, Deploy `luna-os`. F0-F2 live (F2 auf der NAS geprueft 2026-12-07). Danach F4 (erst Beispiele in allen drei Groessen).
+- Naechster Schritt: F4 gebaut 2026-12-07 (Branch `ai/ui-feinschliff-f4`, Beispiele vom CEO abgenommen) -> Push, Merge, Deploy
+  `luna-os`. F0-F3 live (F3 auf der NAS geprueft 2026-12-07). Danach F5 (erst Beispiele in allen drei Groessen).
 - Hinweis: Diese Roadmap ist ein geplanter Ablauf und wird nur durch einen ausdruecklichen CEO-Auftrag zur aktuellen Arbeit.
   Sie aktiviert keine Umsetzung automatisch.
 
@@ -181,6 +181,12 @@ Reihenfolge: F0 -> F1 -> F2 -> F3, danach F4-F7 in beliebiger Folge. Alles nur O
   iPhone 2 Spalten (iPhone kompakter), ungerade letzte volle Breite; Uebersicht eines Ein-Seiten-Bereichs (App, Investment, OFC,
   To-dos) leitet auf die Seite weiter (keine fremden Kennzahlen mehr). Messung 9 Seiten x 3 Groessen: 0 JS-Fehler, keine neuen
   Befunde. Beispiele vom CEO abgenommen („Passt“). Tests `TestF3DirektZu`, Gegenproben rot.
+
+- **F4 gebaut 2026-12-07:** iPhone: Tabellen mit anklickbaren Zeilen als Karten (`kartenTabellen`, `.v2-karten-tab`: Nummer +
+  Status oben, je Feld „Bezeichnung – Wert“), Rechentabellen bleiben wischbar; gequetschte Zeilen (Text < 60 % der Breite) mit
+  Datum/Betrag/Status oben und Text in voller Breite (`gestapelteZeilen`, `.v2-zeile-stapel`). Rechner und iPad unveraendert.
+  Messung: alle 80 Ansichten iPhone + 6 Seiten Rechner/iPad, 0 JS-Fehler, kein Ueberlauf, keine neuen Befunde. Beispiele vom CEO
+  abgenommen („Passt“). Tests `TestF4Iphone`, Gegenproben rot.
 
 ## Gate je Etappe (Verifikation vorab)
 

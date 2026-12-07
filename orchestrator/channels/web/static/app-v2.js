@@ -271,7 +271,33 @@ function kurzeKacheln(wurzel) {
     });
   });
 }
-(() => { const a = document.getElementById("v2-app"); if (a) new MutationObserver(() => { kennzahlReihen(a); kurzeKacheln(a); }).observe(a, { childList: true, subtree: true }); })();
+/* UI_FEINSCHLIFF F4 (CEO 2026-12-07): iPhone. (1) Tabellen mit anklickbaren Zeilen (Kunden, Angebote, Rechnungen, Belege,
+   Journal, Abos ...) werden zu Karten -- jede Zelle bekommt ihre Spaltenueberschrift als data-label, CSS stellt sie unter 620 px
+   als „Bezeichnung  Wert“ dar; Rechentabellen ohne anklickbare Zeilen (Saeulen, EUeR, Gate-Ziele) bleiben wischbar.
+   (2) Zeilen, in denen der Text auf < 60 % der Breite gequetscht ist (Datum/Status links und rechts), stellen Datum und Status
+   auf dem iPhone ueber den Text. Rechner und iPad bleiben unveraendert. */
+const SCHMAL = matchMedia("(max-width: 620px)");
+function kartenTabellen(wurzel) {
+  (wurzel || document).querySelectorAll("#v2-app table").forEach(t => {
+    if (t.dataset.karten === "1") return;
+    const kopf = [...t.querySelectorAll("thead th")].map(th => th.textContent.trim());
+    const zeilen = [...t.querySelectorAll("tbody tr")];
+    if (!kopf.length || !zeilen.some(r => r.matches(".klick, [data-act]"))) return;
+    t.dataset.karten = "1"; t.classList.add("v2-karten-tab");
+    zeilen.forEach(r => [...r.children].forEach((td, i) => {
+      if (kopf[i]) td.dataset.label = kopf[i];
+      if (td.querySelector(".v2-badge") || /^status$/i.test(kopf[i] || "")) td.dataset.rolle = "status";
+    }));
+  });
+}
+function gestapelteZeilen(wurzel) {
+  if (!SCHMAL.matches) return;
+  (wurzel || document).querySelectorAll("#v2-app .v2-list-row").forEach(z => {
+    const g = z.querySelector(":scope > .grow"); if (!g || z.classList.contains("v2-zeile-stapel")) return;
+    const zb = z.getBoundingClientRect().width; if (zb && g.getBoundingClientRect().width < zb * 0.6) z.classList.add("v2-zeile-stapel");
+  });
+}
+(() => { const a = document.getElementById("v2-app"); if (a) new MutationObserver(() => { kennzahlReihen(a); kurzeKacheln(a); kartenTabellen(a); gestapelteZeilen(a); }).observe(a, { childList: true, subtree: true }); })();
 function themeSetzen(m) { try { localStorage.setItem("luna-v2-theme", m); } catch { } applyTheme(); }   // KOPFZEILE K4: Einstellungen
 try { matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => { if ((localStorage.getItem("luna-v2-theme") || "light") === "auto") applyTheme(); }); } catch { }
 function buildShell() {
