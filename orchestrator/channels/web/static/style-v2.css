@@ -683,6 +683,17 @@ body.v2-lade-offen { overflow: hidden; }
   #v2-app .v2-liste-zwei { columns: 2; column-gap: 28px; }
   #v2-app .v2-liste-zwei > * { break-inside: avoid; }
 }
+/* UI_FEINSCHLIFF F6 (CEO 2026-12-07): Kartenraster als Mauerwerk, iPad 2 Spalten, AI-Inbox gekuerzt (app-v2.js: mauerwerk) */
+#v2-app .v2-cards.v2-mauer { grid-auto-rows: 8px; grid-auto-flow: row dense; row-gap: 16px; align-items: start; }
+#v2-app .v2-cards .v2-card { overflow-wrap: anywhere; min-width: 0; }
+#v2-app .v2-cards .v2-card-h { flex-wrap: wrap; }                  /* lange Markierung bricht um, nicht der Titel buchstabenweise */
+#v2-app .v2-cards .v2-card-h b { min-width: 8em; }
+#v2-app .v2-ai-inbox .v2-card-h b { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; line-clamp: 4; overflow: hidden; }
+@media (min-width: 621px) and (max-width: 1000px) { #v2-app .v2-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.v2-kuerzen { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 6; line-clamp: 6; overflow: hidden; }
+.v2-kuerzen.offen { display: block; -webkit-line-clamp: unset; line-clamp: unset; overflow: visible; }
+.v2-mehr { border: 0; background: none; color: var(--v2-accent); font: inherit; font-size: 13px; font-weight: 600; padding: 4px 0; cursor: pointer; }
+.v2-mehr[hidden] { display: none; }
 /* GLAS G6: Sicherheitsnetz -- auf Handy/iPad verschiebt sich die Seite nie seitlich (Baender wischen in sich) */
 @media (max-width: 900px) { html, body { overflow-x: clip; } }
 /* Handlungsbedarf (LUNA_OS_UI_ROADMAP Etappe 3) */

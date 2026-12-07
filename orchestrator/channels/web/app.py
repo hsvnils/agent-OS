@@ -6392,16 +6392,23 @@ async def sources_aktiv(source_id: str, request: Request):
     return JSONResponse({"ok": bool(r.get("ok")), "res": r, "sources": sources_store.list(200)})
 
 
+def _ohne_html_codes(items):
+    """BF-120 (UI_FEINSCHLIFF F6): der HCC-Bestand in `ai_intel_items` enthaelt Texte mit HTML-Codes (`&#x2014;`, `&#039;`);
+    LUNA-OS maskiert Text selbst -> die Codes erschienen woertlich. Beim Ausliefern in echte Zeichen umwandeln (Daten bleiben)."""
+    import html as _html
+    return [{k: _html.unescape(v) if isinstance(v, str) else v for k, v in (it or {}).items()} for it in items or []]
+
+
 @app.get("/api/ai-inbox")
 def ai_inbox():
-    return {"items": aiinbox_store.list(100)}
+    return {"items": _ohne_html_codes(aiinbox_store.list(100))}
 
 
 @app.post("/api/ai-inbox/{item_id}/recommendation")
 async def ai_inbox_recommendation(item_id: str, request: Request):
     body = await _json(request)
     r = await asyncio.to_thread(aiinbox_store.status_setzen, item_id, (body.get("recommendation") or "").strip())
-    return JSONResponse({"ok": bool(r.get("ok")), "res": r, "items": aiinbox_store.list(100)})
+    return JSONResponse({"ok": bool(r.get("ok")), "res": r, "items": _ohne_html_codes(aiinbox_store.list(100))})
 
 
 @app.get("/api/investment/detail")

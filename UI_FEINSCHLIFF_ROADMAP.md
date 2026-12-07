@@ -4,8 +4,8 @@
 - Stand: 2026-12-07
 - Arbeitsbranch: `ai/plan-ui-feinschliff` (Plan); Umsetzung je Etappe auf eigenem Branch `ai/ui-feinschliff-f<n>`
 - Basiscommit: `df497f0`
-- Naechster Schritt: F5 gebaut 2026-12-07 (Branch `ai/ui-feinschliff-f5`, Beispiele vom CEO abgenommen) -> Push, Merge, Deploy
-  `luna-os`. F0-F4 live (F4 auf der NAS geprueft 2026-12-07). Danach F6 (erst Beispiele in allen drei Groessen).
+- Naechster Schritt: F6 gebaut 2026-12-07 (Branch `ai/ui-feinschliff-f6`, Beispiele vom CEO abgenommen) -> Push, Merge, Deploy
+  `luna-os`. F0-F5 live (F5 auf der NAS geprueft 2026-12-07). Danach F7 (erst Beispiele in allen drei Groessen).
 - Hinweis: Diese Roadmap ist ein geplanter Ablauf und wird nur durch einen ausdruecklichen CEO-Auftrag zur aktuellen Arbeit.
   Sie aktiviert keine Umsetzung automatisch.
 
@@ -194,6 +194,11 @@ Reihenfolge: F0 -> F1 -> F2 -> F3, danach F4-F7 in beliebiger Folge. Alles nur O
   Kennzahlen als Reihe, Pipeline + To-dos nebeneinander; Finanzen: Verlustvortrag + KI-Kosten gestapelt neben den Quartalen; F2-Regel
   zaehlt Stapel als Nachbarn. Messung: alle 6 restlichen Reihen-Luecken weg, „Seite schmal“ (Team) weg, 0 JS-Fehler; iPad/iPhone
   unveraendert einspaltig. Beispiele vom CEO abgenommen („Passt“). Tests `TestF5Rechner`, Gegenproben rot.
+
+- **F6 gebaut 2026-12-07:** BF-120 behoben (`/api/ai-inbox` wandelt HTML-Codes beim Ausliefern um, Daten unveraendert); AI-Inbox:
+  Text auf 6 Zeilen mit „mehr“, Titel auf 4 Zeilen, lange Woerter brechen um; Kartenraster (`.v2-cards`: Freigaben, Content, Reels) als
+  Mauerwerk ab 621 px (`mauerwerk`), iPad 2 Spalten, Kartenkopf bricht um statt den Titel zu zerreissen; iPhone eine Spalte. Messung
+  24 Pruefungen (8 Seiten x 3 Groessen): 0 JS-Fehler, kein Ueberlauf. Beispiele vom CEO abgenommen („Passt“). Tests `TestF6Karten`.
 
 ## Gate je Etappe (Verifikation vorab)
 
