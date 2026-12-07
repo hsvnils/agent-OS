@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-07 18:57] — Claude Code
+- **Was:** Neue Sammel-Roadmap `SAMMEL_OFFEN_ROADMAP.md` mit allen offenen Punkten vom 07.12. (S01-S16, je mit Quell-Roadmap und Abschluss „schliesst“/„Teil“), zurueckgestellt; im Roadmap-Verzeichnis eingetragen. Doku-Check prueft neu `pruefe_sammel` (Quell-Roadmap existiert; erledigter Punkt mit „schliesst“ verlangt abgeschlossene Quelle), Regel in `governance/roadmap-workflow.md`, Tests mit Gegenprobe.
+- **Warum:** CEO 2026-12-07: offene Aufgaben in eigener Roadmap merken und nach hinten stellen; beim Abschluss eines Punktes die Quell-Roadmaps mit abschliessen; zuerst ein dringendes Thema.
+- **Betroffen:** `SAMMEL_OFFEN_ROADMAP.md`, `ROADMAP.md`, `scripts/doku_check.py`, `orchestrator/tests/test_doku_check.py`, `governance/roadmap-workflow.md`, `strategie/offene-punkte-ceo.md` (nicht im Git)
+
 ## [2026-12-07 15:12] — Claude Code
 - **Was:** BF-98-Entscheid eingetragen (WSL 24 GB, CEO setzt `.wslconfig`; heute ohne `memory`-Zeile = ca. 14 GB von 29,6 GB); Anleitung fuer Cloud-Sync-Richtung und WSL-Speicher an den CEO.
 - **Warum:** CEO-Antworten „Mehr Speicher für Linux“, Cloud-Sync-Richtung „weiß ich nicht“.
