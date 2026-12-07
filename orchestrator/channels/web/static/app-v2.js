@@ -4884,7 +4884,7 @@ function finTabelle(zeilen, summe) {
     <td style="text-align:right;color:var(--v2-green)">${z.art === "einnahme" ? esc(cent2eur(z.betrag_cent)) : ""}</td><td style="text-align:right;color:var(--v2-red)">${z.art === "ausgabe" && z.quelle !== "afa" ? esc(cent2eur(z.betrag_cent)) : ""}</td>${summe ? `<td style="text-align:right">${z.art === "ausgabe" && !z.storniert ? esc(cent2eur(z.abziehbar_cent)) : ""}</td>` : ""}</tr>`).join("");
   const gueltig = zeilen.filter(z => !z.storniert), s = (a, feld) => gueltig.filter(z => z.art === a).reduce((x, z) => x + z[feld], 0);
   const fuss = summe ? `<tfoot><tr><td></td><td></td><td></td><td><b>Summe</b></td><td></td><td style="text-align:right"><b>${esc(cent2eur(s("einnahme", "betrag_cent")))}</b></td><td style="text-align:right"><b>${esc(cent2eur(s("ausgabe", "betrag_cent")))}</b></td><td style="text-align:right"><b>${esc(cent2eur(s("ausgabe", "abziehbar_cent")))}</b></td></tr></tfoot>` : "";
-  return `<div class="v2-tab-scroll"><table class="v2-table"><thead><tr><th>Bezahlt am</th><th>Beleg</th><th>Gegenpartei</th><th>Wofür</th><th>Position (EÜR)</th><th style="text-align:right">Einnahme</th><th style="text-align:right">Zahlung</th>${summe ? `<th style="text-align:right" title="Was in der EÜR zählt: Bewirtung 70 %, Anlagen über die monatliche Abschreibung">absetzbar</th>` : ""}</tr></thead><tbody>${rows}</tbody>${fuss}</table></div>`;
+  return `<div class="v2-tab-scroll"><table class="v2-table v2-zahl-tab"><thead><tr><th>Bezahlt am</th><th>Beleg</th><th>Gegenpartei</th><th>Wofür</th><th>Position (EÜR)</th><th style="text-align:right">Einnahme</th><th style="text-align:right">Zahlung</th>${summe ? `<th style="text-align:right" title="Was in der EÜR zählt: Bewirtung 70 %, Anlagen über die monatliche Abschreibung">absetzbar</th>` : ""}</tr></thead><tbody>${rows}</tbody>${fuss}</table></div>`;
 }
 async function finJournal(jahr) {
   const d = await jget("/api/finanzen/journal?jahr=" + jahr) || { zeilen: [] };
@@ -5330,7 +5330,7 @@ async function renderAgents() {
   }
   const u = (await jget("/api/agenten-uebersicht") || {}).agenten || [];
   const liste = u.map(x => `<div class="v2-list-row v2-ag-zeile" data-act="ag-profil" data-id="${esc(x.key)}"><span class="v2-badge ${x.status === "aktiv" ? "aktiv" : "neutral"}">${esc(x.status)}</span><div class="grow"><b>${esc(agTitel(x.titel))}</b><small>${x.skills} Skills · ${x.quellen} Quellen · ${x.watcher} Themen · ${x.funde} Funde · ${x.nutzung30} ${x.nutzung30 === 1 ? "Anfrage" : "Anfragen"}/30 T.</small></div><span class="v2-ag-pfeil">›</span></div>`).join("") || emptyRow("Keine Agenten-Daten.");
-  $("#v2-app").innerHTML = secHead("Agenten-Organisation") + tile("Organigramm — Live-Status", legend + svg + `<div class="v2-sub" style="margin-top:6px">Tippe auf einen Agenten für sein Profil.</div>`, "w12")
+  $("#v2-app").innerHTML = secHead("Agenten-Organisation") + tile("Organigramm — Live-Status", legend + svg + `<div class="v2-sub" style="margin-top:6px">Tippe auf einen Agenten für sein Profil. <button class="v2-btn sm v2-nur-schmal" data-act="mm-gross">🔍 Vergrößern</button></div>`, "w12")
     + tile("Agenten im Überblick — Skills, Quellen, Watcher-Themen, Nutzung", liste, "w12");
 }
 const agTitel = (t) => { const p = String(t || "").split(" — "); return p[p.length - 1]; };
@@ -8026,6 +8026,7 @@ async function handleAct(act, el) {
     case "theme-setzen": themeSetzen(val); return renderEinstellungen();
     case "stil-setzen": stilSetzen(val); return renderEinstellungen();
     case "lade-gruppe": return ladeGruppe(el);
+    case "mm-gross": { const m = document.querySelector("#v2-app .v2-mm-scroll"); if (m) { m.classList.toggle("gross"); el.textContent = m.classList.contains("gross") ? "↙ Einpassen" : "🔍 Vergrößern"; } return; }   // F7
     case "mehr-zeigen": { const t = el.previousElementSibling; if (t) t.classList.toggle("offen"); el.textContent = t && t.classList.contains("offen") ? "weniger" : "mehr …"; return mauerwerk(); }
     case "lade-anordnen": return ladeAnordnen();
     case "leiste-an": return leisteSetzen(id, el.checked);
