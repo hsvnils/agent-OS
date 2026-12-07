@@ -4,8 +4,8 @@
 - Stand: 2026-12-07
 - Arbeitsbranch: `ai/plan-cutter-arbeitsweise` (Plan); Umsetzung je Etappe auf eigenem Branch `ai/cutter-w<n>`
 - Basiscommit: `a754b19`
-- Naechster Schritt: BF-92-Behebung auf `ai/cutter-bf92` gebaut -> CEO pusht, Merge + Deploy (NAS `luna-os`, Cutter-Worker);
-  Nachtlauf 08.12. pruefen: `schnitt_weg=spielwechsel`, Ereignistabelle, Kontaktbogen per Telegram. Danach Go fuer W3b oder W4.
+- Naechster Schritt: W4 auf `ai/cutter-w4` gebaut (Schalter Standard aus) -> CEO hoert A/B/C und waehlt die Stufe; dann
+  Push, Merge, Deploy und Schalter in der `.env` von NAS (Ersatzlauf) und MACO470 setzen (CEO, kein Wert im Chat).
 - Hinweis: Diese Roadmap ist ein geplanter Ablauf und wird nur durch einen ausdruecklichen CEO-Auftrag zur
   aktuellen Arbeit. Sie aktiviert keine Umsetzung automatisch.
 
@@ -116,6 +116,17 @@ Rueckweg jeweils: Schalter aus.
 - **Gate:** Tests: Effekt liegt +/- 1 Bild auf dem Ereignis, Spitzenpegel unter Grenze, ohne Schalter Ton bit-gleich
   wie heute; Vergleichspaar mit/ohne, **CEO-Hoerabnahme am iPhone**.
 - **Aufwand/Risiko:** mittel / mittel (Geschmackssache -> nur nach Abnahme an).
+- **Stand 2026-12-07 (CEO-Go W4):** `cutter/toneffekte.py` -- Whoosh (rosa Rauschen, Band 350-5000 Hz, 0,5 s an-/abschwellend,
+  Hoehepunkt auf der Uebergangsmitte) und Impact (tiefer Ton 48-138 Hz, 0,6 s abklingend, Einsatz auf dem Moment), beide
+  per ffmpeg erzeugt; Schalter `CUTTER_TONEFFEKTE` aus (Standard, Ton bit-gleich) / an (Whoosh bei Wisch-/Zoom-Uebergang,
+  Impact bei Punch-in und Shake) / voll (zusaetzlich leiser Whoosh bei Ueberblendungen); Begrenzer nach dem Mischen, damit
+  Effekt-Spitzen die Lautheit des Reels nicht druecken; danach Mastern auf das Ziel des Reels. Ereignisse `ton` in der Tabelle.
+  C1 misst den Abstand Sprache/Hintergrund (Ziel >= 15 dB), wo transkribiert wurde (Nachtlauf transkribiert nicht).
+- **Tests:** `cutter/tests/test_toneffekte.py` (8: Einsatz +/- 1 Bild per silencedetect, Bild bit-gleich, Lautheit/Spitze,
+  aus = Datei unveraendert), 8 Gegenproben rot (2 erst nach Nachschaerfen).
+- **Hoerprobe (Probe-Reel MACO470, 43 s, 5 Ueberblendungen, 1 Shake, 1 Punch-in):** A ohne, B an (2 Impacts), C voll
+  (+5 leise Whooshs); alle -24,1 LUFS (B-Roll-Ziel), True Peak -10,2 / -6,6 / -6,7 dBTP. Gleiche Probe zuerst versehentlich
+  auf -14 LUFS gemastert (nicht vergleichbar) -- korrigiert. Abnahme: CEO hoert am iPhone und waehlt aus/an/voll.
 
 ### Etappe W5 (optional): Formate neu kadriert
 

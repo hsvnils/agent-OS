@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-07 13:26] — Claude Code
+- **Was:** CUTTER_ARBEITSWEISE W4 Toneffekte: `cutter/toneffekte.py` (Whoosh/Impact aus ffmpeg, Schalter `CUTTER_TONEFFEKTE` aus/an/voll, Begrenzer, Mastern), Einbau in die Pipeline nach der Ereignistabelle (vor der Kontrolle), Ereignisse `ton`, C1-Messung Sprache/Hintergrund. Tests `test_toneffekte.py` (8) mit 8 Gegenproben. Hoerprobe A/B/C aus dem Probe-Reel.
+- **Warum:** CEO „Go für W4 Toneffekte“.
+- **Betroffen:** `cutter/toneffekte.py`, `cutter/pipeline.py`, `cutter/ereignisse.py`, `cutter/qualitaet.py`, `cutter/tests/test_toneffekte.py`, `CUTTER_ARBEITSWEISE_ROADMAP.md`
+
 ## [2026-12-07 13:19] — Claude Code
 - **Was:** Deploy N1-N3 verifiziert (Archiv, `--nur-falls-fehlt`, Feld `art` auf der NAS; LUNA-OS antwortet; Cutter-Worker 13:19; Timer MACO470 naechster Lauf 08.12. 03:00). To-do `A-2bfde83c` fuer die Wochenauswertung N4 am 15.12. angelegt.
 - **Warum:** CEO „Deploy gemacht“.

@@ -8,6 +8,7 @@ nicht aus Wunschwerten. Arten:
 - `uebergang` Schnitt zwischen zwei Clips; weiche Arten ueberlappen (`dauer`), harte nicht
 - `bewegung`  Push-in ab Clip-Beginn, Punch-in auf dem Moment
 - `effekt`    Shake, Speed Ramp oder Freeze auf dem Moment (bei Ramp ist die Zeitlupe eingerechnet)
+- `ton`       Toneffekt (W4: Whoosh/Impact, Einsatz-Sekunde)
 - `einblendung` Folge-Hinweis und Abspann (vom Nachtlauf ergaenzt)
 - `ende`      letztes Bild
 
@@ -19,7 +20,7 @@ from . import schnittplan as sp
 
 FPS = sp.FPS
 UEBERLAPPUNG = round(0.35 * FPS) / FPS   # Ueberblendung auf ganze Bilder gerundet (BF-92: ffmpeg_ops._stueckweise)
-REIHENFOLGE = {"uebergang": 0, "clip": 1, "bewegung": 2, "effekt": 3, "einblendung": 4, "ende": 5}
+REIHENFOLGE = {"uebergang": 0, "clip": 1, "bewegung": 2, "effekt": 3, "ton": 4, "einblendung": 5, "ende": 6}
 
 
 def bild(sek: float) -> int:
@@ -78,6 +79,13 @@ def mit_einblendungen(tab: dict, *, pille: tuple[float, float] | None = None, ab
         ev.append({"art": "einblendung", "typ": "folge_pille", "sek": pille[0], "dauer": pille[1]})
     if abspann_ab is not None:
         ev.append({"art": "einblendung", "typ": "abspann", "sek": float(abspann_ab), "dauer": tab["dauer_sek"] - float(abspann_ab)})
+    return _fertig(ev, tab["dauer_sek"])
+
+
+def mit_ton(tab: dict, effekte: list[dict]) -> dict:
+    """W4: eingemischte Toneffekte als Ereignisse `ton` (Einsatz-Sekunde) ergaenzen."""
+    ev = [e for e in tab["ereignisse"] if e["art"] != "ton"]
+    ev += [{"art": "ton", "typ": fx["typ"], "sek": fx["sek"], "auf": fx.get("auf")} for fx in effekte]
     return _fertig(ev, tab["dauer_sek"])
 
 

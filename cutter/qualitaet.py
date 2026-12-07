@@ -142,6 +142,38 @@ def pruefe_video(pfad, *, ziel_lufs: float | None = ZIEL_LUFS, timeout: int = 60
         return {"gemessen": False, "ok": None, "fehler": f"{type(exc).__name__}: {exc}"[:300], "befunde": []}
 
 
+SPRACHE_ABSTAND_DB = 15.0   # CUTTER_ARBEITSWEISE W4: Sprache mind. 15 dB ueber dem Hintergrund (Werbevideo-Anleitung)
+
+
+def sprache_abstand(text: str, sprechzeiten: list[tuple[float, float]]) -> dict | None:
+    """W4: aus der ebur128-Ausgabe (framelog) mittlere Momentan-Lautheit in Sprechzeiten gegen den Rest.
+    -> {sprache_lufs, rest_lufs, abstand_db, ok} oder None (keine Sprechzeiten / keine Messwerte)."""
+    import re
+    werte = [(float(t), float(m)) for t, m in re.findall(r"\bt:\s*([\d.]+)\s+TARGET:.*?\bM:\s*(-?[\d.]+)", text or "")]
+    if not sprechzeiten or not werte:
+        return None
+    drin = [m for t, m in werte if any(a <= t <= b for a, b in sprechzeiten) and m > -70]
+    rest = [m for t, m in werte if not any(a <= t <= b for a, b in sprechzeiten) and m > -70]
+    if not drin or not rest:
+        return None
+    sp, re_ = sum(drin) / len(drin), sum(rest) / len(rest)
+    return {"sprache_lufs": round(sp, 1), "rest_lufs": round(re_, 1), "abstand_db": round(sp - re_, 1),
+            "ok": sp - re_ >= SPRACHE_ABSTAND_DB}
+
+
+def miss_sprache_abstand(pfad, sprechzeiten: list[tuple[float, float]], *, timeout: int = 300) -> dict | None:
+    """W4: misst den Abstand am fertigen Video. Wirft nie."""
+    import subprocess
+    if not sprechzeiten:
+        return None
+    try:
+        r = subprocess.run(["ffmpeg", "-hide_banner", "-nostats", "-i", str(pfad), "-vn", "-af", "ebur128=framelog=info",
+                            "-f", "null", "-"], capture_output=True, text=True, timeout=timeout)
+        return sprache_abstand(r.stderr or "", sprechzeiten)
+    except (OSError, subprocess.SubprocessError):
+        return None
+
+
 def als_text(q: dict | None) -> str:
     """Kurztext fuer die Meldung an den CEO; leer, wenn es nichts zu melden gibt."""
     if not q:
