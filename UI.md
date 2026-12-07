@@ -260,6 +260,11 @@ das einzige Design. UI-V2 ist ein **helles, glasiges, dashboard-/sektionsbasiert
   Start, To-dos, **LUNA (Bild) in der Mitte**, Geschaeft, Social -- immer gerade Zahl Ziele links/rechts; Safe Area unten.
   Der schwebende LUNA-Knopf entfaellt dort.
 - Alle Glas-Regeln haengen an `html.v2-glas`; Jarvis bleibt unveraendert (Test `test_ui_glas.py`).
+- **GLAS G2 (Glas-Pruefung 2026-12-07):** Unschaerfe nur auf der Bedienebene (Kopfzeile, Unterreihe, Menues, Fenster,
+  Leiste unten; Fuellung `--g-glas` hell .72 / dunkel .58). Inhaltskarten nahezu deckend (`--v2-card` .86) mit Glanz, ohne
+  Unschaerfe; Karte in Karte ohne zweiten Glas-Rand. Saettigung 150 %. Statusfarben im Glas-Stil auf mind. 4,5:1 ueber
+  allen Hintergrundfarben (hell dunkler, dunkel heller; weisse Schrift auf Statusflaechen dunkel eigene Flaechenfarbe).
+  „Transparenz reduzieren“/„Kontrast erhoehen“ (iOS/macOS) schalten auf feste Flaechen. Kontraste rechnet der Test nach.
 
 ### Social-Media -> Reichweiten: Meta-Zahlen (META_ZAHLEN MZ5, 2026-12-05)
 

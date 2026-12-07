@@ -1599,7 +1599,10 @@ i.v2-ak-fdash { background: transparent !important; border: 2px dashed var(--v2-
 .v2-tabbar { display: none; }
 html.v2-glas {
   --v2-bg0: #d4e2ff; --v2-bg1: #e6eeff; --v2-bg2: #c9dcff;
-  --v2-card: rgba(255, 255, 255, .52); --v2-card-solid: rgba(255, 255, 255, .78);
+  /* GLAS G2: Inhalt nahezu deckend (Lesbarkeit >= 4,5:1), Glas nur fuer die Bedienebene (--g-glas) */
+  --v2-card: rgba(255, 255, 255, .86); --v2-card-solid: rgba(255, 255, 255, .9); --g-glas: rgba(255, 255, 255, .72);
+  --v2-faint: #525e72;
+  --v2-red: #b42339; --v2-green: #13794a; --v2-amber: #94590a;
   --v2-line: rgba(23, 32, 46, .10); --v2-line-soft: rgba(23, 32, 46, .06);
   --v2-shadow: 0 12px 36px rgba(40, 70, 140, .16), 0 1px 2px rgba(40, 70, 140, .08);
   --v2-shadow-hi: 0 18px 50px rgba(40, 70, 140, .24);
@@ -1609,7 +1612,8 @@ html.v2-glas {
 }
 html.v2-glas.v2-dark {
   --v2-bg0: #050a1c; --v2-bg1: #081130; --v2-bg2: #0b1a48;
-  --v2-card: rgba(14, 24, 58, .55); --v2-card-solid: rgba(18, 30, 66, .82);
+  --v2-card: rgba(14, 24, 58, .86); --v2-card-solid: rgba(18, 30, 66, .9); --g-glas: rgba(14, 24, 58, .58);
+  --v2-red: #ff8a9a; --v2-green: #4fdc9a; --v2-amber: #ffc266;
   --v2-fg: #f1f6ff; --v2-muted: #b4c3e0; --v2-faint: #8d9fc2;
   --v2-line: rgba(255, 255, 255, .12); --v2-line-soft: rgba(255, 255, 255, .07);
   --v2-shadow: 0 16px 44px rgba(0, 0, 0, .42); --v2-shadow-hi: 0 20px 56px rgba(0, 0, 0, .55);
@@ -1632,19 +1636,27 @@ html.v2-glas #v2-bg .b1 { background: radial-gradient(circle at 35% 30%, #ffffff
 html.v2-glas #v2-bg .b2 { background: radial-gradient(circle at 40% 35%, #ffffff, #b9a8ff 40%, #5a2bff00 72%); }
 html.v2-glas.v2-dark #v2-bg .blob { opacity: .35; }
 /* Glas-Flaechen: Unschaerfe + Saettigung, helle Lichtkante oben, zarter Rand */
-html.v2-glas :is(.v2-tile, .v2-card, .v2-bereich-k, .v2-sprung-k, .v2-nav, .v2-pill, .v2-icon, .v2-unter button, .v2-seg,
-  .v2-chat, .v2-lade, .v2-navmenue, .v2-modal-box, .v2-vorschlaege, .v2-tabbar) {
-  -webkit-backdrop-filter: blur(22px) saturate(180%); backdrop-filter: blur(22px) saturate(180%);
+/* GLAS G2: Glas (Unschaerfe) nur auf der Bedienebene: Leisten, Menues, Fenster -- Inhaltskarten nahezu deckend ohne Unschaerfe */
+html.v2-glas :is(.v2-nav, .v2-unter button, .v2-chat, .v2-lade, .v2-navmenue, .v2-modal-box, .v2-vorschlaege, .v2-tabbar) {
+  -webkit-backdrop-filter: blur(22px) saturate(150%); backdrop-filter: blur(22px) saturate(150%);
   border-color: var(--g-rand);
+  box-shadow: var(--v2-shadow), inset 0 1px 0 var(--g-kante), inset 0 -1px 0 var(--g-kante2); }
+html.v2-glas :is(.v2-tile, .v2-card, .v2-bereich-k, .v2-sprung-k, .v2-pill, .v2-icon, .v2-seg) {
+  -webkit-backdrop-filter: none; backdrop-filter: none; border-color: var(--g-rand);
   box-shadow: var(--v2-shadow), inset 0 1px 0 var(--g-kante), inset 0 -1px 0 var(--g-kante2); }
 html.v2-glas :is(.v2-tile, .v2-card, .v2-bereich-k, .v2-sprung-k) {
   background: linear-gradient(140deg, var(--g-glanz) 0%, rgba(255, 255, 255, 0) 38%), linear-gradient(var(--v2-card), var(--v2-card)); }
+html.v2-glas :is(.v2-tile, .v2-card) :is(.v2-tile, .v2-card) { box-shadow: none; }   /* Karte in Karte: kein zweiter Glas-Rand */
+html.v2-glas :is(.v2-nav, .v2-unter button) { background: var(--g-glas); }
+/* Weisse Schrift auf Statusflaechen bleibt lesbar (dunkel: Status-Farben sind fuer Text aufgehellt) */
+html.v2-glas.v2-dark :is(.v2-btn.ok, .v2-check.done .mark) { background: #13794a; border-color: #13794a; }
+html.v2-glas.v2-dark :is(.v2-btn.danger, .v2-zaehler, .v2-zeit-chip) { background: #b42339; }
 html.v2-glas :is(.v2-chat, .v2-lade, .v2-navmenue, .v2-modal-box, .v2-vorschlaege) { background: var(--v2-card-solid); }
 html.v2-glas .v2-nav button.active, html.v2-glas .v2-seg button.on { background: var(--g-kante); color: var(--v2-fg);
   box-shadow: 0 4px 14px rgba(20, 40, 90, .14), inset 0 1px 0 rgba(255, 255, 255, .9); }
 html.v2-glas.v2-dark .v2-nav button.active, html.v2-glas.v2-dark .v2-seg button.on { background: rgba(255, 255, 255, .18); }
 /* Kopfzeile: am Rechner schwebende Glas-Leiste, schmal (iPhone/iPad hoch) Glas ueber die ganze Breite */
-html.v2-glas #v2-top { background: var(--v2-card); -webkit-backdrop-filter: blur(22px) saturate(180%); backdrop-filter: blur(22px) saturate(180%);
+html.v2-glas #v2-top { background: var(--g-glas); -webkit-backdrop-filter: blur(22px) saturate(150%); backdrop-filter: blur(22px) saturate(150%);
   border-bottom: 1px solid var(--g-rand); box-shadow: inset 0 -1px 0 var(--g-kante2); }
 @media (min-width: 901px) {
   html.v2-glas #v2-top { top: 10px; margin: 10px 14px 0; border-radius: 999px; border: 1px solid var(--g-rand);
@@ -1665,7 +1677,7 @@ html.v2-glas .v2-orb.listening, html.v2-glas .v2-tab-luna[data-zustand="listenin
   html.v2-glas .v2-tabbar { display: grid; grid-template-columns: repeat(var(--tabs, 5), 1fr); align-items: center;
     position: fixed; z-index: 45; left: 50%; transform: translateX(-50%); bottom: calc(6px + env(safe-area-inset-bottom, 0px));
     width: min(340px, calc(100vw - 32px)); height: 54px; padding: 3px; border-radius: 999px; border: 1px solid var(--g-rand);
-    background: var(--v2-card-solid); }
+    background: var(--g-glas); }
   html.v2-glas .v2-tabbar button { border: 0; background: none; font: inherit; color: var(--v2-muted); cursor: pointer;
     height: 48px; border-radius: 999px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
     padding: 0; min-width: 0; -webkit-tap-highlight-color: transparent; }
@@ -1681,3 +1693,15 @@ html.v2-glas .v2-orb.listening, html.v2-glas .v2-tab-luna[data-zustand="listenin
   html.v2-glas .v2-chat { bottom: calc(68px + env(safe-area-inset-bottom, 0px)); right: 12px; left: 12px; width: auto; }
 }
 @media (prefers-reduced-motion: reduce) { html.v2-glas .v2-orb.listening, html.v2-glas .v2-tab-luna .v2-luna-bild { animation: none; } }
+/* GLAS G2: Bedienungshilfen -- „Transparenz reduzieren“ und „Kontrast erhoehen“ schalten auf feste Flaechen */
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  html.v2-glas :is(#v2-top, .v2-nav, .v2-unter button, .v2-chat, .v2-lade, .v2-navmenue, .v2-modal-box, .v2-vorschlaege, .v2-tabbar,
+    .v2-tile, .v2-card, .v2-bereich-k, .v2-sprung-k) {
+    -webkit-backdrop-filter: none !important; backdrop-filter: none !important; background: var(--v2-card-solid) !important; }
+  html.v2-glas { --v2-card-solid: #ffffff; --g-glas: #ffffff; }
+  html.v2-glas.v2-dark { --v2-card-solid: #121c38; --g-glas: #121c38; }
+}
+@media (prefers-contrast: more) {
+  html.v2-glas { --v2-muted: #3b4659; --v2-faint: #3b4659; --g-rand: rgba(23, 32, 46, .35); }
+  html.v2-glas.v2-dark { --v2-muted: #dbe5f7; --v2-faint: #dbe5f7; --g-rand: rgba(255, 255, 255, .45); }
+}

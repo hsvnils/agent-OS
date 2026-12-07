@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-07 10:15] — Claude Code
+- **Was:** GLAS G2: Unschaerfe nur auf der Bedienebene, Inhaltskarten nahezu deckend, Statusfarben und Nebentext im Glas-Stil auf mind. 4,5:1, Karte in Karte ohne zweiten Glas-Rand, Saettigung 150 %, Weichen fuer „Transparenz reduzieren“/„Kontrast erhoehen“. Tests `TestGlasG2` (Kontraste aus dem CSS gerechnet) mit 7 Gegenproben, headless geprueft.
+- **Warum:** CEO „Go für GLAS G2“ nach der Glas-Pruefung.
+- **Betroffen:** `orchestrator/channels/web/static/style-v2.css`, `index-v2.html`, `orchestrator/tests/test_ui_glas.py`, `UI.md`, `LUNA_OS_UI_ROADMAP.md`
+
 ## [2026-12-07 09:53] — Claude Code
 - **Was:** Deploy GLAS G1 auf der NAS geprueft (v=122/235, Glas-Regeln vorhanden). Glas-Pruefung nach den Kriterien des apple-design-skill: Kontraste gerechnet (hell: Nebentext 4,2 und Status-Rot/-Gruen 2,3-2,8 ueber blauem Grund; dunkel: blasser Text 3,7-3,9), Glas auch auf Inhaltskarten statt nur auf der Bedienebene, Glas auf Glas bei verschachtelten Karten, keine Weiche fuer „Transparenz reduzieren“/„Kontrast erhoehen“, Saettigung 180 % statt 120-150 %. Tippflaechen und reduzierte Bewegung in Ordnung. Korrekturvorschlag GLAS G2 an den CEO.
 - **Warum:** CEO „Go für die Glas-Prüfung“.
