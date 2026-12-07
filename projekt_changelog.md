@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-07 09:17] — Claude Code
+- **Was:** Pruefpunkte E1 bewertet: Haru (laeuft nicht auf MACO470, Basismodell ohne Werkzeuge), Werbevideo-Prompt (Arbeitsweise fuer den Cutter nutzbar, Higgsfield/Blender/Markenmaterial nicht), Claude Wrapped (Code gelesen, Risiko niedrig, Nutzen gering, nicht installiert), Liquid Glass (Seite nicht ladbar). Ergebnisse im Entscheidungs-Register, Entscheidungen beim CEO.
+- **Warum:** CEO „Ja, fang mit der Einschätzung aller vier an“.
+- **Betroffen:** `docs/entscheidungs-register.md`
+
 ## [2026-12-07 09:05] — Claude Code
 - **Was:** META_ZAHLEN_ROADMAP abgeschlossen (CEO-Gesamtabnahme: Stichprobe Business Suite passt, MZ7 abgenommen, CSV nicht mehr noetig, MZ6 als Beobachtung, alte Rechte vorerst behalten); Status in `ROADMAP.md` nachgezogen.
 - **Warum:** CEO „Stichprobe passt, schließ die Roadmap ab“.
