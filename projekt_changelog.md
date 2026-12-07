@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-07 19:42] — Claude Code
+- **Was:** `ai/menue-anordnen` nach `main` gemergt (MENUE M1-M3).
+- **Warum:** CEO-Go „Merge, Push und Deploy“ 2026-12-07.
+- **Betroffen:** `main`; Deploy `luna-os` (Cache v128/v238)
+
 ## [2026-12-07 19:39] — Claude Code
 - **Was:** MENUE M1-M3 gebaut (Branch `ai/menue-anordnen`): Hauptpunkt „🏛 Selbststaendigkeit“ mit Saeulen, Plan & Meilensteine, Kneipen (aus den Finanz-Reitern umgezogen, Bereichsseite mit Meilenstein und Ampel); Zeit aus dem Seitenmenue; Hauptmenue per Griff ziehen anordnen (Seitenmenue + Einstellungen, Pfeiltasten, geraeteuebergreifend); Leiste unten in den Einstellungen waehlen und anordnen; Kopfzeile am Rechner bei 8 Bereichen bis 1680 px (Glas) bzw. 1320 px (Jarvis) nur Symbole; Cache v128/v238; Tests `test_ui_menue.py`, Alt-Tests Saeulen/Plan/Kneipen umgestellt.
 - **Warum:** CEO 2026-12-07: Zeit nicht im Hauptmenue, neuer Punkt fuer die Saeulen auf dem Weg zur Selbststaendigkeit, Hauptmenue per Drag and Drop, Leiste unten ueber Liste in den Einstellungen.
