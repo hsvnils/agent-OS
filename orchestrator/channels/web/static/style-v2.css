@@ -1591,3 +1591,93 @@ i.v2-ak-fdash { background: transparent !important; border: 2px dashed var(--v2-
 .v2-zl-liste .v2-zl-monat { break-after: avoid; }
 .v2-zl-liste .v2-zl-zeile { break-inside: avoid; }
 @media (max-width: 700px) { .v2-spalten, .v2-spalten-breit { column-width: auto; column-count: 1; } }
+
+/* ============================================================================
+   GLAS G1 (CEO 2026-12-07): Stil „Glas“ (Liquid-Glass-Anmutung) als Umschalter neben „Jarvis“.
+   Nur ueber html.v2-glas aktiv; Jarvis bleibt unveraendert. Text bleibt auf ausreichend deckenden Flaechen.
+   ============================================================================ */
+.v2-tabbar { display: none; }
+html.v2-glas {
+  --v2-bg0: #d4e2ff; --v2-bg1: #e6eeff; --v2-bg2: #c9dcff;
+  --v2-card: rgba(255, 255, 255, .52); --v2-card-solid: rgba(255, 255, 255, .78);
+  --v2-line: rgba(23, 32, 46, .10); --v2-line-soft: rgba(23, 32, 46, .06);
+  --v2-shadow: 0 12px 36px rgba(40, 70, 140, .16), 0 1px 2px rgba(40, 70, 140, .08);
+  --v2-shadow-hi: 0 18px 50px rgba(40, 70, 140, .24);
+  --g-kante: rgba(255, 255, 255, .95); --g-kante2: rgba(255, 255, 255, .45);
+  --g-glanz: rgba(255, 255, 255, .42); --g-rand: rgba(255, 255, 255, .7);
+  --v2-radius: 24px;
+}
+html.v2-glas.v2-dark {
+  --v2-bg0: #050a1c; --v2-bg1: #081130; --v2-bg2: #0b1a48;
+  --v2-card: rgba(14, 24, 58, .55); --v2-card-solid: rgba(18, 30, 66, .82);
+  --v2-fg: #f1f6ff; --v2-muted: #b4c3e0; --v2-faint: #8d9fc2;
+  --v2-line: rgba(255, 255, 255, .12); --v2-line-soft: rgba(255, 255, 255, .07);
+  --v2-shadow: 0 16px 44px rgba(0, 0, 0, .42); --v2-shadow-hi: 0 20px 56px rgba(0, 0, 0, .55);
+  --g-kante: rgba(255, 255, 255, .34); --g-kante2: rgba(255, 255, 255, .10);
+  --g-glanz: rgba(255, 255, 255, .16); --g-rand: rgba(255, 255, 255, .18);
+}
+/* Hintergrund: weiche Farbflaechen in HSV-Blau, Tuerkis, Violett -- das Glas braucht etwas zum Brechen */
+html.v2-glas #v2-bg { background:
+  radial-gradient(70% 55% at 12% 6%, #8fb2ff 0%, transparent 62%),
+  radial-gradient(55% 45% at 88% 22%, #7fd3ff 0%, transparent 62%),
+  radial-gradient(60% 60% at 62% 98%, #c7b5ff 0%, transparent 62%),
+  radial-gradient(45% 40% at 4% 92%, #8ff0dd 0%, transparent 58%), var(--v2-bg1); }
+html.v2-glas.v2-dark #v2-bg { background:
+  radial-gradient(70% 55% at 12% 6%, #1b3fbf 0%, transparent 62%),
+  radial-gradient(55% 45% at 88% 22%, #0b6fc6 0%, transparent 62%),
+  radial-gradient(60% 60% at 62% 98%, #3a1d8f 0%, transparent 62%),
+  radial-gradient(45% 40% at 4% 92%, #08867f 0%, transparent 58%), var(--v2-bg0); }
+html.v2-glas #v2-bg .blob { filter: blur(40px); opacity: .55; }
+html.v2-glas #v2-bg .b1 { background: radial-gradient(circle at 35% 30%, #ffffff, #9cc3ff 40%, #2b5cff00 72%); }
+html.v2-glas #v2-bg .b2 { background: radial-gradient(circle at 40% 35%, #ffffff, #b9a8ff 40%, #5a2bff00 72%); }
+html.v2-glas.v2-dark #v2-bg .blob { opacity: .35; }
+/* Glas-Flaechen: Unschaerfe + Saettigung, helle Lichtkante oben, zarter Rand */
+html.v2-glas :is(.v2-tile, .v2-card, .v2-bereich-k, .v2-sprung-k, .v2-nav, .v2-pill, .v2-icon, .v2-unter button, .v2-seg,
+  .v2-chat, .v2-lade, .v2-navmenue, .v2-modal-box, .v2-vorschlaege, .v2-tabbar) {
+  -webkit-backdrop-filter: blur(22px) saturate(180%); backdrop-filter: blur(22px) saturate(180%);
+  border-color: var(--g-rand);
+  box-shadow: var(--v2-shadow), inset 0 1px 0 var(--g-kante), inset 0 -1px 0 var(--g-kante2); }
+html.v2-glas :is(.v2-tile, .v2-card, .v2-bereich-k, .v2-sprung-k) {
+  background: linear-gradient(140deg, var(--g-glanz) 0%, rgba(255, 255, 255, 0) 38%), linear-gradient(var(--v2-card), var(--v2-card)); }
+html.v2-glas :is(.v2-chat, .v2-lade, .v2-navmenue, .v2-modal-box, .v2-vorschlaege) { background: var(--v2-card-solid); }
+html.v2-glas .v2-nav button.active, html.v2-glas .v2-seg button.on { background: var(--g-kante); color: var(--v2-fg);
+  box-shadow: 0 4px 14px rgba(20, 40, 90, .14), inset 0 1px 0 rgba(255, 255, 255, .9); }
+html.v2-glas.v2-dark .v2-nav button.active, html.v2-glas.v2-dark .v2-seg button.on { background: rgba(255, 255, 255, .18); }
+/* Kopfzeile: am Rechner schwebende Glas-Leiste, schmal (iPhone/iPad hoch) Glas ueber die ganze Breite */
+html.v2-glas #v2-top { background: var(--v2-card); -webkit-backdrop-filter: blur(22px) saturate(180%); backdrop-filter: blur(22px) saturate(180%);
+  border-bottom: 1px solid var(--g-rand); box-shadow: inset 0 -1px 0 var(--g-kante2); }
+@media (min-width: 901px) {
+  html.v2-glas #v2-top { top: 10px; margin: 10px 14px 0; border-radius: 999px; border: 1px solid var(--g-rand);
+    box-shadow: var(--v2-shadow), inset 0 1px 0 var(--g-kante); }
+}
+/* LUNA = ihr Bild (kein Orb, kein Hologramm) */
+html.v2-glas .v2-orb { background: #0a1430 url("/static/luna-portrait.png") 50% 36% / 230% no-repeat;
+  box-shadow: 0 0 0 2px var(--g-kante), 0 10px 30px rgba(47, 107, 255, .4); }
+html.v2-glas .v2-orb .moon { display: none; }
+html.v2-glas .luna-holo { display: none !important; }
+html.v2-glas .v2-orb { transition: transform .12s; }
+html.v2-glas .v2-orb.speaking, html.v2-glas .v2-tab-luna[data-zustand="speaking"] .v2-luna-bild { transform: scale(calc(1 + var(--v2-energy, 0) * .12)); }
+html.v2-glas .v2-orb.listening, html.v2-glas .v2-tab-luna[data-zustand="listening"] .v2-luna-bild { animation: v2glaspuls 1.4s ease-in-out infinite; }
+@keyframes v2glaspuls { 0%, 100% { box-shadow: 0 0 0 2px var(--g-kante), 0 0 0 0 rgba(47, 107, 255, .5); }
+  50% { box-shadow: 0 0 0 2px var(--g-kante), 0 0 0 8px rgba(47, 107, 255, 0); } }
+/* iPhone: schlanke, symmetrische Menueleiste unten; LUNA in der Mitte statt schwebendem Orb */
+@media (max-width: 700px) {
+  html.v2-glas .v2-tabbar { display: grid; grid-template-columns: repeat(var(--tabs, 5), 1fr); align-items: center;
+    position: fixed; z-index: 45; left: 50%; transform: translateX(-50%); bottom: calc(6px + env(safe-area-inset-bottom, 0px));
+    width: min(340px, calc(100vw - 32px)); height: 54px; padding: 3px; border-radius: 999px; border: 1px solid var(--g-rand);
+    background: var(--v2-card-solid); }
+  html.v2-glas .v2-tabbar button { border: 0; background: none; font: inherit; color: var(--v2-muted); cursor: pointer;
+    height: 48px; border-radius: 999px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
+    padding: 0; min-width: 0; -webkit-tap-highlight-color: transparent; }
+  html.v2-glas .v2-tabbar button .i { font-size: 19px; line-height: 1; }
+  html.v2-glas .v2-tabbar button .t { font-size: 10px; font-weight: 650; line-height: 1.1; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  html.v2-glas .v2-tabbar button.active { color: var(--v2-fg); background: var(--g-kante); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .9); }
+  html.v2-glas.v2-dark .v2-tabbar button.active { background: rgba(255, 255, 255, .16); }
+  html.v2-glas .v2-luna-bild { width: 42px; height: 42px; border-radius: 50%; display: block;
+    background: #0a1430 url("/static/luna-portrait.png") 50% 36% / 230% no-repeat;
+    box-shadow: 0 0 0 2px var(--g-kante), 0 4px 14px rgba(47, 107, 255, .35); }
+  html.v2-glas .v2-orb, html.v2-glas .luna-holo { display: none !important; }
+  html.v2-glas #v2-app { padding-bottom: calc(80px + env(safe-area-inset-bottom, 0px)); }
+  html.v2-glas .v2-chat { bottom: calc(68px + env(safe-area-inset-bottom, 0px)); right: 12px; left: 12px; width: auto; }
+}
+@media (prefers-reduced-motion: reduce) { html.v2-glas .v2-orb.listening, html.v2-glas .v2-tab-luna .v2-luna-bild { animation: none; } }

@@ -1,9 +1,10 @@
 # Roadmap: LUNA-OS Navigation, Handlungsbedarf und WebApp-Login
-- Status: abgeschlossen
-- Stand: 2026-11-15
+- Status: in Umsetzung
+- Stand: 2026-12-07
 - Arbeitsbranch: `ai/plan-ui-navigation` (Plan); Umsetzung je Etappe auf eigenem Branch `ai/ui-etappe-<n>`
 - Basiscommit: `86393dc`
-- Naechster Schritt: keiner -- abgeschlossen 2026-11-15 (CEO-Sammelabnahme nach Pruefung mit Belegen: Face ID eingerichtet (31.10.), Navigation taeglich in Gebrauch, Investment-Alter seit 30.09. gemergt).
+- Naechster Schritt: GLAS G1 -- CEO vergleicht Jarvis und Glas im Alltag (Sichtabnahme), dann Entscheidung: Glas als Standard,
+  beide behalten oder Glas wieder entfernen. Etappen 1-6 abgeschlossen 2026-11-15.
 - Hinweis: Diese Roadmap ist ein geplanter Ablauf und wird nur durch einen ausdruecklichen CEO-Auftrag zur
   aktuellen Arbeit. Sie aktiviert keine Umsetzung automatisch.
 
@@ -136,6 +137,18 @@ uebernommen); Glocke zaehlt allen dringenden Handlungsbedarf.
 - Ziel / Scope: Anmeldung per Passkey (WebAuthn) -- Face ID statt Passwort, das Passwort bleibt als Notweg. Braucht
   eine neue Python-Abhaengigkeit (z. B. `webauthn`, Open Source, kostenlos) -> Register-Eintrag, CISO-Pruefung, CEO-Go.
 - Aufwand: mittel.
+
+### Etappe GLAS G1: Stil-Umschalter Jarvis/Glas (CEO 2026-12-07, nachtraeglich aufgenommen)
+
+- Status: gebaut 2026-12-07 (Branch `ai/ui-glas`); Sichtabnahme durch den CEO im Alltag offen
+- Ziel: CEO „Bau den Umschalter Jarvis/Glas, dann vergleiche ich im Alltag“; Menueleiste unten auf dem iPhone schlank und
+  symmetrisch; kein Orb, sondern LUNAs Bild ueberall, wo LUNA dargestellt wird.
+- Umsetzung: siehe `UI.md` Abschnitt 11 „Stil Glas“ und 1a. Einstellungen -> Darstellung „Stil“, je Geraet; im Glas-Stil
+  kein Hologramm (Einstellung „LUNA erscheint als“ dort ausgeblendet).
+- Tests: `test_ui_glas.py` (5), 7 Gegenproben rot. Headless (Edge) mit echten Startseiten-Daten: Rechner 1440 px und
+  iPhone 402 px im iframe, hell und dunkel, keine Skriptfehler; dunkle Glas-Karten nach erster Probe deckender
+  (rote Hinweise sonst schlecht lesbar).
+- Verifikation nach Deploy: CEO stellt in Einstellungen auf Glas (iPhone und Rechner) und vergleicht.
 
 ## Reihenfolge
 
