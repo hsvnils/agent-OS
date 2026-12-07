@@ -276,6 +276,7 @@ das einzige Design. UI-V2 ist ein **helles, glasiges, dashboard-/sektionsbasiert
   (`--g-chip`, eigene Unschaerfe, 8 px Abstand); aktiver Bereich als hellerer Chip. 901-1320 px: nur Symbole, aktiver Bereich
   mit Namen (Name sonst als Tooltip). „LUNA fragen“ wird nie abgeschnitten (die Suche gibt nach). Schmal (iPhone/iPad hoch)
   bleibt die Glasleiste.
+- **GLAS G5 (CEO 2026-12-07):** LUNA-Logo und Schriftzug oben links ohne Chip/Rahmen, frei auf dem Hintergrund.
 
 ### Social-Media -> Reichweiten: Meta-Zahlen (META_ZAHLEN MZ5, 2026-12-05)
 

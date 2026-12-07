@@ -1792,7 +1792,9 @@ html.v2-glas.v2-dark { --g-chip: rgba(22, 32, 66, .58); }
   html.v2-glas #v2-nav button:hover { background-color: var(--g-pille); color: var(--v2-fg); }
   html.v2-glas #v2-nav button.active { background-color: var(--g-pille); color: var(--v2-fg); font-weight: 700;
     box-shadow: 0 6px 20px rgba(20, 40, 90, .14), inset 0 1px 0 var(--g-kante); }
-  html.v2-glas #v2-top .v2-brand { height: 40px; padding: 0 14px 0 5px; }
+  /* GLAS G5 (CEO 2026-12-07): LUNA-Logo und Schriftzug komplett frei -- kein Chip, kein Rahmen */
+  html.v2-glas #v2-top .v2-brand { height: 40px; padding: 0 6px 0 0; background: none; border: 0; box-shadow: none;
+    -webkit-backdrop-filter: none; backdrop-filter: none; }
   html.v2-glas #v2-top .v2-pills { flex-shrink: 0; overflow: visible; }   /* „LUNA fragen“ nie abschneiden -- die Suche gibt nach */
 }
 @media (min-width: 901px) and (max-width: 1500px) {
