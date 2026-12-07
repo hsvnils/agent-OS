@@ -231,15 +231,6 @@ def schneide_ordner(ordner, ausgabe=None, *, ziel_dauer: float = 45.0,
     if ok:                                         # Unter Telegram-Limit (50 MB) halten
         fo.auf_groesse_begrenzen(ausgabe, max_mb=48)
 
-    if ok:                                         # CUTTER_AUSBAU C1: fertiges Video messen (meldet nur, sperrt nicht)
-        try:
-            kontroll_ziel = ton_ziel if stil == "v2" else (None if nur_broll else qualitaet.ZIEL_LUFS)
-            qualitaets_bericht = qualitaet.pruefe_video(ausgabe, ziel_lufs=kontroll_ziel)
-        except Exception as exc:
-            qualitaets_bericht = {"gemessen": False, "ok": None, "fehler": str(exc)[:300], "befunde": []}
-    else:
-        qualitaets_bericht = None
-
     tabelle, ablauf = None, None
     if ok:                                             # W2: Ereignistabelle aus den wirklich geschnittenen Stuecken
         from . import ereignisse
@@ -253,6 +244,27 @@ def schneide_ordner(ordner, ausgabe=None, *, ziel_dauer: float = 45.0,
             ablauf = {"clips": stuecke, "uebergaenge": list(arten)}
         except (ValueError, KeyError, TypeError) as exc:
             tabelle = {"fehler": str(exc)[:200]}
+
+    toneffekte_bericht = None
+    if ok and isinstance(tabelle, dict) and tabelle.get("ereignisse"):   # W4: Ton-Akzente auf Bildereignisse
+        from . import toneffekte
+        fx_stufe = toneffekte.stufe(env)
+        if fx_stufe != "aus":
+            toneffekte_bericht = toneffekte.einmischen(ausgabe, tabelle, stufe_=fx_stufe, ziel_lufs=ton_ziel)
+            if toneffekte_bericht.get("ok"):
+                tabelle = ereignisse.mit_ton(tabelle, toneffekte_bericht.get("effekte") or [])
+
+    if ok:                                         # CUTTER_AUSBAU C1: fertiges Video messen (meldet nur, sperrt nicht)
+        try:
+            kontroll_ziel = ton_ziel if stil == "v2" else (None if nur_broll else qualitaet.ZIEL_LUFS)
+            qualitaets_bericht = qualitaet.pruefe_video(ausgabe, ziel_lufs=kontroll_ziel)
+            if ass_events:                             # W4: Sprache gegen Hintergrund (nur wo transkribiert wurde)
+                qualitaets_bericht["sprache_abstand"] = qualitaet.miss_sprache_abstand(
+                    ausgabe, [(a_, b_) for a_, b_, _ in ass_events])
+        except Exception as exc:
+            qualitaets_bericht = {"gemessen": False, "ok": None, "fehler": str(exc)[:300], "befunde": []}
+    else:
+        qualitaets_bericht = None
 
     if untertitel and ass_events:
         untertitel_status = "eingebrannt" if (ok and ass) else (f"als .srt ({srt.name})" if srt else False)
@@ -283,6 +295,7 @@ def schneide_ordner(ordner, ausgabe=None, *, ziel_dauer: float = 45.0,
                             len(segmente) - 1 if schnitt_weg == "weich" else 0),
         "uebergang_fehler": uebergang_fehler,
         "ereignisse": tabelle,
+        "toneffekte": toneffekte_bericht,
         "ablauf": ablauf,
         "hinweis": "Fertiges Reel als Datei. Instagram-Posten + Musik machst du in der App (CEO-Tor).",
     }
