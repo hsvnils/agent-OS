@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-07 08:49] — Claude Code
+- **Was:** Branch `ai/cutter-sperre` nach `main` gemergt (Rohvideo-Sperre 10 Tage, BF-118) und Deploy vorbereitet.
+- **Warum:** CEO-Go fuer Merge, Push und Deploy.
+- **Betroffen:** `cutter/reel_select.py`, `cutter/reel_daily.py`, NAS (Nachtlauf), MACO470 (Cutter-Worker)
+
 ## [2026-12-07 08:44] — Claude Code
 - **Was:** Cutter: harte Sperre fuer Rohvideos -- fruehestens 10 Tage nach Nutzung wieder in einem Reel, auch Kopien derselben Datei unter anderem Namen (BF-118); Tests `TestSperre10Tage` mit 6 Gegenproben, Trockenlauf mit echtem Index.
 - **Warum:** CEO-Vorgabe 2026-12-07 „Rohvideo frühestens 10 Tage später wieder“; Protokoll zeigte 103 Wiederholungen innerhalb von 10 Tagen.
