@@ -183,5 +183,39 @@ class TestGlasG3(unittest.TestCase):
         self.assertLessEqual(a, 0.7)
 
 
+class TestGlasG4(unittest.TestCase):
+    """GLAS G4 (CEO 2026-12-07): am Rechner jeder Hauptmenuepunkt ein eigener, frei stehender Glas-Chip -- keine gemeinsame
+    Pille, keine durchgehende Kopfleiste."""
+    G4 = CSS.split("GLAS G4")[1]
+    T = TestGlasG2
+
+    def test_1_keine_kopfleiste_am_rechner(self):
+        self.assertIn("@media (min-width: 901px)", self.G4)
+        r = re.search(r"html\.v2-glas #v2-top \{([^}]*)\}", self.G4).group(1)
+        for teil in ("background: transparent", "border: 0", "box-shadow: none", "backdrop-filter: none"):
+            self.assertIn(teil, r)
+
+    def test_2_jeder_menuepunkt_ein_chip(self):
+        r = re.search(r"html\.v2-glas #v2-nav button, html\.v2-glas #v2-top \.v2-brand[^{]*\{([^}]*)\}", self.G4).group(1)
+        for teil in ("background-color: var(--g-chip)", "border: 1px solid var(--g-rand)", "border-radius: 999px",
+                     "backdrop-filter: blur(18px)"):
+            self.assertIn(teil, r)
+        self.assertIn("html.v2-glas #v2-nav { gap: 8px; }", self.G4)               # Abstand: frei stehend
+        self.assertIn("html.v2-glas #v2-top .v2-pills { flex-shrink: 0; overflow: visible; }", self.G4)   # nichts abgeschnitten
+
+    def test_4_schmaler_rechner_nur_symbole(self):
+        teil = self.G4.split("@media (min-width: 901px) and (max-width: 1320px)")[1].split("\n}\n")[0]
+        self.assertIn("html.v2-glas #v2-nav button .t { display: none; }", teil)
+        self.assertIn("html.v2-glas #v2-nav button.active .t { display: inline; }", teil)
+
+    def test_3_chip_schrift_lesbar(self):
+        chip_hell = _token(_bloecke(self.G4, "html.v2-glas"), "--g-chip")
+        chip_dunkel = _token(_bloecke(self.G4, "html.v2-glas.v2-dark"), "--g-chip")
+        for block, grund, chip in ((self.T.HELL, self.T.GRUND_HELL, chip_hell), (self.T.DUNKEL, self.T.GRUND_DUNKEL, chip_dunkel)):
+            fl, a = _rgba(chip)
+            muted = _hex(_token(block, "--v2-muted"))
+            self.assertGreaterEqual(min(_kontrast(muted, _mix(fl, a, _hex(b))) for b in grund), 4.5)
+
+
 if __name__ == "__main__":
     unittest.main()
