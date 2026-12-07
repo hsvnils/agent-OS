@@ -276,6 +276,9 @@ das einzige Design. UI-V2 ist ein **helles, glasiges, dashboard-/sektionsbasiert
   (`--g-chip`, eigene Unschaerfe, 8 px Abstand); aktiver Bereich als hellerer Chip. 901-1320 px: nur Symbole, aktiver Bereich
   mit Namen (Name sonst als Tooltip). „LUNA fragen“ wird nie abgeschnitten (die Suche gibt nach). Schmal (iPhone/iPad hoch)
   bleibt die Glasleiste.
+- **UI_FEINSCHLIFF F3 (CEO 2026-12-07) -- „Direkt zu“:** Karten der Bereichs-Uebersicht als `.v2-sprung-reihe` mit `--sp-n`
+  (Rechner gleichmaessig ueber die Breite, max. 4 je Reihe, ausgeglichen; iPad/iPhone 2 Spalten). Bereiche mit nur einer Seite haben
+  keine Uebersicht (Weiterleitung auf die Seite).
 - **UI_FEINSCHLIFF F2 (CEO 2026-12-07) -- kurze Kacheln:** eine Kachel, die neben einem Nachbarn > 110 px leer waere, endet mit
   ihrem Inhalt (`kurzeKacheln`, `.v2-kurz`, automatisch). Mehrere kurze Kacheln neben einer langen: `stapel("w4", kachel1 + kachel2)`
   (Spalte untereinander); lange Listen in breiten Kacheln: `.v2-zwei-spalten`; Einstellungs-Zeilen zweispaltig: `.v2-set-zwei`.

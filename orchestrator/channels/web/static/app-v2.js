@@ -797,7 +797,10 @@ async function startBereiche(k) {
 // Bereichs-Startseite (Etappe 1: Spruenge; Etappe 4 ergaenzt Kennzahlen)
 async function renderBereich() {
   const b = bereichVon(AKTIV); if (!b) return renderDash();
-  const spruenge = `<div class="v2-sprung">${teilErlaubt(b).map(t => { const x = SECTIONS.find(s => s.id === t);
+  if (teilErlaubt(b).length === 1) return go(teilErlaubt(b)[0]);   // UI_FEINSCHLIFF F3: Ein-Seiten-Bereich -> direkt die Seite
+  // F3: Karten fuellen die Breite und verteilen sich gleichmaessig (7 -> 4+3, 11 -> 4+4+3)
+  const nSp = teilErlaubt(b).length, spSpalten = nSp <= 4 ? nSp : Math.ceil(nSp / Math.ceil(nSp / 4));
+  const spruenge = `<div class="v2-sprung v2-sprung-reihe" style="--sp-n:${spSpalten}" data-n="${nSp}">${teilErlaubt(b).map(t => { const x = SECTIONS.find(s => s.id === t);
     return `<button class="v2-sprung-k" data-go="${t}"><span class="i">${x.icon}</span><b>${esc(x.label)}</b><small>${esc(TEIL_INFO[t] || "")}</small></button>`; }).join("")}</div>`;
   const oben = typeof bereichKopf === "function" ? await bereichKopf(b) : "";
   if (bereichVon(AKTIV) !== b) return;

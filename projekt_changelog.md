@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-07 21:17] — Claude Code
+- **Was:** UI_FEINSCHLIFF F3 gebaut (Branch `ai/ui-feinschliff-f3`): „Direkt zu“-Karten fuellen die Breite mit ausgeglichenen Reihen (7 -> 4+3, 11 -> 4+4+3), iPad/iPhone 2 Spalten kompakt; Ein-Seiten-Bereiche leiten von der Uebersicht direkt auf die Seite; Cache v133/v243; Tests `TestF3DirektZu` mit Gegenproben. Vorher: Deploy F2 auf der NAS geprueft (read-only, md5-gleich mit `main`, `kurzeKacheln` ausgeliefert).
+- **Warum:** CEO-Go F3 2026-12-07, Beispiele in drei Groessen abgenommen („Passt, bau F3 final ein“); „Deploy gemacht“ fuer F2.
+- **Betroffen:** `orchestrator/channels/web/static/app-v2.js`, `style-v2.css`, `index-v2.html`, `orchestrator/tests/test_ui_feinschliff.py`, `UI_FEINSCHLIFF_ROADMAP.md`, `ROADMAP.md`, `UI.md`
+
 ## [2026-12-07 21:05] — Claude Code
 - **Was:** iPad-Pruefung nachgeholt (read-only): alle 80 Ansichten am iPad (820 px) mit dem Stand nach F2 gemessen und durchgesehen; Befund 13 in `UI_FEINSCHLIFF_ROADMAP.md` (keine leeren Flaechen, aber lange einspaltige Kartenlisten -> in F6 zweispaltig), Gate jeder Etappe kuenftig mit allen drei Groessen.
 - **Warum:** CEO-Frage 2026-12-07, ob das iPad mitgeprueft und kompakt wie das iPhone gebaut ist -- F1/F2 waren am iPad nur teilweise geprueft.
