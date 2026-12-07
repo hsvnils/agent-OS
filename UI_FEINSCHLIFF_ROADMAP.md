@@ -4,8 +4,9 @@
 - Stand: 2026-12-07
 - Arbeitsbranch: `ai/plan-ui-feinschliff` (Plan); Umsetzung je Etappe auf eigenem Branch `ai/ui-feinschliff-f<n>`
 - Basiscommit: `df497f0`
-- Naechster Schritt: F7 gebaut 2026-12-07 (Branch `ai/ui-feinschliff-f7`, Beispiele vom CEO abgenommen) -> Push, Merge, Deploy
-  `luna-os`, Pruefung auf der NAS; danach CEO-Gesamtabnahme (Sichtabnahme iPhone/iPad/Rechner) und Abschluss der Roadmap.
+- Naechster Schritt: F0-F7 live (F7 auf der NAS geprueft 2026-12-07: md5-gleich mit `main`, v143/v249 ausgeliefert). Offen nur die
+  CEO-Gesamtabnahme am Geraet (iPhone, iPad, Rechner); danach Status abgeschlossen. Optionale Nacharbeit: die vier groessten
+  ungleichen Reihen (siehe Gesamtmessung).
 - Hinweis: Diese Roadmap ist ein geplanter Ablauf und wird nur durch einen ausdruecklichen CEO-Auftrag zur aktuellen Arbeit.
   Sie aktiviert keine Umsetzung automatisch.
 

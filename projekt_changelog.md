@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-07 23:17] — Claude Code
+- **Was:** Deploy UI_FEINSCHLIFF F7 auf der NAS geprueft (read-only): `app-v2.js`, `style-v2.css`, `index-v2.html` md5-gleich mit `main`, v143/v249 ausgeliefert, F7-Regeln enthalten; alle Etappen F0-F7 live, offen nur die CEO-Gesamtabnahme.
+- **Warum:** CEO „Deploy gemacht“ 2026-12-07.
+- **Betroffen:** `UI_FEINSCHLIFF_ROADMAP.md`, `ROADMAP.md`
+
 ## [2026-12-07 23:08] — Claude Code
 - **Was:** `ai/ui-feinschliff-f7` nach `main` gemergt (UI_FEINSCHLIFF F7, letzte Etappe).
 - **Warum:** CEO-Go „Merge, Push und Deploy“ 2026-12-07.
