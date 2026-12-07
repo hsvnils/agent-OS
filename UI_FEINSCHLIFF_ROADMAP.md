@@ -4,8 +4,8 @@
 - Stand: 2026-12-07
 - Arbeitsbranch: `ai/plan-ui-feinschliff` (Plan); Umsetzung je Etappe auf eigenem Branch `ai/ui-feinschliff-f<n>`
 - Basiscommit: `df497f0`
-- Naechster Schritt: F0 + F1 gebaut 2026-12-07 (Branch `ai/ui-feinschliff-f1`, Beispiele vom CEO abgenommen) -> Push, Merge,
-  Deploy `luna-os`. Danach F2 (erst Beispiele zeigen, dann finaler Einbau -- gilt fuer alle Etappen, CEO 2026-12-07).
+- Naechster Schritt: F2 gebaut 2026-12-07 (Branch `ai/ui-feinschliff-f2`, Beispiele vom CEO abgenommen) -> Push, Merge, Deploy
+  `luna-os`. F0 + F1 deployt und auf der NAS geprueft 2026-12-07. Danach F3 (erst Beispiele, dann finaler Einbau).
 - Hinweis: Diese Roadmap ist ein geplanter Ablauf und wird nur durch einen ausdruecklichen CEO-Auftrag zur aktuellen Arbeit.
   Sie aktiviert keine Umsetzung automatisch.
 
@@ -159,6 +159,13 @@ Reihenfolge: F0 -> F1 -> F2 -> F3, danach F4-F7 in beliebiger Folge. Alles nur O
   2 Spalten, ungerade letzte volle Breite. Gemischte Reihen und das frei anordenbare Dashboard bleiben unveraendert. Messung:
   23 von 29 Luecken behoben, 0 neue Befunde, 0 JS-Fehler; die 6 uebrigen gehoeren zu F2/F5. Beispiele (Rechnungen, Kunden,
   OFC Saison, App; iPhone Rechnungen, Belege, App) vom CEO abgenommen („Passt“). Tests `TestF1KennzahlReihe`, Gegenproben rot.
+
+- **F2 gebaut 2026-12-07:** Kachel, die in ihrer Reihe > 110 px leer waere, endet mit ihrem Inhalt (`kurzeKacheln`, `.v2-kurz`);
+  Start: Zeit als schmale Leiste ueber dem Handlungsbedarf (iPhone: Zeit oben); Einstellungen: Echtes Depot + Paper-Depot
+  nebeneinander, Benachrichtigungen volle Breite zweispaltig; Investment: Shortlist zweispaltig, Vorschlaege + Insider gestapelt
+  (`stapel()`). Messung: alle 35 leeren Kachelflaechen weg, 0 JS-Fehler, iPad geprueft; danach 25 Reihen mit ungleich hohen
+  Kacheln (Hintergrund statt Weiss, meist 120-300 px), groesste offen: Preisliste 551 px (F5), Investment Watchlist 484 px,
+  Reichweiten Stories 354 px. Beispiele vom CEO abgenommen („Passt“). Tests `TestF2KurzeKacheln`, Gegenproben rot.
 
 ## Gate je Etappe (Verifikation vorab)
 

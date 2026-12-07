@@ -617,6 +617,23 @@ body.v2-lade-offen { overflow: hidden; }
   .v2-kz-reihe > .v2-tile { padding: 14px; }
   .v2-kz-reihe .v2-kpi { font-size: clamp(20px, 6.4vw, 28px); overflow-wrap: anywhere; }
 }
+/* UI_FEINSCHLIFF F2 (CEO 2026-12-07): kurze Kacheln enden mit ihrem Inhalt (app-v2.js: kurzeKacheln); Zeit als Leiste */
+.v2-grid > .v2-tile.v2-kurz { align-self: start; }
+.v2-stapel { grid-column: span 12; display: flex; flex-direction: column; gap: 16px; min-width: 0; align-self: start; }
+.v2-stapel.w4 { grid-column: span 4; } .v2-stapel.w6 { grid-column: span 6; } .v2-stapel.w8 { grid-column: span 8; }
+.v2-stapel > .v2-tile { min-width: 0; }
+@media (max-width: 1000px) { .v2-stapel.w4, .v2-stapel.w6, .v2-stapel.w8 { grid-column: span 12; } }
+.v2-set-zwei { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 28px; }
+@media (max-width: 900px) { .v2-set-zwei { grid-template-columns: minmax(0, 1fr); } }
+.v2-zwei-spalten { columns: 2; column-gap: 24px; }
+.v2-zwei-spalten > * { break-inside: avoid; }
+@media (max-width: 900px) { .v2-zwei-spalten { columns: 1; } }
+.v2-tile.v2-zeit-leiste { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; padding-top: 12px; padding-bottom: 12px; }
+.v2-zeit-leiste > .v2-tile-h { margin: 0; flex: 0 0 auto; }
+.v2-zeit-leiste > .v2-tile-h .v2-tile-tools { display: none; }
+.v2-zeit-leiste .v2-zeit-kachel { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; flex: 1; justify-content: space-between; }
+.v2-zeit-leiste .v2-zeit-gross { font-size: 26px; }
+.v2-zeit-leiste .v2-zeit-knopf { min-height: 40px; }
 /* GLAS G6: Sicherheitsnetz -- auf Handy/iPad verschiebt sich die Seite nie seitlich (Baender wischen in sich) */
 @media (max-width: 900px) { html, body { overflow-x: clip; } }
 /* Handlungsbedarf (LUNA_OS_UI_ROADMAP Etappe 3) */

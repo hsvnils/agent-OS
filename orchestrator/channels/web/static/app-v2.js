@@ -249,7 +249,29 @@ function kennzahlReihen(wurzel) {
     schliessen(true);
   });
 }
-(() => { const a = document.getElementById("v2-app"); if (a) new MutationObserver(() => kennzahlReihen(a)).observe(a, { childList: true, subtree: true }); })();
+/* UI_FEINSCHLIFF F2 (CEO 2026-12-07): eine Kachel, die in ihrer Reihe mehr als 110 px leer waere, wird nicht mehr auf die
+   Hoehe des Nachbarn gestreckt -- sie endet mit ihrem Inhalt, darunter liegt der Hintergrund statt einer leeren weissen Flaeche.
+   Reihen mit aehnlich hohen Kacheln bleiben gleich hoch. Kennzahl-Reihen (F1) sind eigene Raster und nicht betroffen. */
+const KURZ_GRENZE = 110;
+function kurzeKacheln(wurzel) {
+  (wurzel || document).querySelectorAll("#v2-app .v2-grid").forEach(g => {
+    const reihen = new Map();
+    [...g.children].forEach(c => {
+      if (!c.classList.contains("v2-tile") || c.classList.contains("v2-kurz")) return;
+      const r = c.getBoundingClientRect(); if (!r.height) return;
+      const k = Math.round(r.top / 6); if (!reihen.has(k)) reihen.set(k, []); reihen.get(k).push([c, r]);
+    });
+    reihen.forEach(reihe => {
+      if (reihe.length < 2) return;
+      reihe.forEach(([c, r]) => {
+        const letzt = c.lastElementChild; if (!letzt) return;
+        const leer = r.bottom - (parseFloat(getComputedStyle(c).paddingBottom) || 0) - letzt.getBoundingClientRect().bottom;
+        if (leer > KURZ_GRENZE) c.classList.add("v2-kurz");
+      });
+    });
+  });
+}
+(() => { const a = document.getElementById("v2-app"); if (a) new MutationObserver(() => { kennzahlReihen(a); kurzeKacheln(a); }).observe(a, { childList: true, subtree: true }); })();
 function themeSetzen(m) { try { localStorage.setItem("luna-v2-theme", m); } catch { } applyTheme(); }   // KOPFZEILE K4: Einstellungen
 try { matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => { if ((localStorage.getItem("luna-v2-theme") || "light") === "auto") applyTheme(); }); } catch { }
 function buildShell() {
@@ -809,6 +831,8 @@ const TILE_INFO = {
   "Insider-Signale (SEC Form 4)": `Wenn Firmen-Chefs eigene Aktien kaufen (offizielle US-Meldung „Form 4") — oft ein Vertrauenssignal.`,
   "Autonomie-Leitplanken": `Die Sicherheits-Grenzen, in denen LUNA (nur im Paper-Modus) selbst handeln dürfte: max. Einsatz, Stop-Loss usw.`,
 };
+// UI_FEINSCHLIFF F2: mehrere kurze Kacheln untereinander in einer Spalte neben einer langen (statt je eine fast leere Spalte)
+function stapel(cls, kacheln) { return `<div class="v2-stapel ${cls}">${kacheln}</div>`; }
 function tile(title, inner, cls = "", extraHead = "") {
   const info = TILE_INFO[title] ? infoTip(TILE_INFO[title]) : "";
   const tools = extraHead || `<span class="dots">···</span>`;
@@ -956,9 +980,9 @@ async function renderDash() {
     meldungen: { span: "w4", link: "tab:system:meldungen", aria: `Meldungen: ${meld.length}`, html: `<div class="v2-kpi">${meld.length} <span class="v2-sub" style="font-size:12px">ungelesen</span></div><div class="v2-hero-list">${miniList(meld, ["text"], ["abteilung"])}</div>` },
     research: { span: "w4", link: "tab:system:research", aria: `Research-Tickets: ${research.length}`, html: `<div class="v2-kpi">${research.length} <span class="v2-sub" style="font-size:12px">offen</span></div><div class="v2-hero-list">${miniList(research, ["frage", "titel"], ["abteilung", "status"])}</div>` },
   };
-  const hbKachel = darf("finanzen") ? tile("⚡ Handlungsbedarf", handlungKompakt(TODOS), "w8")
-      + tile("⏱ Zeit", `<div id="v2-zeit-kachel" class="v2-zeit-kachel">${zeitKachelInhalt()}</div>`, "w4")
-    : tile("⚡ Handlungsbedarf", handlungKompakt(TODOS), "w12");
+  // UI_FEINSCHLIFF F2: Zeit als schmale Leiste ueber dem Handlungsbedarf (vorher halbe Spalte, 533 px leer)
+  const hbKachel = (darf("finanzen") ? tile("⏱ Zeit", `<div id="v2-zeit-kachel" class="v2-zeit-kachel">${zeitKachelInhalt()}</div>`, "w12 v2-zeit-leiste") : "")
+    + tile("⚡ Handlungsbedarf", handlungKompakt(TODOS), "w12");
   delete W.todos;                                            // Handlungsbedarf steht fest oben (Etappe 4)
   const order = DASH2.order.filter(id => W[id] && !DASH2.hidden.includes(id));
   const bereiche = await startBereiche(bereichKontext({ hbDaten: TODOS, loopDaten: LOOP }));
@@ -1162,9 +1186,8 @@ async function renderInvestment() {
       ${tile("Marktdrift-Kontrolle (Insider vs. Markt)", mkHtml, "w12")}
       ${tile("Offene Prognosen", `<table class="v2-table"><thead><tr><th>Ziel</th><th>Symbol</th><th>Klasse</th><th>Konf.</th><th>fällig</th></tr></thead><tbody>${offen}</tbody></table>`, "w6")}
       ${tile("Abweichungs-Register", `<table class="v2-table"><thead><tr><th>Fehler</th><th>Symbol</th><th>Prognose→real</th><th>Bewertung</th></tr></thead><tbody>${reg}</tbody></table>`, "w6")}
-      ${tile("Shortlist (letzter Screen)", sl, "w4")}
-      ${tile("Vorschläge (Risk-geprüft)", sug, "w4")}
-      ${tile("Insider-Signale (SEC Form 4)", ins, "w4")}
+      ${tile("Shortlist (letzter Screen)", `<div class="v2-zwei-spalten">${sl}</div>`, "w8")}
+      ${stapel("w4", tile("Vorschläge (Risk-geprüft)", sug, "w12") + tile("Insider-Signale (SEC Form 4)", ins, "w12"))}
       ${tile("Autonomie-Leitplanken", lpHtml, "w12")}
     </div>`;
   const inp = $("#inv-sym"); if (inp) inp.addEventListener("input", () => invSuche(inp.value));
@@ -7766,9 +7789,9 @@ async function renderEinstellungen() {
     ${tile("☰ Hauptmenü", menueEinstellHtml(), "w6")}
     ${tile("📱 Leiste unten (iPhone)", leisteEinstellHtml(), "w6")}
     ${pause ? tile("📈 Investment-Vorschläge", invPauseHtml(pause), "w12") : ""}
-    ${tile("🏦 Echtes Depot (Beratung)", a, "w4")}
-    ${tile("💼 Paper-Depot (Spielgeld)", b, "w4")}
-    ${tile("🔔 Benachrichtigungen & Briefings", c, "w4")}
+    ${tile("🏦 Echtes Depot (Beratung)", a, "w6")}
+    ${tile("💼 Paper-Depot (Spielgeld)", b, "w6")}
+    ${tile("🔔 Benachrichtigungen & Briefings", `<div class="v2-set-zwei">${c}</div>`, "w12")}
     ${tile("🧠 Feste Regeln für LUNA", `<div id="set-regeln"><div class="v2-empty">Lade …</div></div>`, "w12")}
     ${tile("✉️ Textbausteine & Signatur", `<div id="set-tb"><div class="v2-empty">Lade …</div></div>`, "w12")}
     ${tile("🔐 Anmeldung & Geräte", `<div id="set-anmeldung"><div class="v2-empty">Lade …</div></div>`, "w12")}

@@ -45,7 +45,7 @@ class TestF1KennzahlReihe(unittest.TestCase):
         self.assertIn("lauf[0].before(r);", zeile)
 
     def test_3_nach_jedem_seitenaufbau_vor_dem_zeichnen(self):
-        self.assertIn('new MutationObserver(() => kennzahlReihen(a)).observe(a, { childList: true, subtree: true });', JS)
+        self.assertIn('new MutationObserver(() => { kennzahlReihen(a); kurzeKacheln(a); }).observe(a, { childList: true, subtree: true });', JS)
 
     def test_4_breiten(self):
         self.assertIn(".v2-kz-reihe { grid-column: 1 / -1; display: grid; gap: 16px; "
@@ -61,6 +61,35 @@ class TestF1KennzahlReihe(unittest.TestCase):
         html = (STATIC / "index-v2.html").read_text(encoding="utf-8")
         self.assertGreaterEqual(int(re.search(r"app-v2\.js\?v=(\d+)", html).group(1)), 239)
         self.assertGreaterEqual(int(re.search(r"style-v2\.css\?v=(\d+)", html).group(1)), 129)
+
+
+class TestF2KurzeKacheln(unittest.TestCase):
+    def test_1_kurze_kachel_endet_mit_inhalt(self):
+        f = _funktion("kurzeKacheln")
+        self.assertIn("const KURZ_GRENZE = 110;", JS)
+        self.assertIn("if (reihe.length < 2) return;", f)                    # nur neben einem Nachbarn
+        self.assertIn('if (leer > KURZ_GRENZE) c.classList.add("v2-kurz");', f)
+        self.assertIn(".v2-grid > .v2-tile.v2-kurz { align-self: start; }", CSS)
+        self.assertIn("new MutationObserver(() => { kennzahlReihen(a); kurzeKacheln(a); })", JS)
+
+    def test_2_zeit_als_leiste_ueber_dem_handlungsbedarf(self):
+        start = JS.split("const hbKachel = ")[1].split(";\n")[0]
+        self.assertIn('"w12 v2-zeit-leiste"', start)
+        self.assertLess(start.index("⏱ Zeit"), start.index("⚡ Handlungsbedarf"))    # Zeit oben, auch auf dem iPhone
+        self.assertNotIn('"w8"', start)
+        self.assertRegex(CSS, r"\.v2-tile\.v2-zeit-leiste \{ display: flex;")
+
+    def test_3_einstellungen_ausgeglichen(self):
+        self.assertIn('${tile("🏦 Echtes Depot (Beratung)", a, "w6")}', JS)
+        self.assertIn('${tile("💼 Paper-Depot (Spielgeld)", b, "w6")}', JS)
+        self.assertIn('${tile("🔔 Benachrichtigungen & Briefings", `<div class="v2-set-zwei">${c}</div>`, "w12")}', JS)
+        self.assertIn(".v2-set-zwei { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));", CSS)
+
+    def test_4_investment_stapel(self):
+        self.assertIn('${tile("Shortlist (letzter Screen)", `<div class="v2-zwei-spalten">${sl}</div>`, "w8")}', JS)
+        self.assertIn('${stapel("w4", tile("Vorschläge (Risk-geprüft)", sug, "w12") + tile("Insider-Signale (SEC Form 4)", ins, "w12"))}', JS)
+        self.assertRegex(CSS, r"\.v2-stapel \{[^}]*flex-direction: column[^}]*align-self: start")
+        self.assertIn("@media (max-width: 1000px) { .v2-stapel.w4, .v2-stapel.w6, .v2-stapel.w8 { grid-column: span 12; } }", CSS)
 
 
 def _lade(name):
