@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-07 10:49] — Claude Code
+- **Was:** Roadmap `CUTTER_ARBEITSWEISE_ROADMAP.md` angelegt (Plan, keine Umsetzung): W1 Produktionsablauf als Skill-Wissen, W2 Ereignistabelle und Clip-Tausch, W3 Kontaktbogen als Vorschau/Beleg, W4 Toneffekte aus Code auf Bildereignisse, W5 optional weitere Formate; Analyse mit Belegen gegen den heutigen Cutter; im Roadmap-Verzeichnis und Register eingetragen.
+- **Warum:** CEO „Go für den Plan zur Werbevideo-Arbeitsweise im Cutter“.
+- **Betroffen:** `CUTTER_ARBEITSWEISE_ROADMAP.md`, `ROADMAP.md`, `docs/entscheidungs-register.md`
+
 ## [2026-12-07 10:46] — Claude Code
 - **Was:** Haru zurueckgestellt bis zu einem Hardware-Upgrade (Register); Installation `~/haru-probe` auf dem MACO470 bleibt liegen.
 - **Warum:** CEO „Lass uns HARU nach hinten stellen, falls wir mal ein Hardwareupgrade machen.“
