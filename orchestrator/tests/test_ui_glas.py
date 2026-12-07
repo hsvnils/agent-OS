@@ -217,5 +217,19 @@ class TestGlasG4(unittest.TestCase):
             self.assertGreaterEqual(min(_kontrast(muted, _mix(fl, a, _hex(b))) for b in grund), 4.5)
 
 
+class TestGlasG5(unittest.TestCase):
+    """GLAS G5 (CEO 2026-12-07): LUNA-Logo und Schriftzug oben links komplett freigestellt."""
+
+    def test_logo_ohne_chip(self):
+        g4 = CSS.split("GLAS G4")[1]
+        regeln = re.findall(r"html\.v2-glas #v2-top \.v2-brand \{([^}]*)\}", g4)
+        letzte = regeln[-1]                                                       # letzte Regel gewinnt
+        for teil in ("background: none", "border: 0", "box-shadow: none", "backdrop-filter: none"):
+            self.assertIn(teil, letzte)
+        # die Chip-Regel davor nennt die Marke noch -> die Freistellung muss danach stehen
+        self.assertGreater(g4.index("html.v2-glas #v2-top .v2-brand { height: 40px; padding: 0 6px 0 0;"),
+                           g4.index("html.v2-glas #v2-nav button, html.v2-glas #v2-top .v2-brand"))
+
+
 if __name__ == "__main__":
     unittest.main()
