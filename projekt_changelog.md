@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-07 09:05] — Claude Code
+- **Was:** META_ZAHLEN_ROADMAP abgeschlossen (CEO-Gesamtabnahme: Stichprobe Business Suite passt, MZ7 abgenommen, CSV nicht mehr noetig, MZ6 als Beobachtung, alte Rechte vorerst behalten); Status in `ROADMAP.md` nachgezogen.
+- **Warum:** CEO „Stichprobe passt, schließ die Roadmap ab“.
+- **Betroffen:** `META_ZAHLEN_ROADMAP.md`, `ROADMAP.md`
+
 ## [2026-12-07 08:58] — Claude Code
 - **Was:** Alte Meta-Rechte bleiben vorerst (Entscheidung ZURUECKGESTELLT im Register, Abwahl bei Erneuerung ca. 2027-03-05); Abnahmepunkt 4 erledigt.
 - **Warum:** CEO „Ich würde die Rechte erstmal drin lassen, sie stören ja nicht?“

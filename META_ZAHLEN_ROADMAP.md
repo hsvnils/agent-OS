@@ -1,10 +1,11 @@
 # Roadmap: Meta-Zahlen automatisch (Facebook-Seite, Instagram, Reels, Monetarisierung)
 
-- Status: in Umsetzung
-- Stand: 2026-12-06
+- Status: abgeschlossen
+- Stand: 2026-12-07
 - Arbeitsbranch: `ai/plan-meta-zahlen`
 - Basiscommit: `20c0f50`
-- Naechster Schritt: Gesamtabnahme durch den CEO (Pruefliste unten, gestartet 2026-12-07).
+- Naechster Schritt: keiner -- abgeschlossen 2026-12-07 (CEO-Gesamtabnahme). Beobachtungen: MZ6 To-do `A-71c80e6b`
+  (21.12.), Datenzugang ca. 2027-03-05 erneuern und dabei alte Rechte abwaehlen (To-do `A-5f674957`, 26.02.2027); Folgethemen unten.
 - Hinweis: Diese Roadmap ist ein geplanter Ablauf und wird nur durch einen ausdruecklichen CEO-Auftrag zur
   aktuellen Arbeit. Sie aktiviert keine Umsetzung automatisch.
 
@@ -412,7 +413,7 @@ MZ0 -> MZ1 -> MZ2 -> MZ4 -> MZ5; MZ3 unabhaengig (kann auch vor MZ0); MZ6 zuletz
 Speicher `meta_zahlen/*`), `docs/bekannte-fehler.md` (Metrik-Brueche), `AGENTS.md` Abschnitt 7 (Ordner `meta_zahlen/`),
 `UI.md` (Reichweiten-Ansicht), Backup-Liste (`meta_zahlen/`).
 
-## Gesamtabnahme (gestartet 2026-12-07)
+## Gesamtabnahme (abgeschlossen 2026-12-07)
 
 Vorpruefung durch Claude Code am 2026-12-07 (read-only auf der NAS, Belege):
 - Nachtlauf 07.12. 05:03: Facebook 16 Tage + Einnahmen, Instagram Tage 04.-06.12., Stand, Zielgruppe, 7-Tage-Wert,
@@ -424,7 +425,7 @@ Vorpruefung durch Claude Code am 2026-12-07 (read-only auf der NAS, Belege):
   aelter 90 Tage, Facebook-„Aufrufe“ je Beitrag vor ca. Ende 2024.
 
 Pruefliste CEO:
-1. Stichprobe Business Suite gegen LUNA-OS (Follower, Aufrufe einer Woche, ein Beitrag).
+1. Stichprobe Business Suite gegen LUNA-OS (Woche 30.11.-06.12.) -- **passt** (CEO 2026-12-07).
 2. Sichtabnahme MZ7 -- **abgenommen** (CEO 2026-12-07).
 3. Facebook-CSV-Export wird nicht mehr gebraucht -- **bestaetigt** (CEO 2026-12-07).
 4. MZ0-Rest: alte Rechte -- **bleiben vorerst** (CEO 2026-12-07, stoeren den Betrieb nicht); bei der Erneuerung des

@@ -64,7 +64,7 @@ Diese Datei ist die **Master-Roadmap**. Neue Roadmaps entstehen nach `governance
 
 | Roadmap | Thema | Art |
 |---|---|---|
-| `META_ZAHLEN_ROADMAP.md` | Meta-Zahlen automatisch: Facebook-Seite, Reels/Beitraege, Instagram (aktuelle Metriken, Zielgruppe, Stories), geschaetzte Facebook-Einnahmen, Metrik-Waechter | geplant (2026-12-05) |
+| `META_ZAHLEN_ROADMAP.md` | Meta-Zahlen automatisch: Facebook-Seite, Reels/Beitraege, Instagram (aktuelle Metriken, Zielgruppe, Stories), geschaetzte Facebook-Einnahmen, Metrik-Waechter | abgeschlossen (2026-12-07, CEO-Gesamtabnahme) |
 | `LUNA_GOOGLE_KONTO_ROADMAP.md` | Eigenes Google-Konto fuer LUNA (Gmail, Kalender, Drive, Sheets), hanserautisch@gmail.com entkoppeln | abgeschlossen (2026-09-28) |
 | `BETRIEB_ROADMAP.md` | Betrieb und Qualitaet aus der Antrags-Durchsicht: Ideen-Laeufe entruempeln, Changelog-Check, Betriebs-Monitoring Ende-zu-Ende, Datenschutz-Check KI | abgeschlossen (2026-11-15, CEO-Sammelabnahme) |
 | `PROJEKTZEITEN_ROADMAP.md` | Projektzeiten als Stundenzettel (Tag, Ein/Aus, Taetigkeit, Summen, Korrektur) und optional in der Rechnung | umgesetzt (Z1-Z3 2026-10-02/03, Abnahme CEO offen) |
