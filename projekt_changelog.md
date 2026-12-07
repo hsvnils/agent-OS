@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-07 13:37] — Claude Code
+- **Was:** Deploy W4 verifiziert: `cutter/toneffekte.py` auf der NAS (13:35), Cutter-Worker 13:37, Schalter `CUTTER_TONEFFEKTE=an` in beiden `.env` vorhanden (nur Zeilenzaehlung, kein Wert ausgegeben), MACO470 liest Stufe „an“, LUNA-OS antwortet.
+- **Warum:** CEO „Deploy gemacht“.
+- **Betroffen:** `CUTTER_ARBEITSWEISE_ROADMAP.md`
+
 ## [2026-12-07 13:35] — Claude Code
 - **Was:** Branch `ai/cutter-w4` nach `main` gemergt; CEO-Wahl Toneffekte Stufe „an“ im Register (BESCHLOSSEN). Deploy vorbereitet; Schalter `CUTTER_TONEFFEKTE=an` setzt der CEO in den `.env`-Dateien.
 - **Warum:** CEO „B_an, Push gemacht, Go für Merge, Push und Deploy“.
