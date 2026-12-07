@@ -120,20 +120,61 @@ def lade_genutzte(used_pfad, *, tage: int = 14) -> set:
     return genutzt
 
 
+SPERR_TAGE = 10      # CEO 2026-12-07: ein Rohvideo fruehestens 10 Tage nach seiner Nutzung wieder verwenden
+
+
+def lade_gesperrte(used_pfad, heute: date, *, tage: int = SPERR_TAGE) -> set:
+    """Clip-Pfade, die in den letzten `tage` Kalendertagen in einem Reel waren -> harte Sperre (kein Rueckfall).
+
+    Genutzt am Tag D -> wieder frei ab D + `tage`. Massgeblich ist das Reel-Datum (`datum`), sonst der Zeitstempel.
+    """
+    p = Path(used_pfad)
+    if not p.exists():
+        return set()
+    gesperrt: set[str] = set()
+    for line in p.read_text("utf-8").splitlines():
+        try:
+            ev = json.loads(line)
+            d = date.fromisoformat(ev["datum"]) if ev.get("datum") else datetime.fromtimestamp(float(ev["ts"])).date()
+        except Exception:
+            continue
+        if 0 <= (heute - d).days < tage:
+            gesperrt.update(ev.get("clips", []))
+    return gesperrt
+
+
+def _inhalt(c: dict):
+    """Gleicher Inhalt unter anderem Dateinamen (Kopie im Archiv): Dateigroesse + Dauer. None ohne Signatur."""
+    sig = c.get("sig")
+    return (sig[1], round(float(c.get("dauer") or 0), 1)) if sig and len(sig) > 1 else None
+
+
+def ohne_gesperrte(index: list[dict], gesperrt: set) -> list[dict]:
+    """Gesperrte Rohvideos entfernen -- auch Kopien desselben Videos unter anderem Namen."""
+    if not gesperrt:
+        return list(index)
+    inhalte = {_inhalt(c) for c in index if c["pfad"] in gesperrt} - {None}
+    return [c for c in index if c["pfad"] not in gesperrt and (_inhalt(c) is None or _inhalt(c) not in inhalte)]
+
+
 def mit_ton(clips: list[dict]) -> list[dict]:
     """Clips ohne Tonspur meiden (CEO 2026-12-04: sonst Stille im Reel). Nur wenn gar keiner Ton hat, bleiben alle."""
     return [c for c in clips if c.get("hat_audio", True)] or list(clips)
 
 
-def waehle_clips(index: list[dict], thema: tuple, *, genutzt: set | None = None,
+def waehle_clips(index: list[dict], thema: tuple, *, genutzt: set | None = None, gesperrt: set | None = None,
                  max_clips: int = 16, seed: str | None = None) -> list[dict]:
     """Themenbasierte, gemischte Auswahl ueber Spiele hinweg.
 
     Bevorzugt frische (nicht kuerzlich genutzte) Clips, faellt aber auf genutzte zurueck, wenn sonst zu wenige
-    zusammenkommen. Streut per Round-Robin ueber die Spiele, damit nicht alles aus einem Spiel stammt.
+    zusammenkommen. `gesperrt` (Sperre 10 Tage, CEO 2026-12-07) wird nie gewaehlt, auch nicht als Rueckfall --
+    dann lieber weniger Clips. Streut per Round-Robin ueber die Spiele, damit nicht alles aus einem Spiel stammt.
     Deterministisch je `seed` (Default: heutiges Datum) -> reproduzierbar, aber taeglich anders.
     """
     genutzt = genutzt or set()
+    index = ohne_gesperrte(index, gesperrt or set())
+    if not index:
+        return []
     _, praeferenz, _ = thema
     passend = [c for c in index if _passt_energie(c, praeferenz)] or list(index)
     passend = filter_qualitaet(passend)                  # Ausreisser mit schlechter Aufloesung aussortieren

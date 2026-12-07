@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-07 08:44] — Claude Code
+- **Was:** Cutter: harte Sperre fuer Rohvideos -- fruehestens 10 Tage nach Nutzung wieder in einem Reel, auch Kopien derselben Datei unter anderem Namen (BF-118); Tests `TestSperre10Tage` mit 6 Gegenproben, Trockenlauf mit echtem Index.
+- **Warum:** CEO-Vorgabe 2026-12-07 „Rohvideo frühestens 10 Tage später wieder“; Protokoll zeigte 103 Wiederholungen innerhalb von 10 Tagen.
+- **Betroffen:** `cutter/reel_select.py`, `cutter/reel_daily.py`, `cutter/tests/test_reel.py`, `CUTTER_AUSBAU_ROADMAP.md`, `docs/bekannte-fehler.md`, `docs/entscheidungs-register.md`
+
 ## [2026-12-07 08:41] — Claude Code
 - **Was:** Gesamtabnahme Meta-Zahlen: MZ7 abgenommen, Facebook-CSV nicht mehr noetig, MZ6 als Beobachtung mit To-do `A-71c80e6b` (21.12., in LUNA-OS angelegt). Offen: Stichprobe Business Suite, alte Rechte abwaehlen.
 - **Warum:** CEO „MZ7 passt, CSV brauche ich nicht mehr, MZ6 wie vorgeschlagen“.
