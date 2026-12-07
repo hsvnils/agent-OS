@@ -604,6 +604,19 @@ body.v2-lade-offen { overflow: hidden; }
   .v2-unter-b { display: none; }
 }
 @media (prefers-reduced-motion: reduce) { .v2-sprung-k { transition: none; } .v2-sprung-k:hover { transform: none; } }
+/* UI_FEINSCHLIFF F1 (CEO 2026-12-07): Kennzahl-Reihe -- Kacheln teilen sich die volle Breite (app-v2.js: kennzahlReihen) */
+.v2-kz-reihe { grid-column: 1 / -1; display: grid; gap: 16px; grid-template-columns: repeat(var(--kz-n, 4), minmax(0, 1fr)); min-width: 0; }
+.v2-grid .v2-kz-reihe > .v2-tile { grid-column: auto; min-width: 0; }   /* staerker als .v2-tile.w3 (steht weiter unten) */
+@media (max-width: 1000px) {
+  .v2-kz-reihe:not([data-n="3"]) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .v2-grid .v2-kz-reihe:not([data-n="3"]) > .v2-tile:last-child:nth-child(odd) { grid-column: 1 / -1; }
+}
+@media (max-width: 620px) {
+  .v2-kz-reihe { gap: 10px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .v2-grid .v2-kz-reihe > .v2-tile:last-child:nth-child(odd) { grid-column: 1 / -1; }
+  .v2-kz-reihe > .v2-tile { padding: 14px; }
+  .v2-kz-reihe .v2-kpi { font-size: clamp(20px, 6.4vw, 28px); overflow-wrap: anywhere; }
+}
 /* GLAS G6: Sicherheitsnetz -- auf Handy/iPad verschiebt sich die Seite nie seitlich (Baender wischen in sich) */
 @media (max-width: 900px) { html, body { overflow-x: clip; } }
 /* Handlungsbedarf (LUNA_OS_UI_ROADMAP Etappe 3) */

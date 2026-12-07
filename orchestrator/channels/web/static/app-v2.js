@@ -215,6 +215,41 @@ function baender(mitte) {
 document.addEventListener("scroll", e => { const t = e.target; if (t instanceof Element && t.matches(BAND_SEL)) bandRand(t); }, true);
 addEventListener("resize", () => baender(false));
 (() => { const a = document.getElementById("v2-app"); if (a) new MutationObserver(() => requestAnimationFrame(() => baender(false))).observe(a, { childList: true }); })();
+/* UI_FEINSCHLIFF F1 (CEO 2026-12-07): Kennzahl-Reihe. Kennzahl-Kacheln sind fest ein Viertel breit; bei 2, 3 oder 5 blieb
+   rechts eine Luecke bzw. stand eine allein in der naechsten Reihe, auf dem iPhone stand jede einzeln ueber die volle Breite.
+   Nach jedem Seitenaufbau werden aufeinanderfolgende Kennzahl-Kacheln, die eine eigene Reihe bilden, zu einer Reihe
+   zusammengefasst: am Rechner teilen sie sich die volle Breite, auf dem iPhone 2 Spalten (eine ungerade letzte ueber die volle
+   Breite). Steht eine andere Kachel mit in der Reihe, bleibt alles unveraendert. Dashboard-Kacheln (ziehbar) bleiben aussen vor. */
+const KZ_TEILE = ".v2-tile-h, .v2-kpi, .v2-sub, small, .v2-progress, .v2-spark, .v2-re-balken, .v2-ak-ziel, svg, canvas";
+function istKennzahl(t) {
+  if (!t.classList || !t.classList.contains("v2-tile") || t.hasAttribute("data-wid") || t.matches(".w8, .w12, .tall")) return false;
+  return !!t.querySelector(":scope > .v2-kpi") && [...t.children].every(c => c.matches(KZ_TEILE));
+}
+function kzSpalten(el) {                                    // Breite im 12er-Raster laut Klasse (unabhaengig vom Geraet)
+  if (!el.classList || !el.classList.contains("v2-tile")) return 12;
+  for (const w of [12, 8, 6, 4, 3]) if (el.classList.contains("w" + w)) return w;
+  return 3;
+}
+function kennzahlReihen(wurzel) {
+  (wurzel || document).querySelectorAll("#v2-app .v2-grid").forEach(g => {
+    const kinder = [...g.children]; let pos = 0, lauf = [], start = 0;
+    const schliessen = (zeilenende) => {
+      if (lauf.length >= 2 && start === 0 && zeilenende) {
+        const r = document.createElement("div"); r.className = "v2-kz-reihe"; r.dataset.n = String(lauf.length);
+        const n = lauf.length; r.style.setProperty("--kz-n", String(n <= 6 ? n : Math.ceil(n / Math.ceil(n / 5))));   /* 7 -> 4+3, 9 -> 5+4 */ lauf[0].before(r); lauf.forEach(t => r.appendChild(t));
+      }
+      lauf = [];
+    };
+    kinder.forEach(c => {
+      const sp = kzSpalten(c), neueReihe = pos + sp > 12; if (neueReihe) pos = 0;
+      if (istKennzahl(c)) { if (!lauf.length) start = pos; lauf.push(c); }
+      else schliessen(pos === 0);
+      pos = (pos + sp) % 12;
+    });
+    schliessen(true);
+  });
+}
+(() => { const a = document.getElementById("v2-app"); if (a) new MutationObserver(() => kennzahlReihen(a)).observe(a, { childList: true, subtree: true }); })();
 function themeSetzen(m) { try { localStorage.setItem("luna-v2-theme", m); } catch { } applyTheme(); }   // KOPFZEILE K4: Einstellungen
 try { matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => { if ((localStorage.getItem("luna-v2-theme") || "light") === "auto") applyTheme(); }); } catch { }
 function buildShell() {

@@ -1,11 +1,11 @@
 # Roadmap: LUNA-OS Feinschliff -- leere Flaechen und Asymmetrien (Rechner und iPhone)
 
-- Status: geplant
+- Status: in Umsetzung
 - Stand: 2026-12-07
 - Arbeitsbranch: `ai/plan-ui-feinschliff` (Plan); Umsetzung je Etappe auf eigenem Branch `ai/ui-feinschliff-f<n>`
 - Basiscommit: `df497f0`
-- Naechster Schritt: CEO liest die Befunde und gibt Go je Etappe (Empfehlung: F1 zuerst -- groesster Effekt, ein Baustein fuer
-  viele Seiten). Vorher nichts umsetzen.
+- Naechster Schritt: F0 + F1 gebaut 2026-12-07 (Branch `ai/ui-feinschliff-f1`, Beispiele vom CEO abgenommen) -> Push, Merge,
+  Deploy `luna-os`. Danach F2 (erst Beispiele zeigen, dann finaler Einbau -- gilt fuer alle Etappen, CEO 2026-12-07).
 - Hinweis: Diese Roadmap ist ein geplanter Ablauf und wird nur durch einen ausdruecklichen CEO-Auftrag zur aktuellen Arbeit.
   Sie aktiviert keine Umsetzung automatisch.
 
@@ -148,6 +148,17 @@ Reihenfolge nach Wirkung. „Seiten“ nennt die gemessenen bzw. gesehenen Stell
 
 Reihenfolge: F0 -> F1 -> F2 -> F3, danach F4-F7 in beliebiger Folge. Alles nur Oberflaeche (HTML/CSS/JS), ausser F6
 (Einlesen der AI-Inbox). Kein neuer Dienst, keine Kosten.
+
+## Stand der Etappen
+
+- **F0 gebaut 2026-12-07:** Pruefwerkzeug `scripts/ui_pruefung/` (Testserver, Messskript, Lauf, Auswertung mit Vorher-Nachher-
+  Vergleich; Daten ausserhalb des Repos). Erster Lauf = exakt die Werte der Seitenpruefung (29 Luecken, 35 leere Kacheln). Tests
+  `test_ui_feinschliff.py::TestF0Werkzeug`.
+- **F1 gebaut 2026-12-07:** Kennzahl-Reihe (`kennzahlReihen` in `app-v2.js`, `.v2-kz-reihe`): reine Kennzahl-Kacheln, die eine
+  ganze Reihe bilden, teilen sich die volle Breite (7+ ausgeglichen, z. B. 9 -> 5+4); iPad 2 Spalten (3 bleiben 3); iPhone
+  2 Spalten, ungerade letzte volle Breite. Gemischte Reihen und das frei anordenbare Dashboard bleiben unveraendert. Messung:
+  23 von 29 Luecken behoben, 0 neue Befunde, 0 JS-Fehler; die 6 uebrigen gehoeren zu F2/F5. Beispiele (Rechnungen, Kunden,
+  OFC Saison, App; iPhone Rechnungen, Belege, App) vom CEO abgenommen („Passt“). Tests `TestF1KennzahlReihe`, Gegenproben rot.
 
 ## Gate je Etappe (Verifikation vorab)
 
