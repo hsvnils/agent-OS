@@ -17,6 +17,14 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-14 11:58] — Claude Code
+- **Was:** BF-116 behoben (Korrektur vom 07.12., nie gepusht, auf aktuellen main uebertragen): OFC-Tagesgrenze
+  (5 Verbindungsanfragen je Tag) rechnet Zeitstempel und „jetzt“ in deutscher Zeit (`ofc_bewerbung._berlin_tag`);
+  Regressionstest mit 00:30 Uhr. Dazu Sammelpunkt S07 abgehakt (Web-Station-Startseite leitet seit 02.12. weiter).
+- **Warum:** CEO: „Go fuer BF-116 und S07 abhaken“.
+- **Betroffen:** `orchestrator/core/ofc_bewerbung.py`, `orchestrator/tests/test_ofc_bewerbung.py`, `docs/bekannte-fehler.md`,
+  `SAMMEL_OFFEN_ROADMAP.md`
+
 ## [2026-12-14 11:55] — Claude Code
 - **Was:** Deploy BF-132 geprueft (nur lesend): `agenten_profil.py` md5 = main, Bot pollt (1,9 min), 0 unzugestellt,
   Stories aktuell.

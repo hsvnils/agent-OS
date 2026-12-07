@@ -88,13 +88,29 @@ def besteller_von(b: dict, nr: str) -> str:
 
 
 # -- MP8: Verbinden -------------------------------------------------------------------------------------------------
+def _berlin_tag(zeit) -> str:
+    """BF-116: Kalendertag in deutscher Zeit. Zeitstempel im Speicher sind UTC (mit Zone); `jetzt` ohne Zone gilt als
+    Ortszeit des Rechners (Container: UTC, MACO470: Berlin). Vorher wurde UTC-Datum gegen Ortsdatum verglichen ->
+    zwischen 0 und 1 bzw. 2 Uhr zaehlte die Tagesgrenze den falschen Tag."""
+    from zoneinfo import ZoneInfo
+    if isinstance(zeit, str):
+        try:
+            zeit = datetime.fromisoformat(zeit)
+        except ValueError:
+            return zeit[:10]
+    if zeit.tzinfo is None:
+        zeit = zeit.astimezone()
+    return zeit.astimezone(ZoneInfo("Europe/Berlin")).date().isoformat()
+
+
 def verbinden(store, nr: str, ziel: str, jetzt: datetime) -> dict:
     """Anfrage stellen. Ergebnis fuer das Portal immer `angefragt` (kein Ausforschen); intern `grund`."""
     from .ofc_bereich import zugelassen
     st, b = store.stand(), stand(store)
     ziel = str(ziel or "").strip()[:20]
-    heute = jetzt.date()
-    if sum(1 for v in b["verbindungen"].values() if v.get("besteller") == nr and v["erstellt"][:10] == heute.isoformat()) >= MAX_ANFRAGEN_TAG:
+    heute = date.fromisoformat(_berlin_tag(jetzt))
+    if sum(1 for v in b["verbindungen"].values()
+           if v.get("besteller") == nr and _berlin_tag(v["erstellt"]) == heute.isoformat()) >= MAX_ANFRAGEN_TAG:
         return {"ok": False, "grund": "grenze"}
     p, z = _person(st, nr), _person(st, ziel) if _NR.match(ziel) else None
     if not p or not zugelassen(p, heute) or not _ticket_art(p):

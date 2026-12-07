@@ -286,7 +286,7 @@ Internet ── mitglieder.hsvinside.de ── Synology-Reverse-Proxy (443, Let'
   `PORTAL_HINTER_PROXY=1`, `PORTAL_NUR_HTTPS=1`); Info-Mail E18 erweitert (CEO): offene Anfragen ohne Nummer bekommen M15
   mit ihren gespeicherten Angaben und drei Wegen (neu beantragen, korrigieren, loeschen lassen), Mitglieder-Mail M14 mit
   Hinweis fuer faelschlich Angeschriebene (z. B. schon Gekuendigte); Weiterleitungsseite fuer Web Station
-  (`deploy/web_station/index.html`, ersetzt die Synology-Begruessung auf 80/443, A26); Pruefskript: Port 80 des
+  (`deploy/web_station/index.html`, ersetzt die Synology-Begruessung auf 80/443, A26 -- auf der NAS eingespielt, geprueft 2026-12-14); Pruefskript: Port 80 des
   Mitgliederbereichs ohne Portal/Cookie.
 - Teil A umgesetzt 2026-12-01 (CEO-Go „Go fuer W3, MP6 Teil A und MP10“), Branch `ai/ofc-start-w3-mp6a-mp10`: Portal mit
   Schaltern `PORTAL_HINTER_PROXY` (echte Absender-IP aus X-Real-IP/X-Forwarded-For nur, wenn die Verbindung vom Proxy
