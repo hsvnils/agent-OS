@@ -574,9 +574,25 @@ body.v2-lade-offen { overflow: hidden; }
 .v2-lade-e.unter:hover { color: var(--v2-fg); }
 .v2-lade-e.unter.active { color: var(--v2-accent); font-weight: 700; }
 @media (prefers-reduced-motion: reduce) { .v2-lade-unter, .v2-lade-gruppe .pfeil { transition: none; } }
+/* MENUE M2/M3 (CEO 2026-12-07): sortierbare Listen (Hauptmenue, Leiste unten) -- am Griff ziehen, Maus und Finger */
+.v2-sort { display: flex; flex-direction: column; gap: 4px; margin: 8px 0 10px; }
+.v2-sort-e { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 4px 4px 4px 12px; border-radius: 14px;
+  background: var(--v2-card-solid); border: 1px solid var(--v2-line-soft); font-weight: 600; user-select: none; -webkit-user-select: none; }
+.v2-sort-t { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.v2-sort-t .i { width: 24px; text-align: center; font-size: 18px; }
+.v2-sort-an { width: 22px; height: 22px; accent-color: var(--v2-accent); cursor: pointer; flex: 0 0 auto; }
+.v2-griff { flex: 0 0 44px; height: 44px; border: 0; background: none; color: var(--v2-muted); border-radius: 12px; cursor: grab;
+  display: grid; place-items: center; touch-action: none; -webkit-tap-highlight-color: transparent; }
+.v2-griff:hover, .v2-griff:focus-visible { color: var(--v2-fg); background: var(--v2-line-soft); }
+.v2-sort.aktiv .v2-griff { cursor: grabbing; }
+.v2-sort-e.zieht { position: relative; z-index: 2; box-shadow: var(--v2-shadow-hi); transform-origin: center; }
+.v2-lade-ordnen { margin-top: 10px; font-size: 14px; color: var(--v2-muted); }
+.v2-lade .v2-sort-e { background: transparent; border-color: var(--v2-line); }
 #v2-app { padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)); }
 .v2-orb { bottom: calc(22px + env(safe-area-inset-bottom, 0px)); right: calc(22px + env(safe-area-inset-right, 0px)); }
 @media (max-width: 1180px) { .v2-nav button { padding: 0 11px; font-size: 13px; } }
+/* MENUE M1 (2026-12-07): mit 8 Bereichen passt die Jarvis-Kopfzeile schmal nicht mehr -> nur Symbole, aktiver Bereich mit Namen */
+@media (min-width: 901px) and (max-width: 1320px) { .v2-nav button .t { display: none; } .v2-nav button.active .t { display: inline; } }
 @media (max-width: 900px) {
   .v2-burger { display: grid; }
   .v2-nav, .v2-pills { display: none; }
@@ -1825,7 +1841,7 @@ html.v2-glas.v2-dark { --g-chip: rgba(22, 32, 66, .58); }
   html.v2-glas #v2-nav { gap: 6px; }
   html.v2-glas #v2-nav button { padding: 0 11px; }
 }
-@media (min-width: 901px) and (max-width: 1320px) {   /* iPad quer, kleine Laptops: nur Symbole, aktiver Bereich mit Namen */
+@media (min-width: 901px) and (max-width: 1680px) {   /* MENUE M1: 8 Bereiche passen erst ab ~1700 px -- bis dahin nur Symbole, aktiver Bereich mit Namen */
   html.v2-glas #v2-nav button { width: auto; min-width: 36px; padding: 0 9px; }
   html.v2-glas #v2-nav button .t { display: none; }
   html.v2-glas #v2-nav button.active .t { display: inline; }
@@ -1886,3 +1902,8 @@ html.v2-glas .v2-lade-luna { background: var(--g-pille); border-color: var(--g-r
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
   html.v2-glas .v2-lade { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; background: var(--v2-card-solid) !important; }
 }
+/* MENUE M2/M3: Sortierlisten im Glas-Stil -- zarte Glaszeilen, gezogene Zeile hebt sich als Glaspille ab */
+html.v2-glas .v2-sort-e { background: var(--g-zart); border-color: var(--g-rand); }
+html.v2-glas .v2-sort-e.zieht { background: var(--g-pille); -webkit-backdrop-filter: blur(18px) saturate(150%); backdrop-filter: blur(18px) saturate(150%);
+  box-shadow: 0 12px 32px rgba(20, 40, 90, .22), inset 0 1px 0 var(--g-kante); }
+html.v2-glas .v2-griff:hover, html.v2-glas .v2-griff:focus-visible { background: var(--g-pille); }

@@ -3,8 +3,8 @@
 - Stand: 2026-12-07
 - Arbeitsbranch: `ai/plan-ui-navigation` (Plan); Umsetzung je Etappe auf eigenem Branch `ai/ui-etappe-<n>`
 - Basiscommit: `86393dc`
-- Naechster Schritt: GLAS G6 + Glas als Standard deployt 2026-12-07 (NAS: Dateien identisch mit `main`, v127/v237 ausgeliefert);
-  offen: CEO-Sichtabnahme am iPhone (OFC-Band wischen, Leiste unten, Seitenmenue) und Roadmap-Abnahme (GLAS G1-G6 + Standard).
+- Naechster Schritt: MENUE M1-M3 gebaut (Branch `ai/menue-anordnen`) -> Push, Merge, Deploy `luna-os`. GLAS G6 + Glas als
+  Standard deployt 2026-12-07 (NAS: Dateien identisch mit `main`, v127/v237 ausgeliefert); offen: CEO-Sichtabnahme am iPhone (OFC-Band wischen, Leiste unten, Seitenmenue) und Roadmap-Abnahme (GLAS G1-G6 + Standard).
 - Hinweis: Diese Roadmap ist ein geplanter Ablauf und wird nur durch einen ausdruecklichen CEO-Auftrag zur
   aktuellen Arbeit. Sie aktiviert keine Umsetzung automatisch.
 
@@ -190,6 +190,22 @@ uebernommen); Glocke zaehlt allen dringenden Handlungsbedarf.
 - Geprueft headless (iPhone 402 px ueber Rahmen, iPad 820 px, Rechner 1440 px; hell/dunkel; Jarvis): 19 Seiten ohne seitlichen
   Ueberlauf (OFC vorher 1266 px Seitenbreite bei 387 px Bildschirm). Tests `TestGlasG6` (5); Gegenproben rot.
 - Hinweis: Auf dem iPhone gibt es im Glas-Stil damit keinen Sprech-Knopf mehr; „LUNA fragen“ (Chat) steht im Seitenmenue.
+
+### Etappe MENUE M1-M3: Bereich Selbststaendigkeit, Menue anordnen, Leiste unten waehlbar (CEO 2026-12-07)
+
+- Status: gebaut 2026-12-07 (Branch `ai/menue-anordnen`)
+- Anlass (CEO): „Zeit muss nicht im Hauptmenue stehen“ (Start-Kachel und Start am Auftrag reichen); neuer Punkt fuer die Saeulen auf
+  dem Weg zur Selbststaendigkeit; Hauptmenuepunkte per Drag and Drop anordnen; Leiste unten ueber eine Liste in den Einstellungen.
+- M1: neuer Bereich „🏛 Selbststaendigkeit“ mit Saeulen, Plan & Meilensteine, Kneipen (bisher Reiter in den Finanzen, dort entfernt --
+  eine Stelle); Bereichsseite mit naechstem Meilenstein und Saeulen-Ampel. Zeit aus dem Seitenmenue entfernt.
+- M2: Reihenfolge der Bereiche frei (`PREFS.menue`, geraeteuebergreifend ueber `/api/prefs`): Ziehen am Griff im Seitenmenue
+  („↕ Menue anordnen“) und in Einstellungen -> Hauptmenue; Pfeiltasten am Griff; gilt fuer Kopfzeile, Seitenmenue, Startseite.
+- M3: Leiste unten in Einstellungen -> „Leiste unten (iPhone)“: Haken = anzeigen, Griff = Reihenfolge (`PREFS.leiste`), mind. ein Punkt.
+- Kopfzeile am Rechner: mit 8 Bereichen erst ab ~1700 px Platz (gemessen) -> Glas bis 1680 px, Jarvis bis 1320 px nur Symbole,
+  aktiver Bereich mit Namen.
+- Geprueft headless: iPhone 402 px (Seitenmenue, Anordnen-Modus, Einstellungen, Bereichsseite, Plan), Ziehen per Pointer-Events und
+  Pfeiltaste (Reihenfolge in Kopfzeile/Leiste uebernommen, Haken entfernt Punkt), Kopfzeile 1000-1920 px Glas und Jarvis ohne
+  Ueberlauf. Tests `test_ui_menue.py` (11), Gegenproben rot.
 
 ## Reihenfolge
 

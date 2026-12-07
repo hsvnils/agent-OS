@@ -10,6 +10,9 @@
 - Hinweis: Diese Roadmap ist ein geplanter Ablauf und wird nur durch einen ausdruecklichen CEO-Auftrag zur
   aktuellen Arbeit. Sie aktiviert keine Umsetzung automatisch.
 
+> **Ort in LUNA-OS (2026-12-07, CEO):** Saeulen, Plan & Meilensteine und Kneipen stehen nicht mehr als Reiter in den Finanzen,
+> sondern im eigenen Hauptpunkt „🏛 Selbststaendigkeit“ (`LUNA_OS_UI_ROADMAP.md`, Etappe MENUE M1). Inhalt und Daten unveraendert.
+
 ## Ziel (CEO, 2026-11-14)
 
 „Am Ende will ich das alles im LUNA-OS sehen und damit arbeiten koennen. LUNA soll unser zentrales Tool sein." Dazu gehoeren

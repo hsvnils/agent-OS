@@ -111,6 +111,9 @@ const SECTIONS = [
   { id: "angebote", icon: "📄", label: "Angebote", app: "angebote" },
   { id: "auftraege", icon: "📋", label: "Aufträge", app: "angebote" },
   { id: "finanzen", icon: "💶", label: "Finanzen", app: "finanzen" },
+  { id: "saeulen", icon: "🏛", label: "Säulen", app: "finanzen" },                  // MENUE M1 (CEO 2026-12-07): Weg zur Selbstständigkeit
+  { id: "meilensteine", icon: "🪜", label: "Plan & Meilensteine", app: "finanzen" },
+  { id: "kneipen", icon: "🍺", label: "Kneipen", app: "finanzen" },
   { id: "rechnungen", icon: "🧾", label: "Rechnungen", app: "rechnungen" },
   { id: "belege", icon: "📥", label: "Belege", app: "belege" },
   { id: "vertraege", icon: "📜", label: "Vertragswerk", app: "angebote" },
@@ -137,6 +140,7 @@ const darf = (app) => app == null || app === "home" || !ME.apps || ME.apps.inclu
 const BEREICHE = [
   { id: "todos", icon: "✅", label: "To-dos", teile: ["aufgaben"] },        // TODOS_ROADMAP T1 (CEO 2026-10-27)
   { id: "geschaeft", icon: "💼", label: "Geschäft", teile: ["kunden", "angebote", "auftraege", "rechnungen", "belege", "finanzen", "vertraege"] },
+  { id: "weg", icon: "🏛", label: "Selbstständigkeit", teile: ["saeulen", "meilensteine", "kneipen"] },   // MENUE M1 (CEO 2026-12-07)
   { id: "content", icon: "🎬", label: "Social-Media", teile: ["contentplan", "reichweite", "crm", "radar", "content", "cutter", "reel"] },
   { id: "app", icon: "📱", label: "App", teile: ["appkennzahlen"] },          // APP_KENNZAHLEN AK2 (CEO 2026-11-26)
   { id: "investment", icon: "📈", label: "Investment", teile: ["investment"] },
@@ -144,7 +148,7 @@ const BEREICHE = [
   { id: "luna", icon: "🌙", label: "LUNA & System", teile: ["freigaben", "agenten", "wissen", "skillwerkstatt", "modellradar", "devroadmap", "system", "netzwerk", "anbieter", "team", "einstellungen"] },
 ];
 const TEIL_INFO = {
-  aufgaben: "Eigene Aufgaben mit Erinnerung", kunden: "Firmen, Ansprechpartner, Akte", vertraege: "AGB und Vertragsvorlagen", angebote: "Angebote, Katalog, Preisliste", auftraege: "Laufende und gelieferte Aufträge", rechnungen: "Rechnungen, Zahlungen, Mahnungen",
+  aufgaben: "Eigene Aufgaben mit Erinnerung", saeulen: "Einnahmen, Kosten und Stunden je Säule", meilensteine: "Gates, Ampel je Säule, Kooperationen", kneipen: "Bezahlte Kneipen-Listungen", kunden: "Firmen, Ansprechpartner, Akte", vertraege: "AGB und Vertragsvorlagen", angebote: "Angebote, Katalog, Preisliste", auftraege: "Laufende und gelieferte Aufträge", rechnungen: "Rechnungen, Zahlungen, Mahnungen",
   belege: "Eingangsbelege prüfen und buchen", finanzen: "Übersicht, Journal, EÜR, Abschluss", crm: "Collab-Anfragen und Verlauf",
   radar: "Neue Collab-Chancen", contentplan: "Kalender: eigene Posts, Kunden, Drehs", reichweite: "Follower und Reichweite je Plattform", content: "Trends, Ideen, Entwürfe", cutter: "Schnitt-Aufträge", reel: "Reels freigeben",
   investment: "Depot, Paper-Handel, Prognosen", freigaben: "Anträge von LUNA", agenten: "Agenten und ihr Status",
@@ -152,6 +156,12 @@ const TEIL_INFO = {
   einstellungen: "Depot, Briefings, Anmeldung", ofc: "Fanclub: Spiele, Tickets, Zahlungen", appkennzahlen: "Kennzahlen der Hanserautisch-App",
 };
 const teilErlaubt = (b) => b.teile.filter(t => { const x = SECTIONS.find(s => s.id === t); return x && darf(x.app); });
+// MENUE M2 (CEO 2026-12-07): Hauptmenuepunkte frei anordnen (PREFS.menue, geraeteuebergreifend); neue Bereiche kommen ans Ende
+function bereicheSichtbar() {
+  const alle = BEREICHE.filter(b => teilErlaubt(b).length), wunsch = Array.isArray(PREFS.menue) ? PREFS.menue : [];
+  return [...wunsch.map(id => alle.find(b => b.id === id)).filter(Boolean), ...alle.filter(b => !wunsch.includes(b.id))];
+}
+function prefsSpeichern(teil) { PREFS = { ...PREFS, ...teil }; jpost("/api/prefs", { prefs: PREFS }); }
 const bereichVon = (id) => BEREICHE.find(b => "b-" + b.id === id || b.teile.includes(id));
 const bereichZiel = (b) => teilErlaubt(b).length > 1 ? "b-" + b.id : teilErlaubt(b)[0];
 const seitenName = (id) => id === "dash" ? "Start" : id === "handlung" ? "Handlungsbedarf" : id.startsWith("b-") ? (bereichVon(id) || {}).label || "" : (SECTIONS.find(s => s.id === id) || {}).label || "";
@@ -170,11 +180,20 @@ function stilWahl() { try { return localStorage.getItem("luna-v2-stil") === "jar
 function applyStil() { document.documentElement.classList.toggle("v2-glas", stilWahl() === "glas"); }
 function stilSetzen(s) { try { localStorage.setItem("luna-v2-stil", s === "glas" ? "glas" : "jarvis"); } catch { } applyStil(); applyAvatar(); }
 // GLAS G6 (CEO 2026-12-07): Menueleiste unten (iPhone, nur Glas) = wischbares Band mit Start und allen Bereichen, ohne LUNA-Knopf
+// MENUE M3 (CEO 2026-12-07): Inhalt und Reihenfolge der Leiste in den Einstellungen (PREFS.leiste = {reihenfolge, aus})
+function leistenZiele() {
+  const KURZ = { content: "Social", luna: "System", weg: "Säulen" };
+  return [{ id: "start", go: "dash", icon: "🏠", label: "Start", name: "Start", bereich: "" }]
+    .concat(bereicheSichtbar().map(b => ({ id: b.id, go: bereichZiel(b), icon: b.icon, label: KURZ[b.id] || b.label, name: b.label, bereich: b.id })));
+}
+function leisteGeordnet() {
+  const l = PREFS.leiste || {}, alle = leistenZiele(), r = Array.isArray(l.reihenfolge) ? l.reihenfolge : [];
+  const aus = Array.isArray(l.aus) ? l.aus : [];
+  return [...r.map(id => alle.find(z => z.id === id)).filter(Boolean), ...alle.filter(z => !r.includes(z.id))].map(z => ({ ...z, an: !aus.includes(z.id) }));
+}
 function buildTabbar() {
   const tb = $("#v2-tabbar"); if (!tb) return;
-  const KURZ = { content: "Social", luna: "System" };
-  const ziele = [{ go: "dash", icon: "🏠", label: "Start", bereich: "" }]
-    .concat(BEREICHE.filter(b => teilErlaubt(b).length).map(b => ({ go: bereichZiel(b), icon: b.icon, label: KURZ[b.id] || b.label, bereich: b.id })));
+  let ziele = leisteGeordnet().filter(z => z.an); if (!ziele.length) ziele = leisteGeordnet().slice(0, 1);
   const knopf = (z) => `<button data-go="${esc(z.go)}" data-tabziel="${esc(z.bereich || "start")}"><span class="i" aria-hidden="true">${z.icon}</span><span class="t">${esc(z.label)}</span></button>`;
   tb.innerHTML = `<div class="v2-tabbar-band">${ziele.map(knopf).join("")}</div>`;
 }
@@ -199,7 +218,7 @@ addEventListener("resize", () => baender(false));
 function themeSetzen(m) { try { localStorage.setItem("luna-v2-theme", m); } catch { } applyTheme(); }   // KOPFZEILE K4: Einstellungen
 try { matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => { if ((localStorage.getItem("luna-v2-theme") || "light") === "auto") applyTheme(); }); } catch { }
 function buildShell() {
-  $("#v2-nav").innerHTML = BEREICHE.filter(b => teilErlaubt(b).length).map(b =>
+  $("#v2-nav").innerHTML = bereicheSichtbar().map(b =>
     `<button data-go="${bereichZiel(b)}" data-bereich="${b.id}" title="${esc(b.label)}"><span class="i">${b.icon}</span><span class="t">${esc(b.label)}</span></button>`).join("");
   $("#v2-pills").innerHTML = `<button class="v2-pill" data-toggle-chat>💬 LUNA fragen</button>`;
   const nm = (ME.display_name || ME.username || "L").trim();
@@ -243,23 +262,71 @@ function ladeAuf() {
   const n = GLOCKE_N ? ` <span class="v2-zaehler an">${GLOCKE_N}</span>` : "";
   $("#v2-lade").innerHTML = `<div class="v2-lade-kopf"><button class="v2-brand" data-go="dash"><span class="v2-logo"><span></span></span><b>LUNA</b></button><button class="v2-icon" id="v2-lade-zu" aria-label="Menü schließen">✕</button></div>`
     + zeile("dash", sym("🏠") + "Start") + zeile("handlung", sym("⚡") + "Handlungsbedarf", n)
-    + (darf("finanzen") ? `<button class="v2-lade-e haupt" data-act="zt-fenster">${sym("⏱")}Zeit${ZEIT.laufend ? ` <span class="v2-zeit-mini" data-zeit-uhr>${zeitDauer(ZEIT.laufend)}</span>` : ""}</button>` : "")
-    + BEREICHE.filter(b => teilErlaubt(b).length).map(b => {
+    + (LADE_ANORDNEN ? sortListe("menue", bereicheSichtbar().map(b => ({ id: b.id, html: sym(b.icon) + esc(b.label) })))
+      + `<button class="v2-lade-luna" data-act="lade-anordnen">✓ Fertig</button>` : bereicheSichtbar().map(b => {
       const t = teilErlaubt(b);
       if (t.length === 1) return zeile(t[0], sym(b.icon) + esc(b.label));
       const uid = "v2-lade-u-" + b.id;
       return `<button class="v2-lade-e haupt v2-lade-gruppe${drin && drin.id === b.id ? " drin" : ""}" data-act="lade-gruppe" aria-expanded="false" aria-controls="${uid}">${sym(b.icon)}${esc(b.label)}<span class="pfeil" aria-hidden="true"></span></button>`
         + `<div class="v2-lade-unter" id="${uid}" inert><div>${zeile("b-" + b.id, "Übersicht", "", "unter")}${t.map(x => zeile(x, esc(seitenName(x)), "", "unter")).join("")}</div></div>`;
-    }).join("")
+    }).join("") + `<button class="v2-lade-e v2-lade-ordnen" data-act="lade-anordnen">↕ Menü anordnen</button>`)
     + `<button class="v2-lade-luna" data-toggle-chat>💬 LUNA fragen</button>`;
   $("#v2-lade").hidden = false; $("#v2-schleier").hidden = false; document.body.classList.add("v2-lade-offen");
 }
+/* MENUE M2/M3: sortierbare Liste. Ziehen am Griff (Maus und Finger, Pointer-Events) oder Pfeiltasten auf dem Griff.
+   Nach dem Ablegen speichert sortiertGespeichert(art, ids) die neue Reihenfolge. */
+function sortListe(art, eintraege, extra = () => "") {
+  return `<div class="v2-sort" data-sort="${art}" role="list">${eintraege.map(e => `<div class="v2-sort-e" data-sort-id="${esc(e.id)}" role="listitem">
+    <span class="v2-sort-t">${e.html}</span>${extra(e)}<button class="v2-griff" type="button" aria-label="${esc(e.name || e.id)} verschieben (Pfeiltasten)" title="Ziehen zum Verschieben">
+    <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M4 6h12M4 10h12M4 14h12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></div>`).join("")}</div>`;
+}
+function sortIds(liste) { return [...liste.querySelectorAll(":scope > .v2-sort-e")].map(x => x.dataset.sortId); }
+function sortiertGespeichert(art, ids) {
+  if (art === "menue") { prefsSpeichern({ menue: ids }); buildShell(); navAktualisieren(); if (AKTIV === "dash") renderDash(); }
+  if (art === "leiste") { prefsSpeichern({ leiste: { ...(PREFS.leiste || {}), reihenfolge: ids } }); buildTabbar(); navAktualisieren(); }
+}
+function leisteSetzen(id, an) {
+  const l = PREFS.leiste || {}, aus = new Set(Array.isArray(l.aus) ? l.aus : []);
+  if (an) aus.delete(id); else aus.add(id);
+  if (leisteGeordnet().every(z => z.id === id || aus.has(z.id)) && !an) { renderEinstellungen(); return alert("Mindestens ein Punkt bleibt in der Leiste."); }
+  prefsSpeichern({ leiste: { ...l, reihenfolge: leisteGeordnet().map(z => z.id), aus: [...aus] } }); buildTabbar(); navAktualisieren();
+}
+document.addEventListener("pointerdown", e => {
+  const g = e.target.closest(".v2-sort .v2-griff"); if (!g || e.button > 0) return;
+  const item = g.closest(".v2-sort-e"), liste = item.parentElement; e.preventDefault();
+  const grab = e.clientY - item.getBoundingClientRect().top, vorher = sortIds(liste).join();
+  try { g.setPointerCapture(e.pointerId); } catch { }
+  item.classList.add("zieht"); liste.classList.add("aktiv");
+  const zieh = (ev) => {
+    item.style.transform = "";
+    const nachbarn = [...liste.querySelectorAll(":scope > .v2-sort-e")].filter(n => n !== item);
+    const ziel = nachbarn.find(n => { const r = n.getBoundingClientRect(); return ev.clientY < r.top + r.height / 2; });
+    if (ziel) { if (item.nextElementSibling !== ziel) liste.insertBefore(item, ziel); } else if (liste.lastElementChild !== item) liste.appendChild(item);
+    item.style.transform = `translateY(${ev.clientY - grab - item.getBoundingClientRect().top}px)`;
+  };
+  const los = () => {
+    g.removeEventListener("pointermove", zieh); g.removeEventListener("pointerup", los); g.removeEventListener("pointercancel", los);
+    item.style.transform = ""; item.classList.remove("zieht"); liste.classList.remove("aktiv");
+    if (sortIds(liste).join() !== vorher) sortiertGespeichert(liste.dataset.sort, sortIds(liste));
+  };
+  g.addEventListener("pointermove", zieh); g.addEventListener("pointerup", los); g.addEventListener("pointercancel", los);
+});
+document.addEventListener("keydown", e => {
+  const g = e.target.closest && e.target.closest(".v2-sort .v2-griff"); if (!g || (e.key !== "ArrowUp" && e.key !== "ArrowDown")) return;
+  e.preventDefault(); const item = g.closest(".v2-sort-e"), liste = item.parentElement;
+  const n = e.key === "ArrowUp" ? item.previousElementSibling : item.nextElementSibling; if (!n) return;
+  if (e.key === "ArrowUp") liste.insertBefore(item, n); else liste.insertBefore(n, item);
+  const id = item.dataset.sortId; sortiertGespeichert(liste.dataset.sort, sortIds(liste));
+  const neu = document.querySelector(`.v2-sort[data-sort="${liste.dataset.sort}"] [data-sort-id="${CSS.escape(id)}"] .v2-griff`); if (neu) neu.focus();
+});
+let LADE_ANORDNEN = false;
+function ladeAnordnen() { LADE_ANORDNEN = !LADE_ANORDNEN; const sc = ($("#v2-lade") || {}).scrollTop || 0; ladeAuf(); $("#v2-lade").scrollTop = sc; }
 function ladeGruppe(btn) {
   const u = document.getElementById(btn.getAttribute("aria-controls")); if (!u) return;
   const auf = btn.getAttribute("aria-expanded") !== "true";
   btn.setAttribute("aria-expanded", String(auf)); u.classList.toggle("offen", auf); u.inert = !auf;
 }
-function ladeZu() { const l = $("#v2-lade"); if (!l || l.hidden) return; l.hidden = true; $("#v2-schleier").hidden = true; document.body.classList.remove("v2-lade-offen"); }
+function ladeZu() { const l = $("#v2-lade"); if (!l || l.hidden) return; LADE_ANORDNEN = false; l.hidden = true; $("#v2-schleier").hidden = true; document.body.classList.remove("v2-lade-offen"); }
 /* KOPFZEILE K1/K2: Suchleiste mit Vorschlaegen beim Tippen (nutzt die globale Suche /api/suche) */
 const SUCH_ICON = { kunden: "🏢", angebote: "📄", auftraege: "📋", rechnungen: "🧾", mahnungen: "⚠️", ausgaben: "📥", eigenbelege: "🧾", contentplan: "🗓", konzepte: "🎬", akte: "📎", unterlagen: "📑" };
 const KS = { timer: null, nr: 0, treffer: [], aktiv: -1 };
@@ -479,6 +546,7 @@ function bereichKontext(vorhanden = {}) {
     reels: () => einmal("reels", () => darf("cutter") ? jget("/api/reel") : Promise.resolve(null)),
     loop: () => einmal("loop", () => Promise.resolve(vorhanden.loopDaten || (darf("investment") ? jget("/api/investment/loop") : null))),
     betrieb: () => einmal("betrieb", () => jget("/api/betrieb/status")),
+    plan: () => einmal("plan", () => darf("finanzen") ? jget("/api/finanzen/plan") : Promise.resolve(null)),
   };
 }
 async function bereichDaten(b, k) {
@@ -498,6 +566,15 @@ async function bereichDaten(b, k) {
     const crm = (hb.punkte || []).filter(p => p.bereich === "CRM").length;
     return { kpis: [punkte, ["Reels zur Freigabe", wartet == null ? "–" : String(wartet), "warten auf dich"], ["CRM-Aufgaben", String(crm), "fällige Collab-To-dos"]],
       zeilen: [["Offene Punkte", String(offen)], ["Reels zur Freigabe", wartet == null ? "–" : String(wartet)], ["CRM-Aufgaben", String(crm)]] };
+  }
+  if (b.id === "weg") {                                              // MENUE M1: Weg zur Selbstständigkeit
+    const pl = await k.plan(), g0 = pl && pl.hat_plan ? (pl.gates || []).find(g => g.naechstes) : null;
+    const regeln = g0 ? (g0.regeln_stand || []) : [], ok = regeln.filter(r => r.erfuellt).length;
+    const amp = (pl && pl.ampeln) || [], gruen = amp.filter(a => a.ampel === "gruen").length;
+    const ms = g0 ? `${g0.code} · ${g0.name}` : (pl && pl.hat_plan ? "alle erreicht" : "kein Plan");
+    return { kpis: [punkte, ["Nächster Meilenstein", ms, g0 ? `${ok} von ${regeln.length} Regeln erfüllt` : "Plan & Meilensteine"],
+        ["Säulen im Ziel", amp.length ? `${gruen} von ${amp.length}` : "–", amp.length ? "Ampel grün, letzter Monat" : "keine Säulenziele"]],
+      zeilen: [["Nächster Meilenstein", ms], ["Säulen im Ziel", amp.length ? `${gruen} von ${amp.length}` : "–"]] };
   }
   if (b.id === "investment") {
     const l = await k.loop() || {}, g = (l.kennzahlen && l.kennzahlen.gesamt) || {};
@@ -652,7 +729,7 @@ async function bereichKopf(b) {
     ${tile("Als Nächstes in diesem Bereich", naechstes.length ? naechstes.map(t => hbZeile(t, false)).join("") : `<div class="v2-check done" style="border:none"><span class="mark">✓</span>Hier wartet nichts auf dich.</div>`, "w12")}</div>`;
 }
 async function startBereiche(k) {
-  const karten = await Promise.all(BEREICHE.filter(b => teilErlaubt(b).length).map(async b => {
+  const karten = await Promise.all(bereicheSichtbar().map(async b => {
     const d = await bereichDaten(b, k);
     return `<button class="v2-bereich-k" data-go="${bereichZiel(b)}"><span class="kopf"><span class="sym">${b.icon}</span>${esc(b.label)}</span>
       <span class="v2-sub">${esc(teilErlaubt(b).map(seitenName).join(", "))}</span>
@@ -4286,16 +4363,27 @@ function finKpi(title, big, delta, sub, drill) {
   return `<div class="v2-tile klick" data-act="fin-drill" data-val="${esc(drill)}" title="Klicken: Buchungen dahinter anzeigen"><div class="v2-tile-h"><span class="t">${esc(title)}</span><span class="v2-tile-tools"><span class="dots">›</span></span></div><div class="v2-kpi">${esc(big)} ${d}</div>${sub ? `<div class="v2-sub">${esc(sub)}</div>` : ""}</div>`;
 }
 RENDER.finanzen = renderFinanzen;
+const WEG_TEIL = { saeulen: "saeulen", meilensteine: "plan", kneipen: "kneipen" };   // MENUE M1: Seite -> bisheriger Finanz-Reiter
+RENDER.saeulen = RENDER.meilensteine = RENDER.kneipen = renderFinanzen;
 async function renderFinanzen(meldung) {
-  const sub = SUBTAB.finanzen || "uebersicht";
+  const weg = WEG_TEIL[AKTIV];
+  if (!weg && WEG_TEIL[{ plan: "meilensteine", saeulen: "saeulen", kneipen: "kneipen" }[SUBTAB.finanzen]]) SUBTAB.finanzen = "uebersicht";   // alte Reiter
+  const sub = weg || SUBTAB.finanzen || "uebersicht";
   const u = await jget(`/api/finanzen/uebersicht?zeitraum=${FIN_ZEIT}` + (FIN_JAHR ? "&jahr=" + FIN_JAHR : ""));
   if (!u) { $("#v2-app").innerHTML = secHead("Finanzen") + emptyRow("Finanzen nicht erreichbar (Modul „Finanzen“ nötig)."); return; }
   FIN_JAHR = u.jahr;
   const jahrWahl = `<select id="fin-jahr" class="v2-inp" style="width:auto">${u.jahre.map(j => `<option ${j === u.jahr ? "selected" : ""}>${j}</option>`).join("")}</select>`;
   const zeitWahl = sub === "uebersicht" ? `<select id="fin-zeit" class="v2-inp" style="width:auto"><option value="jahr">Ganzes Jahr</option>${[1, 2, 3, 4].map(q => `<option value="q${q}">Q${q}</option>`).join("")}${FIN_MONATE.map((m, i) => `<option value="m${String(i + 1).padStart(2, "0")}">${m}</option>`).join("")}</select>` : "";
   const body = sub === "journal" ? await finJournal(u.jahr) : sub === "euer" ? await finEuer(u.jahr) : sub === "anlagen" ? await finAnlagen(u.jahr) : sub === "abschluss" ? await finAbschluss(u.jahr) : sub === "abos" ? await finAbos() : sub === "saeulen" ? await finSaeulen(u.jahr) : sub === "plan" ? await finPlan() : sub === "kneipen" ? await finKneipen() : await finUebersicht(u);
+  if (weg) {
+    const x = SECTIONS.find(z => z.id === AKTIV);
+    $("#v2-app").innerHTML = secHead(x.icon + " " + x.label + (weg === "saeulen" ? " " + u.jahr : ""), weg === "saeulen" ? jahrWahl : "")
+      + (meldung ? `<div class="v2-msg ok" style="margin-bottom:12px">${esc(meldung)}</div>` : "") + `<div class="v2-grid">${body}</div>`;
+    const jw = $("#fin-jahr"); if (jw) jw.addEventListener("change", e => { FIN_JAHR = Number(e.target.value); renderFinanzen(); });
+    return;
+  }
   $("#v2-app").innerHTML = secHead("Finanzen " + (sub === "uebersicht" ? finZeitName(u.zeitraum, u.jahr) : u.jahr), `${jahrWahl}${zeitWahl}<button class="v2-btn" data-act="eb-neu" data-val="ausgabe">− Ausgabe ohne Beleg</button><button class="v2-btn pri" data-act="eb-neu" data-val="einnahme">+ Einnahme ohne Rechnung</button>`)
-    + tabs("finanzen", [["uebersicht", "Übersicht"], ["saeulen", "Säulen"], ["plan", "Plan"], ["kneipen", "Kneipen"], ["journal", "Journal"], ["euer", "EÜR"], ["anlagen", "Anlagen"], ["abos", "Abos"], ["abschluss", "Jahresabschluss"]])
+    + tabs("finanzen", [["uebersicht", "Übersicht"], ["journal", "Journal"], ["euer", "EÜR"], ["anlagen", "Anlagen"], ["abos", "Abos"], ["abschluss", "Jahresabschluss"]])
     + (meldung ? `<div class="v2-msg ok" style="margin-bottom:12px">${esc(meldung)}</div>` : "") + `<div class="v2-grid">${body}</div>`;
   $("#fin-jahr").addEventListener("change", e => { FIN_JAHR = Number(e.target.value); renderFinanzen(); });
   const zw = $("#fin-zeit"); if (zw) { zw.value = u.zeitraum; zw.addEventListener("change", e => { FIN_ZEIT = e.target.value; renderFinanzen(); }); }
@@ -7612,6 +7700,18 @@ function darstellungHtml() {
     + `<div class="v2-set-row"><span class="v2-set-lbl">Stil<small>Jarvis oder Glas – gilt für dieses Gerät</small></span>${seg("stil-setzen", stilWahl(), [["jarvis", "✦ Jarvis"], ["glas", "◌ Glas"]])}</div>`
     + (ME.avatar_enabled === false || istGlas() ? "" : `<div class="v2-set-row"><span class="v2-set-lbl">LUNA erscheint als<small>Orb oder 3D-Hologramm – auf allen Geräten</small></span>${seg("avatar-setzen", PREFS.avatar === "hologramm" ? "hologramm" : "orb", [["orb", "● Orb"], ["hologramm", "✦ Hologramm"]])}</div>`);
 }
+// MENUE M2/M3: Reihenfolge des Hauptmenues und Inhalt/Reihenfolge der Leiste unten
+function menueEinstellHtml() {
+  return `<small class="v2-sub">Am Griff ziehen (oder Griff antippen und Pfeiltasten). Gilt für Kopfzeile, Seitenmenü und Startseite – auf allen Geräten.</small>`
+    + sortListe("menue", bereicheSichtbar().map(b => ({ id: b.id, name: b.label, html: `<span class="i" aria-hidden="true">${b.icon}</span>${esc(b.label)}` })))
+    + `<button class="v2-btn sm" data-act="menue-zurueck">Standard-Reihenfolge</button>`;
+}
+function leisteEinstellHtml() {
+  return `<small class="v2-sub">Haken = erscheint in der Leiste unten auf dem iPhone. Am Griff ziehen, um die Reihenfolge zu ändern.</small>`
+    + sortListe("leiste", leisteGeordnet().map(z => ({ ...z, html: `<span class="i" aria-hidden="true">${z.icon}</span>${esc(z.name)}` })),
+      z => `<input type="checkbox" class="v2-sort-an" data-act="leiste-an" data-id="${esc(z.id)}" ${z.an ? "checked" : ""} aria-label="${esc(z.name)} in der Leiste zeigen">`)
+    + `<button class="v2-btn sm" data-act="leiste-zurueck">Alles zurücksetzen</button>`;
+}
 async function renderEinstellungen() {
   const [cfg0, pause] = await Promise.all([jget("/api/settings"), jget("/api/investment/pause")]);
   const cfg = cfg0 || {};
@@ -7628,6 +7728,8 @@ async function renderEinstellungen() {
   const actions = `<span id="set-msg" class="v2-msg">Änderungen werden sofort gespeichert</span>`;   // BF-83: kein Speichern-Knopf mehr
   $("#v2-app").innerHTML = secHead("Einstellungen", actions) + `<div class="v2-grid">
     ${tile("🎨 Darstellung", darstellungHtml(), "w12")}
+    ${tile("☰ Hauptmenü", menueEinstellHtml(), "w6")}
+    ${tile("📱 Leiste unten (iPhone)", leisteEinstellHtml(), "w6")}
     ${pause ? tile("📈 Investment-Vorschläge", invPauseHtml(pause), "w12") : ""}
     ${tile("🏦 Echtes Depot (Beratung)", a, "w4")}
     ${tile("💼 Paper-Depot (Spielgeld)", b, "w4")}
@@ -7806,6 +7908,10 @@ async function handleAct(act, el) {
     case "theme-setzen": themeSetzen(val); return renderEinstellungen();
     case "stil-setzen": stilSetzen(val); return renderEinstellungen();
     case "lade-gruppe": return ladeGruppe(el);
+    case "lade-anordnen": return ladeAnordnen();
+    case "leiste-an": return leisteSetzen(id, el.checked);
+    case "leiste-zurueck": prefsSpeichern({ leiste: {} }); buildTabbar(); return renderEinstellungen();
+    case "menue-zurueck": prefsSpeichern({ menue: [] }); buildShell(); navAktualisieren(); return renderEinstellungen();
     case "avatar-setzen": await setAvatarPref(val); return renderEinstellungen();
     case "anb-filter": ANB_FILTER = val; return renderAnbieter();
     case "an-entsperren": { const grund = (prompt("Das Angebot ist schon versendet. Warum wird es geändert? (steht im Verlauf; die Erinnerungen der alten Fassung entfallen, danach neue Fassung senden)", "") || "").trim();

@@ -152,7 +152,7 @@ class TestApi(ApiBasis):
     def test_2_oberflaeche(self):
         from pathlib import Path
         js = (Path(self.w.__file__).parent / "static" / "app-v2.js").read_text(encoding="utf-8")
-        self.assertIn('["plan", "Plan"]', js)
+        self.assertIn('meilensteine: "plan"', js)                                   # MENUE M1: Seite „Plan & Meilensteine“
         self.assertIn("/api/finanzen/plan", js)
 
 

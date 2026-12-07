@@ -127,7 +127,7 @@ class TestApi(ApiBasis):
         from pathlib import Path
         static = Path(self.w.__file__).parent / "static"
         js = (static / "app-v2.js").read_text(encoding="utf-8")
-        self.assertIn('["saeulen", "Säulen"]', js)
+        self.assertIn('{ id: "saeulen", icon: "🏛", label: "Säulen", app: "finanzen" }', js)   # MENUE M1: eigene Seite
         self.assertIn("/api/finanzen/saeulen?jahr=", js)
         self.assertIn('data-act="sl-uebernehmen"', js)
 
