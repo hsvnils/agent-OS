@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-07 10:27] — Claude Code
+- **Was:** Branch `ai/ui-glas2` nach `main` gemergt (GLAS G2) und Deploy vorbereitet.
+- **Warum:** CEO-Go fuer Merge, Push und Deploy.
+- **Betroffen:** `orchestrator/channels/web/static/style-v2.css`, `index-v2.html`
+
 ## [2026-12-07 10:15] — Claude Code
 - **Was:** GLAS G2: Unschaerfe nur auf der Bedienebene, Inhaltskarten nahezu deckend, Statusfarben und Nebentext im Glas-Stil auf mind. 4,5:1, Karte in Karte ohne zweiten Glas-Rand, Saettigung 150 %, Weichen fuer „Transparenz reduzieren“/„Kontrast erhoehen“. Tests `TestGlasG2` (Kontraste aus dem CSS gerechnet) mit 7 Gegenproben, headless geprueft.
 - **Warum:** CEO „Go für GLAS G2“ nach der Glas-Pruefung.
