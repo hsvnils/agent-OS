@@ -261,6 +261,13 @@ def _lauf(*, source: Path, outbox: Path, state: Path, tag: date | None = None,
                             "dauer": c.get("dauer")} for c in verwendet]}
 
 
+def nacht_reel_vorhanden(tag: date, reels: list[dict] | None = None) -> bool:
+    """NACHTLAUF N3: Gibt es fuer `tag` schon ein Nachtlauf-Reel bei LUNA-OS (vom MACO470)? LUNA-OS nicht erreichbar oder
+    keine Antwort -> False (dann schneidet die NAS lieber selbst)."""
+    reels = _reels_bei_luna() if reels is None else reels
+    return any(r.get("art") == "nacht" and str(r.get("datum") or "")[:10] == tag.isoformat() for r in reels or [])
+
+
 def _reels_bei_luna() -> list[dict]:
     """N1: eingereichte Reels (mit Clips) von LUNA-OS. Nicht erreichbar -> leer (dann gilt nur die eigene Liste)."""
     try:
@@ -375,13 +382,15 @@ def gebremst(br=None) -> dict | None:
     return b
 
 
-def _einreichen(res: dict) -> dict:
+def _einreichen(res: dict, *, art: str | None = None) -> dict:
     """Reicht das fertige Reel bei LUNA-OS zur CEO-Freigabe ein (ueber die Mac-Bruecke). Best-effort."""
     br = _bruecke()
     if not br.aktiv():
         return {"eingereicht": False, "hinweis": "LUNA-OS-Bruecke inaktiv (LUNA_OS_URL/PASSWORD fehlt)."}
     meta = {k: res.get(k) for k in ("datum", "thema", "caption", "dauer_sek", "spiele")}
     meta["clips"] = res.get("clips_info") or []                # N1: Sperre fuer beide Geraete
+    if art:
+        meta["art"] = art                                      # N3: "nacht" -> die NAS erkennt das Reel der Nacht
     r = br.reel_einreichen(res["reel"], meta, kontaktbogen=res.get("kontaktbogen"), metadata=res.get("metadata"))
     return {"eingereicht": bool(r and r.get("ok")), "reel_id": (r or {}).get("id")}
 
@@ -499,6 +508,8 @@ def main(argv=None) -> int:
     p.add_argument("--schnell-index", action="store_true",
                    help="Index ohne Szenen-/Ton-Analyse (nur Auflösung/Dauer) -> viel schneller beim Erst-"
                         "Aufbau grosser Archive (NAS). Inhaltserkennung uebernimmt Gemini-Tagging.")
+    p.add_argument("--nur-falls-fehlt", action="store_true",
+                   help="N3 (NAS als Ersatz): nur schneiden, wenn fuer heute noch kein Nachtlauf-Reel bei LUNA-OS ist.")
     p.add_argument("--probe", action="store_true",
                    help="N2: Probelauf -- schneiden und messen, aber nichts einreichen und nichts als genutzt sperren.")
     p.add_argument("--tauschen", default=None, metavar="METADATA",
@@ -519,6 +530,10 @@ def main(argv=None) -> int:
     state = _pfad(a.state, "REEL_STATE", "~/ReelState")
     tag = date.fromisoformat(a.datum) if a.datum else None
 
+    if a.nur_falls_fehlt and nacht_reel_vorhanden(tag or date.today()):   # N3: der MACO470 war schon da
+        print(json.dumps({"ok": True, "uebersprungen": True, "grund": "Nachtlauf-Reel vom MACO470 vorhanden"},
+                         ensure_ascii=False))
+        return 0
     clip_texte_nachts(source, state, os.environ)          # C5: stetig neue Clips beschreiben (auch bei Bremse)
     if a.einreichen and not (a.spiel or a.thema) and (b := gebremst()):   # nur der automatische Nachtlauf
         print(json.dumps({"ok": True, "uebersprungen": True, "wartet": b.get("wartet")}, ensure_ascii=False))
@@ -531,7 +546,7 @@ def main(argv=None) -> int:
     if a.probe:
         a.einreichen = False
     if a.einreichen and res.get("ok"):
-        res.update(_einreichen(res))
+        res.update(_einreichen(res, art=None if (a.spiel or a.thema) else "nacht"))
         _melde_qualitaet(res)
     elif a.einreichen:
         _melde_fehlschlag(res)          # Stille ist der zweite Fehler: der naechtliche Lauf muss sich melden

@@ -6165,7 +6165,8 @@ async def reel_einreichen(request: Request):
     reel_store.einreichen(rid=rid, datum=str(body.get("datum", "")), thema=str(body.get("thema", "")),
                           caption=str(body.get("caption", "")), video=str(ziel),
                           spiele=body.get("spiele") or [], dauer_sek=body.get("dauer_sek"),
-                          clips=body.get("clips") or [], kontaktbogen=str(bogen) if bogen else None)
+                          clips=body.get("clips") or [], kontaktbogen=str(bogen) if bogen else None,
+                          art=str(body.get("art") or "")[:20] or None)
     archiv = _reel_archivieren(rid, str(body.get("datum", "")), daten, bogen, body.get("metadata_json"))
     thema = str(body.get("thema", ""))
     datum = str(body.get("datum", ""))

@@ -34,7 +34,8 @@ FILES=(
   orchestrator/memory/log.jsonl
   # 2026-09-25 (BF-04): weitere append-only Stores. Nur append-only hierher -- der Schrumpf-Check unten
   # summiert alle JSONL-Zeilen. Fehlende Dateien ueberspringt der Abruf. Bewusst NICHT: Caches/Herzschlag
-  # (docs/datenfluesse.md, Block ohne-backup), Reel-Videos + Instagram-Token (CEO 2026-09-25).
+  # (docs/datenfluesse.md, Block ohne-backup), Reel-Videos der Freigabe-Ablage + Instagram-Token (CEO 2026-09-25);
+  # das Reel-Archiv je Datum wird seit 2026-12-07 unten gespiegelt.
   crm/log.jsonl
   ig_inbox/log.jsonl
   reel_freigabe/log.jsonl
@@ -127,6 +128,21 @@ if [ -s "${DEST_BASE}/.kundenordner-neu" ]; then
 fi
 echo ">> Kundenordner-Spiegel: $(wc -l < "${DEST_BASE}/.kundenordner-neu" | tr -d ' ') neue Datei(en)."
 rm -f "${DEST_BASE}/.kundenordner-neu"
+# NACHTLAUF N3 (CEO 2026-12-07 „Backup ja“): Reel-Archiv je Datum (`reel_work/outbox/<Datum>/` mit Video, Metadaten,
+# Kontaktbogen) als fortlaufender Spiegel `$DEST_BASE/reel_archiv/` -- wie die Kundenordner nur fehlende/geaenderte Dateien.
+# Hebt die Ausnahme „Reel-Videos nicht ins Backup“ (CEO 2026-09-25) fuer das Archiv auf; die Freigabe-Ablage bleibt draussen.
+REEL_SPIEGEL="${DEST_BASE}/reel_archiv"
+mkdir -p "$REEL_SPIEGEL"
+ssh -n -o BatchMode=yes "$NAS_SSH" "cd ${NAS_PATH} && [ -d reel_work/outbox ] && find reel_work/outbox -type f -printf '%s %P\n'" 2>/dev/null \
+  | while read -r groesse pfad; do
+      [ -f "$REEL_SPIEGEL/$pfad" ] && [ "$(stat -c %s "$REEL_SPIEGEL/$pfad")" = "$groesse" ] || printf '%s\n' "$pfad"
+    done > "${DEST_BASE}/.reel-neu"
+if [ -s "${DEST_BASE}/.reel-neu" ]; then
+  ssh -o BatchMode=yes "$NAS_SSH" "cd ${NAS_PATH}/reel_work/outbox && tar cf - -T -" < "${DEST_BASE}/.reel-neu" 2>/dev/null \
+    | tar xf - -C "$REEL_SPIEGEL" 2>/dev/null || true
+fi
+echo ">> Reel-Archiv-Spiegel: $(wc -l < "${DEST_BASE}/.reel-neu" | tr -d ' ') neue Datei(en)."
+rm -f "${DEST_BASE}/.reel-neu"
 
 FILES_OK=$(find "$DEST" -type f -name '*.jsonl' 2>/dev/null | wc -l | tr -d ' ')
 LINES=$(find "$DEST" -type f -name '*.jsonl' -exec cat {} + 2>/dev/null | wc -l | tr -d ' ')

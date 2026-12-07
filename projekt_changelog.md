@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-07 12:52] — Claude Code
+- **Was:** NACHTLAUF_MACO N3: Nachtlauf-Reels gekennzeichnet (`art: nacht`), `reel_daily --nur-falls-fehlt` fuer den NAS-Ersatzlauf; Backup spiegelt das Reel-Archiv `reel_work/outbox/` nach `~/LUNA-Backups/reel_archiv/`. Tests `test_nachtlauf_n3.py` (7, inkl. echter Lauf des Backup-Skripts gegen nachgebaute NAS) mit 6 Gegenproben. Register: Umzug + Backup als BESCHLOSSEN (revidiert E1 und die Backup-Ausnahme von 2026-09-25).
+- **Warum:** CEO „Go für N3, Backup ja“.
+- **Betroffen:** `cutter/reel_daily.py`, `orchestrator/core/reel_store.py`, `orchestrator/channels/web/app.py`, `deploy/backup-from-nas.sh`, `cutter/tests/test_nachtlauf_n3.py`, `docs/datenfluesse.md`, `docs/entscheidungs-register.md`, `NACHTLAUF_MACO_ROADMAP.md`
+
 ## [2026-12-07 12:50] — Claude Code
 - **Was:** Branch `ai/nachtlauf-n1n2` (inkl. Plan) nach `main` gemergt und Deploy vorbereitet (NAS `luna-os`, Cutter-Worker MACO470); Zeitplan des MACO470 wird erst mit N3 installiert.
 - **Warum:** CEO „Go für Merge, Push und Deploy, Go für N3, Backup ja“.

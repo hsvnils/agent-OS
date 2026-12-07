@@ -4,8 +4,8 @@
 - Stand: 2026-12-07
 - Arbeitsbranch: `ai/plan-nachtlauf-maco` (Plan); Umsetzung je Etappe auf eigenem Branch `ai/nachtlauf-n<n>`
 - Basiscommit: `44408e9`
-- Naechster Schritt: N1/N2 auf `ai/nachtlauf-n1n2` gebaut -> CEO pusht, Merge + Deploy (NAS `luna-os`, Cutter-Worker).
-  Timer erst zusammen mit N3 installieren (sonst schneiden NAS und MACO470 beide um 03:00) -> CEO-Go fuer N3.
+- Naechster Schritt: N3 auf `ai/nachtlauf-n3` gebaut -> CEO pusht, Merge + Deploy (`luna-os`), dann DSM-Aufgabe auf 04:30
+  mit `--nur-falls-fehlt` und Timer auf dem MACO470 installieren (Befehle im Chat). Danach N4: eine Woche beobachten.
 - Hinweis: Diese Roadmap ist ein geplanter Ablauf und wird nur durch einen ausdruecklichen CEO-Auftrag zur
   aktuellen Arbeit. Sie aktiviert keine Umsetzung automatisch.
 
@@ -95,6 +95,11 @@ fehlendem Reel, Beobachtung und Revision von E1.
 - **Gate:** Tests (Reel da -> NAS uebersprungen; kein Reel -> NAS schneidet; LUNA-OS nicht erreichbar -> NAS schneidet);
   Probe: MACO-Timer einen Tag aus -> NAS liefert.
 - **Aufwand/Risiko:** klein / niedrig.
+- **Stand 2026-12-07 (CEO-Go N3, „Backup ja“):** Nachtlauf-Reels tragen `art: "nacht"` (Themen-Reels nicht), LUNA-OS
+  speichert die Kennung; `reel_daily --nur-falls-fehlt` beendet sich ohne Schnitt, wenn fuer heute ein Nachtlauf-Reel bei
+  LUNA-OS liegt (LUNA-OS weg -> schneiden). Backup: `deploy/backup-from-nas.sh` spiegelt `reel_work/outbox/` nach
+  `~/LUNA-Backups/reel_archiv/` (nur neue/geaenderte Dateien). Tests `cutter/tests/test_nachtlauf_n3.py` (7, davon ein
+  echter Lauf des Backup-Skripts gegen eine nachgebaute NAS), 6 Gegenproben rot.
 
 ### Etappe N4: Beobachtung und Abschluss
 
