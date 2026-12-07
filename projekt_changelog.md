@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-07 13:08] — Claude Code
+- **Was:** Branch `ai/nachtlauf-n3` nach `main` gemergt. CEO hat DSM-Aufgabe „Reel taeglich“ auf 04:30 mit `--nur-falls-fehlt` umgestellt und `luna-reel-nacht.timer` auf dem MACO470 installiert (naechster Lauf 08.12. 03:00, geprueft). Befund: NAS-Code noch ohne N1-N3 -> Deploy (N1+N2+N3 zusammen) vor 03:00 noetig.
+- **Warum:** CEO „Punkt 1, 2 und 3 erledigt … Go für Merge, Push und Deploy“.
+- **Betroffen:** `cutter/*`, `orchestrator/*`, `deploy/*`; NAS DSM-Aufgabe, MACO470 systemd
+
 ## [2026-12-07 12:52] — Claude Code
 - **Was:** NACHTLAUF_MACO N3: Nachtlauf-Reels gekennzeichnet (`art: nacht`), `reel_daily --nur-falls-fehlt` fuer den NAS-Ersatzlauf; Backup spiegelt das Reel-Archiv `reel_work/outbox/` nach `~/LUNA-Backups/reel_archiv/`. Tests `test_nachtlauf_n3.py` (7, inkl. echter Lauf des Backup-Skripts gegen nachgebaute NAS) mit 6 Gegenproben. Register: Umzug + Backup als BESCHLOSSEN (revidiert E1 und die Backup-Ausnahme von 2026-09-25).
 - **Warum:** CEO „Go für N3, Backup ja“.
