@@ -1,0 +1,179 @@
+# Roadmap: LUNA-OS Feinschliff -- leere Flaechen und Asymmetrien (Rechner und iPhone)
+
+- Status: geplant
+- Stand: 2026-12-07
+- Arbeitsbranch: `ai/plan-ui-feinschliff` (Plan); Umsetzung je Etappe auf eigenem Branch `ai/ui-feinschliff-f<n>`
+- Basiscommit: `df497f0`
+- Naechster Schritt: CEO liest die Befunde und gibt Go je Etappe (Empfehlung: F1 zuerst -- groesster Effekt, ein Baustein fuer
+  viele Seiten). Vorher nichts umsetzen.
+- Hinweis: Diese Roadmap ist ein geplanter Ablauf und wird nur durch einen ausdruecklichen CEO-Auftrag zur aktuellen Arbeit.
+  Sie aktiviert keine Umsetzung automatisch.
+
+## Anlass (CEO, 2026-12-07)
+
+„Ich will, dass du dir alle Seiten im iPhone 17 Pro WebApp und auch im normalen Browser am Rechner anschaust und guckst, wo es
+leere grosse weisse Bereiche gibt oder Asymmetrien. Dann dokumentiere diese und mache dir Gedanken, ob und wie man diese besser
+darstellen kann.“
+
+## Vorgehen (read-only, Belege)
+
+- **80 Ansichten** je zweimal geprueft = 160 Pruefungen: 34 Seiten, 8 Bereichs-Uebersichten, 30 Reiter, 8 OFC-Unteransichten.
+  Groessen: iPhone 17 Pro (402 px breit, Web-App im Glas-Stil) und Rechner (1440 px).
+- **Echte Daten:** Alle 80 Datenquellen der Seiten nur lesend von der NAS geholt (blieben im Zwischenordner, nicht im Git);
+  keine JS-Fehler in den 160 Pruefungen, die Seiten sind also so aufgebaut wie im Betrieb.
+- **Messung je Seite** (Skript im Browser): Kachelreihen mit Luecke rechts, leere Hoehe in Kacheln (Inhalt endet weit vor dem
+  Kachelende, weil der Nachbar hoeher ist), Inhalt deutlich schmaler als die Kachel, seitlicher Ueberlauf.
+- **Sichtpruefung:** Bild jeder Ansicht in voller Laenge, beide Groessen, einzeln durchgesehen.
+- Messergebnis Rechner: **29 Reihen mit Luecke** (25 Ansichten) und **35 Kacheln mit > 110 px leerer Hoehe** (16 Ansichten).
+  iPhone: die Messung findet nichts (alles einspaltig) -- dort zeigen die Bilder die Probleme (siehe 2, 7, 8, 9).
+- Kein seitlicher Ueberlauf mehr (BF-119 wirkt). Ausnahme siehe Befund 9 (Text laeuft in der Karte aus dem Bild).
+
+## Befunde und Vorschlaege
+
+Reihenfolge nach Wirkung. „Seiten“ nennt die gemessenen bzw. gesehenen Stellen.
+
+### 1. Kennzahl-Reihen nur halb gefuellt (Rechner) -- haeufigstes Muster
+
+- Kennzahl-Kacheln haben eine feste Breite von einem Viertel. Bei 2 oder 3 Kennzahlen bleibt rechts eine Luecke von 25-51 %,
+  bei 5 steht die fuenfte allein in einer neuen Reihe.
+- Seiten: Kunden (alle 7 Reiter, 51 % frei), Angebote (+ Alle, 25 %), Auftraege (51 %), Rechnungen (+ Alle, Entwuerfe: 3 oben,
+  „Bezahlt 2026“ allein darunter, 76 % frei), Belege (+ Reiter, 25 %), Kneipen (51 %), Collab-CRM (51 %), Modell-Radar (25 %),
+  Finanzen/Abos (25 %), Saeulen (25 %), OFC Saison („Von dir ausgelegt“ allein, 76 %), Hanserautisch-App („Offene Moderation“
+  allein, 76 %), Finanzen („KI-Kosten“ allein, 67 %).
+- **Vorschlag:** ein gemeinsamer Baustein „Kennzahl-Reihe“: die Kacheln teilen sich die volle Breite (2 -> je Haelfte,
+  3 -> je Drittel, 4 -> je Viertel, 5 -> 3 + 2 bzw. 5 nebeneinander ab 1600 px). Eine Stelle im Code, alle Seiten profitieren.
+
+### 2. iPhone: jede Kennzahl als eigene, fast leere Vollbreit-Kachel
+
+- Auf dem iPhone steht jede Kennzahl untereinander (Zahl + eine Zeile, Rest der Breite leer); 3-4 Kennzahlen fuellen schon den
+  ganzen ersten Bildschirm. Uneinheitlich: OFC und Hanserautisch-App zeigen bereits 2 Spalten, alle anderen 1.
+- Seiten: Collab-CRM, Kneipen, Rechnungen, Belege, Radar, Angebote, Auftraege, Finanzen, Saeulen, Abos, Kunden, Investment,
+  alle Bereichs-Uebersichten.
+- **Vorschlag:** derselbe Baustein wie 1 zeigt auf dem iPhone **2 Spalten**; eine ungerade letzte Kennzahl geht ueber die volle
+  Breite (statt halb allein links -- heute so bei OFC Saison und OFC HSV-Bewerbungen).
+
+### 3. Seitenkacheln mit grosser Leerflaeche neben einem langen Nachbarn (Rechner)
+
+- Kacheln einer Reihe werden auf die Hoehe der hoechsten gestreckt; kurze Kacheln haben dann unten viel Leere.
+- Gemessen: Start -> „⏱ Zeit“ 533 von 675 px leer (neben Handlungsbedarf); Investment -> „Watchlist verwalten“ 492 px,
+  „Vorschlaege“ und „Insider-Signale“ je 766 px (neben der Shortlist); Saeulen -> „Stunden ohne Auftrag“ 518 px; Einstellungen ->
+  „Echtes Depot“ 509 px und „Paper-Depot“ 449 px (neben Benachrichtigungen); Finanzen/EUeR -> „So entsteht die Zahl“ 532 px;
+  Preisliste -> „Preisliste erstellen“ 552 px; Anbieter -> „Recherche“ 316 px; Reichweiten -> „Stories & Einnahmen“ 356 px;
+  Hanserautisch-App -> 5 Kacheln mit 135-302 px; Plan & Meilensteine -> „Ampel je Saeule“ 160 px; Lagebild -> 291 px;
+  Jahresabschluss -> „Export“ 293 px; Start -> Monatsbudget/Trefferquote/Provider je 195 px (neben Compliance-Puls).
+- **Vorschlag** (je Seite das Passende):
+  - kurze Kacheln nicht strecken, sondern oben ausrichten und **in einer Seitenspalte stapeln** (z. B. Einstellungen: Echtes
+    Depot + Paper-Depot untereinander neben Benachrichtigungen; Investment: Vorschlaege + Insider untereinander neben Shortlist);
+  - **Start:** Zeit als schmale Leiste ueber dem Handlungsbedarf (eine Zeile mit Knopf), Handlungsbedarf volle Breite;
+  - erklaerende Kacheln („So entsteht die Zahl“) als aufklappbaren Hinweis unter die Tabelle statt als halbe Spalte.
+
+### 4. „Direkt zu“-Karten kleben links oder lassen Waisen (Bereichs-Uebersichten)
+
+- Rechner: 1-3 Karten stehen links, der Rest der Reihe ist leer (Selbststaendigkeit, App, Investment, OFC, To-dos); bei 7 bzw.
+  11 Karten bleibt eine bzw. fuenf in der letzten Reihe (Geschaeft 6+1, Social-Media 6+1, LUNA & System 6+5).
+- iPhone: jede Karte volle Breite, bei LUNA & System 11 hohe Karten untereinander.
+- **Vorschlag:** Karten auf die volle Breite verteilen und Reihen ausgleichen (7 -> 4 + 3, 11 -> 4 + 4 + 3); iPhone 2 Spalten,
+  kompakter (Symbol + Name, Beschreibung kleiner).
+
+### 5. Bereichs-Uebersichten mit fremden oder leeren Kennzahlen
+
+- App, OFC und To-dos zeigen „Freigaben offen 6“ und „Telegram-Bot laeuft“ -- das sind Werte von LUNA & System, nicht des
+  Bereichs (Rueckfall im Code fuer Bereiche ohne eigene Kennzahlen). Danach nur eine einzige „Direkt zu“-Karte.
+- Gewichtung: Alle Knoepfe (Kopfzeile, Seitenmenue, Leiste unten, Startseiten-Karten) fuehren bei Bereichen mit nur einer Seite
+  schon direkt auf diese Seite (`bereichZiel`); die leeren Uebersichten sind nur ueber eine direkte Adresse erreichbar.
+  Betroffen im Alltag ist damit nur die Selbststaendigkeit-Uebersicht (3 Karten links, siehe 4).
+- **Vorschlag:** Uebersichten fuer Ein-Seiten-Bereiche auf die Seite umleiten (falls doch aufgerufen); den Rueckfall auf die
+  LUNA-Systemwerte nur noch fuer LUNA & System verwenden. Niedrige Prioritaet.
+
+### 6. Lange Listen auf breitem Bildschirm (Rechner)
+
+- Zeilen mit Name links und Knopf/Status ganz rechts, dazwischen 60-70 % leer: OFC Beitraege, Mitglieder, Zahlungseingaenge,
+  Kasse; Kunden-Tabellen (Spalte „Ansprechpartner“ ganz rechts); Vertragswerk nutzt nur ~55 % der Breite;
+  Team zeigt 2 Kacheln zu je einem Viertel (Seite zur Haelfte leer); Preisliste 2 schmale Spalten (Haelfte leer).
+- **Vorschlag:** Listen ab ~1200 px **zweispaltig als Kartenraster** (Mitglieder, Beitraege, Eingaenge) bzw. Angaben aus der
+  Unterzeile in eigene Spalten ziehen; Team, Preisliste und Vertragswerk auf volle Breite (Team: Formular 1/3, Liste 2/3).
+
+### 7. iPhone: Tabellen brechen oder schneiden ab
+
+- Kunden (Firmenname ein Wort je Zeile, Ort abgeschnitten), Angebote, Auftraege, Rechnungen (Betrag und Status nicht sichtbar),
+  Belege, Journal, Abos, EUeR-Tabelle fuer ELSTER, Modell-Radar (Preis abgeschnitten), Lieferanten (Hinweis-Pillen in 4 Zeilen).
+- **Vorschlag:** unter 620 px jede Tabellenzeile als kleine Karte: oben Nummer + Status, darunter Firma, rechts der Betrag;
+  ohne neue Daten, per CSS mit Spaltennamen je Zelle.
+
+### 8. iPhone: feste Datums- und Statusspalten fressen die Breite
+
+- OFC Eigene Zahlungen, Zahlungseingaenge, HSV-Bewerbungen, Kunden „Collab ohne Nummer“ („3 Legged Thing“ ein Wort je Zeile),
+  Aktivitaet: linke Datumsspalte und rechte Statusspalte lassen dem Text ein Drittel der Breite.
+- **Vorschlag:** auf dem iPhone Datum und Status als kleine Zeile ueber den Text, Text volle Breite.
+
+### 9. Fehler nebenbei: AI-Inbox zeigt Zeichensalat (BF-120)
+
+- Texte erscheinen mit rohen HTML-Codes (`&#x2014;`, `&#039;`, `&#x1f4d3;`); auf dem iPhone laeuft der Text rechts aus der Karte.
+  Beleg: die Schnittstelle `/api/ai-inbox` liefert die Codes bereits so (276 Stellen); die Oberflaeche maskiert sie dann noch
+  einmal. Ausserdem sind die Karten sehr ungleich hoch (fast leere Karte in voller Reihenhoehe).
+- **Vorschlag:** Codes beim Einlesen in echte Zeichen umwandeln (einmalig auch fuer den Bestand), lange Woerter umbrechen,
+  Text auf 6 Zeilen kuerzen mit „mehr“.
+
+### 10. Kartenraster mit sehr unterschiedlich hohen Karten
+
+- Content (Trends, Ideen-Labor, Drafts), AI-Inbox, Freigaben: die Reihe ist so hoch wie die laengste Karte, kurze Karten haben
+  grosse Leerflaechen.
+- **Vorschlag:** Mauerwerk-Anordnung (Karten fliessen spaltenweise, keine Reihenhoehe) oder Karten oben ausrichten und lange Texte
+  kuerzen (aufklappbar).
+
+### 11. Leere Seiten und leere Zustaende
+
+- Entwicklungs-Roadmap, System/Meldungen, Anlagen, System/Finanzen: ein kurzer Satz oben links, Rest der Seite leer.
+- **Vorschlag:** einheitliche Hinweiskarte fuer leere Zustaende (Symbol, ein Satz, falls sinnvoll ein Knopf zur naechsten Aktion).
+  Niedrige Prioritaet.
+
+### 12. Kleinigkeiten
+
+- iPhone: Organigramm (Agenten) und Gate-Leiter (Plan & Meilensteine) sind rechts abgeschnitten und nur seitlich wischbar --
+  Vorschlag: auf dem iPhone senkrecht darstellen.
+- Rechner: Finanzen/Journal bricht die Belegnummer um („ER-2026-“ / „0042“), Spalte „Wofuer“ sehr breit -- Spaltenbreiten anpassen.
+
+## Etappen (je CEO-Go)
+
+| Etappe | Inhalt | Befunde | Aufwand | Risiko |
+|---|---|---|---|---|
+| F0 | Pruefwerkzeug ins Repo (Messskript + Ablauf, ohne Daten), damit jede Etappe dieselbe Messung als Gate hat | -- | klein | niedrig |
+| F1 | Baustein Kennzahl-Reihe (Rechner volle Breite, iPhone 2 Spalten), auf alle Seiten mit Kennzahlen | 1, 2 | mittel | niedrig |
+| F2 | Seitenkacheln: oben ausrichten, stapeln; Start mit Zeit-Leiste | 3 | mittel | niedrig |
+| F3 | Bereichs-Uebersichten: Direkt-zu verteilt und ausgeglichen, Ein-Seiten-Uebersichten umleiten | 4, 5 | mittel | niedrig |
+| F4 | iPhone: Tabellen als Karten, Datums-/Statuszeile oben | 7, 8 | mittel | mittel (viele Tabellen) |
+| F5 | Rechner: breite Listen zweispaltig, Team/Preisliste/Vertragswerk volle Breite | 6 | mittel | niedrig |
+| F6 | AI-Inbox-Fehler (BF-120) und Mauerwerk fuer Kartenraster | 9, 10 | klein-mittel | niedrig |
+| F7 | Leere Zustaende, Organigramm/Gate-Leiter iPhone, Journal-Spalten | 11, 12 | klein | niedrig |
+
+Reihenfolge: F0 -> F1 -> F2 -> F3, danach F4-F7 in beliebiger Folge. Alles nur Oberflaeche (HTML/CSS/JS), ausser F6
+(Einlesen der AI-Inbox). Kein neuer Dienst, keine Kosten.
+
+## Gate je Etappe (Verifikation vorab)
+
+- Messskript ueber dieselben 80 Ansichten, beide Groessen: die in der Etappe genannten Befunde verschwinden (z. B. F1: 0 Reihen
+  mit Luecke bei Kennzahlen; F2: keine der unter 3 genannten Kacheln > 110 px leer), keine neuen Befunde, kein Ueberlauf, keine
+  JS-Fehler.
+- Vorher-Nachher-Bilder der betroffenen Seiten (iPhone 402 px, iPad 820 px, Rechner 1440 px, hell und dunkel, Glas und Jarvis).
+- Tests mit Gegenprobe, volle Testsuite gruen, Doku-Check gruen.
+- Sichtabnahme durch den CEO gesammelt am Ende.
+
+## Scope / Nicht-Scope
+
+- Scope: Anordnung, Breiten, Spalten, leere Zustaende in LUNA-OS (V2, Glas und Jarvis); F6 zusaetzlich das Einlesen der AI-Inbox.
+- Nicht-Scope: neue Inhalte oder Kennzahlen, Farben/Glas-Stil (abgeschlossen in `LUNA_OS_UI_ROADMAP.md`), Daten,
+  Dienste, `.env`; Buchhaltungslogik.
+
+## Risiko und Umkehrbarkeit
+
+- Rein darstellend; jede Etappe ein eigener Commit, Ruecknahme per Revert. Risiko: eine Seite sieht nach dem Umbau an einer
+  ungetesteten Breite schlechter aus -> deshalb Messung an 402/820/1440 px als Gate.
+
+## Dokumentationspflicht
+
+`projekt_changelog.md`, diese Roadmap und `ROADMAP.md`, `UI.md` (Bausteine Kennzahl-Reihe, Tabellen-Karten, leere Zustaende),
+`docs/bekannte-fehler.md` (BF-120), `docs/entscheidungs-register.md` (Entscheidungen je Etappe).
+
+## Definition of Done
+
+Alle freigegebenen Etappen umgesetzt, Messskript ohne die genannten Befunde, CEO-Sichtabnahme auf iPhone und Rechner.
