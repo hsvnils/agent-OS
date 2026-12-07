@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-07 11:28] — Claude Code
+- **Was:** Branch `ai/cutter-w3` nach `main` gemergt (Kontaktbogen W3a) und Deploy vorbereitet (NAS: `luna-os` + `luna-telegram`, MACO470: Cutter-Worker).
+- **Warum:** CEO-Go fuer Merge, Push und Deploy.
+- **Betroffen:** `cutter/*`, `orchestrator/channels/web/app.py`, `orchestrator/channels/telegram/bot.py`, `orchestrator/core/reel_*.py`
+
 ## [2026-12-07 11:14] — Claude Code
 - **Was:** CUTTER_ARBEITSWEISE W3 (a) Kontaktbogen: `cutter/kontaktbogen.py`; Nachtlauf/Themen-Reels/Clip-Tausch legen `kontaktbogen.jpg` an, Einreichen an LUNA-OS mit `kontaktbogen_b64` (nur JPEG, 8 MB), ReelStore-Feld `kontaktbogen`, Bot schickt ihn nach dem Video (`sendPhoto`, Ereignis `telegram_bogen`). Tests `test_kontaktbogen.py` (8) mit 9 Gegenproben; Probe am echten Reel vom 07.12. BF-92 mit Beleg ergaenzt (Ueberblenden scheitert an der 1200-s-Zeitgrenze, 5 von 8 Naechten). W3 (b) Look-Test als eigenes Go offen.
 - **Warum:** CEO „Go für W3 Kontaktbogen“.
