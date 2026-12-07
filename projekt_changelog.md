@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-07 09:28] — Claude Code
+- **Was:** Beispielansichten LUNA-OS im Liquid-Glass-Stil gebaut (eigene Nachbildung, kein tein-Code; Startseite Rechner + iPhone 402 px, hell/dunkel, echte Zahlen) und dem CEO als Screenshots gezeigt; nur Entwurf ausserhalb des Repos, LUNA-OS unveraendert.
+- **Warum:** CEO „würde gern mal sehen, wie es aussieht, wenn wir Liquid Glass statt Jarvis-Look nutzen“.
+- **Betroffen:** keine Repo-Dateien (Entwurf im Arbeitsordner der Sitzung)
+
 ## [2026-12-07 09:21] — Claude Code
 - **Was:** Liquid Glass nach CEO-Screenshot bewertet (12 Apple-Szenen in Canvas/WebGL, MIT-Code, Apple-Material nicht frei, Download mit tein-Konto); Vorschlag: nicht in LUNA-OS, hoechstens als Stil fuer Reel-Einblendungen.
 - **Warum:** CEO schickte die Seite als Screenshot.
