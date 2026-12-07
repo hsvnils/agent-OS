@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-07 15:06] — Claude Code
+- **Was:** Trockenlauf Clip-Doppel (read-only auf der NAS): 198 Videos, 33 Gruppen exakt gleicher Dateien (SHA-256), 34 ueberzaehlige, 1,64 GB, alle im selben Spielordner mit Namensmuster „Name - IMG_x“ / „IMG_x Name“; Liste in `strategie/clip-doppel-2026-12-07.json` (nicht im Git). Nicht geloescht: Ordner `Dropbox-Medien` wird vermutlich per Cloud Sync mit Dropbox abgeglichen (Paket CloudSync installiert) -- Sync-Richtung vorher klaeren.
+- **Warum:** CEO „Bei exakt doppelten Videos kannst du immer einen Doppler loeschen. Aber dieser Mechanismus muss gut funktionieren.“
+- **Betroffen:** `strategie/clip-doppel-2026-12-07.json`
+
 ## [2026-12-07 14:57] — Claude Code
 - **Was:** CEO-Abfrage offene Punkte (6 Runden) umgesetzt, Teil 1: 11 Roadmaps abgeschlossen (EMPFAENGER_MEHRERE, PARTNERLISTE, ZEITERFASSUNG_GRUND, PROJEKTZEITEN, IMPRESSUM_SUCHE, JARVIS_ALLTAG, SERIEN_UND_VORSTELLUNG, SKILL_WERKSTATT, KONZEPT_MAPPE, PROJEKTBERICHT, MODELL_RADAR nach Pruefung); Kopfzeilen von RECHNER_STEUERUNG, CLAUDE_AKTIV (Gemini aus belegt, Schluessel noch da), VERTRAGSWERK, FRONTDESK_BACKOFFICE (BF-98 belegt: RAM nachts), NETZWERK_WACHE fortgeschrieben; NAS-Sicherungen `.env.vor-mz0`/`instagram_token.json.vor-mz0` geloescht (CEO-Go); Register: Glas Standard, Vertragsvorlagen ohne Anwalt, Doppel-Loeschregel, Mail-Absender, Rechner-Steuerung zurueckgestellt.
 - **Warum:** CEO „Stell mir ja/nein/sonstiges Fragen zu allen offenen Punkten, dann hake ich die ab“.
