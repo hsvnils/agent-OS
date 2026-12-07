@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-07 22:16] — Claude Code
+- **Was:** `ai/ui-feinschliff-f5` nach `main` gemergt (UI_FEINSCHLIFF F5, BF-121).
+- **Warum:** CEO-Go „Merge, Push und Deploy“ 2026-12-07.
+- **Betroffen:** `main`; Deploy `luna-os` (Cache v139/v246)
+
 ## [2026-12-07 22:15] — Claude Code
 - **Was:** UI_FEINSCHLIFF F5 gebaut (Branch `ai/ui-feinschliff-f5`): BF-121 behoben (`w5`/`w7` fehlten: Team und Preisliste ein Viertel breit); Preisliste-Formate und Vertragswerk zweispaltig; OFC-Listen ab 1200 px zweispaltig; Anbieter, CRM und Finanzen ohne allein stehende Kacheln; Stapel zaehlen fuer kurze Kacheln als Nachbar; Cache v139/246; Tests `TestF5Rechner` mit 4 Gegenproben. Vorher: Deploy F4 auf der NAS geprueft (read-only, md5-gleich mit `main`).
 - **Warum:** CEO-Go F5 2026-12-07, Beispiele abgenommen („Passt, bau F5 final ein“); „Deploy gemacht“ fuer F4.
