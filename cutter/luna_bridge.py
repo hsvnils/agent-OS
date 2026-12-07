@@ -51,7 +51,8 @@ class LunaBridge:
             print(f"[luna-bridge] {method} {pfad} fehlgeschlagen: {str(exc)[:120]}", flush=True)
             return None
 
-    def reel_einreichen(self, video_pfad: str, meta: dict, *, kontaktbogen: str | None = None) -> dict | None:
+    def reel_einreichen(self, video_pfad: str, meta: dict, *, kontaktbogen: str | None = None,
+                        metadata: str | None = None) -> dict | None:
         """Reicht ein fertiges Reel bei LUNA-OS zur CEO-Freigabe ein (Video als base64 im JSON). `meta`:
         datum/thema/caption/dauer_sek/spiele/clips. `kontaktbogen` (W3): JPEG-Pfad, geht mit. Gibt {ok, id} oder None.
         Kein Auto-Posten (CEO-Tor)."""
@@ -67,7 +68,17 @@ class LunaBridge:
                 extra["kontaktbogen_b64"] = base64.b64encode(Path(kontaktbogen).read_bytes()).decode()
             except OSError:
                 pass                                       # Bogen ist Beiwerk
+        if metadata:                                       # N2: Metadaten fuers Archiv auf der NAS
+            try:
+                extra["metadata_json"] = Path(metadata).read_text("utf-8")
+            except OSError:
+                pass
         return self._req("/api/reel/einreichen", method="POST", data={**meta, "video_b64": b64, **extra}, timeout=180)
+
+    def reel_liste(self) -> list[dict] | None:
+        """N1: eingereichte Reels (mit gemeldeten Clips) fuer die geraeteuebergreifende 10-Tage-Sperre."""
+        r = self._req("/api/reel")
+        return (r or {}).get("reels") if isinstance(r, dict) else None
 
     def reel_bremse(self) -> dict | None:
         """REELS_ROADMAP: {wartet, bremse} -- ab 10 wartenden Reels soll der Nachtlauf nicht schneiden."""

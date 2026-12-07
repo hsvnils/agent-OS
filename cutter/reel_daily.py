@@ -118,10 +118,22 @@ def waehle_spiel(spiele: list[str], used_games_pfad: Path, seed: str) -> str | N
     return sorted(spiele, key=lambda s: (last.get(s, 0.0), rnd.random()))[0]
 
 
-def lauf(*, source: Path, outbox: Path, state: Path, tag: date | None = None,
-         ziel_dauer: float = 45.0, clip_laenge: float = 4.6, gemini: bool = False,
-         transkribieren: bool = False, schnell_index: bool = False, spiel: str | None = None,
-         thema_name: str | None = None, alle_spiele: bool = False, min_dauer: float = 15.0) -> dict:
+def lauf(*, state: Path, **kw) -> dict:
+    """NACHTLAUF N2: nur ein Lauf je Zustands-Ordner zugleich (Nachtlauf und Themen-Reel des Workers teilen ihn auf dem
+    MACO470) -- der zweite wartet, bis der erste fertig ist."""
+    import fcntl
+    state = Path(state)
+    state.mkdir(parents=True, exist_ok=True)
+    with (state / "lauf.lock").open("w") as sperre:
+        fcntl.flock(sperre, fcntl.LOCK_EX)
+        return _lauf(state=state, **kw)
+
+
+def _lauf(*, source: Path, outbox: Path, state: Path, tag: date | None = None,
+          ziel_dauer: float = 45.0, clip_laenge: float = 4.6, gemini: bool = False,
+          transkribieren: bool = False, schnell_index: bool = False, spiel: str | None = None,
+          thema_name: str | None = None, alle_spiele: bool = False, min_dauer: float = 15.0,
+          sperre_zentral: bool = False, probe: bool = False) -> dict:
     """Ein Reel erzeugen. Gibt einen Bericht (dict). Kein Upload.
 
     `clip_laenge` steuert das Tempo: ohne Transkription ist jeder Clip B-Roll dieser Laenge -> ziel_dauer /
@@ -165,12 +177,17 @@ def lauf(*, source: Path, outbox: Path, state: Path, tag: date | None = None,
     thema = rs.thema_by_name(thema_name) or rs.thema_fuer_tag(tag)
     genutzt = rs.lade_genutzte(used_pfad)
     gesperrt = rs.lade_gesperrte(used_pfad, tag)       # CEO 2026-12-07: Rohvideo fruehestens nach 10 Tagen wieder
+    inhalte_fremd: set = set()
+    if sperre_zentral:                                  # N1: auch was das andere Geraet bei LUNA-OS gemeldet hat
+        rel, inhalte_fremd = rs.fremde_sperre(_reels_bei_luna(), tag)
+        gesperrt |= {str(Path(source) / r) for r in rel}
     # Nur so viele Clips waehlen (+ kleiner Puffer), wie ins Budget passen -> keine unnoetige Clip-Analyse.
     max_clips = int(ziel_dauer / max(1.0, clip_laenge)) + 3
-    auswahl = rs.waehle_clips(index, thema, genutzt=genutzt, gesperrt=gesperrt, max_clips=max_clips,
+    auswahl = rs.waehle_clips(index, thema, genutzt=genutzt, gesperrt=gesperrt, inhalte_fremd=inhalte_fremd,
+                              max_clips=max_clips,
                               seed=(thema_name or "") + tag.isoformat())
     if not auswahl:
-        if index and not rs.ohne_gesperrte(index, gesperrt):
+        if index and not rs.ohne_gesperrte(index, gesperrt, inhalte_fremd):
             return {"ok": False, "fehler": f"Keine freien Clips ({label}): alle Rohvideos wurden in den letzten "
                                            f"{rs.SPERR_TAGE} Tagen schon genutzt."}
         return {"ok": False, "fehler": "Keine passenden Clips fuer die Auswahl."}
@@ -228,17 +245,29 @@ def lauf(*, source: Path, outbox: Path, state: Path, tag: date | None = None,
         meta["kontaktbogen"] = kb.get("pfad") if kb.get("ok") else None
     (tag_dir / "metadata.json").write_text(json.dumps(meta, ensure_ascii=False, indent=2), "utf-8")
 
-    with used_pfad.open("a", encoding="utf-8") as f:
-        f.write(json.dumps({"ts": time.time(), "datum": tag.isoformat(), "thema": thema[0],
-                            "spiel": label, "clips": [c["pfad"] for c in verwendet]}) + "\n")
-    if gewaehlt:                                       # Spiel-Rotation nur bei Einzelspiel protokollieren
+    if not probe:                                      # N2: Probelauf sperrt nichts
+        with used_pfad.open("a", encoding="utf-8") as f:
+            f.write(json.dumps({"ts": time.time(), "datum": tag.isoformat(), "thema": thema[0],
+                                "spiel": label, "clips": [c["pfad"] for c in verwendet]}) + "\n")
+    if gewaehlt and not probe:                         # Spiel-Rotation nur bei Einzelspiel protokollieren
         with used_games_pfad.open("a", encoding="utf-8") as f:
             f.write(json.dumps({"ts": time.time(), "datum": tag.isoformat(), "spiel": gewaehlt}) + "\n")
 
     return {"ok": True, "datum": tag.isoformat(), "thema": thema[0], "spiel": label, "reel": str(ausgabe),
             "verwendet": len(verwendet), "dauer_sek": bericht.get("dauer_sek"), "caption": caption,
             "spiele": spiele, "metadata": str(tag_dir / "metadata.json"), "qualitaet": bericht.get("qualitaet"),
-            "kontaktbogen": (kb or {}).get("pfad") if (kb or {}).get("ok") else None}
+            "kontaktbogen": (kb or {}).get("pfad") if (kb or {}).get("ok") else None,
+            "clips_info": [{"rel": rs.relativ(c["pfad"], source), "groesse": (c.get("sig") or [0, 0])[1] or None,
+                            "dauer": c.get("dauer")} for c in verwendet]}
+
+
+def _reels_bei_luna() -> list[dict]:
+    """N1: eingereichte Reels (mit Clips) von LUNA-OS. Nicht erreichbar -> leer (dann gilt nur die eigene Liste)."""
+    try:
+        br = _bruecke()
+        return (br.reel_liste() or []) if br.aktiv() else []
+    except Exception:
+        return []
 
 
 def _tabelle_und_ablauf(bericht: dict, pfade: dict) -> tuple[dict | None, dict | None]:
@@ -352,7 +381,8 @@ def _einreichen(res: dict) -> dict:
     if not br.aktiv():
         return {"eingereicht": False, "hinweis": "LUNA-OS-Bruecke inaktiv (LUNA_OS_URL/PASSWORD fehlt)."}
     meta = {k: res.get(k) for k in ("datum", "thema", "caption", "dauer_sek", "spiele")}
-    r = br.reel_einreichen(res["reel"], meta, kontaktbogen=res.get("kontaktbogen"))
+    meta["clips"] = res.get("clips_info") or []                # N1: Sperre fuer beide Geraete
+    r = br.reel_einreichen(res["reel"], meta, kontaktbogen=res.get("kontaktbogen"), metadata=res.get("metadata"))
     return {"eingereicht": bool(r and r.get("ok")), "reel_id": (r or {}).get("id")}
 
 
@@ -407,7 +437,13 @@ def posting_text(spiele: list[str]) -> str:
 
 
 def _pfad(cli: str | None, env_key: str, fallback: str) -> Path:
-    return Path(cli).expanduser() if cli else Path(os.environ.get(env_key, fallback)).expanduser()
+    """CLI vor Prozess-Umgebung vor `.env` (N2: der Timer auf dem MACO470 startet ohne eigene Umgebung)."""
+    if cli:
+        return Path(cli).expanduser()
+    if os.environ.get(env_key):
+        return Path(os.environ[env_key]).expanduser()
+    from .pipeline import _lade_env
+    return Path(_lade_env().get(env_key) or fallback).expanduser()
 
 
 CLIP_TEXTE_NACHT = 20
@@ -463,6 +499,8 @@ def main(argv=None) -> int:
     p.add_argument("--schnell-index", action="store_true",
                    help="Index ohne Szenen-/Ton-Analyse (nur Auflösung/Dauer) -> viel schneller beim Erst-"
                         "Aufbau grosser Archive (NAS). Inhaltserkennung uebernimmt Gemini-Tagging.")
+    p.add_argument("--probe", action="store_true",
+                   help="N2: Probelauf -- schneiden und messen, aber nichts einreichen und nichts als genutzt sperren.")
     p.add_argument("--tauschen", default=None, metavar="METADATA",
                    help="W2: Clip eines fertigen Reels tauschen (Pfad zur metadata.json), mit --nr und --durch.")
     p.add_argument("--nr", type=int, default=None, help="Nummer des Clips (ab 1) fuer --tauschen.")
@@ -488,7 +526,10 @@ def main(argv=None) -> int:
     res = lauf(source=source, outbox=outbox, state=state, tag=tag, ziel_dauer=a.dauer,
                clip_laenge=a.clip_laenge, gemini=a.mit_gemini, transkribieren=a.mit_transkript,
                schnell_index=a.schnell_index, spiel=a.spiel, thema_name=a.thema,
-               alle_spiele=alle_spiele_modus(a.spiel, a.alle_spiele, a.ein_spiel, os.environ), min_dauer=a.min_dauer)
+               alle_spiele=alle_spiele_modus(a.spiel, a.alle_spiele, a.ein_spiel, os.environ), min_dauer=a.min_dauer,
+               sperre_zentral=a.einreichen or a.probe, probe=a.probe)
+    if a.probe:
+        a.einreichen = False
     if a.einreichen and res.get("ok"):
         res.update(_einreichen(res))
         _melde_qualitaet(res)

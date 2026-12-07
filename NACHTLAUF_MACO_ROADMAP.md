@@ -1,10 +1,11 @@
 # Roadmap: Nachtlauf-Reel auf den MACO470, NAS als Ersatz
 
-- Status: geplant
+- Status: in Umsetzung
 - Stand: 2026-12-07
 - Arbeitsbranch: `ai/plan-nachtlauf-maco` (Plan); Umsetzung je Etappe auf eigenem Branch `ai/nachtlauf-n<n>`
 - Basiscommit: `44408e9`
-- Naechster Schritt: CEO prueft den Plan und gibt je Etappe ein Go (Vorschlag: N1 und N2 zusammen, dann N3).
+- Naechster Schritt: N1/N2 auf `ai/nachtlauf-n1n2` gebaut -> CEO pusht, Merge + Deploy (NAS `luna-os`, Cutter-Worker).
+  Timer erst zusammen mit N3 installieren (sonst schneiden NAS und MACO470 beide um 03:00) -> CEO-Go fuer N3.
 - Hinweis: Diese Roadmap ist ein geplanter Ablauf und wird nur durch einen ausdruecklichen CEO-Auftrag zur
   aktuellen Arbeit. Sie aktiviert keine Umsetzung automatisch.
 
@@ -59,6 +60,12 @@ fehlendem Reel, Beobachtung und Revision von E1.
 - **Gate:** Tests: Clip vom NAS-Lauf ist auf dem MACO470 gesperrt und umgekehrt (verschiedene Wurzelpfade); LUNA-OS
   nicht erreichbar -> eigene Datei; Gegenproben rot. Trockenlauf mit echten Daten: gleiche Sperrliste auf beiden Wegen.
 - **Aufwand/Risiko:** mittel / niedrig.
+- **Stand 2026-12-07 (CEO-Go N1+N2):** `reel_select.relativ`/`fremde_sperre`, `ohne_gesperrte(inhalte_fremd=...)`;
+  `reel_daily.lauf(sperre_zentral=True)` liest die Reel-Liste von LUNA-OS (`LunaBridge.reel_liste`, Ausfall -> eigene
+  Datei); Nachtlauf und Themen-Reels melden ihre Clips beim Einreichen (`clips`: relativer Pfad, Groesse, Dauer).
+  NAS-Historie uebernommen: 61 Laeufe in `REEL_STATE/used.jsonl` des MACO470 (Sicherung `used.jsonl.vor-n1`), Pfade
+  umgerechnet; alle Clips der letzten 10 Tage auf dem MACO470 gefunden (238 aeltere ab Juli nicht, ausserhalb der Frist);
+  Sperrliste fuer 08.12. = 79 wie auf der NAS.
 
 ### Etappe N2: Nachtlauf auf dem MACO470
 
@@ -69,6 +76,16 @@ fehlendem Reel, Beobachtung und Revision von E1.
 - **CEO-Schritt:** Timer installieren (`sudo`, Anleitung als kopierbare Befehle).
 - **Gate:** Probelauf ok; erster echter Nachtlauf: Reel in LUNA-OS und Telegram (Video + Kontaktbogen), Ueberblendungen da.
 - **Aufwand/Risiko:** mittel / mittel (neuer Zeitplan).
+- **Stand 2026-12-07 (CEO-Go N2):** `deploy/luna-reel-nacht.service` + `.timer` (03:00, User `luna`, Pfade aus `.env`);
+  `reel_daily --probe` (schneidet, reicht nicht ein, sperrt nichts); Sperrdatei `lauf.lock` je Zustand (Nachtlauf und
+  Themen-Reel nie zugleich); `_pfad` liest `.env` als Rueckfall. **CEO-Vorgabe:** jedes Reel auf der NAS sichern (inkl.
+  Datum) -> LUNA-OS legt jedes eingereichte Reel in `reel_work/outbox/<Datum>/` ab (`reel.mp4`, `metadata.json`,
+  `kontaktbogen.jpg`; gleiches Video nicht doppelt, zweites Reel am Tag `<Datum>_<id>/`).
+- **Probelauf MACO470 (2026-12-07):** erster Lauf 17:24 min (Index einmalig ueber SMB mit Ton-/Szenenanalyse + 20
+  Clip-Beschreibungen), Folge-Lauf 1:53 min; 10 Clips, 44,9 s, `spielwechsel` mit 5 Ueberblendungen, Tabelle 1298 = 1298
+  Bilder, Kontaktbogen ok, 0 gesperrte Clips, Spitze 1,6 GB.
+- **Tests:** `cutter/tests/test_nachtlauf.py` (11), 10 Gegenproben rot (1 erst nach Nachschaerfen); Archiv vergleicht
+  Inhalt statt nur Groesse (vom Test gefunden).
 
 ### Etappe N3: NAS als Ersatz
 

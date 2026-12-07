@@ -1,0 +1,11 @@
+# NACHTLAUF_MACO N2: taeglich 03:00 (die NAS springt ab N3 erst um 04:30 und nur bei fehlendem Reel ein).
+[Unit]
+Description=LUNA Nachtlauf-Reel taeglich 03:00
+
+[Timer]
+OnCalendar=*-*-* 03:00:00
+Persistent=false
+Unit=luna-reel-nacht.service
+
+[Install]
+WantedBy=timers.target

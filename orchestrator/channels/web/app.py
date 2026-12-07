@@ -135,6 +135,7 @@ def _firmendaten() -> dict:
         return {}
 ig_inbox_store = IgInboxStore(ROOT / "ig_inbox" / "log.jsonl")   # Collab-Radar: Voll-Postfach-Archiv + KI-Analyse
 REEL_DIR = ROOT / "reel_freigabe"                                # Stufe C: eingereichte Reels (Video + Log)
+REEL_ARCHIV = ROOT / "reel_work" / "outbox"                       # NACHTLAUF N2: jedes Reel dauerhaft je Datum (CEO 2026-12-07)
 reel_store = ReelStore(REEL_DIR / "log.jsonl")
 
 
@@ -6165,6 +6166,7 @@ async def reel_einreichen(request: Request):
                           caption=str(body.get("caption", "")), video=str(ziel),
                           spiele=body.get("spiele") or [], dauer_sek=body.get("dauer_sek"),
                           clips=body.get("clips") or [], kontaktbogen=str(bogen) if bogen else None)
+    archiv = _reel_archivieren(rid, str(body.get("datum", "")), daten, bogen, body.get("metadata_json"))
     thema = str(body.get("thema", ""))
     datum = str(body.get("datum", ""))
     try:
@@ -6174,7 +6176,37 @@ async def reel_einreichen(request: Request):
             detail="Auto-Reel-Pipeline: in der Reels-App ansehen und Freigeben/Ablehnen (Auto-Posten = CEO-Tor).")
     except Exception:
         pass
-    return JSONResponse({"ok": True, "id": rid})
+    return JSONResponse({"ok": True, "id": rid, "archiv": archiv})
+
+
+def _reel_archivieren(rid: str, datum: str, video: bytes, bogen: Path | None, metadata_json) -> str | None:
+    """NACHTLAUF N2 (CEO 2026-12-07: „Auf der NAS müssen die Videos natürlich dann gesichert werden (inkl. Datum)“):
+    jedes eingereichte Reel landet dauerhaft in `reel_work/outbox/<Datum>/` (wie frueher der NAS-Nachtlauf) mit
+    `reel.mp4`, `metadata.json` und `kontaktbogen.jpg`. Hat der NAS-Lauf genau dieses Reel dort schon abgelegt (gleicher Inhalt),
+    wird nichts doppelt geschrieben; liegt an dem Tag schon ein anderes Reel, kommt `<Datum>_<id>/`. Das Aufraeumen der
+    Freigabe-Ablage (14 Tage) beruehrt das Archiv nicht. Wirft nie -> Ordner oder None."""
+    import re as _re
+    try:
+        tag = datum if _re.fullmatch(r"\d{4}-\d{2}-\d{2}", datum or "") else datetime.now().date().isoformat()
+        ordner = REEL_ARCHIV / tag
+        vorhanden = ordner / "reel.mp4"
+        if vorhanden.exists():
+            if vorhanden.stat().st_size == len(video) and vorhanden.read_bytes() == video:
+                return str(ordner)                         # dasselbe Video schon da (NAS hat selbst geschnitten)
+            ordner = REEL_ARCHIV / f"{tag}_{rid}"
+        ordner.mkdir(parents=True, exist_ok=True)
+        (ordner / "reel.mp4").write_bytes(video)
+        if bogen and Path(bogen).exists():
+            (ordner / "kontaktbogen.jpg").write_bytes(Path(bogen).read_bytes())
+        if isinstance(metadata_json, str) and len(metadata_json) < 2_000_000:
+            try:
+                json.loads(metadata_json)
+                (ordner / "metadata.json").write_text(metadata_json, encoding="utf-8")
+            except ValueError:
+                pass
+        return str(ordner)
+    except OSError:
+        return None
 
 
 @app.get("/api/reel")
