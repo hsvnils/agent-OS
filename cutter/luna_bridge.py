@@ -51,16 +51,23 @@ class LunaBridge:
             print(f"[luna-bridge] {method} {pfad} fehlgeschlagen: {str(exc)[:120]}", flush=True)
             return None
 
-    def reel_einreichen(self, video_pfad: str, meta: dict) -> dict | None:
+    def reel_einreichen(self, video_pfad: str, meta: dict, *, kontaktbogen: str | None = None) -> dict | None:
         """Reicht ein fertiges Reel bei LUNA-OS zur CEO-Freigabe ein (Video als base64 im JSON). `meta`:
-        datum/thema/caption/dauer_sek/spiele/clips. Gibt {ok, id} oder None. Kein Auto-Posten (CEO-Tor)."""
+        datum/thema/caption/dauer_sek/spiele/clips. `kontaktbogen` (W3): JPEG-Pfad, geht mit. Gibt {ok, id} oder None.
+        Kein Auto-Posten (CEO-Tor)."""
         from pathlib import Path
         try:
             b64 = base64.b64encode(Path(video_pfad).read_bytes()).decode()
         except OSError as exc:
             print(f"[luna-bridge] Reel lesen fehlgeschlagen: {str(exc)[:120]}", flush=True)
             return None
-        return self._req("/api/reel/einreichen", method="POST", data={**meta, "video_b64": b64}, timeout=180)
+        extra = {}
+        if kontaktbogen:
+            try:
+                extra["kontaktbogen_b64"] = base64.b64encode(Path(kontaktbogen).read_bytes()).decode()
+            except OSError:
+                pass                                       # Bogen ist Beiwerk
+        return self._req("/api/reel/einreichen", method="POST", data={**meta, "video_b64": b64, **extra}, timeout=180)
 
     def reel_bremse(self) -> dict | None:
         """REELS_ROADMAP: {wartet, bremse} -- ab 10 wartenden Reels soll der Nachtlauf nicht schneiden."""

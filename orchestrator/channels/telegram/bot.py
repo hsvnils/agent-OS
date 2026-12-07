@@ -219,7 +219,10 @@ def _reels_anbieten(token: str, chat_id) -> None:
                 return _send_document(tok, chat, video.name, video.read_bytes(), text, methode="sendVideo",
                                       feldname="video", content_type="video/mp4",
                                       extra=video_felder(kb, dauer), timeout=180)
-            ids = anbieten(_reel_store(), token, str(chat_id), senden=senden)
+            def bild_senden(tok, chat, bild, text):          # W3: Kontaktbogen nach dem Video
+                return _send_document(tok, chat, bild.name, bild.read_bytes(), text, methode="sendPhoto",
+                                      feldname="photo", content_type="image/jpeg", timeout=60)
+            ids = anbieten(_reel_store(), token, str(chat_id), senden=senden, bild_senden=bild_senden)
             if ids:
                 print(f"[reel] per Telegram angeboten: {ids}", flush=True)
         except Exception as exc:

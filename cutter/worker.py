@@ -74,7 +74,7 @@ def verarbeite_reel_job(job: dict, *, source: Path, outbox: Path, state: Path,
 
     if res.get("ok"):
         meta = {k: res.get(k) for k in ("datum", "thema", "caption", "dauer_sek", "spiele")}
-        r = bridge.reel_einreichen(res["reel"], meta)
+        r = bridge.reel_einreichen(res["reel"], meta, kontaktbogen=res.get("kontaktbogen"))
         eingereicht = bool(r and r.get("ok"))
         bridge.melden(job_id=job_id, projekt=label, status="done", dauer_sek=res.get("dauer_sek"),
                       clips_verwendet=res.get("verwendet"), reel_datei=res.get("reel"),

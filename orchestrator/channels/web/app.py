@@ -6153,10 +6153,18 @@ async def reel_einreichen(request: Request):
     REEL_DIR.mkdir(parents=True, exist_ok=True)
     ziel = REEL_DIR / f"{rid}.mp4"
     ziel.write_bytes(daten)
+    bogen = None                                       # CUTTER_ARBEITSWEISE W3: Kontaktbogen (JPEG, optional)
+    try:
+        roh = _b64.b64decode(body.get("kontaktbogen_b64") or "")
+        if roh[:3] == b"\xff\xd8\xff" and len(roh) <= 8 * 1024 * 1024:
+            bogen = REEL_DIR / f"{rid}_bogen.jpg"
+            bogen.write_bytes(roh)
+    except Exception:
+        bogen = None
     reel_store.einreichen(rid=rid, datum=str(body.get("datum", "")), thema=str(body.get("thema", "")),
                           caption=str(body.get("caption", "")), video=str(ziel),
                           spiele=body.get("spiele") or [], dauer_sek=body.get("dauer_sek"),
-                          clips=body.get("clips") or [])
+                          clips=body.get("clips") or [], kontaktbogen=str(bogen) if bogen else None)
     thema = str(body.get("thema", ""))
     datum = str(body.get("datum", ""))
     try:
