@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-07 11:47] — Claude Code
+- **Was:** Branch `ai/cutter-bf92` nach `main` gemergt (Ueberblenden stueckweise, BF-92) und Deploy vorbereitet (NAS `luna-os`, Cutter-Worker MACO470).
+- **Warum:** CEO-Go fuer Merge, Push und Deploy.
+- **Betroffen:** `cutter/ffmpeg_ops.py`, `cutter/ereignisse.py`
+
 ## [2026-12-07 11:41] — Claude Code
 - **Was:** BF-92 behoben: Ueberblenden stueckweise (`ffmpeg_ops._stueckweise`) statt ein Filtergraph ueber alle Segmente -- hoechstens zwei Clips gleichzeitig offen, Speicherspitze 3,0 -> 1,4 GB (MACO470-Messung), bildgenau; Ueberblendung auf 10 Bilder (0,333 s) gerundet, Ereignistabelle angepasst; Art je Schnitt richtig zugeordnet. NAS-Speicher gemessen: 4 GB gesamt, ~1,6 GB frei, 1,1 GB ausgelagert. Test `cutter/tests/test_bf92.py` mit 5 Gegenproben.
 - **Warum:** CEO „Go für BF-92 Behebung“ (Ueberblenden scheiterte in 5 von 8 Naechten an der 20-Minuten-Grenze).
