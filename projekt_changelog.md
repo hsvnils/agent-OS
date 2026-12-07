@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-07 11:04] — Claude Code
+- **Was:** Branch `ai/cutter-w1w2` (inkl. Plan `ai/plan-cutter-arbeitsweise`) nach `main` gemergt (W1/W2) und Deploy vorbereitet (NAS + Cutter-Worker MACO470).
+- **Warum:** CEO-Go fuer Merge, Push und Deploy.
+- **Betroffen:** `cutter/*`, `skills/cco/reel-dramaturgie/SKILL.md`, `CUTTER_ARBEITSWEISE_ROADMAP.md`
+
 ## [2026-12-07 11:00] — Claude Code
 - **Was:** CUTTER_ARBEITSWEISE W1 + W2: Produktionsablauf in Phasen mit Freigabe im Skill `reel-dramaturgie` (1.1.0); Ereignistabelle je Reel (`cutter/ereignisse.py`, Bericht + `metadata.json`) und Clip-Tausch mit festem Timing (`reel_daily --tauschen`), Pipeline-Modus `fest`. Tests `test_ereignisse.py` (8, echter Schnitt) mit 7 Gegenproben. Kostenvoranschlag CFO zur Ausstattung laut Anleitung: fuer W1-W4 0 €, Optionales einzeln als CEO-Tor.
 - **Warum:** CEO „Go für W1 und W2. Gib mir … Hinweise und Kostenvoranschlag.“
