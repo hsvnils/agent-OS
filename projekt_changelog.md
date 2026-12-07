@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-07 23:33] — Claude Code
+- **Was:** UI-Nacharbeit gebaut (Branch `ai/ui-nacharbeit`): die vier groessten ungleichen Reihen (Saeulen, EUeR, Investment, Reichweiten) ausgeglichen; Cache v146/252; Tests `TestNacharbeitVierReihen` mit Gegenprobe. Vorher: `UI_FEINSCHLIFF_ROADMAP.md` abgeschlossen (CEO-Sichtabnahme).
+- **Warum:** CEO-Go „Go für die 4 größten ungleichen Reihen“, Beispiele abgenommen („Baue das final ein“) 2026-12-07.
+- **Betroffen:** `orchestrator/channels/web/static/app-v2.js`, `style-v2.css`, `index-v2.html`, `orchestrator/tests/test_ui_feinschliff.py`, `UI_FEINSCHLIFF_ROADMAP.md`
+
 ## [2026-12-07 23:20] — Claude Code
 - **Was:** `UI_FEINSCHLIFF_ROADMAP.md` abgeschlossen (F0-F7 live, Gesamtmessung ohne Luecken/leere Kachelflaechen); Roadmap-Verzeichnis fortgeschrieben.
 - **Warum:** CEO 2026-12-07 „Sichtabnahme passt, schließ die Roadmap ab“.
