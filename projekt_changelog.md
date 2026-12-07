@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-07 23:08] — Claude Code
+- **Was:** `ai/ui-feinschliff-f7` nach `main` gemergt (UI_FEINSCHLIFF F7, letzte Etappe).
+- **Warum:** CEO-Go „Merge, Push und Deploy“ 2026-12-07.
+- **Betroffen:** `main`; Deploy `luna-os` (Cache v143/249)
+
 ## [2026-12-07 23:03] — Claude Code
 - **Was:** UI_FEINSCHLIFF F7 gebaut (Branch `ai/ui-feinschliff-f7`): leere Zustaende als Hinweiskarte, iPhone-Organigramm eingepasst mit „Vergroessern“, Gate-Leiter zweispaltig, Journal ohne Umbruch bei Datum/Beleg; Cache v143/249; Tests `TestF7Kleinigkeiten` mit 3 Gegenproben. Gesamtmessung 240 Pruefungen: 0 Luecken (vorher 29), 0 leere Kachelflaechen (vorher 35), 0 JS-Fehler. Vorher: Deploy F6 auf der NAS geprueft (md5-gleich, `/api/ai-inbox` 24 Eintraege ohne HTML-Codes).
 - **Warum:** CEO-Go F7 2026-12-07, Beispiele abgenommen („Passt, bau F7 final ein“); „Deploy gemacht“ fuer F6.
