@@ -4,8 +4,8 @@
 - Stand: 2026-12-07
 - Arbeitsbranch: `ai/plan-cutter-arbeitsweise` (Plan); Umsetzung je Etappe auf eigenem Branch `ai/cutter-w<n>`
 - Basiscommit: `a754b19`
-- Naechster Schritt: W3 (a) auf `ai/cutter-w3` gebaut -> CEO pusht, Merge + Deploy (NAS: `luna-os` und `luna-telegram`,
-  MACO470: Cutter-Worker); naechster Nachtlauf: Kontaktbogen kommt per Telegram nach dem Video. Danach Go fuer W3b oder W4.
+- Naechster Schritt: W1/W2/W3a deployt (W3a 2026-12-07 11:28 NAS, Worker 11:30). Nachtlauf 08.12. pruefen: Ereignistabelle in
+  `metadata.json`, Kontaktbogen per Telegram (`telegram_bogen` ok im Reel-Log); dann CEO-Go fuer W3b, W4 oder BF-92.
 - Hinweis: Diese Roadmap ist ein geplanter Ablauf und wird nur durch einen ausdruecklichen CEO-Auftrag zur
   aktuellen Arbeit. Sie aktiviert keine Umsetzung automatisch.
 
