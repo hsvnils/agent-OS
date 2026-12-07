@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-07 09:53] — Claude Code
+- **Was:** Deploy GLAS G1 auf der NAS geprueft (v=122/235, Glas-Regeln vorhanden). Glas-Pruefung nach den Kriterien des apple-design-skill: Kontraste gerechnet (hell: Nebentext 4,2 und Status-Rot/-Gruen 2,3-2,8 ueber blauem Grund; dunkel: blasser Text 3,7-3,9), Glas auch auf Inhaltskarten statt nur auf der Bedienebene, Glas auf Glas bei verschachtelten Karten, keine Weiche fuer „Transparenz reduzieren“/„Kontrast erhoehen“, Saettigung 180 % statt 120-150 %. Tippflaechen und reduzierte Bewegung in Ordnung. Korrekturvorschlag GLAS G2 an den CEO.
+- **Warum:** CEO „Go für die Glas-Prüfung“.
+- **Betroffen:** keine Code-Aenderung
+
 ## [2026-12-07 09:48] — Claude Code
 - **Was:** apple-design-skill (dickwu) gelesen und bewertet (nicht installiert): Sicherheit niedrig, Apple-HIG-Text im Wortlaut, ueberwiegend iOS/macOS; Vorschlag: nicht installieren, Kriterien einmalig fuer die Pruefung des Glas-Stils nutzen.
 - **Warum:** CEO „Schau dir mal das hier an … würde uns auch helfen bzgl Design?“
