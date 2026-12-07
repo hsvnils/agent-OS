@@ -33,7 +33,7 @@ systemd-Units auf dem MACO470, Windows-Aufgaben).
   │  luna-telegram (Bot, EINZIGER Telegram-Poller, alle Zeitplaene)                      │
   │  luna-os (Web :8765, extern https://os.hanserautisch.synology.me, Webhook Meta)      │
   │  beide teilen /volume1/docker/ki-unternehmen als /app  ->  lokale Stores (Abschn. 3) │
-  │  DSM-Aufgabe 03:30: Nightly-Reel (docker exec luna-os ...)                           │
+  │  DSM-Aufgabe 03:00: Nightly-Reel (docker exec luna-os ...; ab N3 nur Ersatz 04:30)   │
   └───────▲──────────────────────────▲──────────────────────────────▲────────────────────┘
           │ CIFS read-only            │ HTTPS: Queue/Report/Reel      │ ssh + tar
           │ (Clip-Archiv)             │ (luna_bridge)                 │ (Backup 03:20, Deploy)
@@ -83,7 +83,7 @@ Kalendereinladung, Alpaca-Order (Paper), Git-Push eines Antrags-Branches.
 | `paper-api.alpaca.markets` | `investment/broker.py` | **Orders (Paper)** / Konto, Positionen | `ALPACA_API_KEY`, `ALPACA_API_SECRET` | schreiben (Paper) |
 | `finnhub.io`, `www.alphavantage.co`, `financialmodelingprep.com`, `api.coingecko.com`, `data.sec.gov` | `investment/providers.py` | Symbole / Kurse, News, Insider, Filings | `FINNHUB_API_KEY`, `ALPHAVANTAGE_API_KEY`, `FMP_API_KEY`, `SEC_EDGAR_USER_AGENT` | lesen |
 | Supabase (`SUPABASE_URL`, PostgREST) | `governance/supabase.py` — **nur auf der NAS** | Zeilen (Abschnitt 2) | `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` | lesen + schreiben |
-| LUNA-OS (`LUNA_OS_URL`) | `cutter/luna_bridge.py` (MACO470 -> NAS) | Queue, Status, Reels (Abschnitt 5) | `LUNA_OS_URL`, `LUNA_OS_USER`, `LUNA_OS_PASSWORD` | lesen + schreiben |
+| LUNA-OS (`LUNA_OS_URL`) | `cutter/luna_bridge.py` (MACO470 -> NAS) | Queue, Status, Reels mit Clips (relativ) + Metadaten + Kontaktbogen; Reel-Liste fuer die 10-Tage-Sperre (NACHTLAUF N1) (Abschnitt 5) | `LUNA_OS_URL`, `LUNA_OS_USER`, `LUNA_OS_PASSWORD` | lesen + schreiben |
 | `esm.sh` | `channels/voice/static/app.js` (Browser) | – / JS-Module | – | lesen (Client) |
 | **Ollama (lokal)** Bildmodell `gemma3:12b` unter `http://192.168.178.184:11434` (MACO470, nur LAN; C5 Stufe 2) | `cutter/clip_texte.py` aus dem Cutter-Worker (Leerlauf) | raus: 2-3 JPEG-Standbilder je Archiv-Clip (896 px) + fester Prompt; zurueck: kurze Bildbeschreibung + Stichworte -> `clip_texte.jsonl` -- **bleibt im Haus** | `CUTTER_BILD`, `CUTTER_BILD_URL`, `CUTTER_BILD_MODELL` | lesen; Modell nur 1 min geladen |
 | **Ollama (lokal)** `http://192.168.178.184:11434/v1` (MACO470, nur LAN) | `core/lokal_llm.py` ueber `core/model_router.py` (Chat) und `core/backends.py` (Fachagenten/Jobs); seit JARVIS J8 auch `/api/embed` mit dem Suchmodell `qwen3-embedding:0.6b` (`core/lokal_llm.einbetten` ueber `core/gedaechtnis.py`, aufgerufen von `brain_suchen` und dem Bot-Takt `gedaechtnis-loop`) | Prompts, Kontext, Werkzeugliste / Antworten; J8: Kurztexte der Vorgaenge (Firmen, Akte, Angebote, Auftraege, Rechnungen, Belege, To-dos, Wissen, Research, Antraege) und Suchfragen / Vektoren — **bleibt im Haus** | `LOCAL_LLM_BASE_URL`, `LOCAL_LLM_MODEL`, `LOCAL_LLM_CHAT`, `LOCAL_LLM_FACHAGENTEN`, `LOCAL_LLM_TIMEOUT`, `LOCAL_LLM_MAX_TOKENS` | lesen; je Bereich `zuerst`/`zuletzt`/`aus` |
@@ -266,6 +266,7 @@ ungesicherte Speicher stehen im Block `ohne-backup` unten.
 | `trajektorien/log.jsonl`, `social/log.jsonl` | Bot | Bot | ja | ja |
 | `entwicklung/roadmap.jsonl` | Bot, Web, Voice | Web | ja | ja |
 | `ig_inbox/log.jsonl` | Bot (Radar), Web (Webhook) | dito | ja | ja |
+| `reel_work/outbox/<Datum>/` (`reel.mp4`, `metadata.json`, `kontaktbogen.jpg`; zweites Reel am Tag `<Datum>_<id>/`) | NAS-Nachtlauf selbst; seit NACHTLAUF N2 LUNA-OS fuer jedes eingereichte Reel (`app.py` `_reel_archivieren`, gleiches Video nicht doppelt) -- dauerhaftes Archiv je Datum, vom 14-Tage-Aufraeumen nicht betroffen | CEO (Datei-Ablage), Clip-Tausch (`metadata.json`) | ja (nicht im Git) | nein (nur auf der NAS) |
 | `reel_freigabe/log.jsonl` + `<id>.mp4` (+ `<id>_bogen.jpg`, CUTTER_ARBEITSWEISE W3: Kontaktbogen, nur JPEG bis 8 MB) | Web (`/api/reel/einreichen` mit optional `kontaktbogen_b64`, `/api/reel/uebersprungen`), Bot (seit 2026-12-03: Ereignis `telegram` nach dem Anbieten; seit 2026-12-07 danach der Kontaktbogen per `sendPhoto`, Ereignis `telegram_bogen`, Status `freigegeben`/`abgelehnt` per Knopf `rel:`, danach `gepostet`/`fehler`), Bot-Tageslauf 05:00 (Verfall nach 30 Tagen, MP4 abgelehnter/verfallener Reels nach 14 Tagen geloescht, gepostete bleiben; REELS_ROADMAP) | Web (`/api/reel`, `/api/reel/bremse`), Bot (`core/reel_telegram.py`: wartende Reels der letzten 36 h als Video per `sendVideo` mit Knoepfen an den CEO-Chat, ueber die bestehende Telegram-Schnittstelle `_send_document`), Betriebs-Wacht (`zuletzt_aktiv`), Nachtlauf `cutter/reel_daily.py` (Bremse ab 10 wartenden) | ja | Log ja, Videos bewusst nein (CEO) |
 | `cutter_ops/jobs_cache.jsonl` | Web | Bot | ja | nein (Cache von Supabase) |
 | `cutter_ops/worker_herzschlag.json` | Web bei jedem `GET /api/cutter/queue` | Betriebs-Wacht | ja | nein (fluechtig) |
@@ -447,7 +448,8 @@ nicht im Git), Qwen3-TTS-Modelle in `~/.cache/huggingface/`.
 
 | Wo | Zeit | Was |
 |---|---|---|
-| NAS, DSM-Aufgabenplaner (root) | 03:30 | `docker exec luna-os python -m cutter.reel_daily --einreichen --schnell-index` |
+| NAS, DSM-Aufgabenplaner (root) | 03:00 (tatsaechlich, frueher hier 03:30 notiert; ab NACHTLAUF N3: 04:30 und nur, wenn kein Reel da ist) | `docker exec luna-os python -m cutter.reel_daily --einreichen --schnell-index` |
+| MACO470, systemd `luna-reel-nacht.timer` (`deploy/luna-reel-nacht.*`, NACHTLAUF N2, ab Installation durch den CEO) | 03:00 | `cutter.reel_daily --einreichen` (Nachtlauf-Reel, liest Sperre aus LUNA-OS) |
 | MACO470, systemd `cutter-worker` | Dauerlauf, Poll 20 s | Cutter-Queue ueber LUNA-OS |
 | MACO470, systemd `luna-backup.timer` | 03:20 (`Persistent=true`) | `deploy/backup-from-nas.sh` |
 | MACO470, systemd `backoffice-worker` (`deploy/backoffice-worker.service`) | Poll alle 60 s | Backoffice-Auftraege mit lokalem LLM; laedt das Modell nur bei genug RAM (Tag 13 GB, 01-06 Uhr 11 GB), entlaedt nach dem Stapel |

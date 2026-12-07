@@ -51,7 +51,7 @@ class FakeBridge:
     def melden(self, **kw):
         self.meldungen.append(kw)
 
-    def reel_einreichen(self, pfad, meta, *, kontaktbogen=None):     # W3: Kontaktbogen geht mit
+    def reel_einreichen(self, pfad, meta, *, kontaktbogen=None, metadata=None):     # W3 Bogen, N2 Metadaten
         self.eingereicht.append((pfad, meta))
         self.kontaktbogen = kontaktbogen
         return {"ok": True, "id": "R1"} if self._ok else None

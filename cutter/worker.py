@@ -68,13 +68,14 @@ def verarbeite_reel_job(job: dict, *, source: Path, outbox: Path, state: Path,
             source=source, outbox=outbox, state=state,
             thema_name=p.get("thema") or None, alle_spiele=bool(p.get("alle_spiele")),
             spiel=p.get("spiel") or None, ziel_dauer=float(p.get("max_dauer") or 45),
-            min_dauer=float(p.get("min_dauer") or 15), schnell_index=True)
+            min_dauer=float(p.get("min_dauer") or 15), schnell_index=True, sperre_zentral=True)
     except Exception as exc:                                          # nie den Worker mitreissen
         res = {"ok": False, "fehler": f"Reel-Bau abgestuerzt: {exc}"}
 
     if res.get("ok"):
         meta = {k: res.get(k) for k in ("datum", "thema", "caption", "dauer_sek", "spiele")}
-        r = bridge.reel_einreichen(res["reel"], meta, kontaktbogen=res.get("kontaktbogen"))
+        meta["clips"] = res.get("clips_info") or []                # N1: Sperre fuer beide Geraete
+        r = bridge.reel_einreichen(res["reel"], meta, kontaktbogen=res.get("kontaktbogen"), metadata=res.get("metadata"))
         eingereicht = bool(r and r.get("ok"))
         bridge.melden(job_id=job_id, projekt=label, status="done", dauer_sek=res.get("dauer_sek"),
                       clips_verwendet=res.get("verwendet"), reel_datei=res.get("reel"),

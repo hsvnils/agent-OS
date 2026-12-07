@@ -1,0 +1,15 @@
+# NACHTLAUF_MACO N2 (CEO 2026-12-07): naechtliches Reel auf dem MACO470 (frueher DSM-Aufgabe auf der NAS).
+# Installation durch den CEO (sudo), siehe NACHTLAUF_MACO_ROADMAP.md. Pfade und Zugang kommen aus orchestrator/.env
+# (REEL_SOURCE/REEL_OUTBOX/REEL_STATE, LUNA_OS_*), die der Cutter selbst liest -- keine Werte in dieser Datei.
+[Unit]
+Description=LUNA Nachtlauf-Reel (MACO470)
+After=network-online.target mnt-nas\x2dclips.mount
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=luna
+WorkingDirectory=/home/luna/ki-unternehmen
+ExecStart=/home/luna/ki-unternehmen/.venv/bin/python -u -m cutter.reel_daily --einreichen
+TimeoutStartSec=3h
+Nice=5

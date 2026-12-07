@@ -143,17 +143,46 @@ def lade_gesperrte(used_pfad, heute: date, *, tage: int = SPERR_TAGE) -> set:
     return gesperrt
 
 
+def relativ(pfad, source) -> str | None:
+    """NACHTLAUF N1: Clip-Pfad relativ zum Quellordner (gleich auf NAS `/reelsrc` und MACO470-SMB-Pfad)."""
+    try:
+        return Path(pfad).relative_to(Path(source)).as_posix()
+    except (ValueError, TypeError):
+        return None
+
+
+def fremde_sperre(reels: list[dict], heute: date, *, tage: int = SPERR_TAGE) -> tuple[set, set]:
+    """NACHTLAUF N1: Sperre aus den bei LUNA-OS eingereichten Reels (beide Geraete melden ihre Clips dort).
+    -> (relative Pfade, Inhalte (Groesse, Dauer)) der Clips aus den letzten `tage` Kalendertagen."""
+    rel, inhalte = set(), set()
+    for r in reels or []:
+        try:
+            d = date.fromisoformat(str(r.get("datum") or "")[:10])
+        except ValueError:
+            continue
+        if not 0 <= (heute - d).days < tage:
+            continue
+        for c in r.get("clips") or []:
+            if isinstance(c, dict):
+                if c.get("rel"):
+                    rel.add(str(c["rel"]))
+                if c.get("groesse") and c.get("dauer") is not None:
+                    inhalte.add((int(c["groesse"]), round(float(c["dauer"]), 1)))
+    return rel, inhalte
+
+
 def _inhalt(c: dict):
     """Gleicher Inhalt unter anderem Dateinamen (Kopie im Archiv): Dateigroesse + Dauer. None ohne Signatur."""
     sig = c.get("sig")
     return (sig[1], round(float(c.get("dauer") or 0), 1)) if sig and len(sig) > 1 else None
 
 
-def ohne_gesperrte(index: list[dict], gesperrt: set) -> list[dict]:
-    """Gesperrte Rohvideos entfernen -- auch Kopien desselben Videos unter anderem Namen."""
-    if not gesperrt:
+def ohne_gesperrte(index: list[dict], gesperrt: set, inhalte_fremd: set | None = None) -> list[dict]:
+    """Gesperrte Rohvideos entfernen -- auch Kopien desselben Videos unter anderem Namen. `inhalte_fremd` (N1): Inhalte
+    (Groesse, Dauer), die das andere Geraet gemeldet hat."""
+    if not gesperrt and not inhalte_fremd:
         return list(index)
-    inhalte = {_inhalt(c) for c in index if c["pfad"] in gesperrt} - {None}
+    inhalte = ({_inhalt(c) for c in index if c["pfad"] in gesperrt} | set(inhalte_fremd or ())) - {None}
     return [c for c in index if c["pfad"] not in gesperrt and (_inhalt(c) is None or _inhalt(c) not in inhalte)]
 
 
@@ -163,7 +192,7 @@ def mit_ton(clips: list[dict]) -> list[dict]:
 
 
 def waehle_clips(index: list[dict], thema: tuple, *, genutzt: set | None = None, gesperrt: set | None = None,
-                 max_clips: int = 16, seed: str | None = None) -> list[dict]:
+                 max_clips: int = 16, seed: str | None = None, inhalte_fremd: set | None = None) -> list[dict]:
     """Themenbasierte, gemischte Auswahl ueber Spiele hinweg.
 
     Bevorzugt frische (nicht kuerzlich genutzte) Clips, faellt aber auf genutzte zurueck, wenn sonst zu wenige
@@ -172,7 +201,7 @@ def waehle_clips(index: list[dict], thema: tuple, *, genutzt: set | None = None,
     Deterministisch je `seed` (Default: heutiges Datum) -> reproduzierbar, aber taeglich anders.
     """
     genutzt = genutzt or set()
-    index = ohne_gesperrte(index, gesperrt or set())
+    index = ohne_gesperrte(index, gesperrt or set(), inhalte_fremd)
     if not index:
         return []
     _, praeferenz, _ = thema

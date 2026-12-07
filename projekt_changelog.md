@@ -17,6 +17,16 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-07 12:22] — Claude Code
+- **Was:** NACHTLAUF_MACO N1+N2: Sperre geraeteuebergreifend ueber LUNA-OS (Clips relativ im Einreichen, Reel-Liste als Sperrquelle), NAS-Sperrhistorie (61 Laeufe) auf den MACO470 uebernommen; Zeitplan `deploy/luna-reel-nacht.*` (noch nicht installiert), `--probe`, Sperrdatei je Zustand; CEO-Vorgabe umgesetzt: LUNA-OS archiviert jedes Reel mit Datum in `reel_work/outbox/<Datum>/`. Probelauf MACO470: 1:53 min, 5 Ueberblendungen, bildgenau. Doku: Datenfluesse (Archiv, Timer, Startzeit DSM 03:00 statt falsch 03:30). Tests `test_nachtlauf.py` (11) mit 10 Gegenproben.
+- **Warum:** CEO „Go für N1 und N2. Auf der NAS müssen die Videos natürlich dann gesichert werden (inkl. Datum)“.
+- **Betroffen:** `cutter/reel_select.py`, `cutter/reel_daily.py`, `cutter/luna_bridge.py`, `cutter/worker.py`, `orchestrator/channels/web/app.py`, `deploy/luna-reel-nacht.service`, `deploy/luna-reel-nacht.timer`, `cutter/tests/test_nachtlauf.py`, `docs/datenfluesse.md`, `NACHTLAUF_MACO_ROADMAP.md`, `ROADMAP.md`; MACO470 `REEL_STATE/used.jsonl`
+
+## [2026-12-07 11:49] — Claude Code
+- **Was:** Deploy BF-92 verifiziert (NAS-Code mit `_stueckweise`, Cutter-Worker seit 11:48). Roadmap `NACHTLAUF_MACO_ROADMAP.md` angelegt (Plan): N1 gemeinsame Sperr-Historie ueber LUNA-OS, N2 Nachtlauf per Timer auf dem MACO470, N3 NAS als Ersatz (`--nur-falls-fehlt`, DSM 04:30), N4 Beobachtung + Revision von E1; Analyse mit Belegen (DSM-Aufgaben, Speicher, getrennte Zustaende).
+- **Warum:** CEO „Deploy gemacht, Go für den Plan zum Umzug“.
+- **Betroffen:** `NACHTLAUF_MACO_ROADMAP.md`, `ROADMAP.md`
+
 ## [2026-12-07 11:47] — Claude Code
 - **Was:** Branch `ai/cutter-bf92` nach `main` gemergt (Ueberblenden stueckweise, BF-92) und Deploy vorbereitet (NAS `luna-os`, Cutter-Worker MACO470).
 - **Warum:** CEO-Go fuer Merge, Push und Deploy.
