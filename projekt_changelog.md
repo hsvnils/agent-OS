@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-07 20:39] — Claude Code
+- **Was:** `ai/ui-feinschliff-f1` nach `main` gemergt (UI_FEINSCHLIFF F0 + F1).
+- **Warum:** CEO-Go „Merge, Push und Deploy“ 2026-12-07.
+- **Betroffen:** `main`; Deploy `luna-os` (Cache v129/v239)
+
 ## [2026-12-07 20:29] — Claude Code
 - **Was:** UI_FEINSCHLIFF F0 + F1 gebaut (Branch `ai/ui-feinschliff-f1`): F0 Pruefwerkzeug `scripts/ui_pruefung/` (Testserver ohne Backend, Messskript, Lauf, Vorher-Nachher-Auswertung; Testdaten nur lesend von der NAS nach `~/.cache/luna-ui-pruefung`, nicht im Git). F1 Kennzahl-Reihe (`kennzahlReihen`, `.v2-kz-reihe`): Kennzahlen teilen sich am Rechner die volle Breite, iPhone 2 Spalten; Messung 23 von 29 Luecken weg, 0 neue Befunde; Cache v129/v239; Tests `test_ui_feinschliff.py` (12) mit 7 Gegenproben.
 - **Warum:** CEO-Go „F0 + F1“ 2026-12-07; Beispiele gezeigt und abgenommen („Passt, bau F0 und F1 final ein“).
