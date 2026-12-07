@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-07 13:43] — Claude Code
+- **Was:** W3b Look-Test gestrichen (und Alternative Clip-Tausch vom iPhone verworfen); Roadmap und Register nachgetragen. Kein Code geaendert.
+- **Warum:** CEO-Entscheidung „Nichts davon“ nach Hinweis, dass der Zweck mit dem MACO470-Nachtlauf entfallen ist.
+- **Betroffen:** `CUTTER_ARBEITSWEISE_ROADMAP.md`, `docs/entscheidungs-register.md`
+
 ## [2026-12-07 13:37] — Claude Code
 - **Was:** Deploy W4 verifiziert: `cutter/toneffekte.py` auf der NAS (13:35), Cutter-Worker 13:37, Schalter `CUTTER_TONEFFEKTE=an` in beiden `.env` vorhanden (nur Zeilenzaehlung, kein Wert ausgegeben), MACO470 liest Stufe „an“, LUNA-OS antwortet.
 - **Warum:** CEO „Deploy gemacht“.

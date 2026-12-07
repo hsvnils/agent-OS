@@ -4,8 +4,8 @@
 - Stand: 2026-12-07
 - Arbeitsbranch: `ai/plan-cutter-arbeitsweise` (Plan); Umsetzung je Etappe auf eigenem Branch `ai/cutter-w<n>`
 - Basiscommit: `a754b19`
-- Naechster Schritt: W4 deployt 2026-12-07 13:35 (NAS) / 13:37 (Worker), `CUTTER_TONEFFEKTE=an` auf MACO470 und NAS gesetzt (geprueft,
-  ohne Wert-Ausgabe). Nachtlauf 08.12.: `toneffekte` im Bericht, Ereignisse `ton`; Hoerabnahme am Reel. Offen: W3b, W5 (optional).
+- Naechster Schritt: W1-W4 live, W3b gestrichen. Nachtlauf 08.12. pruefen (Toneffekte, Tabelle, Kontaktbogen); Hoerabnahme
+  am echten Reel; danach Gesamtabnahme der Roadmap (W5 optional, nur bei Bedarf).
 - Hinweis: Diese Roadmap ist ein geplanter Ablauf und wird nur durch einen ausdruecklichen CEO-Auftrag zur
   aktuellen Arbeit. Sie aktiviert keine Umsetzung automatisch.
 
@@ -103,7 +103,9 @@ Rueckweg jeweils: Schalter aus.
   fuer die Probe aus gerundeten Metadaten nachgebaut). Befund dabei: der Nachtlauf fiel auf harte Schnitte zurueck
   (Ueberblend-Zeitgrenze, BF-92) -- die Tabelle folgt dem wirklichen Schnittweg.
 - **Tests:** `cutter/tests/test_kontaktbogen.py` (8), 9 Gegenproben rot (2 erst nach Nachschaerfen).
-- **Offen Teil (b) Look-Test vor dem Render** bei Auftraegen von Hand: braucht einen Zwischenschritt im Worker (vier
+- **Teil (b) Look-Test GESTRICHEN (CEO 2026-12-07, „Nichts davon“):** Zweck (Renderzeit sparen) entfallen, seit der MACO470 in
+  unter 2 min schneidet und jedes Reel mit Kontaktbogen + Freigabe kommt; auch die Alternative „Clip-Tausch vom iPhone“ nicht
+  gewuenscht. Frueher geplant: Look-Test vor dem Render bei Auftraegen von Hand: braucht einen Zwischenschritt im Worker (vier
   Standbilder im geplanten Look, Freigabe, dann Render) und einen Knopf in LUNA-OS/Telegram -> eigenes CEO-Go (W3b).
 
 ### Etappe W4: Ton auf Bildereignisse
