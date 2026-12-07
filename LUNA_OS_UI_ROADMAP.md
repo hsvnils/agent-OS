@@ -169,6 +169,14 @@ uebernommen); Glocke zaehlt allen dringenden Handlungsbedarf.
   Gegenprobe durch Screenshot: erste Fassung liess den Menue-Kasten stehen (Spezifitaet) -> per ID behoben, Test prueft das.
   Headless: Einstellungen und Start, Rechner und iPhone, hell und dunkel.
 
+### Etappe GLAS G4: frei stehende Menue-Chips (CEO 2026-12-07)
+
+- Status: gebaut 2026-12-07 (Branch `ai/ui-glas4`)
+- Anlass: CEO-Screenshot -- Hauptmenuepunkte ohne gemeinsame Pille, jeder als eigener frei stehender Container.
+- Umsetzung: siehe `UI.md` Abschnitt 11 (GLAS G4). Headless geprueft bei 1900, 1440, 1366, 1180 px (hell/dunkel); bei 1440 px
+  wurde „LUNA fragen“ zuerst abgeschnitten, bei 1180 px rutschten Glocke/Profil aus dem Bild -> behoben.
+- Tests: `TestGlasG4` (5), 4 von 5 Gegenproben rot (durchsichtigerer Chip bleibt lesbar -> Test bleibt gruen, gewollt).
+
 ## Reihenfolge
 
 1 -> 2 -> 3 -> 4 -> 5, 6 optional. Etappe 2 ist unabhaengig und kann vorgezogen werden (taeglicher Aerger, kleiner

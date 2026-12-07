@@ -1772,3 +1772,35 @@ html.v2-glas :is(.v2-list-row, .v2-set-row) { border-color: var(--v2-line-soft);
 html.v2-glas.v2-dark .v2-unter button.active { color: var(--v2-fg); }   /* Akzentblau auf blauem Grund nur 2,1:1 -> helle Schrift */
 /* G3: helles Akzentblau ist im Dunkeln Schriftfarbe; Flaechen mit weisser Schrift bekommen ein dunkleres Blau (>= 4,5:1) */
 html.v2-glas.v2-dark :is(.v2-btn.pri, .v2-chat .msg.me, .v2-tabs button.active, .v2-ansicht-wahl button.on) { background: #2f5fd8; }
+/* ============================================================================
+   GLAS G4 (CEO 2026-12-07): „Jeder Hauptmenuepunkt einen eigenen kleinen Container, der frei steht -- ohne die grosse
+   Pille, auf der jetzt alle Punkte liegen.“ Am Rechner keine durchgehende Kopfleiste mehr: Logo, jeder Menuepunkt,
+   Suche, Knoepfe und Glocke schweben als eigene Glas-Chips (jeder mit eigener Unschaerfe, damit Inhalt beim Scrollen
+   darunter lesbar bleibt). Schmal (iPhone/iPad hoch) bleibt die Glasleiste -- dort gibt es kein Hauptmenue.
+   ============================================================================ */
+html.v2-glas { --g-chip: rgba(255, 255, 255, .58); }
+html.v2-glas.v2-dark { --g-chip: rgba(22, 32, 66, .58); }
+@media (min-width: 901px) {
+  html.v2-glas #v2-top { background: transparent; border: 0; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+  html.v2-glas #v2-nav { gap: 8px; }
+  html.v2-glas #v2-nav button, html.v2-glas #v2-top .v2-brand, html.v2-glas #v2-top .v2-icon, html.v2-glas #v2-top .v2-pill,
+  html.v2-glas .v2-kopfsuche input {
+    background-color: var(--g-chip); border: 1px solid var(--g-rand); border-radius: 999px;
+    -webkit-backdrop-filter: blur(18px) saturate(150%); backdrop-filter: blur(18px) saturate(150%);
+    box-shadow: 0 4px 16px rgba(20, 40, 90, .08), inset 0 1px 0 var(--g-kante); }
+  html.v2-glas #v2-nav button { height: 36px; padding: 0 14px; color: var(--v2-muted); }
+  html.v2-glas #v2-nav button:hover { background-color: var(--g-pille); color: var(--v2-fg); }
+  html.v2-glas #v2-nav button.active { background-color: var(--g-pille); color: var(--v2-fg); font-weight: 700;
+    box-shadow: 0 6px 20px rgba(20, 40, 90, .14), inset 0 1px 0 var(--g-kante); }
+  html.v2-glas #v2-top .v2-brand { height: 40px; padding: 0 14px 0 5px; }
+  html.v2-glas #v2-top .v2-pills { flex-shrink: 0; overflow: visible; }   /* „LUNA fragen“ nie abschneiden -- die Suche gibt nach */
+}
+@media (min-width: 901px) and (max-width: 1500px) {
+  html.v2-glas #v2-nav { gap: 6px; }
+  html.v2-glas #v2-nav button { padding: 0 11px; }
+}
+@media (min-width: 901px) and (max-width: 1320px) {   /* iPad quer, kleine Laptops: nur Symbole, aktiver Bereich mit Namen */
+  html.v2-glas #v2-nav button { width: auto; min-width: 36px; padding: 0 9px; }
+  html.v2-glas #v2-nav button .t { display: none; }
+  html.v2-glas #v2-nav button.active .t { display: inline; }
+}

@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-07 14:00] — Claude Code
+- **Was:** GLAS G4: am Rechner keine Kopfleiste mehr, jeder Hauptmenuepunkt (und Logo, Suche, „LUNA fragen“, Glocke, Profil) als frei stehender Glas-Chip; 901-1320 px nur Symbole (aktiver Bereich mit Namen); Abschneiden von „LUNA fragen“ bei 1440 px behoben. Tests `TestGlasG4` (5). Cache v125.
+- **Warum:** CEO „Oben die Menüpunkte … jeder Hauptmenüpunkt einen eigenen kleinen Container, der frei steht. Ohne die große Pille“.
+- **Betroffen:** `orchestrator/channels/web/static/style-v2.css`, `index-v2.html`, `orchestrator/tests/test_ui_glas.py`, `UI.md`, `LUNA_OS_UI_ROADMAP.md`
+
 ## [2026-12-07 13:58] — Claude Code
 - **Was:** Branch `ai/ui-glas3` nach `main` gemergt (GLAS G3) und Deploy vorbereitet (`luna-os`).
 - **Warum:** CEO-Go fuer Merge, Push und Deploy.

@@ -271,6 +271,11 @@ das einzige Design. UI-V2 ist ein **helles, glasiges, dashboard-/sektionsbasiert
   mattes Material: Karten 50 % (hell) / 56 % (dunkel) mit Unschaerfe ohne Saettigung, weicher Schatten, feine Lichtkante;
   Hintergrund dafuer blasser. Eingaben/Umschalter halbdurchsichtig. Lesbarkeit weiter >= 4,5:1 (Textfarben im Glas-Stil
   nachgedunkelt, im Dunkeln Flaechen mit weisser Schrift in dunklerem Blau); der Test liest Werte und Hintergrund aus dem CSS.
+- **GLAS G4 (CEO 2026-12-07: „jeder Hauptmenuepunkt einen eigenen kleinen Container, der frei steht“):** am Rechner (ab 901 px)
+  keine Kopfleiste mehr -- Logo, jeder Menuepunkt, Suche, „LUNA fragen“, Glocke und Profil schweben als eigene Glas-Chips
+  (`--g-chip`, eigene Unschaerfe, 8 px Abstand); aktiver Bereich als hellerer Chip. 901-1320 px: nur Symbole, aktiver Bereich
+  mit Namen (Name sonst als Tooltip). „LUNA fragen“ wird nie abgeschnitten (die Suche gibt nach). Schmal (iPhone/iPad hoch)
+  bleibt die Glasleiste.
 
 ### Social-Media -> Reichweiten: Meta-Zahlen (META_ZAHLEN MZ5, 2026-12-05)
 
