@@ -9,7 +9,8 @@
   (erster Luecken-Lauf ok, keine Luecken; Waechter sieht `social_alter_h`). N4 live seit 2026-12-08 10:16 (erster Vermerk:
   2 Stories sichtbar, 2 Staende gesichert). N5 live seit 2026-12-08 (Abdeckung in LUNA-OS, alle Reihen
   vollstaendig; Sichtabnahme CEO 2026-12-08 ok). To-do `A-2f7b3ebe` (15.12.): eine Woche ohne Luecke beobachten (bis 2026-12-15) und CEO-Abnahme der
-  Roadmap. N6 ist CEO-Tor.
+  Roadmap. N6: Plan und Bewertung stehen (2026-12-08); naechster Schritt N6a
+  -- CEO-Angaben zu YouTube-Kanal und TikTok-Kontotyp, dann CEO-Tor/CISO fuer die Zugaenge.
 - Hinweis: Diese Roadmap ist ein geplanter Ablauf und wird nur durch einen ausdruecklichen CEO-Auftrag zur aktuellen Arbeit.
   Sie aktiviert keine Umsetzung automatisch.
 
@@ -150,6 +151,52 @@ auch wenn sich nichts geaendert hat. Faellt ein Lauf aus, wird er **am selben Ta
 - Taegliche Zahlen gibt es nur ueber die offiziellen Schnittstellen (YouTube Analytics API, TikTok-API fuer Creator). Das braucht
   neue Zugaenge (OAuth, App-Anmeldung) -> CEO-Tor nach `AGENTS.md` 5.4/5.7 (CISO-Freigabe, Kosten pruefen); erst nach Go eine eigene
   Bewertung im Entscheidungsregister. Bis dahin bleiben die Wochenwerte per CSV (A14).
+- **Planung 2026-12-08 (CEO-Go fuer N6 = Bewertung und Plan, keine Zugaenge).** Bewertung im Entscheidungs-Register
+  (2026-12-08, TikTok/YouTube taeglich). Ist-Stand: im Reichweiten-Speicher liegen fuer TikTok und YouTube **keine** Werte (auch
+  keine CSV-Wochen).
+
+  **YouTube -- empfohlen, zuerst.** YouTube Analytics API (`reports.query`, `dimensions=day`): je Tag Aufrufe, Wiedergabezeit,
+  durchschnittliche Wiedergabedauer, Abonnenten gewonnen/verloren, Likes, Kommentare, Shares; dieselben Werte je Video und Tag;
+  Zuschauer nach Alter/Geschlecht/Land, Traffic-Quellen, Geraete. Vorteil gegenueber Meta: **rueckwirkend fuer die ganze Kanal-Historie
+  abrufbar** -- eine Luecke ist immer nachholbar (passt zu N3), Werte stehen mit 2-3 Tagen Verzug fest. Kosten 0 EUR (kein
+  Bezahl-Kontingent; Abfragen kosten nur Kontingent-Einheiten des Google-Projekts). Zugang: nur Lesen
+  (`yt-analytics.readonly`, fuer die Videoliste `youtube.readonly`); **zustimmen muss das Konto, dem der Kanal gehoert** (laut
+  Google muss bei `channel==MINE` der Inhaber zustimmen; Verwalter-Rechte ueber YouTube Studio reichen nach Berichten Dritter
+  nicht, Brand-Account-Verwalter teils schon). Offen: Gehoert der Kanal `hanserautisch@gmail.com` direkt oder einem
+  Brand-Account? Entscheidung 2026-09-28 (LUNA hat ein eigenes Google-Konto, das Hauptkonto bleibt abgeschottet) bleibt
+  gewahrt: ein eigener, nur-lesender Zugang nur fuer YouTube-Zahlen, getrennt vom Gmail-/Kalender-Zugang von LUNA.
+
+  **TikTok -- zwei Wege, Entscheidung haengt am Kontotyp.**
+  - *Weg A, Display API (Login Kit) -- fuer Privat-/Creator-Konto:* je Video Lebenszeit-Werte (Aufrufe, Likes, Kommentare,
+    Shares) und Profil (Follower, Likes, Videoanzahl). Keine Tageswerte -- LUNA sichert taeglich einen Stand (wie bei
+    Instagram), die Differenz ergibt den Tag. Verpasste Tage sind **nicht** nachholbar (dann ✗ in der Abdeckung).
+    Braucht eine App bei TikTok for Developers mit Pruefung durch TikTok (Demo-Video, jede beantragte Berechtigung muss im
+    Demo sichtbar genutzt werden).
+  - *Weg B, TikTok API for Business -- nur fuer Business-Konto:* zusaetzlich echte Tageswerte des Kontos (neue Follower je Tag,
+    Aufrufe, Profilaufrufe) und Werte je Beitrag, mit 24-48 h Verzug; Tagesverlauf laut Drittanbietern rund 60 Tage
+    rueckwirkend. Voraussetzung: TikTok-Business-Konto und Analytics in der App eingeschaltet. **Achtung:** Business-Konten
+    duerfen nur die kommerzielle Musikbibliothek nutzen -- ein Wechsel aendert die Arbeit mit Sounds (Entscheidung des CEO).
+  - *Weg C:* bei CSV bleiben (heute ungenutzt).
+
+  **Sicherheit (CISO, `AGENTS.md` 5.7):** zwei neue feste Schnittstellen (`youtubeanalytics.googleapis.com` /
+  `youtube.googleapis.com`; `open.tiktokapis.com` bzw. `business-api.tiktok.com`) -> CISO-Freigabe und Eintrag in die
+  Wachliste `orchestrator/tests/test_netz_wache.py`. Nur Lese-Rechte, Schluessel nur in der NAS-`.env`, Zahlen gehen an kein
+  KI-Modell (wie Meta-Zahlen), Speicherung append-only mit Backup.
+
+  **Kostenvoranschlag (CFO):** einmalig 0 EUR, laufend 0 EUR (beide Schnittstellen kostenlos; keine Drittanbieter). Aufwand:
+  YouTube ca. 1 Arbeitstag, TikTok Weg A ca. 1 Tag plus Wartezeit der App-Pruefung (Tage bis Wochen), Weg B ca. 1-2 Tage.
+
+  **Etappen (je eigenes CEO-Go):**
+  - *N6a (CEO, Angaben):* Wem gehoert der YouTube-Kanal (Hauptkonto oder Brand-Account)? Welcher TikTok-Kontotyp (Privat,
+    Creator, Business)? Weg fuer TikTok waehlen (A/B/C).
+  - *N6b (CEO-Tor + CISO):* Freigabe der neuen Zugaenge und Schnittstellen.
+  - *N6c YouTube bauen:* Google-Projekt um YouTube Analytics erweitern (CEO klickt die Zustimmung mit dem Kanal-Konto), eigener
+    Token, Tageslauf als weiterer Teil des Social-Laufs (N1), Rueckblick der ganzen Kanal-Historie, Reihen in Luecken-Waechter
+    (N3) und Abdeckung (N5).
+  - *N6d TikTok anmelden (CEO):* App bei TikTok for Developers bzw. TikTok for Business anlegen, Pruefung einreichen (Demo
+    erstelle ich), Zustimmung mit dem TikTok-Konto.
+  - *N6e TikTok bauen:* taeglicher Stand bzw. Tageswerte, Waechter und Abdeckung wie oben.
+  - Gate je Etappe wie bei N1-N5 (Tests mit Gegenprobe, Readback auf der NAS, eine Woche ohne Luecke).
 
 Reihenfolge: N1 -> N2 -> N3 -> N4 -> N5; N6 unabhaengig, nur nach CEO-Go.
 

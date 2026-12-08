@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-08 12:16] — Claude Code
+- **Was:** SOCIAL_ZAHLEN_NETZ N6 geplant: Bewertung TikTok/YouTube taeglich (YouTube Analytics API -- Tageswerte, rueckwirkend nachholbar, kostenlos; TikTok Display API mit taeglichem Stand oder TikTok API for Business mit Tageswerten nur fuer Business-Konto), Sicherheit (zwei neue feste Schnittstellen -> CISO), Kostenvoranschlag 0 EUR, Etappen N6a-N6e mit je eigenem CEO-Go. Keine Zugaenge angelegt, kein Code.
+- **Warum:** CEO-Go 2026-12-08 fuer N6 (Planungsetappe, CEO-Tor fuer neue Zugaenge).
+- **Betroffen:** `SOCIAL_ZAHLEN_NETZ_ROADMAP.md`, `docs/entscheidungs-register.md`, `ROADMAP.md`, `projekt_changelog.md`
+
 ## [2026-12-08 12:00] — Claude Code
 - **Was:** Sichtabnahme SOCIAL_ZAHLEN_NETZ N5 (Abdeckungs-Kachel, Luecken in Kurven) durch den CEO vermerkt; Roadmap bleibt bis zur Wochenpruefung am 15.12. (To-do `A-2f7b3ebe`) in Umsetzung.
 - **Warum:** CEO: „Sichtabnahme passt“.
