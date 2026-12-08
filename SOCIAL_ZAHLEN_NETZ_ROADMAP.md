@@ -1,12 +1,12 @@
 # Roadmap: Dichtes Netz fuer Social-Media-Zahlen -- jede Zahl jeden Tag sichern
 
 - Status: in Umsetzung
-- Stand: 2026-12-07
+- Stand: 2026-12-08
 - Arbeitsbranch: `ai/plan-social-netz` (Plan); Umsetzung je Etappe auf eigenem Branch `ai/social-netz-n<n>`
 - Basiscommit: `229d4e2`
-- Stand: N1 + N2 live seit 2026-12-08 09:07 (Deploy geprueft: Code md5-gleich, erster Lauf 09:08 alle vier Teile ok,
-  `meta_zahlen/tageslauf.json` angelegt). Naechster Schritt: drei Naechte beobachten (Gate N2, bis 2026-12-11). N3-N5 erst nach
-  CEO-Go, N6 ist CEO-Tor.
+- Naechster Schritt: N1 + N2 live seit 2026-12-08 (Deploy geprueft, erster Lauf 09:08 alle vier Teile ok,
+  `meta_zahlen/tageslauf.json` angelegt) -> drei Naechte beobachten (Gate N2, bis 2026-12-11). N3-N5 erst nach CEO-Go, N6 ist
+  CEO-Tor.
 - Hinweis: Diese Roadmap ist ein geplanter Ablauf und wird nur durch einen ausdruecklichen CEO-Auftrag zur aktuellen Arbeit.
   Sie aktiviert keine Umsetzung automatisch.
 
