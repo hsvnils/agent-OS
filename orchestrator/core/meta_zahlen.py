@@ -19,6 +19,7 @@ Schalter `META_ZAHLEN=0` (NAS-.env) schaltet den taeglichen Abruf ab. CLI-Trocke
 from __future__ import annotations
 
 import json
+import re
 import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
@@ -217,7 +218,32 @@ class MetaZahlen:
         self.pfad = Path(pfad)
         self.ordner = self.pfad.parent / "beitraege"
         self.index = self.pfad.parent / "beitraege_letzte.json"
+        self.texte_pfad = self.pfad.parent / "texte.jsonl"          # POSTINGS P1: Text je Inhalt (append-only)
+        self.bilder = self.pfad.parent / "bilder"                   # POSTINGS P2: Vorschaubild je Inhalt
         self._lock = _sperre(self.pfad.parent)
+
+    def texte(self) -> dict[str, dict]:
+        """Neuester Text je Inhalt -> {"plattform|id": {"text", "ts", "angereichert"?}}."""
+        out: dict[str, dict] = {}
+        for e in self._lesen(self.texte_pfad):
+            alt = out.get(f"{e.get('plattform')}|{e.get('id')}") or {}
+            out[f"{e.get('plattform')}|{e.get('id')}"] = {**alt, **{k: v for k, v in e.items() if k not in ("plattform", "id")}}
+        return out
+
+    def texte_eintragen(self, eintraege: list[dict]) -> int:
+        """[{plattform, id, text?, angereichert?}] append-only; nur Neues/Geaendertes."""
+        alt, ts = self.texte(), datetime.now().isoformat(timespec="seconds")
+        neu = [e for e in eintraege
+               if any((alt.get(f"{e['plattform']}|{e['id']}") or {}).get(k) != v for k, v in e.items() if k not in ("plattform", "id"))]
+        if neu:
+            with self._lock:
+                with self.texte_pfad.open("a", encoding="utf-8") as f:
+                    for e in neu:
+                        f.write(json.dumps({"ts": ts, **e}, ensure_ascii=False) + "\n")
+        return len(neu)
+
+    def bild_pfad(self, plattform: str, mid: str) -> Path:
+        return self.bilder / plattform / f"{re.sub(r'[^A-Za-z0-9_-]', '_', str(mid))}.jpg"
 
     @staticmethod
     def _lesen(pfad: Path) -> list[dict]:
@@ -332,7 +358,12 @@ class MetaZahlen:
 
 
 FB_POST = ("post_media_view", "post_total_media_view_unique", "post_clicks", "post_reactions_by_type_total",
-           "post_activity_by_action_type")                          # MZ2: je Beitrag (Lebenszeit)
+           "post_activity_by_action_type",                          # MZ2: je Beitrag (Lebenszeit)
+           "post_clicks_by_type", "post_activity_by_action_type_unique")   # POSTINGS P1: Klicks nach Art, Personen
+FB_REEL_FELDER = "id,created_time,post_id,description,picture,length"           # POSTINGS P1: Text, Bild, Laenge
+FB_POST_FELDER = "id,created_time,status_type,permalink_url,message,full_picture"  # ueber die Liste ohne Zusatzrecht
+FB_VIDEO = ("post_video_views", "post_video_avg_time_watched", "post_video_view_time",
+            "post_video_complete_views_organic")                    # POSTINGS P1: Videos und Reels (Beitrag)
 
 
 def _flach(name: str, wert) -> dict:
@@ -340,7 +371,7 @@ def _flach(name: str, wert) -> dict:
     if isinstance(wert, dict):
         if name == "post_video_retention_graph":
             return {"retention": [round(float(wert[k]), 4) for k in sorted(wert, key=lambda x: int(x))]} if wert else {}
-        return {f"{name}_{str(k).lower()}": _zahl(v) for k, v in wert.items() if isinstance(v, (int, float))}
+        return {f"{name}_{str(k).lower().replace(' ', '_')}": _zahl(v) for k, v in wert.items() if isinstance(v, (int, float))}
     return {name: _zahl(wert)} if isinstance(wert, (int, float)) and not isinstance(wert, bool) else {}
 
 
@@ -516,7 +547,7 @@ def fb_beitraege(page_id: str, token: str, heute: date, *, medien_tage: int = 8,
             abrufe[0] += 1
         return tag if ok else ""
 
-    reels = _liste(http, f"{page_id}/video_reels", "id,created_time,post_id", token, bis_tag, out["fehler"], "reels",
+    reels = _liste(http, f"{page_id}/video_reels", FB_REEL_FELDER, token, bis_tag, out["fehler"], "reels",
                    seiten_max)
     ids = {str(x.get("id")) for x in reels}
     reels += [x for x in (bekannte or []) if x.get("_reel") and str(x.get("id")) not in ids]   # MZ10: aeltere
@@ -535,7 +566,7 @@ def fb_beitraege(page_id: str, token: str, heute: date, *, medien_tage: int = 8,
             out["fehler_ids"].append((str(x["id"]), tag))
             continue
         out["beitraege"].append(b)
-    posts = _liste(http, f"{page_id}/posts", "id,created_time,status_type,permalink_url", token, bis_tag, out["fehler"],
+    posts = _liste(http, f"{page_id}/posts", FB_POST_FELDER, token, bis_tag, out["fehler"],
                    "beitraege", seiten_max)
     ids = {str(x.get("id")) for x in posts}
     posts += [x for x in (bekannte or []) if not x.get("_reel") and str(x.get("id")) not in ids]
@@ -555,6 +586,29 @@ def fb_beitraege(page_id: str, token: str, heute: date, *, medien_tage: int = 8,
     return out
 
 
+def _fb_insights(ziel: str, metriken: tuple, token: str, http) -> tuple[dict, str, int]:
+    """POSTINGS P1: Lebenszeit-Werte eines Beitrags; lehnt Meta eine einzelne Kennzahl ab (Code 100), die uebrigen einzeln."""
+    def holen(ms):
+        d = http(f"{ziel}/insights", {"metric": ",".join(ms), "period": "lifetime", "access_token": token})
+        msg, code = _fehler(d)
+        w = {}
+        for reihe in d.get("data") or [] if not msg else []:
+            if reihe.get("values"):
+                w.update(_flach(reihe.get("name", ""), reihe["values"][0].get("value")))
+        return w, msg, code
+    w, msg, code = holen(metriken)
+    if msg and code == 100 and len(metriken) > 1:
+        einzeln = {}
+        for m in metriken:
+            x, m1, c1 = holen((m,))
+            if m1 and c1 in _LIMIT_CODES:
+                return {}, m1, c1
+            einzeln.update(x if not m1 else {})
+        if einzeln:
+            return einzeln, "", 0
+    return w, msg, code
+
+
 def _fb_reel(x: dict, tag: str, page_id: str, token: str, http) -> tuple[dict | None, dict, int]:
     """Lebenszeit-Werte eines Reels (Video + zugehoeriger Beitrag). -> (Eintrag oder None, Fehler, Fehlercode)."""
     d = http(f"{x['id']}/video_insights", {"access_token": token})
@@ -567,31 +621,31 @@ def _fb_reel(x: dict, tag: str, page_id: str, token: str, http) -> tuple[dict | 
             w.update(_flach(reihe.get("name", ""), reihe["values"][0].get("value")))
     if x.get("post_id"):                                # Shares/Kommentare/Aufrufe haengen am Beitrag des Reels
         pid_voll = str(x["post_id"]) if "_" in str(x["post_id"]) else f"{page_id}_{x['post_id']}"
-        d = http(f"{pid_voll}/insights", {"metric": ",".join(FB_POST), "period": "lifetime", "access_token": token})
-        msg, code = _fehler(d)
+        bw, msg, code = _fb_insights(pid_voll, FB_POST + FB_VIDEO, token, http)
         if msg:
             fehler[f"reel_beitrag_{x['id']}"] = msg
             if code in _LIMIT_CODES:
                 return None, fehler, code
-        for reihe in d.get("data") or [] if not msg else []:
-            if reihe.get("values"):
-                w.update(_flach(reihe.get("name", ""), reihe["values"][0].get("value")))
+        for k, v in bw.items():                         # video_insights hat Vorrang (gleiche Namen, z. B. view_time)
+            w.setdefault(k, v)
+    if isinstance(x.get("length"), (int, float)):
+        w["laenge_sek"] = round(float(x["length"]), 1)
     return ({"id": str(x["id"]), "format": "REEL", "datum": tag, "werte": w, "zeit": str(x.get("created_time") or ""),
-             "link": f"https://www.facebook.com/reel/{x['id']}/", "beitrag_id": str(x.get("post_id") or "")}, fehler, 0)
+             "link": f"https://www.facebook.com/reel/{x['id']}/", "beitrag_id": str(x.get("post_id") or ""),
+             **(_inhalt(x.get("description", ""), x.get("picture")) if "description" in x or x.get("picture") else {})},
+            fehler, 0)
 
 
 def _fb_post(x: dict, tag: str, token: str, http) -> tuple[dict | None, dict, int]:
     """Lebenszeit-Werte eines Beitrags. -> (Eintrag oder None, Fehler, Fehlercode)."""
-    d = http(f"{x['id']}/insights", {"metric": ",".join(FB_POST), "period": "lifetime", "access_token": token})
-    msg, code = _fehler(d)
+    video = str(x.get("status_type") or "") == "added_video"
+    w, msg, code = _fb_insights(str(x["id"]), FB_POST + (FB_VIDEO if video else ()), token, http)
     if msg:
         return None, {f"beitrag_{x['id']}": msg}, code
-    w = {}
-    for reihe in d.get("data") or []:
-        if reihe.get("values"):
-            w.update(_flach(reihe.get("name", ""), reihe["values"][0].get("value")))
     return ({"id": str(x["id"]), "format": str(x.get("status_type") or "post"), "datum": tag, "werte": w,
-             "link": str(x.get("permalink_url") or ""), "zeit": str(x.get("created_time") or "")}, {}, 0)
+             "link": str(x.get("permalink_url") or ""), "zeit": str(x.get("created_time") or ""),
+             **(_inhalt(x.get("message", ""), x.get("full_picture")) if "message" in x or x.get("full_picture") else {})},
+            {}, 0)
 
 
 def _parallel_holen(fn, eintraege: list, parallel: int) -> tuple[list, bool]:
@@ -626,9 +680,9 @@ def fb_alle_beitraege(page_id: str, token: str, *, bekannt: set, http=None, para
     ohne_zahlen, fehler, abgebrochen, begrenzt}."""
     http = http or _http
     out = {"beitraege": [], "gesamt": 0, "ohne_zahlen": 0, "fehler": {}, "abgebrochen": False, "begrenzt": False}
-    reels = _liste(http, f"{page_id}/video_reels", "id,created_time,post_id", token, "", out["fehler"], "reels", 400)
+    reels = _liste(http, f"{page_id}/video_reels", FB_REEL_FELDER, token, "", out["fehler"], "reels", 400)
     reel_posts = {str(x.get("post_id") or "").split("_")[-1] for x in reels if x.get("post_id")}
-    posts = [x for x in _liste(http, f"{page_id}/posts", "id,created_time,status_type,permalink_url", token, "",
+    posts = [x for x in _liste(http, f"{page_id}/posts", FB_POST_FELDER, token, "",
                                out["fehler"], "beitraege", 400)
              if str(x.get("id", "")).split("_")[-1] not in reel_posts]
     out["gesamt"] = len(reels) + len(posts)
@@ -754,6 +808,92 @@ def _plan_fortschreiben(plan: "Pruefplan", plattform: str, res: dict, alt_b: dic
         plan.ergebnis(plattform, mid, tag, jetzt, fehler=True)
 
 
+ANREICHERN_JE_LAUF = 120                                # POSTINGS P1: so viele bekannte Beitraege je Plattform und Nacht
+
+
+def _angereicherte_staende(meta: "MetaZahlen", plattform: str, fertig: list, alt: dict, heute: date) -> list:
+    """Neue Staende aus nachgeholten Werten. Engagement je Follower bleibt beim alten Wert (die heutige Followerzahl waere
+    fuer alte Beitraege falsch, vgl. Rueckblick)."""
+    neu, _ = _beitrag_ereignisse(meta, plattform, [b for b in fertig if "werte" in b], heute, None)
+    for e in neu:
+        vorher = alt.get(str(e["id"])) or {}
+        if vorher.get("er_follower") is not None and e.get("er_follower") is None:
+            e["er_follower"] = vorher["er_follower"]
+    return neu
+
+
+def anreichern(meta: "MetaZahlen", *, seite: tuple = ("", ""), instagram: tuple = ("", ""), http=None,
+               je_lauf: int = ANREICHERN_JE_LAUF, heute: date | None = None, von: str = "LUNA") -> dict:
+    """POSTINGS P1 Rueckblick: bekannte Beitraege ohne Vermerk `angereichert` einmal mit allen Kennzahlen, Text und
+    Vorschaubild nachholen -- neueste zuerst, je Plattform und Lauf hoechstens `je_lauf`, Metas Auslastungsbremse wie MZ11.
+    Nicht mehr abrufbare (geloeschte) Beitraege werden ebenfalls als erledigt vermerkt. -> {plattform: {geholt, offen, neu}}."""
+    http = http or _http
+    heute = heute or date.today()
+    texte = meta.texte()
+    letzte = {(e.get("plattform"), str(e.get("id"))): e for e in meta.letzte_ereignisse().values() if e.get("typ") == "beitrag"}
+    out: dict[str, dict] = {}
+
+    def offen_fuer(pl):
+        l = [e for (p, _), e in letzte.items() if p == pl and not (texte.get(f"{pl}|{e.get('id')}") or {}).get("angereichert")]
+        return sorted(l, key=lambda e: str(e.get("zeit") or e.get("datum") or ""), reverse=True)
+
+    ig, tok = instagram
+    if tok:
+        offen, fertig = offen_fuer("instagram"), []
+        for e in offen[:je_lauf]:
+            if _zu_voll():
+                break
+            f = http(str(e["id"]), {"fields": "caption,thumbnail_url,media_url,media_product_type", "access_token": tok})
+            msg, code = _fehler(f)
+            if msg:
+                if code in _LIMIT_CODES:
+                    break
+                fertig.append({"id": str(e["id"])})               # nicht mehr abrufbar -> erledigt
+                continue
+            w, msg, code = _ig_werte(str(e["id"]), IG_REELS if f.get("media_product_type") == "REELS" else IG_MEDIEN, tok, http)
+            if code in _LIMIT_CODES:
+                break
+            fertig.append({"id": str(e["id"]), "format": e.get("format", ""), "datum": e.get("datum", ""),
+                           "werte": {**(e.get("werte") or {}), **w}, "link": e.get("link", ""), "zeit": e.get("zeit", ""),
+                           **_inhalt(f.get("caption", ""), f.get("thumbnail_url") or f.get("media_url"))})
+        neu = _angereicherte_staende(meta, "instagram", fertig,
+                                     {str(x.get("id")): x for (p, _), x in letzte.items() if p == "instagram"}, heute)
+        meta.eintragen(neu, von=von)
+        inhalte_sichern(meta, "instagram", fertig, angereichert=True)
+        out["instagram"] = {"geholt": len(fertig), "offen": max(0, len(offen) - len(fertig)), "neu": len(neu)}
+    pid, ftok = seite
+    if ftok and offen_fuer("facebook"):
+        offen, fertig, fehler = offen_fuer("facebook"), [], {}
+        reels = {str(x["id"]): x for x in _liste(http, f"{pid}/video_reels", FB_REEL_FELDER, ftok, "", fehler, "reels", 400)}
+        posts = {str(x["id"]): x for x in _liste(http, f"{pid}/posts", FB_POST_FELDER, ftok, "", fehler, "beitraege", 400)}
+        if not fehler:
+            for e in offen[:je_lauf]:
+                if _zu_voll():
+                    break
+                x, reel = reels.get(str(e["id"])), str(e["id"]) in reels
+                x = x or posts.get(str(e["id"]))
+                if not x:
+                    fertig.append({"id": str(e["id"])})            # nicht mehr in den Listen -> erledigt
+                    continue
+                tag = str(x.get("created_time") or e.get("datum") or "")[:10]
+                b, f2, code = _fb_reel(x, tag, pid, ftok, http) if reel else _fb_post(x, tag, ftok, http)
+                if code in _LIMIT_CODES:
+                    break
+                if b is None:
+                    fertig.append({"id": str(e["id"])})
+                    continue
+                b["format"] = e.get("format") or b["format"]
+                fertig.append(b)
+            neu = _angereicherte_staende(meta, "facebook", fertig,
+                                         {str(x.get("id")): x for (p, _), x in letzte.items() if p == "facebook"}, heute)
+            meta.eintragen(neu, von=von)
+            inhalte_sichern(meta, "facebook", fertig, angereichert=True)
+            out["facebook"] = {"geholt": len(fertig), "offen": max(0, len(offen) - len(fertig)), "neu": len(neu)}
+        else:
+            out["facebook"] = {"geholt": 0, "offen": len(offen), "neu": 0, "fehler": fehler}
+    return out
+
+
 def nachfuehren(meta: MetaZahlen, plan: "Pruefplan", *, seite: tuple = ("", ""), instagram: tuple = ("", ""),
                 jetzt: datetime | None = None, http=None, von: str = "LUNA", probe: bool = False) -> dict:
     """MZ11: stuendlicher Lauf ueber den Tag -- nur faellige Beitraege/Reels/Videos (Pruefplan: erste 24 h stuendlich,
@@ -771,6 +911,7 @@ def nachfuehren(meta: MetaZahlen, plan: "Pruefplan", *, seite: tuple = ("", ""),
         neu, alt_b = _beitrag_ereignisse(meta, plattform, res["beitraege"], heute, _letzter_follower(meta, plattform))
         if not probe:
             meta.eintragen(neu, von=von)
+            inhalte_sichern(meta, plattform, res["beitraege"])          # POSTINGS P1/P2: Text, Vorschaubild
             _plan_fortschreiben(plan, plattform, res, alt_b, jetzt)
         out[plattform] = {"geprueft": len(res["beitraege"]), "neu": len(neu), "fehler": res["fehler"],
                           "begrenzt": res.get("begrenzt", False), "abgebrochen": res.get("abgebrochen", False)}
@@ -818,6 +959,8 @@ def facebook_lauf(meta: MetaZahlen, rw, page_id: str, token: str, heute: date | 
         meta.schreiben(tage_neu, von=von)
         meta.schreiben(ein_neu, von=von, typ="einnahmen")
         meta.eintragen(neu, von=von)
+        if beitraege:
+            inhalte_sichern(meta, "facebook", fb["beitraege"])          # POSTINGS P1/P2: Text, Vorschaubild
         if plan is not None and beitraege:              # MZ10: Pruefplan fortschreiben
             _plan_fortschreiben(plan, "facebook", fb, alt_b, jetzt or heute)
             plan.speichern()
@@ -844,9 +987,12 @@ IG_NAMEN = {"reichweite": "Erreichte Konten", "aufrufe": "Aufrufe", "konten_inte
             "shares": "Shares", "antworten": "Story-Antworten", "link_klicks": "Link-Klicks", "profilbesuche": "Profilbesuche", "follows": "Neue Follower",
             "unfollows": "Entfolgt"}
 IG_FORMATE = {"REEL": "reel", "POST": "beitrag", "CAROUSEL_CONTAINER": "karussell", "STORY": "story"}   # MZ9
-IG_MEDIEN = ("views", "reach", "likes", "comments", "saved", "shares", "total_interactions")
-IG_REELS = IG_MEDIEN + ("ig_reels_avg_watch_time", "ig_reels_video_view_total_time")
-IG_STORY = ("views", "reach", "replies", "shares", "total_interactions", "follows", "profile_visits", "navigation")
+IG_BASIS = ("views", "reach", "likes", "comments", "saved", "shares", "total_interactions")
+# POSTINGS P1 (2026-12-08, live je Format geprueft): alles, was Meta je Beitragsart liefert
+IG_MEDIEN = IG_BASIS + ("follows", "profile_visits", "profile_activity", "facebook_views")           # Beitrag/Karussell
+IG_REELS = IG_BASIS + ("ig_reels_avg_watch_time", "ig_reels_video_view_total_time", "reels_skip_rate")
+IG_STORY = ("views", "reach", "replies", "shares", "total_interactions", "follows", "profile_visits", "profile_activity",
+            "facebook_views", "navigation")
 IG_DEMOGRAFIE = ("age", "gender", "city", "country")
 _LIMIT_CODES = {4, 17, 32, 613, 80002}                  # Abfragegrenze erreicht -> fuer diesen Lauf aufhoeren
 
@@ -986,10 +1132,12 @@ def _zeitraeume(ig: str, token: str, raeume: list, http, parallel: int) -> tuple
     return out, fehler, stopp.is_set()
 
 
-def _ig_medien_werte(mid: str, metriken: tuple, token: str, http) -> tuple[dict, str, int]:
+def _ig_medien_werte(mid: str, metriken: tuple, token: str, http, breakdown: str = "") -> tuple[dict, str, int]:
     params = {"metric": ",".join(metriken), "access_token": token}
     if metriken == ("navigation",):
         params["breakdown"] = "story_navigation_action_type"
+    if breakdown:
+        params["breakdown"] = breakdown
     d = http(f"{mid}/insights", params)
     msg, code = _fehler(d)
     if msg:
@@ -1008,6 +1156,88 @@ def _ig_medien_werte(mid: str, metriken: tuple, token: str, http) -> tuple[dict,
     return out, "", 0
 
 
+def _ig_werte(mid: str, metriken: tuple, token: str, http) -> tuple[dict, str, int]:
+    """POSTINGS P1: alle Kennzahlen eines Inhalts in einem Abruf; lehnt Meta eine einzelne ab (Code 100, z. B. abgeschaltet
+    oder fuer dieses Format nicht unterstuetzt), werden die uebrigen einzeln geholt -- eine fehlende Kennzahl kostet nie den
+    ganzen Beitrag. Profil-Aktivitaet > 0 zusaetzlich nach Art (Link, Mail, Anruf, Route)."""
+    w, msg, code = _ig_medien_werte(mid, metriken, token, http)
+    if msg and code == 100 and len(metriken) > 1 and not _zu_wenig_zuschauer(msg):
+        einzeln = {}
+        for m in metriken:
+            x, m1, c1 = _ig_medien_werte(mid, (m,), token, http)
+            if m1 and (c1 in _LIMIT_CODES or _zu_wenig_zuschauer(m1)):
+                return {}, m1, c1
+            einzeln.update(x if not m1 else {})
+        if einzeln:
+            w, msg, code = einzeln, "", 0
+    if not msg and w.get("profile_activity"):
+        x, m2, _ = _ig_medien_werte(mid, ("profile_activity",), token, http, breakdown="action_type")
+        w.update({k: v for k, v in x.items() if k != "profile_activity"} if not m2 else {})
+    return w, msg, code
+
+
+def _inhalt(text, bild) -> dict:
+    """Text (gekuerzt) und Bildadresse eines Inhalts fuer `inhalte_sichern` (Bildadresse wird nicht gespeichert)."""
+    return {**({"text": str(text)[:500]} if text is not None else {}), **({"bild_url": str(bild)} if bild else {})}
+
+
+BILD_HOSTS = ("cdninstagram.com", "fbcdn.net", "ytimg.com", "ggpht.com")   # POSTINGS P2: nur Vorschaubilder eigener Inhalte
+BILD_KANTE = 320                                         # px, laengste Seite
+BILD_MAX_BYTES = 8_000_000                               # groessere Antworten werden nicht geladen
+
+
+def _bild_laden(url: str) -> bytes | None:
+    """Vorschaubild von Metas bzw. YouTubes Bildserver (nur dort -- feste Schnittstelle, eigene Inhalte)."""
+    host = urllib.parse.urlparse(str(url)).hostname or ""
+    if urllib.parse.urlparse(str(url)).scheme != "https" or not any(host == h or host.endswith("." + h) for h in BILD_HOSTS):
+        return None
+    try:
+        with urllib.request.urlopen(url, timeout=20) as r:
+            daten = r.read(BILD_MAX_BYTES + 1)
+        return daten if len(daten) <= BILD_MAX_BYTES else None
+    except Exception:
+        return None
+
+
+def _bild_verkleinern(daten: bytes) -> bytes | None:
+    """-> JPEG mit hoechstens `BILD_KANTE` px (Pillow ist im Container, fpdf2). None, wenn kein Bild."""
+    try:
+        import io
+        from PIL import Image
+        im = Image.open(io.BytesIO(daten))
+        im.thumbnail((BILD_KANTE, BILD_KANTE))
+        aus = io.BytesIO()
+        im.convert("RGB").save(aus, "JPEG", quality=78, optimize=True)
+        return aus.getvalue()
+    except Exception:
+        return None
+
+
+def inhalte_sichern(meta: "MetaZahlen", plattform: str, beitraege: list, *, laden=None, bilder: bool = True,
+                    angereichert: bool = False) -> dict:
+    """POSTINGS P1/P2: Text je Inhalt (nur Neues/Geaendertes, `texte.jsonl`) und einmal ein kleines Vorschaubild
+    (`bilder/<plattform>/<id>.jpg`; Metas Bildadressen laufen ab, deshalb beim ersten Sichten). -> {texte, bilder}."""
+    laden = laden or _bild_laden
+    texte = [{"plattform": plattform, "id": str(b["id"]), **({"text": b["text"]} if "text" in b else {}),
+              **({"angereichert": True} if angereichert else {})}
+             for b in beitraege if "text" in b or angereichert]
+    n_bild = 0
+    if bilder:
+        for b in beitraege:
+            ziel = meta.bild_pfad(plattform, b["id"])
+            if not b.get("bild_url") or ziel.exists():
+                continue
+            roh = laden(b["bild_url"])
+            klein = _bild_verkleinern(roh) if roh else None
+            if klein:
+                ziel.parent.mkdir(parents=True, exist_ok=True)
+                tmp = ziel.with_suffix(".tmp")
+                tmp.write_bytes(klein)
+                tmp.replace(ziel)
+                n_bild += 1
+    return {"texte": meta.texte_eintragen(texte), "bilder": n_bild}
+
+
 def ig_beitraege(ig: str, token: str, heute: date, *, medien_tage: int = 8, http=None, auswahl=None,
                  bekannte: list | None = None, max_abrufe: int | None = None, seiten_max: int = 6) -> dict:
     """Beitraege/Reels des Instagram-Kontos einzeln (Lebenszeit-Werte). Ohne `auswahl`: bis `medien_tage` alt und einmal
@@ -1016,8 +1246,8 @@ def ig_beitraege(ig: str, token: str, heute: date, *, medien_tage: int = 8, http
     out = {"beitraege": [], "fehler": {}, "abgebrochen": False, "fehler_ids": [], "begrenzt": False}
     # Beitraege: Liste seitenweise, bis 31 Tage zurueck
     grenze_neu, alt_von, alt_bis = heute - timedelta(days=medien_tage), heute - timedelta(days=30), heute - timedelta(days=28)
-    params, seiten, medien = {"fields": "id,timestamp,media_product_type,media_type,permalink", "limit": 50,
-                              "access_token": token}, 0, []
+    params, seiten, medien = {"fields": "id,timestamp,media_product_type,media_type,permalink,caption,thumbnail_url,media_url",
+                              "limit": 50, "access_token": token}, 0, []
     pfad = f"{ig}/media"
     while pfad and seiten < seiten_max:
         d = http(pfad, params)
@@ -1050,7 +1280,7 @@ def ig_beitraege(ig: str, token: str, heute: date, *, medien_tage: int = 8, http
             break
         abrufe += 1
         reel = x.get("media_product_type") == "REELS"
-        w, msg, code = _ig_medien_werte(x["id"], IG_REELS if reel else IG_MEDIEN, token, http)
+        w, msg, code = _ig_werte(x["id"], IG_REELS if reel else IG_MEDIEN, token, http)
         if msg and _zu_wenig_zuschauer(msg):            # MZ11: Meta zeigt noch keine Zahlen -- naechster Lauf
             continue
         if msg:
@@ -1062,7 +1292,9 @@ def ig_beitraege(ig: str, token: str, heute: date, *, medien_tage: int = 8, http
             continue
         out["beitraege"].append({"id": x["id"], "format": x.get("media_product_type") or x.get("media_type") or "",
                                  "datum": tag, "werte": w, "link": str(x.get("permalink") or ""),
-                                 "zeit": str(x.get("timestamp") or "")})
+                                 "zeit": str(x.get("timestamp") or ""),
+                                 **(_inhalt(x.get("caption", ""), x.get("thumbnail_url") or x.get("media_url"))
+                                    if "caption" in x or x.get("media_url") or x.get("thumbnail_url") else {})})
     return out
 
 
@@ -1248,6 +1480,7 @@ def instagram_lauf(meta: MetaZahlen, rw, ig: str, token: str, heute: date | None
         meta.schreiben(tage_neu, "instagram", von=von)
         meta.schreiben(fenster_neu, "instagram", von=von, typ="fenster7")
         meta.eintragen(neu, von=von)
+        inhalte_sichern(meta, "instagram", d["beitraege"])              # POSTINGS P1/P2: Text, Vorschaubild
         for w in wochen:
             rw.erfassen("instagram", w["woche"], w["werte"], quelle="api",
                         notiz="automatisch (Meta-Schnittstelle, eigenes Konto)", von=von)
@@ -1265,14 +1498,15 @@ def instagram_lauf(meta: MetaZahlen, rw, ig: str, token: str, heute: date | None
 def stories_lauf(meta: MetaZahlen, ig: str, token: str, *, probe: bool = False, von: str = "LUNA", http=None) -> dict:
     """Stories leben 24 Stunden -- stuendlich aufgerufen, damit der letzte Stand vor dem Ablauf gesichert ist."""
     http = http or _http
-    d = http(f"{ig}/stories", {"fields": "id,timestamp,media_type,permalink", "access_token": token})
+    d = http(f"{ig}/stories", {"fields": "id,timestamp,media_type,permalink,media_url,thumbnail_url", "access_token": token})
     msg, _ = _fehler(d)
     if msg:
         return {"probe": probe, "stories": 0, "neu": 0, "fehler": {"stories": msg}}
     alt, neu, fehler, ohne = meta.letzte("story"), [], {}, meta.ohne_link("story", "instagram")
     ig_fol = _letzter_follower(meta, "instagram")
+    inhalte = []
     for s in d.get("data") or []:
-        w, msg, code = _ig_medien_werte(s["id"], IG_STORY[:-1], token, http)
+        w, msg, code = _ig_werte(s["id"], tuple(m for m in IG_STORY if m != "navigation"), token, http)
         if not msg:
             nav, msg, code = _ig_medien_werte(s["id"], ("navigation",), token, http)
             w.update(nav)
@@ -1288,8 +1522,11 @@ def stories_lauf(meta: MetaZahlen, ig: str, token: str, *, probe: bool = False, 
                         "datum": str(s.get("timestamp") or "")[:10], "zeit": str(s.get("timestamp") or ""), "werte": w,
                         "stand_am": datetime.now().date().isoformat(), **({"link": s["permalink"]} if s.get("permalink") else {}),
                         **raten(w, "instagram", ig_fol)})
+        if s.get("thumbnail_url") or s.get("media_url"):                     # POSTINGS P2: Vorschaubild sichern
+            inhalte.append({"id": s["id"], **_inhalt(None, s.get("thumbnail_url") or s.get("media_url"))})
     if not probe:
         meta.eintragen(neu, von=von)
+        inhalte_sichern(meta, "instagram", inhalte)
     return {"probe": probe, "stories": len(d.get("data") or []), "neu": len(neu), "fehler": fehler}
 
 

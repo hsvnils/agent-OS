@@ -34,6 +34,9 @@ TAG_METRIKEN = {"views": "aufrufe", "estimatedMinutesWatched": "minuten", "avera
 GELD_METRIKEN = {"estimatedRevenue": "summe", "estimatedAdRevenue": "werbung", "estimatedRedPartnerRevenue": "premium",
                  "grossRevenue": "brutto", "monetizedPlaybacks": "monetarisierte_wiedergaben", "adImpressions": "anzeigen",
                  "cpm": "cpm", "playbackBasedCpm": "wiedergabe_cpm"}
+VIDEO_METRIKEN = {"estimatedMinutesWatched": "minuten", "averageViewDuration": "dauer_sek_schnitt",
+                  "averageViewPercentage": "angesehen_prozent", "subscribersGained": "follows",
+                  "subscribersLost": "unfollows", "shares": "shares"}   # POSTINGS P1: je Video (Lebenszeit, Analytics)
 WAEHRUNG = "EUR"
 NACHLAUF_TAGE = 7                     # je Lauf erneut geholt: YouTube schreibt die letzten Tage noch fort
 VERZUG_TAGE = 3                       # so viele Tage vor gestern kann ein Tageswert noch fehlen (kein Fehler)
@@ -165,7 +168,10 @@ def videos(abruf, uploads: str, *, max_seiten: int = 40) -> tuple[list, str]:
             if dauer is not None:
                 werte["dauer_sek"] = dauer
             zeit = str(sn.get("publishedAt") or "")
-            out.append({"id": str(v.get("id")), "format": "LIVE" if sn.get("liveBroadcastContent") not in (None, "none") else
+            th = sn.get("thumbnails") or {}
+            bild = ((th.get("medium") or th.get("high") or th.get("default") or {}).get("url"))
+            text = "\n".join(x for x in (str(sn.get("title") or ""), str(sn.get("description") or "")) if x)
+            out.append({"text": text[:500], **({"bild_url": bild} if bild else {}), "id": str(v.get("id")), "format": "LIVE" if sn.get("liveBroadcastContent") not in (None, "none") else
                         ("KURZ" if dauer is not None and dauer <= 180 else "VIDEO"), "datum": zeit[:10], "zeit": zeit,
                         "werte": werte, "link": f"https://www.youtube.com/watch?v={v.get('id')}"})
     return out, ""
@@ -235,6 +241,18 @@ def youtube_lauf(meta: "mz.MetaZahlen", rw, abruf, heute: date | None = None, *,
     vids, f = videos(abruf, uploads) if uploads else ([], "keine Upload-Liste")
     if f:
         fehler["videos"] = f
+    if vids:                                                    # POSTINGS P1: Analytics je Video (Lebenszeit)
+        d = abruf.bericht({"ids": "channel==MINE", "startDate": str(sn.get("publishedAt") or "2005-04-23")[:10],
+                           "endDate": gestern.isoformat(), "metrics": ",".join(VIDEO_METRIKEN), "dimensions": "video",
+                           "sort": "-estimatedMinutesWatched", "maxResults": 200})
+        if _fehler(d):
+            fehler["videos_analytics"] = _fehler(d)
+        else:
+            spalten = [c.get("name") for c in d.get("columnHeaders") or []]
+            je = {str(z[0]): {VIDEO_METRIKEN[k]: _zahl(v) for k, v in zip(spalten[1:], z[1:])
+                              if k in VIDEO_METRIKEN and _zahl(v) is not None} for z in d.get("rows") or []}
+            for v in vids:
+                v["werte"].update(je.get(v["id"]) or {})
     b_neu, _ = mz._beitrag_ereignisse(meta, "youtube", vids, heute, stand.get("follower"))
     neu += b_neu
     tage_neu = meta.neu_oder_geaendert(tw, "youtube")
@@ -249,6 +267,7 @@ def youtube_lauf(meta: "mz.MetaZahlen", rw, abruf, heute: date | None = None, *,
         meta.schreiben(tage_neu, "youtube", von=von)
         meta.schreiben(geld_neu, "youtube", von=von, typ="einnahmen")
         meta.eintragen(neu, von=von)
+        mz.inhalte_sichern(meta, "youtube", vids)                # POSTINGS P1/P2: Titel/Beschreibung, Vorschaubild
         for m, w in wochen:
             rw.erfassen("youtube", m, w, quelle="api", notiz="automatisch (YouTube Analytics, eigener Kanal)", von=von)
     return {"probe": probe, "tage_neu": len(tage_neu), "letzter_tag": max(tw) if tw else (max(bisher) if bisher else ""),

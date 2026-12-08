@@ -1,11 +1,11 @@
 # Roadmap: Postings -- jeder Beitrag mit Herkunft und allen Zahlen
 
-- Status: geplant
+- Status: in Umsetzung
 - Stand: 2026-12-08
 - Arbeitsbranch: `ai/plan-postings` (Plan); Umsetzung je Etappe auf eigenem Branch `ai/postings-p<n>`
 - Basiscommit: `1e767e6`
-- Naechster Schritt: CEO liest den Plan und gibt Go (Empfehlung: P1 + P2 am Stueck, dann P3 mit Beispielbildern). Vorher
-  nichts umsetzen.
+- Naechster Schritt: P1 + P2 gebaut (CEO-Go 2026-12-08, Branch `ai/postings-p1p2`) -> Merge + Deploy, Readback auf der NAS;
+  danach P3 mit Beispielbildern (iPhone, iPad, Rechner).
 - Hinweis: Diese Roadmap ist ein geplanter Ablauf und wird nur durch einen ausdruecklichen CEO-Auftrag zur aktuellen Arbeit.
   Sie aktiviert keine Umsetzung automatisch.
 
@@ -83,12 +83,23 @@ der Data API (`snippet.title`, `snippet.description`, `snippet.thumbnails`).
 - Text je Beitrag wird einmal gespeichert (Feld `text`, gekuerzt auf 500 Zeichen) und bei Aenderung neu.
 - Rueckblick: alle bekannten Beitraege einmal mit den neuen Kennzahlen nachholen (Auslastungsbremse wie MZ11).
 - Gate: Tests mit Gegenprobe; Readback auf der NAS (je Format mindestens ein Beitrag mit den neuen Feldern).
+- **Stand 2026-12-08: gebaut.** Kennzahl-Listen `IG_MEDIEN`/`IG_REELS`/`IG_STORY`, `FB_POST` + `FB_VIDEO` erweitert; robuster
+  Abruf `_ig_werte`/`_fb_insights` (bei Code 100 einzeln, BF-124); Profil-Aktivitaet nach Art; Text und Bildadresse aus den
+  Listen (`FB_POST_FELDER`, `FB_REEL_FELDER`, Instagram `caption`/`thumbnail_url`/`media_url`); Texte in
+  `meta_zahlen/texte.jsonl`; YouTube je Video aus Analytics (`VIDEO_METRIKEN`) + Titel/Beschreibung; Rueckblick
+  `meta_zahlen.anreichern` im naechtlichen Luecken-Teil (120 je Plattform und Nacht, neueste zuerst, Engagement je Follower
+  alter Beitraege bleibt beim alten Wert, geloeschte gelten als erledigt). Echtprobe auf der NAS mit dem neuen Code (nur lesend,
+  Wegwerf-Ordner): alle neuen Kennzahlen kommen, keine Fehler. Tests `orchestrator/tests/test_postings_zahlen.py` (12), 11
+  Gegenproben rot.
 
 ### P2 Vorschaubilder (klein, Risiko niedrig)
 - Metas Bildadressen laufen nach kurzer Zeit ab -> beim ersten Sichten ein kleines Vorschaubild (z. B. 320 px, JPEG) nach
   `meta_zahlen/bilder/` speichern (eigene Inhalte, kein Modell); Backup wie `beitraege/`.
 - Speicherbedarf schaetzen und messen (Ziel: unter 50 KB je Beitrag).
 - Gate: Test; Readback (Bild je neuem Beitrag vorhanden).
+- **Stand 2026-12-08: gebaut.** `inhalte_sichern` laedt einmal je Inhalt (`_bild_laden`, nur `BILD_HOSTS`, nur https,
+  hoechstens 8 MB) und verkleinert mit Pillow auf 320 px JPEG (Test: < 50 KB); Ordner `meta_zahlen/bilder/` im Backup
+  (`deploy/backup-from-nas.sh`), Netz-Waechter-Eintrag. Echtprobe: Bild von Instagram geladen (206 KB roh).
 
 ### P3 Unterpunkt „Postings“ in LUNA-OS (mittel, Risiko niedrig)
 - Neue Seite unter Social-Media: Liste aller Beitraege, neueste oben; Spalten je nach Breite: Vorschaubild, Kanal + Format,
