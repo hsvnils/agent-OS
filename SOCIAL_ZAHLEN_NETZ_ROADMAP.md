@@ -7,7 +7,9 @@
 - Naechster Schritt: N1 + N2 live seit 2026-12-08 (Deploy geprueft, erster Lauf 09:08 alle vier Teile ok,
   `meta_zahlen/tageslauf.json` angelegt) -> drei Naechte beobachten (Gate N2, bis 2026-12-11). N3 live seit 2026-12-08 09:56
   (erster Luecken-Lauf ok, keine Luecken; Waechter sieht `social_alter_h`). N4 live seit 2026-12-08 10:16 (erster Vermerk:
-  2 Stories sichtbar, 2 Staende gesichert). N5 erst nach CEO-Go, N6 ist CEO-Tor.
+  2 Stories sichtbar, 2 Staende gesichert). N5 gebaut (Beispiele vom CEO abgenommen 2026-12-08, Branch
+  `ai/social-netz-n5`) -> Merge + Deploy. Danach eine Woche ohne Luecke beobachten (bis 2026-12-15) und CEO-Abnahme der
+  Roadmap. N6 ist CEO-Tor.
 - Hinweis: Diese Roadmap ist ein geplanter Ablauf und wird nur durch einen ausdruecklichen CEO-Auftrag zur aktuellen Arbeit.
   Sie aktiviert keine Umsetzung automatisch.
 
@@ -132,6 +134,13 @@ auch wenn sich nichts geaendert hat. Faellt ein Lauf aus, wird er **am selben Ta
 - LUNA-OS (Social-Media -> Reichweiten): Abdeckungsuebersicht Reihe x letzte 30 Tage (✓ gesichert, ↺ nachgetragen, ✗ fehlt).
 - Verlaufsgrafiken zeigen echte Luecken als Luecke statt sie zu verbinden.
 - Beispiele zuerst zeigen (iPhone, iPad, Rechner), dann finaler Einbau.
+- **Stand 2026-12-08: gebaut.** Beispiele (Vorher / Nachher mit echten Daten / Beispiel mit kuenstlichen Luecken, drei
+  Groessen) vom CEO abgenommen. `social_luecken.abdeckung` (Zustand je Reihe und Tag: gesichert, nachgetragen, fehlt, offen,
+  kommt morgen, vor Beginn) und `stories_status` haengen an `GET /api/reichweite/meta`; Kachel „🧩 Abdeckung · letzte 30 Tage“
+  unter Social-Media -> Reichweiten (Details in `UI.md`). „Nachgetragen“ nur mit ausdruecklichem Vermerk: der Luecken-Waechter
+  schreibt je nachgeholtem Tag ein Ereignis `nachtrag` -- die erste Idee („spaeter als am Folgetag gespeichert“) haette den
+  per Rueckblick gespeicherten Monat faelschlich als nachgetragen gezeigt (verworfen). Tageskurven zeigen Luecken als
+  Unterbrechung. Tests `TestN5Abdeckung` 1-6, 5 Gegenproben rot.
 
 ### N6 TikTok und YouTube taeglich (Planung, CEO-Tor)
 - Taegliche Zahlen gibt es nur ueber die offiziellen Schnittstellen (YouTube Analytics API, TikTok-API fuer Creator). Das braucht

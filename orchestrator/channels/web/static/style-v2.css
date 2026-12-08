@@ -1743,6 +1743,35 @@ i.v2-ak-fdash { background: transparent !important; border: 2px dashed var(--v2-
 .v2-zl-liste .v2-zl-zeile { break-inside: avoid; }
 @media (max-width: 700px) { .v2-spalten, .v2-spalten-breit { column-width: auto; column-count: 1; } }
 
+/* SOCIAL_ZAHLEN_NETZ N5: Abdeckung je Reihe und Tag */
+.v2-abd-gitter { display: flex; flex-direction: column; gap: 6px; margin: 8px 0 10px; }
+.v2-abd-zeile { display: grid; grid-template-columns: 220px minmax(0, 1fr); align-items: center; gap: 12px; }
+.v2-abd-name { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; min-width: 0; }
+.v2-abd-name b { font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.v2-abd-zahl { color: var(--v2-muted); font-variant-numeric: tabular-nums; }
+.v2-abd-zahl.ok { color: var(--v2-green); } .v2-abd-zahl.warn { color: var(--v2-amber); } .v2-abd-zahl.err { color: var(--v2-red); }
+.v2-abd-tage { display: grid; grid-template-columns: repeat(30, minmax(0, 1fr)); gap: 3px; }   /* volle Breite, keine Leerflaeche */
+.v2-abd-tage-achse { display: flex; justify-content: space-between; color: var(--v2-muted); }
+.v2-abd { display: inline-flex; align-items: center; justify-content: center; height: 22px; min-width: 0; border-radius: 4px;
+  font-size: 11px; font-style: normal; font-weight: 700; line-height: 1; }
+.v2-abd.ok { color: var(--v2-green); background: var(--v2-green-soft); }
+.v2-abd.nach { color: var(--v2-accent); background: var(--v2-accent-soft); }
+.v2-abd.fehlt { color: var(--v2-red); background: var(--v2-red-soft); }
+.v2-abd.offen { color: var(--v2-amber); background: var(--v2-amber-soft); }
+.v2-abd.morgen { box-shadow: inset 0 0 0 1px var(--v2-line); }
+.v2-abd.vor { background: repeating-linear-gradient(135deg, var(--v2-line-soft) 0 2px, transparent 2px 5px); }
+.v2-abd-leg { flex-wrap: wrap; row-gap: 4px; }
+.v2-abd-leg span { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+.v2-abd-leg .v2-abd { width: 16px; height: 16px; font-size: 10px !important; }
+.v2-abd-warn { color: var(--v2-red); }
+@media (max-width: 700px) {
+  .v2-abd-zeile { grid-template-columns: minmax(0, 1fr); gap: 3px; }
+  .v2-abd-achse .v2-abd-name { display: none; }
+  .v2-abd-tage { gap: 2px; }
+  .v2-abd { height: 14px; border-radius: 2px; font-size: 8px; }
+  .v2-abd.ok { font-size: 0; }               /* schmal: gruene Flaeche genuegt, Zeichen nur fuer Abweichungen */
+}
+
 /* ============================================================================
    GLAS G1 (CEO 2026-12-07): Stil „Glas“ (Liquid-Glass-Anmutung) als Umschalter neben „Jarvis“.
    Nur ueber html.v2-glas aktiv; Jarvis bleibt unveraendert. Text bleibt auf ausreichend deckenden Flaechen.

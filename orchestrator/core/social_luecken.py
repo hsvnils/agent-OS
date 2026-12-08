@@ -107,7 +107,10 @@ def nachtragen(meta: "mz.MetaZahlen", rw, heute: date, *, seite: tuple = ("", ""
             else:
                 offen.setdefault(_name(reihe), []).append(d)
     meta.eintragen([{"typ": "fehlt", "plattform": f["reihe"].split("/")[0], "datum": f["datum"],
-                     "werte": {"reihe": f["reihe"], "grund": f["grund"]}} for f in fehlt_neu], von=von)
+                     "werte": {"reihe": f["reihe"], "grund": f["grund"]}} for f in fehlt_neu]
+                   # N5: jeden nachgeholten Tag vermerken -> Abdeckung zeigt ihn als „nachgetragen“
+                   + [{"typ": "nachtrag", "plattform": r[1], "datum": d, "werte": {"reihe": _name(r)}}
+                      for r, ds in vorher.items() for d in ds if d not in nachher.get(r, [])], von=von)
     return {"luecken": {_name(r): len(ds) for r, ds in vorher.items()},
             "nachgetragen": {_name(r): len(ds) - len(nachher.get(r, [])) for r, ds in vorher.items()
                              if len(ds) > len(nachher.get(r, []))},
@@ -124,3 +127,74 @@ def meldung(res: dict, max_zeilen: int = 6) -> str:
         je.setdefault(f"{x['reihe']} ({x['grund']})", []).append(x["datum"])
     zeilen = [f"• {k}: {', '.join(d[8:10] + '.' + d[5:7] + '.' for d in ds)}" for k, ds in list(je.items())[:max_zeilen]]
     return "📉 Social-Zahlen: Diese Tage fehlen und sind nicht mehr zu holen:\n" + "\n".join(zeilen)
+
+
+NAMEN = {("tag", "facebook"): "Facebook · Tageswerte", ("einnahmen", "facebook"): "Facebook · Einnahmen",
+         ("tag", "instagram"): "Instagram · Tageswerte", ("fenster7", "instagram"): "Instagram · 7-Tage-Wert",
+         ("stand", "instagram"): "Instagram · Follower-Stand", ("demografie", "instagram"): "Instagram · Zielgruppe",
+         ("engagement", "alle"): "Engagement-Rate"}
+
+
+def abdeckung(meta: "mz.MetaZahlen", heute: date, *, tage: int = 30) -> dict:
+    """SOCIAL_ZAHLEN_NETZ N5: Abdeckung je Reihe fuer die letzten `tage` Tage bis heute -- je Tag ein Zustand:
+    `ok` gesichert, `nach` vom Luecken-Waechter nachgetragen (Ereignis `nachtrag` bzw. `nachgetragen`), `fehlt` vermerkt
+    nicht mehr holbar, `offen` noch nicht da (wird noch nachgeholt), `morgen` Tageswert von heute (kommt erst morgen),
+    `vor` vor Beginn der taeglichen Fuehrung und ohne Eintrag. Liest log.jsonl einmal."""
+    tage_liste = [(heute - timedelta(days=i)).isoformat() for i in range(tage - 1, -1, -1)]
+    da, nach, fehlt = set(), set(), set()
+    for e in meta._log():
+        typ, pl, d = e.get("typ"), e.get("plattform"), str(e.get("datum") or "")
+        if not d or d < tage_liste[0]:
+            continue
+        if typ in ("fehlt", "nachtrag"):
+            (fehlt if typ == "fehlt" else nach).add((str((e.get("werte") or {}).get("reihe")), d))
+            continue
+        r = (typ, pl)
+        if r not in REIHEN:
+            continue
+        da.add((r, d))
+        if e.get("nachgetragen"):
+            nach.add((_name(r), d))
+    reihen = []
+    for r, (seit, art, _) in REIHEN.items():
+        tag_reihe = r[0] in ("tag", "einnahmen", "fenster7")        # Wert gehoert zum Vortag des Laufs
+        zellen = []
+        for d in tage_liste:
+            if (r, d) in da:
+                z = "nach" if (_name(r), d) in nach else "ok"
+            elif tag_reihe and d == tage_liste[-1]:
+                z = "morgen"
+            elif (_name(r), d) in fehlt:
+                z = "fehlt"
+            elif d < seit:
+                z = "vor"
+            else:
+                z = "offen"
+            zellen.append(z)
+        reihen.append({"id": _name(r), "name": NAMEN[r], "nachholbar": art is not None, "zellen": zellen,
+                       "gesichert": sum(z in ("ok", "nach") for z in zellen),
+                       "erwartet": sum(z not in ("vor", "morgen") for z in zellen)})
+    return {"tage": tage_liste, "reihen": reihen}
+
+
+def stories_status(pfad, *, jetzt: float | None = None) -> dict | None:
+    """N5: letztes Lebenszeichen des Story-Laufs (N4) fuer die Anzeige -- Zeit, sichtbare Stories, ok, Vermerke der
+    letzten 24 h (Soll 24). None = noch kein Vermerk."""
+    import json
+    import time
+    from pathlib import Path
+    try:
+        x = json.loads(Path(pfad).read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+    jetzt = jetzt if jetzt is not None else time.time()
+    alter_h = round((jetzt - float(x.get("ts") or 0)) / 3600, 1)
+    vl = x.get("verlauf") or []
+    grenze = vl[-1]["zeit"] if vl else ""
+    try:
+        from datetime import datetime as _dt
+        g = (_dt.fromisoformat(grenze) - timedelta(hours=24)).isoformat(timespec="minutes") if grenze else ""
+    except ValueError:
+        g = ""
+    return {"zeit": x.get("zeit", ""), "stories": x.get("stories", 0), "ok": bool(x.get("ok")), "alter_h": alter_h,
+            "vermerke_24h": sum(1 for v in vl if str(v.get("zeit", "")) > g), "grund": x.get("grund", "")}
