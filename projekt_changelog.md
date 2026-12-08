@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-08 18:28] — Claude Code
+- **Was:** Deploy OFC-Beitragslauf B4 geprueft (read-only): md5 der 5 Dateien NAS = main, app v261 / style v152, Erinnerung eingeplant (Automatik an, Termin 2027-01-08 10:00, noch kein Lauf), Vorschau der Erinnerung liefert den freigegebenen Betreff. Zahlungsaufforderung weiter unversendet (63 bereit). To-dos in LUNA-OS angelegt: 07.01.2027 19:00 Telegram-Liste pruefen, 08.01.2027 14:00 Versand pruefen und B4 abnehmen.
+- **Warum:** CEO 2026-12-08: „Deploy gemacht“.
+- **Betroffen:** NAS `luna-os`, `todos/log.jsonl`; `projekt_changelog.md`
+
 ## [2026-12-08 18:16] — Claude Code
 - **Was:** Merge `ai/ofc-beitrag-b4` nach main (Erinnerung am 08.01. automatisch), Branch geloescht; Deploy vorbereitet.
 - **Warum:** CEO 2026-12-08: „Push gemacht, Go fuer Merge, Push und Deploy“.
