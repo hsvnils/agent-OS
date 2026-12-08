@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-08 18:36] — Claude Code
+- **Was:** Merge `ai/ofc-beitrag-b5` nach main (Kuendigung ab 15.01. per Klick), Branch geloescht; Deploy vorbereitet.
+- **Warum:** CEO 2026-12-08: „Push gemacht, Go fuer Merge, Push und Deploy“.
+- **Betroffen:** main; `orchestrator/core/ofc_beitragslauf.py`, `orchestrator/channels/web/*`
+
 ## [2026-12-08 18:34] — Claude Code
 - **Was:** OFC-Beitragslauf B5: Kuendigung ab 15.01. nur per Klick (je Mitglied oder alle Vorgemerkten), Vormerk-Liste per Telegram am 15.01. ab 9 Uhr, Kuendigungsmail (Text vom CEO freigegeben), danach Archiv, unbezahlte Karten kommender Spiele zurueck an den Fanclub, Beitrag „erlassen“; Abschnitt „✂️ Kuendigung“ und Reiter „Vorgemerkt“ in LUNA-OS.
 - **Warum:** CEO 2026-12-08: „Go fuer B5“; „Passt, bau B5 final ein“.
