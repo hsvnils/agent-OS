@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-08 13:36] — Claude Code
+- **Was:** YouTube-Anbindung (SOCIAL_ZAHLEN_NETZ N6c) live und geprueft: Zustimmung des CEO per `deploy/youtube_oauth.py` (Kanal bestaetigt, Token MACO470 + NAS), Container neu erstellt, erster Lauf 13:34 ok. Gesichert: 980 Tage Tageswerte ab 31.03.2024 ohne Luecke, 980 Einnahmen-Tage (0,00 EUR, Kanal nicht monetarisiert), Abonnenten-Stand, Zielgruppe, 26 Videos, 139 Wochen in den Reichweiten; Abdeckung YouTube 27/27.
+- **Warum:** CEO meldet Zustimmung und „Neu erstellt“; Abnahme read-only.
+- **Betroffen:** `SOCIAL_ZAHLEN_NETZ_ROADMAP.md`, `ROADMAP.md`, `governance/zugriffs-policy.md`, `projekt_changelog.md`
+
 ## [2026-12-08 13:29] — Claude Code
 - **Was:** Deploy N6c auf der NAS geprueft: sieben Code-Dateien md5-gleich mit main, LUNA-OS liefert app v254; Social-Lauf-Teil `youtube` lief 13:29 ohne Zugang sauber durch („nicht eingerichtet“). Naechster Schritt: Zustimmung des CEO per `deploy/youtube_oauth.py`.
 - **Warum:** CEO meldet „Deploy gemacht“; Abnahme read-only.

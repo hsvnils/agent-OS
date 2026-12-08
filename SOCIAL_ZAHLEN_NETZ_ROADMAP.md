@@ -10,8 +10,8 @@
   2 Stories sichtbar, 2 Staende gesichert). N5 live seit 2026-12-08 (Abdeckung in LUNA-OS, alle Reihen
   vollstaendig; Sichtabnahme CEO 2026-12-08 ok). To-do `A-2f7b3ebe` (15.12.): eine Woche ohne Luecke beobachten (bis 2026-12-15) und CEO-Abnahme der
   Roadmap. N6: Plan und Bewertung stehen (2026-12-08); naechster Schritt N6a
-  -- YouTube: Kanal-Inhaber geklaert, N6b freigegeben, N6c gebaut -> Merge, Deploy, Zustimmung durch den
-  CEO. TikTok: Kontotyp offen.
+  -- YouTube live seit 2026-12-08 (N6c, ganze Historie ab 31.03.2024 gesichert). TikTok: Kontotyp offen
+  (N6a/N6d/N6e).
 - Hinweis: Diese Roadmap ist ein geplanter Ablauf und wird nur durch einen ausdruecklichen CEO-Auftrag zur aktuellen Arbeit.
   Sie aktiviert keine Umsetzung automatisch.
 
@@ -225,8 +225,14 @@ auch wenn sich nichts geaendert hat. Faellt ein Lauf aus, wird er **am selben Ta
   NAS-`.env`, nichts angezeigt). Abruf ueber google-api-python-client (statische Beschreibung, Parameter in den Tests offline
   geprueft). Tests `orchestrator/tests/test_youtube_zahlen.py` (13), 10 Gegenproben rot.
   **Deploy 2026-12-08 13:28:** Code md5-gleich mit main, LUNA-OS liefert app v254; Teil `youtube` lief 13:29 ohne Zugang
-  sauber durch (erledigt mit Hinweis „nicht eingerichtet“). **Offen:** Zustimmung durch den CEO, `force-recreate` beider
-  Container, Readback (Historie, Abdeckung).
+  sauber durch (erledigt mit Hinweis „nicht eingerichtet“).
+  **Live 2026-12-08:** Zustimmung des CEO 13:30 (`deploy/youtube_oauth.py`: Kanal „Hanserautisch“ bestaetigt, Analytics-Probe
+  ok, Token in MACO470- und NAS-`.env`), `force-recreate`, erster Lauf 13:34 ok. Readback: 980 Tage Tageswerte
+  2024-03-31 bis 2026-12-05 **ohne Luecke** (YouTube-Verzug 3 Tage bestaetigt), 980 Einnahmen-Tage (alle 0,00 EUR -- Kanal
+  nicht monetarisiert), Abonnenten-Stand 448, Zielgruppe, 26 Videos mit Stand, 139 Wochen in den Reichweiten; Abdeckung
+  YouTube 27/27 Tage. Beobachtung: Summe der Tagesaufrufe (24.030) > Aufrufe gesamt laut Kanal (20.425) und 26 Videos statt
+  20 -- YouTube zaehlt im Kanal-Stand nur oeffentliche Videos bzw. andere Zaehlweise; Werte werden so gespeichert, wie
+  YouTube sie liefert.
 
 Reihenfolge: N1 -> N2 -> N3 -> N4 -> N5; N6 unabhaengig, nur nach CEO-Go.
 
