@@ -1648,10 +1648,17 @@ def dashboard(meta: MetaZahlen, heute: date | None = None) -> dict:
     """META_ZAHLEN MZ7: Social-Media-Dashboard auf der Bereichs-Startseite -- letzte 7 ganze Tage gegen die 7 davor,
     Aufrufe je Tag (28 Tage) je Plattform, Follower-Stand, bester Beitrag der Woche, Einnahmen-Schaetzung im Monat."""
     heute = heute or date.today()
-    tage = {p: meta.tage(p) for p in ("facebook", "instagram")}
+    tage = {p: meta.tage(p) for p in ("facebook", "instagram", "youtube")}      # SOCIAL_ZAHLEN_NETZ: YouTube (CEO 2026-12-08)
+    for w in tage["youtube"].values():                  # YouTube-Interaktionen wie bei Meta: Likes + Kommentare + Shares
+        teile = [w.get(k) for k in ("likes", "kommentare", "shares") if isinstance(w.get(k), (int, float))]
+        if teile and "interaktionen" not in w:
+            w["interaktionen"] = int(sum(teile))
     gestern = heute - timedelta(days=1)
     fenster = lambda ab, n: {(ab - timedelta(days=i)).isoformat() for i in range(n)}
-    jetzt7, vor7 = fenster(gestern, 7), fenster(gestern - timedelta(days=7), 7)
+    # YouTube liefert mit 2-3 Tagen Verzug -> eigenes 7-Tage-Fenster bis zum letzten gelieferten Tag (sonst fehlen Tage)
+    ende = {p: gestern for p in tage}
+    if tage["youtube"]:
+        ende["youtube"] = min(gestern, date.fromisoformat(max(tage["youtube"])))
 
     def summe(p: str, tage_menge: set, k: str):
         werte = [w.get(k) for d, w in tage[p].items() if d in tage_menge and isinstance(w.get(k), (int, float))]
@@ -1659,7 +1666,8 @@ def dashboard(meta: MetaZahlen, heute: date | None = None) -> dict:
 
     woche = {}
     for p in tage:
-        x = {}
+        jetzt7, vor7 = fenster(ende[p], 7), fenster(ende[p] - timedelta(days=7), 7)
+        x = {"bis": ende[p].isoformat()}
         for k in ("aufrufe", "interaktionen"):
             x[k], x[k + "_vorher"] = summe(p, jetzt7, k), summe(p, vor7, k)
         f, u = summe(p, jetzt7, "follows"), summe(p, jetzt7, "unfollows")
@@ -1672,8 +1680,10 @@ def dashboard(meta: MetaZahlen, heute: date | None = None) -> dict:
         reihe.append({"datum": d, **{p: (tage[p].get(d) or {}).get("aufrufe") for p in tage}})
     fb_f = [w["follower"] for _, w in sorted(tage["facebook"].items()) if isinstance(w.get("follower"), (int, float))]
     ig_stand = meta.tage("instagram", "stand")
+    yt_stand = meta.tage("youtube", "stand")
     follower = {"facebook": int(fb_f[-1]) if fb_f else None,
-                "instagram": int((list(ig_stand.values()) or [{}])[-1].get("follower") or 0) or None}
+                "instagram": int((list(ig_stand.values()) or [{}])[-1].get("follower") or 0) or None,
+                "youtube": int((list(yt_stand.values()) or [{}])[-1].get("follower") or 0) or None}   # Abonnenten
     ab7 = (heute - timedelta(days=7)).isoformat()
     letzte: dict[tuple, dict] = {(e["plattform"], str(e.get("id"))): e for e in meta.letzte_ereignisse().values()
                                  if e.get("typ") == "beitrag"}
@@ -1808,14 +1818,36 @@ def dashboard_ausbau(meta: "MetaZahlen", heute: date | None = None, *, rw=None) 
     ab90 = (heute - timedelta(days=90)).isoformat()
     fb_f = {d: w["follower"] for d, w in tage["facebook"].items() if d >= ab90 and isinstance(w.get("follower"), (int, float))}
     ig_f = {d: w["follower"] for d, w in meta.tage("instagram", "stand").items() if d >= ab90 and w.get("follower")}
+    yt_f = youtube_follower_verlauf(meta, ab90)
     netto = []
     wochen = rw.wochen() if rw is not None else {}
     for i in range(12, 0, -1):
         m = (heute - timedelta(days=heute.weekday() + 7 * i)).isoformat()
         netto.append({"woche": m, **{p: ((wochen.get(p) or {}).get(m) or {}).get("werte", {}).get("follower_neu")
-                                     for p in ("facebook", "instagram")}})
+                                     for p in ("facebook", "instagram", "youtube")}})
     return {"neue_leute": neue, "format_mix": {"instagram": ig_mix, "facebook": fb_mix}, "qualitaet": qualitaet,
-            "geld_je_1000": rpm, "wachstum": {"facebook": fb_f, "instagram": ig_f, "netto_je_woche": netto}}
+            "geld_je_1000": rpm, "wachstum": {"facebook": fb_f, "instagram": ig_f, "youtube": yt_f, "netto_je_woche": netto}}
+
+
+def youtube_follower_verlauf(meta: "MetaZahlen", ab: str) -> dict[str, int]:
+    """Abonnenten je Tag fuer YouTube: vom letzten gesicherten Stand aus mit den exakten Tageswerten (gewonnen - verloren)
+    zurueckgerechnet -- der Stand selbst wird erst seit 2026-12-08 gesichert. Tage im YouTube-Verzug zaehlen als 0."""
+    st = meta.tage("youtube", "stand")
+    if not st:
+        return {}
+    anker_tag = max(st)
+    laufend = st[anker_tag].get("follower")
+    if not isinstance(laufend, (int, float)):
+        return {}
+    out = {anker_tag: int(laufend)}
+    for d, w in sorted(meta.tage("youtube").items(), reverse=True):
+        if d >= anker_tag:
+            continue
+        if d < ab:
+            break
+        out[d] = int(laufend)                           # Stand am Ende von d
+        laufend -= int(w.get("follows") or 0) - int(w.get("unfollows") or 0)
+    return dict(sorted(out.items()))
 
 
 def seite_aus_env(env: dict) -> tuple[str, str]:

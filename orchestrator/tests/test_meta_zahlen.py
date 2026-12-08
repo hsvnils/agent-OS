@@ -662,7 +662,7 @@ class TestMZ7(unittest.TestCase):
         self.assertEqual((w["instagram"]["aufrufe"], w["instagram"]["aufrufe_vorher"], w["instagram"]["tage"]), (5000, None, 1))
         self.assertEqual(len(d["reihe"]), 28)
         self.assertEqual(d["reihe"][-1]["datum"], (HEUTE - timedelta(days=1)).isoformat())        # heute nie dabei
-        self.assertEqual(d["follower"], {"facebook": 26335, "instagram": 60075})
+        self.assertEqual(d["follower"], {"facebook": 26335, "instagram": 60075, "youtube": None})
         self.assertEqual((d["bester"]["plattform"], d["bester"]["aufrufe"]), ("instagram", 9000))  # C ist aelter als 7 Tage
         self.assertEqual((d["einnahmen"]["monat"], d["einnahmen"]["usd_cent"], d["einnahmen"]["tage"], d["einnahmen"]["vormonat_usd_cent"]),
                          ("2026-12", 250, 2, 300))
@@ -681,7 +681,7 @@ class TestMZ7(unittest.TestCase):
     def test_2_leer(self):
         meta, _ = _stores()
         d = mz.dashboard(meta, HEUTE)
-        self.assertEqual((d["bester"], d["follower"], d["woche"]["facebook"]["aufrufe"]), (None, {"facebook": None, "instagram": None}, None))
+        self.assertEqual((d["bester"], d["follower"], d["woche"]["facebook"]["aufrufe"]), (None, {"facebook": None, "instagram": None, "youtube": None}, None))
         self.assertEqual(d["engagement"], {})
 
 

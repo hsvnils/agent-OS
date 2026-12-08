@@ -336,6 +336,12 @@ das einzige Design. UI-V2 ist ein **helles, glasiges, dashboard-/sektionsbasiert
   Interaktionen 7 Tage, neue Follower netto; Vergleich zur Vorwoche nur als Prozent im Badge, Vorwochenwert in der
   Unterzeile), Kurve `w8` „Aufrufe je Tag · 28 Tage“ (Facebook `--v2-ak-0`, Instagram `--v2-ak-2`, gemeinsame Skala,
   Legende immer sichtbar), Kachel `w4` „Diese Woche“. Einnahmen nur mit Recht „finanzen“.
+- **YouTube in der Uebersicht (CEO 2026-12-08):** Follower gesamt, Aufrufe/Interaktionen/neue Follower 7 Tage rechnen YouTube
+  mit (Abonnenten = Follower; Interaktionen = Likes + Kommentare + Shares), Aufschluesselung „Facebook · Instagram · YouTube“.
+  YouTube hat ein eigenes 7-Tage-Fenster bis zum letzten gelieferten Tag (`woche.youtube.bis`, 2-3 Tage Verzug), Hinweis in der
+  Fusszeile. Dritte Farbe `--v2-ak-3` (hell #0e7490, dunkel #5eead4; OKLab-Abstand >= 10,5 auch bei Rot-Gruen-Schwaeche --
+  YouTube-Rot waere zu nah am Instagram-Pink). Aufrufe-Kurve mit drei Linien und Unterbrechung bei fehlenden Tagen;
+  Follower-Wachstum dreispaltig `.v2-mz-drei` (YouTube aus Tageswerten zurueckgerechnet). Style v149 / App v256.
 - **Startseite Social-Media (MZ9):** unter „Diese Woche“ die Kacheln „Neue Leute erreicht“ (`w4`), „Format-Mix“ (`w8`,
   gestapelte Balken `.v2-mz-stapel` mit Legende), „Qualitaet je 1.000 Erreichte“ (`w6`, Tabelle IG/FB, „Ø davor“),
   „Geld je 1.000 Aufrufe“ (`w6`, Saeulen `.v2-mz-saeulen`, nur Finanzrecht), „Follower-Wachstum“ (`w12`, zwei Linien +
