@@ -18,7 +18,7 @@ Eintragsformat:
 ## Eintraege
 
 ## [2026-12-08 11:54] — Claude Code
-- **Was:** Deploy SOCIAL_ZAHLEN_NETZ N5 auf der NAS geprueft: fuenf Dateien md5-gleich mit main, `luna-os` liefert app v253 / style v147 aus; `/api/reichweite/meta` liefert `abdeckung` (alle sieben Reihen vollstaendig) und `stories_lauf` (3 Laeufe seit 10:16, ok).
+- **Was:** Deploy SOCIAL_ZAHLEN_NETZ N5 auf der NAS geprueft: fuenf Dateien md5-gleich mit main, `luna-os` liefert app v253 / style v147 aus; `/api/reichweite/meta` liefert `abdeckung` (alle sieben Reihen vollstaendig) und `stories_lauf` (3 Laeufe seit 10:16, ok). LUNA-OS-To-do `A-2f7b3ebe` (15.12. 10:00) fuer Wochenpruefung und Roadmap-Abnahme angelegt.
 - **Warum:** CEO meldet „Deploy gemacht“; Abnahme read-only.
 - **Betroffen:** `SOCIAL_ZAHLEN_NETZ_ROADMAP.md`, `ROADMAP.md`, `projekt_changelog.md`
 

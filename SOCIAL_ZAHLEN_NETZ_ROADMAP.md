@@ -8,7 +8,7 @@
   `meta_zahlen/tageslauf.json` angelegt) -> drei Naechte beobachten (Gate N2, bis 2026-12-11). N3 live seit 2026-12-08 09:56
   (erster Luecken-Lauf ok, keine Luecken; Waechter sieht `social_alter_h`). N4 live seit 2026-12-08 10:16 (erster Vermerk:
   2 Stories sichtbar, 2 Staende gesichert). N5 live seit 2026-12-08 (Abdeckung in LUNA-OS, alle Reihen
-  vollstaendig). Jetzt eine Woche ohne Luecke beobachten (bis 2026-12-15) und CEO-Abnahme der
+  vollstaendig). To-do `A-2f7b3ebe` (15.12.): eine Woche ohne Luecke beobachten (bis 2026-12-15) und CEO-Abnahme der
   Roadmap. N6 ist CEO-Tor.
 - Hinweis: Diese Roadmap ist ein geplanter Ablauf und wird nur durch einen ausdruecklichen CEO-Auftrag zur aktuellen Arbeit.
   Sie aktiviert keine Umsetzung automatisch.
