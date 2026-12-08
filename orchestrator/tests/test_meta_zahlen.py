@@ -232,7 +232,7 @@ class FakeIG:
                 return {"data": [{"name": "navigation", "total_value": {"value": 30, "breakdowns": [{"results": [
                     {"dimension_values": ["tap_forward"], "value": 20}, {"dimension_values": ["tap_exit"], "value": 10}]}]}}]}
             return {"data": [{"name": m, "values": [{"value": self.basis}]} for m in metrik.split(",")]}
-        if metrik == "follower_demographics":
+        if metrik in ("follower_demographics", "engaged_audience_demographics", "reached_audience_demographics"):   # P4
             return {"data": [{"total_value": {"breakdowns": [{"results": [{"dimension_values": ["M"], "value": 7},
                                                                          {"dimension_values": ["F"], "value": 3}]}]}}]}
         tage = (p["until"] - p["since"]) // 86400
@@ -271,7 +271,7 @@ class TestRueckblick2(unittest.TestCase):           # CEO 2026-12-06: weiter zur
         self.assertEqual((a["tage"], a["wochen"]), (b["tage"], b["wochen"]))
         self.assertEqual(list(b["tage"]), sorted(b["tage"]))
         konto = [p for pf, p in http.aufrufe if pf == "IG/insights" and "since" in p]
-        self.assertEqual(len(konto), (40 + 5 + 1) * 4)                       # 4 Sammelabrufe je Zeitraum
+        self.assertEqual(len(konto), (40 + 5 + 1) * 5 + 1)                   # 5 Sammelabrufe je Zeitraum (P4: + Profil-Klicks nach Art) + 1x neue Follower lt. Meta
 
     def test_2_alte_nullen_fallen_weg(self):
         class Null(FakeIG):
@@ -902,11 +902,12 @@ class TestMZ9(unittest.TestCase):
         echt, zaehler = MitAufteilung(), []
         w, f, _ = mz.ig_zeitraum("IG", "T", date(2026, 12, 3), date(2026, 12, 4),
                                  http=lambda pf, p: zaehler.append(p["metric"]) or echt(pf, p))
-        self.assertEqual(len(zaehler), 4, zaehler)               # Sammelabrufe: Konto, 2 Aufteilungen, Follows (statt 16)
+        self.assertEqual(len(zaehler), 5, zaehler)               # Sammelabrufe: Konto, 3 Aufteilungen (P4: + Profil-Klicks nach Art), Follows
         self.assertEqual(f, {})
         w, f, _ = mz.ig_zeitraum("IG", "T", date(2026, 12, 3), date(2026, 12, 4), http=MitAufteilung())
         self.assertEqual((w["aufrufe_follower"], w["aufrufe_nichtfollower"], w["reichweite_nichtfollower"]), (60, 40, 40))
         self.assertEqual((w["aufrufe_reel"], w["aufrufe_beitrag"], w["aufrufe_story"], w["interaktionen_reel"]), (70, 20, 9, 70))
+        self.assertEqual((w["reichweite_reel"], w["likes_story"], w["shares_beitrag"]), (70, 9, 20))   # P4: alle Werte je Format
         self.assertNotIn("aufrufe_igtv", w)
 
         class FbAufteilung(FakeMeta):

@@ -4830,6 +4830,27 @@ def reichweite_meta(request: Request):
     return u
 
 
+@app.get("/api/reichweite/postings")
+def reichweite_postings(plattform: str = "", art: str = "", tage: str = "30", sort: str = "datum", suche: str = "",
+                        seite: int = 0):
+    """POSTINGS P3: alle Beitraege aller Kanaele mit einheitlichen Zahlen, gefiltert und sortiert. Nur lesend."""
+    from zoneinfo import ZoneInfo
+    from ...core import social_postings as sp
+    return sp.liste(_meta_zahlen(), plattform=plattform, art=art, tage=None if tage in ("", "alle") else int(tage),
+                    sort=sort, suche=suche[:80], seite=seite, heute=datetime.now(ZoneInfo("Europe/Berlin")).date())
+
+
+@app.get("/api/reichweite/bild/{plattform}/{mid}")
+def reichweite_bild(plattform: str, mid: str):
+    """POSTINGS P2/P3: gesichertes Vorschaubild eines eigenen Beitrags (Dateiname wird bereinigt, kein Pfad-Ausbruch)."""
+    if plattform not in ("instagram", "facebook", "youtube"):
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Unbekannte Plattform")
+    pfad = _meta_zahlen().bild_pfad(plattform, mid)
+    if not pfad.is_file():
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Kein Vorschaubild")
+    return FileResponse(pfad, media_type="image/jpeg", headers={"Cache-Control": "private, max-age=86400"})
+
+
 @app.get("/api/reichweite/beitrag/{plattform}/{mid}")
 def reichweite_beitrag_verlauf(plattform: str, mid: str):
     """MZ10: alle gesicherten Staende eines Beitrags (Verlauf fuer Diagramme je Posting)."""

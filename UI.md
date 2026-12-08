@@ -332,6 +332,14 @@ das einzige Design. UI-V2 ist ein **helles, glasiges, dashboard-/sektionsbasiert
   **CEO 2026-12-08:** Tagesfelder **heute links**, nach rechts in die Vergangenheit (Achse „heute“ · Mitte · aeltester Tag);
   eigene Legende `.v2-abd-leg` (nicht `.v2-legend` -- deren `<i>` sind runde 9-px-Punkte) mit Feldern wie im Raster
   (22×18 px) fuer alle sechs Zustaende inkl. „kommt noch“. Style v148 / App v255.
+- **Postings (POSTINGS P3, 2026-12-08):** Unterpunkt `postings` („🧾 Postings“) unter Social-Media zwischen Reichweiten und
+  CRM. Kopf mit Summen (Beitraege, Aufrufe, Interaktionen, +Follower der Auswahl); Kachel „Filter“ mit Chips `.v2-chip`
+  (Kanal, Art, Zeitraum) und Textsuche (Enter); Liste `.v2-po-liste`: Vorschaubild 56 px, Kanal · Format · Datum, Text-Anfang
+  (Stories grau „Story“), dann Aufrufe, Erreicht, Interaktionen, Engagement, +Follower; am Rechner Tabelle mit sortierbaren
+  Spaltenkoepfen, bis 900 px Zahlen in einer Reihe unter Bild/Text (feste 64-px-Bildspalte), bis 520 px fuenf gleiche Spalten
+  ueber die volle Breite mit kurzen Beschriftungen. „–“ = liefert der Kanal fuer die Beitragsart nicht (Tooltip). Klick ->
+  Verlauf je Beitrag (`mzBeitragDetail`). 50 je Seite, „Weitere laden“. Daten `GET /api/reichweite/postings`, Bilder
+  `GET /api/reichweite/bild/<plattform>/<id>`. Style v150 / App v257.
 - **Startseite Social-Media (MZ7):** ueber den Bereichs-Kennzahlen vier Kacheln `w3` (Follower gesamt mit Engagement-Rate daneben `.v2-sm-zwei`, Aufrufe 7 Tage,
   Interaktionen 7 Tage, neue Follower netto; Vergleich zur Vorwoche nur als Prozent im Badge, Vorwochenwert in der
   Unterzeile), Kurve `w8` „Aufrufe je Tag · 28 Tage“ (Facebook `--v2-ak-0`, Instagram `--v2-ak-2`, gemeinsame Skala,

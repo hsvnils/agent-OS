@@ -166,6 +166,54 @@ def abrufen(page_id: str, token: str, heute: date, *, tage: int = 16, http=None)
                     out["tage"].setdefault(_tag_aus_ende(v["end_time"]), {})[
                         "aufrufe_follower" if f == "1" else "aufrufe_nichtfollower"] = int(wert)
         ab = ende
+    for metrik, key in SEITE_TAG.items():               # POSTINGS P4: weitere Tageswerte (nur period=day)
+        ab = heute - timedelta(days=tage + 1)
+        while ab < bis:
+            ende = min(ab + timedelta(days=_SPANNE), bis)
+            d = http(f"{page_id}/insights", {"metric": metrik, "period": "day", "access_token": token,
+                                             "since": ab.isoformat(), "until": ende.isoformat()})
+            msg, _ = _fehler(d) if isinstance(d, dict) else ("keine Antwort", 0)
+            if msg:
+                out["fehler"][metrik] = msg
+                break
+            for reihe in d.get("data") or []:
+                for v in reihe.get("values") or []:
+                    if not v.get("end_time"):
+                        continue
+                    tag_w = out["tage"].setdefault(_tag_aus_ende(v["end_time"]), {})
+                    wert = v.get("value")
+                    if isinstance(wert, dict):
+                        tag_w.update({f"{key}_{_teil(k)}": _zahl(x) for k, x in wert.items() if isinstance(x, (int, float))})
+                    elif isinstance(wert, (int, float)) and not isinstance(wert, bool):
+                        tag_w[key] = _zahl(wert)
+            ab = ende
+    ab = heute - timedelta(days=tage + 1)               # P4: Aufrufe aus Werbung / organisch je Tag
+    while ab < bis:
+        ende = min(ab + timedelta(days=_SPANNE), bis)
+        d = http(f"{page_id}/insights", {"metric": "page_media_view", "period": "day", "breakdown": "is_from_ads",
+                                         "access_token": token, "since": ab.isoformat(), "until": ende.isoformat()})
+        msg, _ = _fehler(d) if isinstance(d, dict) else ("keine Antwort", 0)
+        if msg:
+            out["fehler"]["page_media_view_werbung"] = msg
+            break
+        for reihe in d.get("data") or []:
+            for v in reihe.get("values") or []:
+                f, wert = str(v.get("is_from_ads", "")), v.get("value")
+                if f in ("0", "1") and isinstance(wert, (int, float)) and v.get("end_time"):
+                    out["tage"].setdefault(_tag_aus_ende(v["end_time"]), {})[
+                        "aufrufe_werbung" if f == "1" else "aufrufe_organisch"] = int(wert)
+        ab = ende
+    out["stand"] = {}                                   # P4: Follower nach Land/Stadt -- juengster Tag
+    for metrik, teil in SEITE_STAND.items():
+        d = http(f"{page_id}/insights", {"metric": metrik, "period": "day", "access_token": token,
+                                         "since": (bis - timedelta(days=2)).isoformat(), "until": bis.isoformat()})
+        msg, _ = _fehler(d) if isinstance(d, dict) else ("keine Antwort", 0)
+        if msg:
+            out["fehler"][metrik] = msg
+            continue
+        werte = [v.get("value") for reihe in d.get("data") or [] for v in reihe.get("values") or [] if isinstance(v.get("value"), dict)]
+        if werte:
+            out["stand"][teil] = {str(k): _zahl(x) for k, x in werte[-1].items() if isinstance(x, (int, float))}
     grenze, gestern = (heute - timedelta(days=tage)).isoformat(), (heute - timedelta(days=1)).isoformat()
     out["tage"] = {k: v for k, v in sorted(out["tage"].items()) if grenze <= k <= gestern}
     out["wochen"] = {k: v for k, v in sorted(out["wochen"].items()) if k >= _montag(heute - timedelta(days=tage)).isoformat()}
@@ -363,15 +411,33 @@ FB_POST = ("post_media_view", "post_total_media_view_unique", "post_clicks", "po
 FB_REEL_FELDER = "id,created_time,post_id,description,picture,length"           # POSTINGS P1: Text, Bild, Laenge
 FB_POST_FELDER = "id,created_time,status_type,permalink_url,message,full_picture"  # ueber die Liste ohne Zusatzrecht
 FB_VIDEO = ("post_video_views", "post_video_avg_time_watched", "post_video_view_time",
-            "post_video_complete_views_organic")                    # POSTINGS P1: Videos und Reels (Beitrag)
+            "post_video_complete_views_organic",                    # POSTINGS P1: Videos und Reels (Beitrag)
+            # POSTINGS P4 (alle live geprueften Videowerte je Beitrag, ohne Werbeunterbrechungen = nur mit Monetarisierungsrecht)
+            "post_video_views_organic", "post_video_views_paid", "post_video_views_autoplayed",
+            "post_video_views_clicked_to_play", "post_video_views_15s", "post_video_views_60s_excludes_shorter",
+            "post_video_views_sound_on", "post_video_length", "post_video_view_time_organic",
+            "post_video_view_time_by_age_bucket_and_gender", "post_video_view_time_by_region_id",
+            "post_video_view_time_by_country_id", "post_video_views_by_distribution_type",
+            "post_video_view_time_by_distribution_type", "post_video_social_actions_count_unique",
+            "post_video_complete_views_organic_unique", "post_video_complete_views_30s_autoplayed",
+            "post_video_complete_views_30s_clicked_to_play", "post_video_complete_views_30s_organic",
+            "post_video_complete_views_30s_unique", "post_video_retention_graph_clicked_to_play",
+            "post_video_retention_graph_autoplayed")
+
+
+def _teil(k) -> str:
+    """Aufteilungs-Schluessel -> Feldname: klein, Leerzeichen/Klammern/Bindestriche zu Unterstrich (z. B. „Germany (DE)“)."""
+    return re.sub(r"[^a-z0-9.]+", "_", str(k).lower()).strip("_")
 
 
 def _flach(name: str, wert) -> dict:
     """Meta-Wert -> flache Felder: Zahl bleibt, dict wird zu name_schluessel, Retention-Kurve zu einer Liste."""
     if isinstance(wert, dict):
-        if name == "post_video_retention_graph":
-            return {"retention": [round(float(wert[k]), 4) for k in sorted(wert, key=lambda x: int(x))]} if wert else {}
-        return {f"{name}_{str(k).lower().replace(' ', '_')}": _zahl(v) for k, v in wert.items() if isinstance(v, (int, float))}
+        if name.startswith("post_video_retention_graph"):
+            ziel = {"post_video_retention_graph": "retention", "post_video_retention_graph_autoplayed": "retention_auto",
+                    "post_video_retention_graph_clicked_to_play": "retention_klick"}.get(name, name)
+            return {ziel: [round(float(wert[k]), 4) for k in sorted(wert, key=lambda x: int(x))]} if wert else {}
+        return {f"{name}_{_teil(k)}": _zahl(v) for k, v in wert.items() if isinstance(v, (int, float))}
     return {name: _zahl(wert)} if isinstance(wert, (int, float)) and not isinstance(wert, bool) else {}
 
 
@@ -609,6 +675,26 @@ def _fb_insights(ziel: str, metriken: tuple, token: str, http) -> tuple[dict, st
     return w, msg, code
 
 
+def _fb_herkunft(ziel: str, token: str, http) -> dict:
+    """POSTINGS P4: Aufrufe eines Beitrags von Followern / Nicht-Followern und aus Werbung / organisch."""
+    out = {}
+    for bd, namen in (("is_from_followers", ("nichtfollower", "follower")), ("is_from_ads", ("organisch", "werbung"))):
+        d = http(f"{ziel}/insights", {"metric": "post_media_view", "period": "lifetime", "breakdown": bd, "access_token": token})
+        if _fehler(d)[0]:
+            continue
+        for reihe in d.get("data") or []:
+            for v in reihe.get("values") or []:
+                f = str(v.get(bd, ""))
+                if f in ("0", "1") and isinstance(v.get("value"), (int, float)):
+                    out[f"post_media_view_{namen[int(f)]}"] = int(v["value"])
+            for b in (reihe.get("total_value") or {}).get("breakdowns") or []:
+                for r in b.get("results") or []:
+                    f = str((r.get("dimension_values") or [""])[0])
+                    if f in ("0", "1") and isinstance(r.get("value"), (int, float)):
+                        out[f"post_media_view_{namen[int(f)]}"] = int(r["value"])
+    return out
+
+
 def _fb_reel(x: dict, tag: str, page_id: str, token: str, http) -> tuple[dict | None, dict, int]:
     """Lebenszeit-Werte eines Reels (Video + zugehoeriger Beitrag). -> (Eintrag oder None, Fehler, Fehlercode)."""
     d = http(f"{x['id']}/video_insights", {"access_token": token})
@@ -628,6 +714,8 @@ def _fb_reel(x: dict, tag: str, page_id: str, token: str, http) -> tuple[dict | 
                 return None, fehler, code
         for k, v in bw.items():                         # video_insights hat Vorrang (gleiche Namen, z. B. view_time)
             w.setdefault(k, v)
+        if not msg:
+            w.update(_fb_herkunft(pid_voll, token, http))
     if isinstance(x.get("length"), (int, float)):
         w["laenge_sek"] = round(float(x["length"]), 1)
     return ({"id": str(x["id"]), "format": "REEL", "datum": tag, "werte": w, "zeit": str(x.get("created_time") or ""),
@@ -642,6 +730,7 @@ def _fb_post(x: dict, tag: str, token: str, http) -> tuple[dict | None, dict, in
     w, msg, code = _fb_insights(str(x["id"]), FB_POST + (FB_VIDEO if video else ()), token, http)
     if msg:
         return None, {f"beitrag_{x['id']}": msg}, code
+    w.update(_fb_herkunft(str(x["id"]), token, http))
     return ({"id": str(x["id"]), "format": str(x.get("status_type") or "post"), "datum": tag, "werte": w,
              "link": str(x.get("permalink_url") or ""), "zeit": str(x.get("created_time") or ""),
              **(_inhalt(x.get("message", ""), x.get("full_picture")) if "message" in x or x.get("full_picture") else {})},
@@ -950,6 +1039,8 @@ def facebook_lauf(meta: MetaZahlen, rw, page_id: str, token: str, heute: date | 
                   or [_letzter_follower(meta, "facebook")])[-1]
         neu, alt_b = _beitrag_ereignisse(meta, "facebook", fb["beitraege"], heute, fb_fol)
         daten["fehler"].update(fb["fehler"])
+    if daten.get("stand") and heute.isoformat() not in meta.tage("facebook", "demografie"):   # P4: Follower nach Land/Stadt
+        neu.append({"typ": "demografie", "plattform": "facebook", "datum": heute.isoformat(), "werte": daten["stand"]})
     ein_neu = {}
     if einnahmen:                                       # MZ4: geschaetzte Einnahmen je Tag und Quelle
         ein, f = einnahmen_abrufen(page_id, token, heute, tage=einnahmen_tage or tage, http=http)
@@ -977,11 +1068,36 @@ def facebook_lauf(meta: MetaZahlen, rw, page_id: str, token: str, heute: date | 
 # ---------------------------------------------------------------------------------------------------------------------
 # Instagram (META_ZAHLEN MZ3) -- eigenes Konto, vorhandener Zugang (instagram_manage_insights), naechtlich + Stories stuendlich
 # ---------------------------------------------------------------------------------------------------------------------
+# POSTINGS P4 (CEO 2026-12-08 „alle Zahlen, jeden Tag“): weitere Seiten-Tageswerte, live geprueft; Aufteilungen (dict) werden
+# zu Feldern `schluessel_teil`. Nur period=day -- Woche/28 Tage gibt es fuer die Kernwerte in SEITE.
+SEITE_TAG = {
+    "page_daily_follows": "follows_gesamt",             # neue Follower inkl. Mehrfach
+    "page_fan_adds_by_paid_non_paid_unique": "follows_herkunft",   # total/paid/unpaid
+    "page_total_actions": "aktionen",
+    "page_lifetime_engaged_followers_unique": "aktive_follower",
+    "page_actions_post_reactions_total": "reaktionen",  # like/love/wow/haha/sorry/anger
+    "page_video_views_organic": "video_organisch", "page_video_views_paid": "video_bezahlt",
+    "page_video_views_autoplayed": "video_autoplay", "page_video_views_click_to_play": "video_klick",
+    "page_video_repeat_views": "video_wiederholt", "page_video_views_by_uploaded_hosted": "video_herkunft",
+    "page_video_complete_views_30s": "video_30s", "page_video_complete_views_30s_unique": "video_30s_personen",
+    "page_video_complete_views_30s_organic": "video_30s_organisch", "page_video_complete_views_30s_paid": "video_30s_bezahlt",
+    "page_video_complete_views_30s_autoplayed": "video_30s_autoplay",
+    "page_video_complete_views_30s_click_to_play": "video_30s_klick",
+    "page_video_complete_views_30s_repeat_views": "video_30s_wiederholt",
+    "page_video_view_time": "video_zeit_ms",
+    "page_messages_new_conversations_unique": "neue_unterhaltungen",
+}
+SEITE_STAND = {"page_follows_country": "country", "page_follows_city": "city"}   # P4: Follower nach Land/Stadt (Stand)
 IG_KONTO = {                                            # Graph-Metrik (total_value) -> Schluessel
     "reach": "reichweite", "views": "aufrufe", "accounts_engaged": "konten_interagiert",
     "total_interactions": "interaktionen", "likes": "likes", "comments": "kommentare", "saves": "saves",
     "shares": "shares", "replies": "antworten", "profile_links_taps": "link_klicks", "profile_views": "profilbesuche",
+    "reposts": "reposts", "website_clicks": "website_klicks",              # POSTINGS P4
 }
+IG_KONTAKT = {"BOOK_NOW": "buchen", "CALL": "anruf", "DIRECTION": "route", "EMAIL": "mail", "INSTANT_EXPERIENCE": "sofort",
+              "TEXT": "nachricht", "UNDEFINED": "sonstige"}          # P4: Profil-Klicks nach Art
+IG_ZIELGRUPPE = (("engaged_audience_demographics", "interagiert"), ("reached_audience_demographics", "erreicht"))   # P4
+IG_ZEITRAEUME = (("this_month", "monat"), ("this_week", "woche"))
 IG_NAMEN = {"reichweite": "Erreichte Konten", "aufrufe": "Aufrufe", "konten_interagiert": "Konten mit Interaktion",
             "interaktionen": "Interaktionen", "likes": "Likes", "kommentare": "Kommentare", "saves": "Saves",
             "shares": "Shares", "antworten": "Story-Antworten", "link_klicks": "Link-Klicks", "profilbesuche": "Profilbesuche", "follows": "Neue Follower",
@@ -989,10 +1105,10 @@ IG_NAMEN = {"reichweite": "Erreichte Konten", "aufrufe": "Aufrufe", "konten_inte
 IG_FORMATE = {"REEL": "reel", "POST": "beitrag", "CAROUSEL_CONTAINER": "karussell", "STORY": "story"}   # MZ9
 IG_BASIS = ("views", "reach", "likes", "comments", "saved", "shares", "total_interactions")
 # POSTINGS P1 (2026-12-08, live je Format geprueft): alles, was Meta je Beitragsart liefert
-IG_MEDIEN = IG_BASIS + ("follows", "profile_visits", "profile_activity", "facebook_views")           # Beitrag/Karussell
-IG_REELS = IG_BASIS + ("ig_reels_avg_watch_time", "ig_reels_video_view_total_time", "reels_skip_rate")
+IG_MEDIEN = IG_BASIS + ("follows", "profile_visits", "profile_activity", "facebook_views", "reposts")   # Beitrag/Karussell
+IG_REELS = IG_BASIS + ("ig_reels_avg_watch_time", "ig_reels_video_view_total_time", "reels_skip_rate", "reposts")
 IG_STORY = ("views", "reach", "replies", "shares", "total_interactions", "follows", "profile_visits", "profile_activity",
-            "facebook_views", "navigation")
+            "facebook_views", "reposts", "link_clicks", "navigation")          # POSTINGS P4: Reposts, Link-Klicks
 IG_DEMOGRAFIE = ("age", "gender", "city", "country")
 _LIMIT_CODES = {4, 17, 32, 613, 80002}                  # Abfragegrenze erreicht -> fuer diesen Lauf aufhoeren
 
@@ -1055,7 +1171,11 @@ def _ig_sammel(http, ig: str, zeit: dict, metriken: list, breakdown: str = "") -
 
 _IG_AUFTEILUNG = (                                      # MZ9: Follower/Nicht-Follower und Formate
     ("follow_type", {"views": "aufrufe", "reach": "reichweite"}, {"FOLLOWER": "follower", "NON_FOLLOWER": "nichtfollower"}),
-    ("media_product_type", {"views": "aufrufe", "total_interactions": "interaktionen"}, IG_FORMATE))
+    ("media_product_type", {"views": "aufrufe", "total_interactions": "interaktionen",
+                            # POSTINGS P4: alle Werte, die Meta je Format aufteilt (live geprueft)
+                            "reach": "reichweite", "likes": "likes", "comments": "kommentare", "saves": "saves",
+                            "shares": "shares"}, IG_FORMATE),
+    ("contact_button_type", {"profile_links_taps": "link_klicks"}, IG_KONTAKT))
 
 
 def ig_zeitraum(ig: str, token: str, von: date, bis: date, *, http=None) -> tuple[dict, dict, bool]:
@@ -1417,6 +1537,28 @@ def ig_abrufen(ig: str, token: str, heute: date, *, tage: int = 3, wochen: int =
             for b in (reihe.get("total_value") or {}).get("breakdowns") or []:
                 out["demografie"][teil] = {(r.get("dimension_values") or [""])[0]: _zahl(r.get("value"))
                                            for r in b.get("results") or []}
+    for metrik, kurz in IG_ZIELGRUPPE:                   # POSTINGS P4: Zielgruppe der Interagierenden / Erreichten
+        for tf, tfk in IG_ZEITRAEUME:
+            for teil in IG_DEMOGRAFIE:
+                d = http(f"{ig}/insights", {"metric": metrik, "period": "lifetime", "metric_type": "total_value",
+                                            "breakdown": teil, "timeframe": tf, "access_token": token})
+                msg, _ = _fehler(d)
+                if msg:
+                    out["fehler"][f"{kurz}_{tfk}_{teil}"] = msg
+                    continue
+                for reihe in d.get("data") or []:
+                    for b in (reihe.get("total_value") or {}).get("breakdowns") or []:
+                        out["demografie"][f"{kurz}_{tfk}_{teil}"] = {(r.get("dimension_values") or [""])[0]: _zahl(r.get("value"))
+                                                                     for r in b.get("results") or []}
+    d = http(f"{ig}/insights", {"metric": "follower_count", "period": "day", "access_token": token,   # P4: neue Follower lt. Meta
+                                "since": _pt_grenze(heute - timedelta(days=min(tage, 29))), "until": _pt_grenze(heute)})
+    msg, _ = _fehler(d)
+    if msg:
+        out["fehler"]["follower_count"] = msg
+    for reihe in d.get("data") or [] if not msg else []:
+        for v in reihe.get("values") or []:
+            if isinstance(v.get("value"), (int, float)) and v.get("end_time") and _tag_aus_ende(v["end_time"]) in out["tage"]:
+                out["tage"][_tag_aus_ende(v["end_time"])]["neue_follower_meta"] = _zahl(v["value"])
     b = ig_beitraege(ig, token, heute, medien_tage=medien_tage, http=http, auswahl=auswahl, bekannte=bekannte,
                      max_abrufe=max_abrufe)
     out["beitraege"], out["fehler_ids"], out["begrenzt"] = b["beitraege"], b["fehler_ids"], b["begrenzt"]

@@ -121,6 +121,7 @@ const SECTIONS = [
   { id: "content", icon: "✎", label: "Content", app: "trends" },
   { id: "contentplan", icon: "🗓", label: "Content-Plan", app: "trends" },
   { id: "reichweite", icon: "📊", label: "Reichweiten", app: "trends" },
+  { id: "postings", icon: "🧾", label: "Postings", app: "trends" },      // POSTINGS P3 (CEO 2026-12-08)
   { id: "cutter", icon: "🎬", label: "Cutter", app: "cutter" },
   { id: "reel", icon: "📤", label: "Reels", app: "cutter" },
   { id: "wissen", icon: "🧠", label: "Wissen", app: "wissen" },
@@ -141,7 +142,7 @@ const BEREICHE = [
   { id: "todos", icon: "✅", label: "To-dos", teile: ["aufgaben"] },        // TODOS_ROADMAP T1 (CEO 2026-10-27)
   { id: "geschaeft", icon: "💼", label: "Geschäft", teile: ["kunden", "angebote", "auftraege", "rechnungen", "belege", "finanzen", "vertraege"] },
   { id: "weg", icon: "🏛", label: "Selbstständigkeit", teile: ["saeulen", "meilensteine", "kneipen"] },   // MENUE M1 (CEO 2026-12-07)
-  { id: "content", icon: "🎬", label: "Social-Media", teile: ["contentplan", "reichweite", "crm", "radar", "content", "cutter", "reel"] },
+  { id: "content", icon: "🎬", label: "Social-Media", teile: ["contentplan", "reichweite", "postings", "crm", "radar", "content", "cutter", "reel"] },
   { id: "app", icon: "📱", label: "App", teile: ["appkennzahlen"] },          // APP_KENNZAHLEN AK2 (CEO 2026-11-26)
   { id: "investment", icon: "📈", label: "Investment", teile: ["investment"] },
   { id: "ofc", icon: "⚽", label: "OFC", teile: ["ofc"] },
@@ -150,7 +151,7 @@ const BEREICHE = [
 const TEIL_INFO = {
   aufgaben: "Eigene Aufgaben mit Erinnerung", saeulen: "Einnahmen, Kosten und Stunden je Säule", meilensteine: "Gates, Ampel je Säule, Kooperationen", kneipen: "Bezahlte Kneipen-Listungen", kunden: "Firmen, Ansprechpartner, Akte", vertraege: "AGB und Vertragsvorlagen", angebote: "Angebote, Katalog, Preisliste", auftraege: "Laufende und gelieferte Aufträge", rechnungen: "Rechnungen, Zahlungen, Mahnungen",
   belege: "Eingangsbelege prüfen und buchen", finanzen: "Übersicht, Journal, EÜR, Abschluss", crm: "Collab-Anfragen und Verlauf",
-  radar: "Neue Collab-Chancen", contentplan: "Kalender: eigene Posts, Kunden, Drehs", reichweite: "Follower und Reichweite je Plattform", content: "Trends, Ideen, Entwürfe", cutter: "Schnitt-Aufträge", reel: "Reels freigeben",
+  radar: "Neue Collab-Chancen", contentplan: "Kalender: eigene Posts, Kunden, Drehs", reichweite: "Follower und Reichweite je Plattform", postings: "Jeder Beitrag mit allen Zahlen", content: "Trends, Ideen, Entwürfe", cutter: "Schnitt-Aufträge", reel: "Reels freigeben",
   investment: "Depot, Paper-Handel, Prognosen", freigaben: "Anträge von LUNA", agenten: "Agenten und ihr Status",
   wissen: "LUNAs Gedächtnis", devroadmap: "Geplante Entwicklung", system: "Betrieb und Sicherheit", netzwerk: "Fritz!Box, NAS, Zertifikat", modellradar: "KI-Modelle und Hersteller-News", skillwerkstatt: "Eigene Skills bauen, prüfen, verbessern", anbieter: "Dienste, Datenquellen, Kosten", team: "Team-Zugänge",
   einstellungen: "Depot, Briefings, Anmeldung", ofc: "Fanclub: Spiele, Tickets, Zahlungen", appkennzahlen: "Kennzahlen der Hanserautisch-App",
@@ -7597,6 +7598,44 @@ function mzHtml(m) {
       ${fb.einnahmen_tage === undefined ? "" : `<div class="v2-kv"><span>Facebook-Einnahmen 30 Tage (Meta-Schätzung)</span><b>${fb.einnahmen_tage ? fremdTxt(fb.einnahmen_30t_usd_cent, "USD") : "–"}</b></div>`}
       <small class="v2-sub">Stories sichert LUNA stündlich, weil Instagram sie nach 24 Stunden löscht. Einnahmen: Metas Schätzung ohne Boni, keine Buchung – Details unter Finanzen → Plattform-Einnahmen.</small>`, "w6");
 }
+// POSTINGS P3 (CEO 2026-12-08): jeder Beitrag aller Kanaele mit Herkunft und Zahlen; Klick -> Verlauf mit allen Werten
+let PO = { plattform: "", art: "", tage: "30", sort: "datum", suche: "", seite: 0 }, PO_LISTE = [];
+const PO_PL = { instagram: ["📸", "Instagram"], facebook: ["📘", "Facebook"], youtube: ["▶️", "YouTube"] };
+const PO_SP = [["aufrufe", "Aufrufe", "Aufrufe"], ["reichweite", "Erreicht", "Erreicht"], ["interaktionen", "Interaktionen", "Interakt."], ["er", "Engagement", "ER"], ["follower_neu", "+Follower", "+Foll."]];
+function poWert(x, k) {
+  const v = x[k];
+  if (v == null) return `<span class="v2-po-leer" title="liefert ${esc((PO_PL[x.plattform] || ["", x.plattform])[1])} für ${esc(x.format_name)} nicht">–</span>`;
+  if (k === "er") return String(v).replace(".", ",") + " %";
+  if (k === "follower_neu") return (v > 0 ? "+" : "") + rwZahl(v);
+  return rwZahl(v);
+}
+async function renderPostings(anhaengen) {
+  const q = new URLSearchParams({ plattform: PO.plattform, art: PO.art, tage: PO.tage, sort: PO.sort, suche: PO.suche, seite: PO.seite });
+  const d = await jget("/api/reichweite/postings?" + q);
+  if (!d) { $("#v2-app").innerHTML = secHead("🧾 Postings") + emptyRow("Postings nicht erreichbar (Modul Content nötig)."); return; }
+  PO_LISTE = anhaengen ? PO_LISTE.concat(d.eintraege) : d.eintraege;
+  const chips = (k, opts) => `<div class="v2-po-chips" role="group">${opts.map(([v, n]) => `<button class="v2-chip${PO[k] === v ? " an" : ""}" data-act="po-filter" data-k="${k}" data-val="${v}">${n}</button>`).join("")}</div>`;
+  const filter = `<div class="v2-po-filter">
+    ${chips("plattform", [["", "Alle Kanäle"], ["instagram", "📸 Instagram"], ["facebook", "📘 Facebook"], ["youtube", "▶️ YouTube"]])}
+    ${chips("art", [["", "Alle Arten"], ["reel", "Reels/Shorts"], ["bild", "Bilder"], ["video", "Videos"], ["story", "Stories"], ["text", "Text"]])}
+    ${chips("tage", [["7", "7 Tage"], ["30", "30 Tage"], ["90", "90 Tage"], ["365", "1 Jahr"], ["alle", "Alles"]])}
+    <input id="po-suche" class="v2-inp v2-po-suche" type="search" placeholder="Im Text suchen …" value="${esc(PO.suche)}"></div>`;
+  const kopf = `<div class="v2-po-zeile v2-po-kopf"><span></span><span>Beitrag</span>${PO_SP.map(([k, n]) => `<button class="v2-po-sp${PO.sort === k ? " an" : ""}" data-act="po-sort" data-val="${k}" title="sortieren">${n}${PO.sort === k ? " ↓" : ""}</button>`).join("")}</div>`;
+  const zeile = (x) => { const [ic, pn] = PO_PL[x.plattform] || ["📄", x.plattform];
+    return `<div class="v2-po-zeile klick" data-act="mz-beitrag" data-pl="${esc(x.plattform)}" data-id="${esc(x.id)}" role="button" tabindex="0" title="Verlauf und alle ${x.anzahl_werte} Werte ansehen">
+      <span class="v2-po-bild">${x.bild ? `<img src="${esc(x.bild)}" alt="" loading="lazy">` : `<i>${ic}</i>`}</span>
+      <span class="v2-po-text"><small>${ic} ${esc(pn)} · ${esc(x.format_name)} · ${esc(datumDe(x.datum))}</small>${x.text ? `<b>${esc(x.text.split("\n")[0])}</b>` : `<b class="v2-po-ohne">${x.art === "story" ? "Story" : "ohne Text"}</b>`}</span>
+      ${PO_SP.map(([k, , kurz]) => `<span class="v2-po-z" data-label="${kurz}">${poWert(x, k)}</span>`).join("")}</div>`; };
+  const s = d.summen || {};
+  $("#v2-app").innerHTML = secHead("🧾 Postings", `<span class="v2-sub">${rwZahl(d.gesamt)} Beiträge · ${rwZahl(s.aufrufe)} Aufrufe · ${rwZahl(s.interaktionen)} Interaktionen · +${rwZahl(s.follower_neu)} Follower</span>`)
+    + `<div class="v2-grid">${tile("Filter", filter, "w12")}
+      ${tile(`Beiträge (${rwZahl(d.gesamt)})`, PO_LISTE.length ? `<div class="v2-po-liste">${kopf}${PO_LISTE.map(zeile).join("")}</div>`
+        + (PO_LISTE.length < d.gesamt ? `<div class="v2-card-actions"><button class="v2-btn" data-act="po-mehr">Weitere ${Math.min(d.je_seite, d.gesamt - PO_LISTE.length)} laden</button></div>` : "")
+        : emptyRow("Keine Beiträge für diese Auswahl."), "w12")}
+      <small class="v2-sub w12" style="grid-column:1/-1">Neuester Stand je Beitrag. „–“ heißt: Diese Zahl liefert der Kanal für diese Beitragsart nicht (z. B. neue Follower bei Instagram-Reels). Klick auf einen Beitrag zeigt den Verlauf und alle gesicherten Werte.</small></div>`;
+  const su = $("#po-suche"); if (su) su.addEventListener("keydown", e => { if (e.key === "Enter") { PO.suche = su.value.trim(); PO.seite = 0; renderPostings(); } });
+}
+RENDER.postings = renderPostings;
 async function renderReichweite(meldung, fehler) {
   const [d, mzd] = await Promise.all([jget("/api/reichweite"), jget("/api/reichweite/meta")]);
   RW = d;
@@ -8350,6 +8389,9 @@ async function handleAct(act, el) {
     case "rw-csv-speichern": el.disabled = true; return rwCsvSenden(true);
     case "rw-weg": { if (!confirm(`Werte der Woche ab ${datumDe(val)} entfernen?`)) return; const r = await jpost("/api/reichweite/entfernen", { plattform: id, woche: val }); return renderReichweite(r && r.ok ? "Woche entfernt." : (r && r.hinweis) || "Fehler.", !(r && r.ok)); }
     case "mz-beitrag": return mzBeitragDetail(el.dataset.pl, el.dataset.id);
+    case "po-filter": PO[el.dataset.k] = val; PO.seite = 0; return renderPostings();
+    case "po-sort": PO.sort = val; PO.seite = 0; return renderPostings();
+    case "po-mehr": PO.seite += 1; return renderPostings(true);
     case "rw-fb": { el.disabled = true; el.textContent = "Lade …"; const r = await jpost("/api/reichweite/facebook", {}); RW_PL = "facebook"; return renderReichweite(r && r.ok ? `Facebook: ${r.tage_neu} Tag(e), ${r.beitraege_neu || 0} Beitrag/Beiträge und ${r.wochen.length} Woche(n) aktualisiert${r.letzter_tag ? ` (Stand ${r.letzter_tag})` : ""}${Object.keys(r.fehler || {}).length ? ` – nicht abrufbar: ${Object.keys(r.fehler).join(", ")}` : ""}.` : (r && r.hinweis) || "Fehler.", !(r && r.ok)); }
     case "rw-ig": { el.disabled = true; el.textContent = "Lade …"; const r = await jpost("/api/reichweite/instagram", {}); RW_PL = "instagram"; return renderReichweite(r && r.ok ? `Instagram: ${rwZahl(r.eintrag.werte.follower)} Follower gespeichert${r.beitraege_wochen == null ? ", Beiträge nicht abrufbar" : `, Beiträge gezählt${r.beitraege_wochen.length ? ` (${r.beitraege_wochen.length} Woche(n) aktualisiert)` : ""}`}${r.voll ? `; gesichert: ${r.voll.tage_neu} Tag(e), ${r.voll.neu.beitrag} Beitrag/Beiträge, ${r.voll.wochen.length} Woche(n)${Object.keys(r.voll.fehler || {}).length ? ` – nicht abrufbar: ${Object.keys(r.voll.fehler).length}` : ""}` : ""}.` : (r && r.hinweis) || "Fehler.", !(r && r.ok)); }
     case "rw-speichern": {

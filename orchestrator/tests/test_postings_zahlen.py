@@ -247,3 +247,96 @@ class TestP1YouTube(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+# --- P4: alle Konto-, Seiten- und Beitragszahlen (CEO 2026-12-08) -----------------------------------------------------
+class TestP4Alles(unittest.TestCase):
+    def test_1_listen_je_inhalt(self):
+        self.assertIn("reposts", mz.IG_MEDIEN)
+        self.assertIn("reposts", mz.IG_REELS)
+        self.assertTrue({"reposts", "link_clicks"} <= set(mz.IG_STORY))
+        self.assertEqual(mz.IG_STORY[-1], "navigation")
+        for m in ("post_video_views_sound_on", "post_video_views_15s", "post_video_view_time_by_age_bucket_and_gender",
+                  "post_video_view_time_by_country_id", "post_video_retention_graph_autoplayed"):
+            self.assertIn(m, mz.FB_VIDEO)
+        self.assertFalse([m for m in mz.FB_VIDEO if "ad_break" in m])                   # nur mit Monetarisierungsrecht
+
+    def test_2_aufteilungen_als_felder(self):
+        self.assertEqual(mz._flach("post_video_view_time_by_country_id", {"Germany (DE)": 5, "Czech Republic (CZ)": 1}),
+                         {"post_video_view_time_by_country_id_germany_de": 5, "post_video_view_time_by_country_id_czech_republic_cz": 1})
+        self.assertEqual(mz._flach("post_video_view_time_by_age_bucket_and_gender", {"M.25-34": 9}),
+                         {"post_video_view_time_by_age_bucket_and_gender_m.25_34": 9})
+        self.assertEqual(mz._flach("post_video_retention_graph_autoplayed", {"1": 0.5, "0": 1.0}), {"retention_auto": [1.0, 0.5]})
+        self.assertEqual(mz._flach("post_video_retention_graph_clicked_to_play", {"0": 1.0}), {"retention_klick": [1.0]})
+
+    def test_3_aufrufe_je_beitrag_nach_herkunft(self):
+        def http(pfad, p):
+            bd = p.get("breakdown")
+            return {"data": [{"values": [{"value": 70, bd: "1"}, {"value": 30, bd: "0"}]}]}
+        self.assertEqual(mz._fb_herkunft("P_1", "T", http), {"post_media_view_follower": 70, "post_media_view_nichtfollower": 30,
+                                                            "post_media_view_werbung": 70, "post_media_view_organisch": 30})
+
+    def test_3b_herkunft_landet_am_beitrag(self):
+        def http(pfad, p):
+            bd = p.get("breakdown")
+            if bd:
+                return {"data": [{"values": [{"value": 8, bd: "1"}, {"value": 2, bd: "0"}]}]}
+            if pfad.endswith("/video_insights"):
+                return {"data": []}
+            return {"data": [{"name": m, "values": [{"value": 1}]} for m in p["metric"].split(",")]}
+        b, _, _ = mz._fb_post({"id": "P_1", "status_type": "added_photos"}, H.isoformat(), "T", http)
+        self.assertEqual((b["werte"]["post_media_view_follower"], b["werte"]["post_media_view_organisch"]), (8, 2))
+        r, _, _ = mz._fb_reel({"id": "V1", "post_id": "9"}, H.isoformat(), "P", "T", http)
+        self.assertEqual(r["werte"]["post_media_view_nichtfollower"], 2)
+
+    def test_4_seite_alle_tageswerte_und_follower_nach_land(self):
+        tag = H - timedelta(days=1)
+        ende = f"{H.isoformat()}T08:00:00+0000"
+
+        def http(pfad, p):
+            m = p.get("metric")
+            if m in mz.SEITE_STAND:
+                return {"data": [{"values": [{"value": {"DE": 900, "AT": 20}, "end_time": ende}]}]}
+            if m == "page_actions_post_reactions_total":
+                return {"data": [{"values": [{"value": {"like": 79, "love": 7}, "end_time": ende}]}]}
+            if p.get("breakdown") == "is_from_ads":
+                return {"data": [{"values": [{"value": 5, "end_time": ende, "is_from_ads": "1"}, {"value": 95, "end_time": ende, "is_from_ads": "0"}]}]}
+            if m in mz.SEITE_TAG or p.get("period") == "day":
+                return {"data": [{"values": [{"value": 3, "end_time": ende}]}]}
+            return {"data": []}
+        d = mz.abrufen("P", "T", H, tage=2, http=http)
+        w = d["tage"][tag.isoformat()]
+        self.assertEqual((w["reaktionen_like"], w["reaktionen_love"], w["aktionen"], w["video_30s"]), (79, 7, 3, 3))
+        self.assertEqual((w["aufrufe_werbung"], w["aufrufe_organisch"]), (5, 95))
+        self.assertEqual(d["stand"], {"country": {"DE": 900, "AT": 20}, "city": {"DE": 900, "AT": 20}})
+        meta = _meta()
+        with mock.patch.object(mz, "abrufen", return_value=d):
+            mz.facebook_lauf(meta, mock.Mock(wochen=lambda: {}), "P", "T", H, beitraege=False, einnahmen=False)
+            mz.facebook_lauf(meta, mock.Mock(wochen=lambda: {}), "P", "T", H, beitraege=False, einnahmen=False)
+        self.assertEqual(meta.tage("facebook", "demografie"), {H.isoformat(): d["stand"]})
+        roh = [json.loads(z) for z in meta.pfad.read_text().splitlines()]
+        self.assertEqual(sum(1 for e in roh if e.get("typ") == "demografie"), 1)                # einmal je Tag
+
+    def test_5_instagram_konto_zielgruppe_und_profil_klicks(self):
+        self.assertTrue({"reposts", "website_clicks"} <= set(mz.IG_KONTO))
+        gruppen = {bd: ms for bd, ms, _ in mz._IG_AUFTEILUNG}
+        self.assertTrue({"reach", "likes", "comments", "saves", "shares"} <= set(gruppen["media_product_type"]))
+        self.assertIn("profile_links_taps", gruppen["contact_button_type"])
+        abfragen = []
+
+        def http(pfad, p):
+            abfragen.append(dict(p))
+            if p.get("metric") in ("engaged_audience_demographics", "reached_audience_demographics"):
+                return {"data": [{"total_value": {"breakdowns": [{"results": [{"dimension_values": ["DE"], "value": 5}]}]}}]}
+            if p.get("metric") == "follower_count":
+                return {"data": [{"values": [{"value": 12, "end_time": f"{H.isoformat()}T08:00:00+0000"}]}]}
+            if pfad == "IG":
+                return {"followers_count": 1}
+            if pfad == "IG/insights" and p.get("metric_type") == "total_value" and "breakdown" not in p:
+                return {"data": [{"name": m, "total_value": {"value": 1}} for m in p["metric"].split(",")]}
+            return {"data": []}
+        d = mz.ig_abrufen("IG", "T", H, tage=1, wochen=0, http=http)
+        for k in ("interagiert_monat_country", "erreicht_woche_age", "erreicht_monat_city"):
+            self.assertEqual(d["demografie"][k], {"DE": 5}, k)
+        self.assertEqual(d["tage"][(H - timedelta(days=1)).isoformat()]["neue_follower_meta"], 12)
+        self.assertEqual(len([a for a in abfragen if a.get("metric", "").endswith("_audience_demographics")]), 2 * 2 * 4)
