@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-08 09:09] — Claude Code
+- **Was:** Deploy SOCIAL_ZAHLEN_NETZ N1+N2 auf der NAS geprueft: `bot.py`, `meta_zahlen.py`, `social_tageslauf.py` md5-gleich mit main; der neue Bot-Thread `social-loop` lief nach dem Neustart um 09:08 und hat alle vier Teile (Reichweite, Facebook, Instagram, Engagement) im ersten Versuch gesichert, `meta_zahlen/tageslauf.json` angelegt; Facebook-Tage 22.11.-07.12. tragen jetzt die 28-Tage-Werte (`*_28t`).
+- **Warum:** CEO meldet „Deploy gemacht“; Abnahme read-only.
+- **Betroffen:** `SOCIAL_ZAHLEN_NETZ_ROADMAP.md`, `projekt_changelog.md`
+
 ## [2026-12-08 09:04] — Claude Code
 - **Was:** `ai/social-netz-n1n2` nach `main` gemergt (SOCIAL_ZAHLEN_NETZ N1 eigener Taktgeber mit Nachversuch, N2 jeden Tag ein Eintrag); Changelog-Konflikt nach Zeitstempel aufgeloest. Deploy braucht Neustart von `luna-telegram` (Bot-Thread `social-loop`) und `luna-os`.
 - **Warum:** CEO-Go 2026-12-08 fuer Merge, Push und Deploy.

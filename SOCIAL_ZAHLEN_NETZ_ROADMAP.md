@@ -4,8 +4,9 @@
 - Stand: 2026-12-07
 - Arbeitsbranch: `ai/plan-social-netz` (Plan); Umsetzung je Etappe auf eigenem Branch `ai/social-netz-n<n>`
 - Basiscommit: `229d4e2`
-- Naechster Schritt: N1 + N2 gebaut (CEO-Go 2026-12-07, Branch `ai/social-netz-n1n2`) -> Merge + Deploy, danach drei Naechte
-  beobachten (Gate N2, bis 2026-12-11). N3-N5 erst nach CEO-Go, N6 ist CEO-Tor.
+- Stand: N1 + N2 live seit 2026-12-08 09:07 (Deploy geprueft: Code md5-gleich, erster Lauf 09:08 alle vier Teile ok,
+  `meta_zahlen/tageslauf.json` angelegt). Naechster Schritt: drei Naechte beobachten (Gate N2, bis 2026-12-11). N3-N5 erst nach
+  CEO-Go, N6 ist CEO-Tor.
 - Hinweis: Diese Roadmap ist ein geplanter Ablauf und wird nur durch einen ausdruecklichen CEO-Auftrag zur aktuellen Arbeit.
   Sie aktiviert keine Umsetzung automatisch.
 
@@ -88,6 +89,9 @@ auch wenn sich nichts geaendert hat. Faellt ein Lauf aus, wird er **am selben Ta
   Beitraege/Reels bis 30 Tage taeglich ein Stand (Pruefabstand 7-30 Tage von 72 h auf 24 h); Facebook-Tageseintrag zusaetzlich
   mit den 28-Tage-Werten als Felder `*_28t`. FB/IG-Tageswerte, fenster7, Einnahmen und Engagement waren schon je Tag.
   Tests TestN2JedenTag 1-3 + angepasste `test_meta_zahlen.py`. Offen: Gate (3 Naechte, Speicherbedarf messen) nach Deploy.
+- **Deploy 2026-12-08:** Der erste Lauf (09:08, nachgeholt nach dem Neustart) schrieb die 28-Tage-Werte (7 Felder `*_28t`) auch
+  rueckwirkend an die Facebook-Tage 22.11.-07.12., einen neuen Instagram-Stand und die Engagement-Rate; Zielgruppe stand schon
+  vom 5-Uhr-Lauf. `meta_zahlen/log.jsonl` +8 KB.
 
 ### N3 Luecken-Waechter und automatischer Nachtrag (mittel, Risiko niedrig)
 - Jede Nacht Pruefung aller Reihen der letzten 30 Tage: fehlt ein Tag, wird nachgeholt, was Meta noch liefert (FB 16 -> 90 Tage,
