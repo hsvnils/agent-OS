@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-08 17:37] — Claude Code
+- **Was:** OFC-Beitragslauf: E-B3 als Variante a (satzungskonform) eingetragen; Mail-Entwuerfe auf Variante a umgestellt (Zahlungsaufforderung, Erinnerung 08.01., neue Herabstufungs-Mail, Kuendigung ab 12.02.); Naechster Schritt aktualisiert.
+- **Warum:** CEO 2026-12-08: „Variante a, Texte bitte hier zeigen“.
+- **Betroffen:** `OFC_BEITRAGSLAUF_ROADMAP.md`
+
 ## [2026-12-08 17:34] — Claude Code
 - **Was:** Roadmap `OFC_BEITRAGSLAUF_ROADMAP.md` angelegt (geplant): Beitragslauf 2027 mit Zahlungsaufforderung per Button, Verwendungszweck „2027-NNNN“ (CEO entschieden, wie Satzung § 5), automatischem Abhaken ueber die PayPal-Mails, Erinnerung am 08.01., Vormerken und Kuendigung nur per CEO-Klick mit Archivierung; Analyse read-only (64 Gold-Mitglieder mit Mail, vorhandene Bausteine Soll-Beitrag, PayPal-Eingaenge, Mailversand, Archivstatus); Abweichung zur Satzung festgehalten (zahlbar bis 14.01., § 11 Herabstufung auf Standard, § 7 (2) Ausschluss erst nach mehr als 4 Wochen Verzug) mit Optionen fuer den CEO; Mail-Entwuerfe; Etappen B1-B5.
 - **Warum:** CEO 2026-12-08 (Mitgliedsbeitraege 2027: Mail jetzt, Abhaken, Erinnerung 08.01., Kuendigung mit Freigabe und Archivierung).
