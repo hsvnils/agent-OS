@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-08 13:52] — Claude Code
+- **Was:** Deploy Abdeckung (heute links, saubere Legende) geprueft: `luna-os` liefert `app-v2.js`, `style-v2.css`, `index-v2.html` md5-gleich mit main aus (style v148 / app v255).
+- **Warum:** CEO meldet „Deploy gemacht“; Abnahme read-only.
+- **Betroffen:** `projekt_changelog.md`
+
 ## [2026-12-08 13:50] — Claude Code
 - **Was:** `ai/social-abdeckung-richtung` nach `main` gemergt (Abdeckung: heute links, saubere Legende). Deploy: Sync + Neustart `luna-os`.
 - **Warum:** CEO-Go 2026-12-08 fuer Merge, Push und Deploy.
