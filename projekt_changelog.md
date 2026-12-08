@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-08 18:03] — Claude Code
+- **Was:** Merge `ai/ofc-beitrag-b3` nach main (B3 + geaenderter Text der Zahlungsaufforderung), Branch geloescht; Deploy vorbereitet.
+- **Warum:** CEO 2026-12-08: „Push gemacht, Go fuer Merge, Push und Deploy“.
+- **Betroffen:** main; `orchestrator/core/ofc_beitraege.py`, `ofc_eingang.py`, `ofc_beitragslauf.py`, `orchestrator/channels/web/static/*`
+
 ## [2026-12-08 17:59] — Claude Code
 - **Was:** OFC-Beitragslauf B3: Verwendungszweck in mehr Schreibweisen, Ueberzahlung automatisch bezahlt mit Hinweis, Teilzahlungen werden nicht angenommen (auch nicht von Hand), Hinweis in den Eingaengen. Text der Zahlungsaufforderung geaendert (Wechsel auf Standard per Rueckmeldung bis 14.01., sonst Kuendigung zum 15.01.); Erinnerungsentwurf angeglichen. Bisher nur eine Testmail versendet, keine Mail an Mitglieder.
 - **Warum:** CEO 2026-12-08: „E-B6 passt, Teilzahlungen werden nicht mehr akzeptiert, Go fuer B3“ und Ergaenzung der Mail.
