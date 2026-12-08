@@ -7481,14 +7481,28 @@ function rwKurve(p) {   // eine Reihe je Plattform, eigene Skala (Werte liegen u
     <small class="v2-sub">${datumDe(pkt[0].w)} – ${datumDe(pkt[pkt.length - 1].w)} · ${pkt.length} Wochen</small>`;
 }
 // META_ZAHLEN MZ5: Meta-Zahlen in Social-Media -> Reichweiten (Tageskurven, Top-Beitraege, Zielgruppe, Stories, Einnahmen)
-function mzLinie(pkt, titel) {   // pkt: [{d, v}] Tageswerte; eigene Skala
-  const p = pkt.filter(q => q.v != null);
+// SOCIAL_ZAHLEN_NETZ N5: Tagesreihe lueckenlos auf die Tagesachse legen (fehlender Tag = null) und in Stuecke teilen
+function mzTagesachse(rows, key) {   // rows: [{datum, ...}] -> [{datum, ...}] fuer jeden Tag von erstem bis letztem
+  const da = new Map(rows.filter(r => r && r.datum).map(r => [r.datum, r])), d = [...da.keys()].sort();
+  if (!d.length) return [];
+  const out = [], t = new Date(d[0] + "T12:00:00Z"), ende = new Date(d[d.length - 1] + "T12:00:00Z");
+  for (; t <= ende; t.setUTCDate(t.getUTCDate() + 1)) { const k = t.toISOString().slice(0, 10); out.push(da.get(k) || { datum: k, [key]: null }); }
+  return out;
+}
+function mzStuecke(punkte) {   // [[x,y]|null] -> mehrere Linienzuege; einzelne Punkte als Punkt
+  const st = [[]]; punkte.forEach(p => p ? st[st.length - 1].push(p) : st[st.length - 1].length && st.push([]));
+  return st.filter(s => s.length);
+}
+function mzLinie(pkt, titel) {   // pkt: [{d, v}] Tageswerte; eigene Skala; Luecken bleiben Luecken (N5)
+  const ax = mzTagesachse(pkt.map(q => ({ datum: q.d, v: q.v })), "v"), p = ax.filter(q => q.v != null);
   if (p.length < 2) return `<small class="v2-sub">Verlauf ab dem zweiten Tag.</small>`;
   const B = 300, H = 60, max = Math.max(...p.map(q => q.v), 1);
-  const x = (i) => 4 + i * (B - 8) / (p.length - 1), y = (v) => H - 4 - v / max * (H - 10);
-  return `<svg class="v2-rw-kurve v2-mz-linie" viewBox="0 0 ${B} ${H}" preserveAspectRatio="none" role="img" aria-label="${esc(titel)}: ${p.length} Tage">
-    <polyline points="${p.map((q, i) => `${x(i).toFixed(1)},${y(q.v).toFixed(1)}`).join(" ")}" fill="none" stroke="var(--v2-accent)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/>
-    ${p.map((q, i) => `<circle cx="${x(i).toFixed(1)}" cy="${y(q.v).toFixed(1)}" r="7" fill="transparent"><title>${datumDe(q.d)}: ${rwZahl(q.v)}</title></circle>`).join("")}</svg>`;
+  const x = (i) => 4 + i * (B - 8) / (ax.length - 1), y = (v) => H - 4 - v / max * (H - 10);
+  const stuecke = mzStuecke(ax.map((q, i) => q.v == null ? null : [x(i), y(q.v)]));
+  const luecken = ax.filter(q => q.v == null).length;
+  return `<svg class="v2-rw-kurve v2-mz-linie" viewBox="0 0 ${B} ${H}" preserveAspectRatio="none" role="img" aria-label="${esc(titel)}: ${p.length} Tage${luecken ? `, ${luecken} ohne Wert` : ""}">
+    ${stuecke.map(st => st.length === 1 ? `<circle cx="${st[0][0].toFixed(1)}" cy="${st[0][1].toFixed(1)}" r="2" fill="var(--v2-accent)" vector-effect="non-scaling-stroke"/>` : `<polyline points="${st.map(([a, b]) => `${a.toFixed(1)},${b.toFixed(1)}`).join(" ")}" fill="none" stroke="var(--v2-accent)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/>`).join("")}
+    ${ax.map((q, i) => `<circle cx="${x(i).toFixed(1)}" cy="${(q.v == null ? H / 2 : y(q.v)).toFixed(1)}" r="7" fill="transparent"><title>${datumDe(q.datum)}: ${q.v == null ? "kein Wert" : rwZahl(q.v)}</title></circle>`).join("")}</svg>`;
 }
 function mzSumme(tage, k) { return tage.reduce((a, t) => a + (t[k] || 0), 0); }
 function mzPlattform(name, x, felder) {   // felder: [[schluessel, anzeige]]
@@ -7515,18 +7529,36 @@ function mzTop(name, liste) {
 function mzBalken(liste) {
   return liste.map(x => `<div class="v2-mz-bar"><span>${esc(x.name)}</span><i><b style="width:${Math.max(2, Math.min(100, x.prozent))}%"></b></i><small>${esc(String(x.prozent).replace(".", ","))} %</small></div>`).join("");
 }
-function mzErKurve(v) {   // MZ8: Engagement-Rate je Tag (Prozent), drei Reihen, gemeinsame Skala
+function mzErKurve(v) {   // MZ8: Engagement-Rate je Tag (Prozent), drei Reihen, gemeinsame Skala; N5: Luecken bleiben Luecken
+  v = mzTagesachse(v, "gesamt");
   const S = [["gesamt", "Gesamt", "var(--v2-ak-1)"], ["instagram", "Instagram", "var(--v2-ak-2)"], ["facebook", "Facebook", "var(--v2-ak-0)"]].filter(([k]) => v.some(r => r[k] != null));
   const pz = (x) => x == null ? "–" : String(x).replace(".", ",") + " %";
-  const letzte = v[v.length - 1] || {};
+  const letzte = [...v].reverse().find(r => r.gesamt != null) || {};
   const kopf = `<div class="v2-legend" style="flex-wrap:wrap;row-gap:4px">${S.map(([k, n, f]) => `<span style="white-space:nowrap"><i style="background:${f}"></i>${n} ${pz(letzte[k])}</span>`).join("")}</div>`;
   if (v.length < 2) return kopf + `<small class="v2-sub">${v.length ? `Erster Tageswert vom ${esc(datumDe(v[0].datum))} – der Verlauf entsteht ab dem zweiten Tag.` : "Ab heute Nacht schreibt LUNA jeden Tag einen Wert."}</small>`;
   const B = 600, H = 130, max = Math.max(0.01, ...v.flatMap(r => S.map(([k]) => r[k] || 0)));
   const x = (i) => 4 + i * (B - 8) / (v.length - 1), y = (w) => H - 6 - w / max * (H - 16);
-  const linien = S.map(([k, , f]) => `<polyline points="${v.map((r, i) => r[k] == null ? null : `${x(i).toFixed(1)},${y(r[k]).toFixed(1)}`).filter(Boolean).join(" ")}" fill="none" stroke="${f}" stroke-width="2" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>`).join("");
+  const linien = S.map(([k, , f]) => mzStuecke(v.map((r, i) => r[k] == null ? null : [x(i), y(r[k])])).map(st => st.length === 1
+    ? `<circle cx="${st[0][0].toFixed(1)}" cy="${st[0][1].toFixed(1)}" r="2" fill="${f}"/>`
+    : `<polyline points="${st.map(([a, b]) => `${a.toFixed(1)},${b.toFixed(1)}`).join(" ")}" fill="none" stroke="${f}" stroke-width="2" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>`).join("")).join("");
   const treffer = v.map((r, i) => `<rect x="${(x(i) - B / v.length / 2).toFixed(1)}" y="0" width="${(B / v.length).toFixed(1)}" height="${H}" fill="transparent"><title>${datumDe(r.datum)}: ${S.map(([k, n]) => `${n} ${pz(r[k])}`).join(" · ")}</title></rect>`).join("");
   return kopf + `<svg class="v2-sm-kurve" viewBox="0 0 ${B} ${H}" preserveAspectRatio="none" role="img" aria-label="Engagement-Rate je Tag">${linien}${treffer}</svg>
     <small class="v2-sub">${esc(datumDe(v[0].datum))} – ${esc(datumDe(v[v.length - 1].datum))} · Interaktionen je Beitrag ÷ Follower, Beiträge der letzten 30 Tage</small>`;
+}
+// SOCIAL_ZAHLEN_NETZ N5: Abdeckung je Reihe und Tag (letzte 30 Tage) + Lebenszeichen des Story-Laufs
+const MZ_ABD = { ok: ["✓", "gesichert"], nach: ["↺", "nachgetragen"], fehlt: ["✗", "fehlt – nicht mehr zu holen"], offen: ["·", "noch offen – wird nachgeholt"], morgen: ["", "kommt morgen"], vor: ["", "vor Beginn der täglichen Sicherung"] };
+function mzAbdeckung(a, sl) {
+  if (!a || !(a.reihen || []).length) return "";
+  const kurz = (d) => d.slice(8, 10) + "." + d.slice(5, 7) + ".";
+  const zeilen = a.reihen.map(r => {
+    const voll = r.erwartet && r.gesichert === r.erwartet, farbe = voll ? "ok" : r.zellen.includes("fehlt") ? "err" : r.zellen.includes("offen") ? "warn" : "";
+    return `<div class="v2-abd-zeile"><div class="v2-abd-name"><b>${esc(r.name)}</b><small class="v2-abd-zahl ${farbe}">${r.gesichert}/${r.erwartet}</small></div>
+      <div class="v2-abd-tage" role="img" aria-label="${esc(r.name)}: ${r.gesichert} von ${r.erwartet} Tagen gesichert">${r.zellen.map((z, i) => `<i class="v2-abd ${z}" title="${esc(datumDe(a.tage[i]))}: ${esc(MZ_ABD[z][1])}">${MZ_ABD[z][0]}</i>`).join("")}</div></div>`; }).join("");
+  const achse = `<div class="v2-abd-zeile v2-abd-achse"><div class="v2-abd-name"></div><div class="v2-abd-tage-achse"><small>${esc(kurz(a.tage[0]))}</small><small>${esc(kurz(a.tage[Math.floor(a.tage.length / 2)]))}</small><small>heute</small></div></div>`;
+  const leg = `<div class="v2-legend v2-abd-leg">${["ok", "nach", "fehlt", "offen", "vor"].map(z => `<span><i class="v2-abd ${z}">${MZ_ABD[z][0]}</i>${esc(MZ_ABD[z][1].split(" – ")[0])}</span>`).join("")}</div>`;
+  const st = sl ? `<div class="v2-kv"><span>Story-Lauf</span><b class="${sl.ok && sl.alter_h <= 3 ? "" : "v2-abd-warn"}">${sl.ok ? "✓" : "⚠"} ${esc(String(sl.zeit || "").slice(11, 16))} · ${rwZahl(sl.stories)} Stories · ${rwZahl(sl.vermerke_24h)}/24 Läufe in 24 h</b></div>` : "";
+  return tile("🧩 Abdeckung · letzte 30 Tage", `${leg}<div class="v2-abd-gitter">${zeilen}${achse}</div>${st}
+    <small class="v2-sub">Jede Reihe ab dem Tag, seit dem LUNA sie täglich sichert. Fehlt ein Tag, holt LUNA ihn nachts nach, solange Meta ihn noch liefert (↺); was Meta nur für den laufenden Tag zeigt (Follower-Stand, Zielgruppe), ist danach verloren (✗) und wird per Telegram gemeldet. Tageswerte von heute kommen morgen früh.</small>`, "w12");
 }
 function mzNach(n) {   // MZ10: Stand der Nachfuehrung
   if (!n || !Object.keys(n).length) return "";
@@ -7547,6 +7579,7 @@ function mzHtml(m) {
     + tile("Top-Beiträge · 30 Tage", `<div class="v2-mz-zwei"><div><h3 class="v2-h3">Facebook</h3>${mzTop("Facebook", fb.top || [])}</div><div><h3 class="v2-h3">Instagram</h3>${mzTop("Instagram", ig.top || [])}</div></div>
       <small class="v2-sub">Nach Aufrufen; Stand der letzten Sicherung. LUNA führt jeden Beitrag nach, bis Meta keine neuen Zahlen mehr liefert: die ersten 24 Stunden stündlich, bis 48 Stunden alle 2 Stunden, bis Tag 7 alle 6 Stunden, bis Tag 30 alle 3 Tage, bis Tag 90 wöchentlich, danach monatlich.${mzNach(m.nachfuehrung)}</small>`, "w12")
     + tile("Engagement-Rate · Verlauf", mzErKurve(m.engagement_verlauf || []), "w12")
+    + mzAbdeckung(m.abdeckung, m.stories_lauf)
     + tile("Instagram-Zielgruppe", ziel, "w6")
     + tile("Stories & Einnahmen", `<div class="v2-kv"><span>Stories der letzten 7 Tage</span><b>${rwZahl(s.anzahl || 0)}</b></div>
       <div class="v2-kv"><span>Story-Aufrufe (7 Tage)</span><b>${rwZahl(s.aufrufe || 0)}</b></div>

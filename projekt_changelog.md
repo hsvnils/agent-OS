@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-08 11:40] — Claude Code
+- **Was:** SOCIAL_ZAHLEN_NETZ N5 final eingebaut (Beispiele vom CEO abgenommen): Kachel „🧩 Abdeckung · letzte 30 Tage“ unter Social-Media -> Reichweiten (je Reihe 30 Tagesfelder: gesichert, nachgetragen, fehlt, offen, kommt morgen, vor Beginn; Lebenszeichen des Story-Laufs), Daten aus `social_luecken.abdeckung`/`stories_status` ueber `GET /api/reichweite/meta`; Luecken-Waechter vermerkt jeden nachgeholten Tag als Ereignis `nachtrag`; Tageskurven (Aufrufe, Engagement-Rate) zeigen fehlende Tage als Unterbrechung. Cache style v147 / app v253.
+- **Warum:** CEO-Go 2026-12-08 fuer N5 („Passt, bau N5 final ein“).
+- **Betroffen:** `orchestrator/core/social_luecken.py`, `orchestrator/channels/web/app.py`, `orchestrator/channels/web/static/app-v2.js`, `orchestrator/channels/web/static/style-v2.css`, `orchestrator/channels/web/static/index-v2.html`, `orchestrator/tests/test_social_netz.py` (+6 Tests), `SOCIAL_ZAHLEN_NETZ_ROADMAP.md`, `META_ZAHLEN_ROADMAP.md`, `ROADMAP.md`, `UI.md`, `docs/datenfluesse.md`, `projekt_changelog.md`. Suite 2179 gruen.
+
 ## [2026-12-08 10:16] — Claude Code
 - **Was:** Deploy SOCIAL_ZAHLEN_NETZ N4 auf der NAS geprueft: vier Code-Dateien md5-gleich mit main; erster Story-Vermerk 10:16 (2 Stories sichtbar, 2 Staende neu gesichert, ok); `/api/betrieb/status` liefert `stories_alter_h`; Waechter auf dem MACO470 im Probelauf ohne Befund. CEO-Wunsch gemerkt: mehrere Container kuenftig in einem einzigen Neustart-Befehl.
 - **Warum:** CEO meldet „Deploy gemacht“; Abnahme read-only.

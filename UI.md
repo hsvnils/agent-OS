@@ -320,6 +320,13 @@ das einzige Design. UI-V2 ist ein **helles, glasiges, dashboard-/sektionsbasiert
   (zwei Spalten `.v2-mz-zwei`, unter 760 px untereinander), „Instagram-Zielgruppe“ (Prozent-Balken `.v2-mz-bar`),
   „Stories & Einnahmen“. Aktive Waechter-Meldungen als rote Zeile ueber den Kacheln.
 - Zahlen kommen aus `GET /api/reichweite/meta` (nur lesend); Einnahmen sind immer als Meta-Schaetzung gekennzeichnet.
+- **Abdeckung (SOCIAL_ZAHLEN_NETZ N5, 2026-12-08):** Kachel `w12` „🧩 Abdeckung · letzte 30 Tage“ unter dem Engagement-Verlauf:
+  je Reihe eine Zeile `.v2-abd-zeile` (Name + „gesichert/erwartet“, Farbe gruen voll / gelb offen / rot verloren) und 30
+  Tagesfelder `.v2-abd` im Raster `repeat(30, minmax(0, 1fr))` (volle Breite, keine Leerflaeche): `ok` ✓ gruen, `nach` ↺
+  Akzent, `fehlt` ✗ rot, `offen` · gelb, `morgen` nur Rahmen, `vor` schraffiert; Legende oben, Achse (erster Tag, Mitte,
+  „heute“) unten, darunter das Lebenszeichen des Story-Laufs. Unter 700 px Name ueber der Tageszeile, Felder 14 px hoch,
+  gruene Felder ohne Zeichen. Tageskurven (`mzLinie`, `mzErKurve`) legen die Werte auf eine lueckenlose Tagesachse
+  (`mzTagesachse`) und zeichnen fehlende Tage als Unterbrechung (`mzStuecke`), nicht als Verbindungslinie.
 - **Startseite Social-Media (MZ7):** ueber den Bereichs-Kennzahlen vier Kacheln `w3` (Follower gesamt mit Engagement-Rate daneben `.v2-sm-zwei`, Aufrufe 7 Tage,
   Interaktionen 7 Tage, neue Follower netto; Vergleich zur Vorwoche nur als Prozent im Badge, Vorwochenwert in der
   Unterzeile), Kurve `w8` „Aufrufe je Tag · 28 Tage“ (Facebook `--v2-ak-0`, Instagram `--v2-ak-2`, gemeinsame Skala,

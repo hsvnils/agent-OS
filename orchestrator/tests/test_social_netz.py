@@ -351,5 +351,83 @@ class TestN4Stories(unittest.TestCase):
         self.assertIn('if r and (r["neu"] or r["fehler"]):', loop)
 
 
+# --- N5: Abdeckung sichtbar -------------------------------------------------------------------------------------------
+STATIC = ROOT / "orchestrator" / "channels" / "web" / "static"
+JS = (STATIC / "app-v2.js").read_text(encoding="utf-8")
+CSS = (STATIC / "style-v2.css").read_text(encoding="utf-8")
+
+
+class TestN5Abdeckung(unittest.TestCase):
+    def _meta(self):
+        return mz.MetaZahlen(Path(tempfile.mkdtemp()) / "log.jsonl")
+
+    def _zeile(self, a, rid):
+        r = next(x for x in a["reihen"] if x["id"] == rid)
+        return dict(zip(a["tage"], r["zellen"])), r
+
+    def test_1_zustaende_je_tag(self):
+        meta = self._meta()
+        _bestand(meta, ohne={("tag", "facebook"): {_d(5)}, ("stand", "instagram"): {_d(3), _d(6)},
+                             ("tag", "instagram"): {_d(4)}})
+        sl.nachtragen(meta, _RW(), H, seite=("P", "T"), instagram=("IG", "T"), http=_Meta(leer={_d(4)}))
+        a = sl.abdeckung(meta, H)
+        self.assertEqual((len(a["tage"]), a["tage"][-1]), (30, H.isoformat()))
+        fb, r = self._zeile(a, "facebook/tag")
+        self.assertEqual((fb[_d(5)], fb[_d(6)], fb[H.isoformat()]), ("nach", "ok", "morgen"))   # nachgeholt, normal, heute
+        self.assertEqual((r["gesichert"], r["erwartet"]), (29, 29))                             # heute zaehlt nicht
+        st_, _ = self._zeile(a, "instagram/stand")
+        self.assertEqual((st_[_d(3)], st_[_d(6)]), ("fehlt", "fehlt"))
+        self.assertEqual(st_[_d(20)], "vor")                                                    # vor dem 08.12.: nur bei Aenderung
+        ig, _ = self._zeile(a, "instagram/tag")
+        self.assertEqual(ig[_d(4)], "offen")                                                    # Meta lieferte nichts: morgen neu
+
+    def test_2_frueher_gespeichert_ist_nicht_nachgetragen(self):
+        # Gegenprobe zur verworfenen Faustregel: ein Tag, der erst Tage spaeter (z. B. per Rueckblick) gespeichert wurde, ist
+        # gesichert -- „nachgetragen“ nur mit ausdruecklichem Vermerk des Luecken-Waechters
+        meta = self._meta()
+        _bestand(meta)
+        a = sl.abdeckung(meta, H)
+        self.assertNotIn("nach", sum((r["zellen"] for r in a["reihen"]), []))
+
+    def test_3_nachtrag_wird_vermerkt(self):
+        meta = self._meta()
+        _bestand(meta, ohne={("engagement", "alle"): {_d(4)}, ("fenster7", "instagram"): {_d(2)}})
+        sl.nachtragen(meta, _RW(), H, instagram=("IG", "T"), http=_Meta())
+        v = {(json.loads(z)["werte"]["reihe"], json.loads(z)["datum"]) for z in meta.pfad.read_text().splitlines()
+             if '"typ": "nachtrag"' in z}
+        self.assertEqual(v, {("alle/engagement", _d(4)), ("instagram/fenster7", _d(2))})
+
+    def test_4_story_status(self):
+        pfad = Path(tempfile.mkdtemp()) / "stories_lauf.json"
+        t0 = datetime(2026, 12, 8, 10, 0).timestamp()
+        self.assertIsNone(sl.stories_status(pfad, jetzt=t0))
+        for i in range(30):                                                                     # 30 Laeufe, stuendlich
+            mz.stories_vermerk(pfad, {"stories": 2, "neu": 0, "fehler": {}}, jetzt=t0 + i * 3600)
+        x = sl.stories_status(pfad, jetzt=t0 + 29 * 3600 + 1800)
+        self.assertEqual((x["stories"], x["ok"], x["alter_h"], x["vermerke_24h"]), (2, True, 0.5, 24))
+
+    def test_5_endpunkt_und_oberflaeche(self):
+        self.assertIn('u["abdeckung"] = _sl.abdeckung(meta, datetime.now(ZoneInfo("Europe/Berlin")).date())', APP)
+        self.assertIn('u["stories_lauf"] = _sl.stories_status(', APP)
+        self.assertIn("+ mzAbdeckung(m.abdeckung, m.stories_lauf)", JS)
+        self.assertIn("grid-template-columns: repeat(30, minmax(0, 1fr))", CSS)                # volle Breite, keine Leerflaeche
+        self.assertIn(".v2-abd-zahl.warn", CSS)                                                 # offen = gelb, nicht rot
+        import re
+        ohne_kommentare = re.sub(r"/\*.*?\*/", "", CSS, flags=re.S)                          # Regeln nicht in einem Kommentar
+        for regel in (".v2-abd-gitter {", ".v2-abd.fehlt {", ".v2-abd-tage { display: grid"):
+            self.assertIn(regel, ohne_kommentare)
+        self.assertNotIn("GLAS G1", ohne_kommentare)                                           # Kommentar davor intakt
+        self.assertLess(CSS.index(".v2-abd-gitter {"), CSS.index("GLAS G1 (CEO"))             # fuer beide Stile, nicht nur Glas
+        self.assertIn('r.zellen.includes("fehlt") ? "err" : r.zellen.includes("offen") ? "warn"', JS)
+
+    def test_6_kurven_verbinden_keine_luecken(self):
+        linie = JS.split("function mzLinie(")[1].split("\nfunction ")[0]
+        er = JS.split("function mzErKurve(")[1].split("\nfunction ")[0]
+        for teil in (linie, er):
+            self.assertIn("mzTagesachse(", teil)
+            self.assertIn("mzStuecke(", teil)
+        self.assertNotIn(".filter(Boolean).join", er)                                         # vorher: Nullwerte weggefiltert
+
+
 if __name__ == "__main__":
     unittest.main()

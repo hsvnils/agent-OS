@@ -4818,6 +4818,10 @@ def reichweite_meta(request: Request):
     u["dashboard"] = mz.dashboard(meta)
     u["ausbau"] = mz.dashboard_ausbau(meta, rw=_reichweite())                                       # MZ9
     u["nachfuehrung"] = mz.Pruefplan(ROOT / "meta_zahlen" / "pruefplan.json").zusammenfassung()   # MZ10
+    from ...core import social_luecken as _sl                                                      # SOCIAL_ZAHLEN_NETZ N5
+    from zoneinfo import ZoneInfo
+    u["abdeckung"] = _sl.abdeckung(meta, datetime.now(ZoneInfo("Europe/Berlin")).date())      # Container laeuft in UTC
+    u["stories_lauf"] = _sl.stories_status(ROOT / "meta_zahlen" / "stories_lauf.json")
     if "finanzen" not in erlaubte_apps(getattr(request.state, "user", None) or _ceo_user()):
         u["facebook"].pop("einnahmen_30t_usd_cent", None)
         u["facebook"].pop("einnahmen_tage", None)
