@@ -122,6 +122,9 @@ der Data API (`snippet.title`, `snippet.description`, `snippet.thumbnails`).
   `/api/reichweite/postings` liefert 133 Beitraege der letzten 30 Tage (3.085.779 Aufrufe, 115.792 Interaktionen, +100 Follower)
   mit ersten Texten und Bildern; erster stuendlicher Lauf 16:02: Story-Staende mit den neuen Werten `reposts`, `link_clicks`.
   Seiten- und Kontowerte aus P4 kommen mit dem Social-Lauf am 2026-12-09 ab 05:00.
+- **Nachbesserung 2026-12-08 (CEO: „ohne die ganzen Freiflaechen“, Beispiele abgenommen):** kompakte Filterleiste, Beitraege als
+  Karten im Raster (Details `UI.md`); zusammen damit die Social-Media-Kopfreihe symmetrisch mit eigener Engagement-Kachel
+  (YouTube in der Engagement-Rate). Tests `test_postings_seite.py` (9), 5 Gegenproben rot.
 
 ### P4 Alle Konto- und Seitenzahlen jeden Tag (CEO-Anweisung 2026-12-08)
 - CEO: „Ich will alle Zahlen, die du von Meta bekommen kannst, jeden Tag speichern, um sehr detaillierte Darstellungen zu

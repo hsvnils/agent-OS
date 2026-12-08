@@ -1486,6 +1486,16 @@ button.v2-chip.on { color: var(--v2-fg); font-weight: 700; background: var(--v2-
 .v2-mz-kv { margin: 6px 0; }
 .v2-mz-zwei { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
 @media (max-width: 760px) { .v2-mz-zwei { grid-template-columns: 1fr; } }
+.v2-sm-kopf .v2-kpi { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; overflow-wrap: normal; }   /* Zahl nie zerteilen, Delta darf umbrechen */
+.v2-sm-kopf .v2-kpi .delta { white-space: nowrap; }
+.v2-sm-kanaele { margin: 8px 0 6px; }                       /* Kopfreihe Social-Media: je Kanal eine Zeile (CEO 2026-12-08) */
+.v2-sm-kanaele .v2-kv { padding: 3px 0; font-size: 13px; }
+.v2-sm-kanaele .v2-kv i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; vertical-align: middle; }
+.v2-sm-kopf > .v2-tile { display: flex; flex-direction: column; }
+.v2-sm-kopf .v2-sm-fuss { margin-top: auto; }               /* Fusszeilen auf einer Linie */
+.v2-er-kanaele { margin: 8px 0 4px; }                       /* Engagement-Rate je Kanal (CEO 2026-12-08) */
+.v2-er-kanaele .v2-kv { padding: 3px 0; font-size: 13px; }
+.v2-er-kanaele .v2-kv i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; vertical-align: middle; }
 .v2-mz-drei { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }   /* Follower-Wachstum FB/IG/YT */
 @media (max-width: 760px) { .v2-mz-drei { grid-template-columns: 1fr; } }
 .v2-mz-bar { display: grid; grid-template-columns: minmax(90px, 30%) 1fr 52px; gap: 8px; align-items: center; font-size: 13px; margin: 3px 0; }
@@ -1746,45 +1756,34 @@ i.v2-ak-fdash { background: transparent !important; border: 2px dashed var(--v2-
 .v2-zl-liste .v2-zl-zeile { break-inside: avoid; }
 @media (max-width: 700px) { .v2-spalten, .v2-spalten-breit { column-width: auto; column-count: 1; } }
 
-/* POSTINGS P3: Liste aller Beitraege */
-.v2-po-filter { display: flex; flex-direction: column; gap: 8px; }
+/* POSTINGS P3: Beitraege als Karten im Raster, kompakte Filterleiste (CEO 2026-12-08: ohne Freiflaechen) */
+.v2-po-leiste { margin-bottom: 14px; padding: 10px 14px; border-radius: 16px; background: var(--v2-card); border: 1px solid var(--v2-line-soft); }
+.v2-po-filter { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; }
 .v2-po-chips { display: flex; flex-wrap: wrap; gap: 6px; }
 .v2-chip { border: 1px solid var(--v2-line); background: transparent; border-radius: 999px; padding: 5px 12px; font: inherit; font-size: 13px; color: inherit; cursor: pointer; }
 .v2-chip.an { background: var(--v2-accent); border-color: var(--v2-accent); color: #fff; }
-.v2-po-suche { max-width: 360px; }
-.v2-po-liste { display: flex; flex-direction: column; }
-.v2-po-zeile { display: grid; grid-template-columns: 56px minmax(0, 1fr) repeat(5, 92px); gap: 12px; align-items: center; padding: 8px 4px; border-top: 1px solid var(--v2-line-soft); }
-.v2-po-zeile.klick { cursor: pointer; } .v2-po-zeile.klick:hover { background: var(--v2-accent-soft); }
-.v2-po-kopf { border-top: none; font-size: 12px; color: var(--v2-muted); }
-.v2-po-sp { background: none; border: none; font: inherit; color: inherit; text-align: right; cursor: pointer; padding: 0; }
-.v2-po-sp.an { color: var(--v2-accent); font-weight: 700; }
-.v2-po-bild { width: 56px; height: 56px; border-radius: 8px; overflow: hidden; background: var(--v2-line-soft); display: flex; align-items: center; justify-content: center; }
+.v2-po-rest { display: flex; gap: 8px; flex: 1 1 320px; }
+.v2-po-rest .v2-inp { min-width: 0; box-sizing: border-box; } .v2-po-rest select { flex: 0 0 auto; width: auto; } .v2-po-rest input { flex: 1 1 0; width: 0; }
+.v2-po-karten { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px; }
+.v2-po-karte { display: flex; flex-direction: column; gap: 10px; padding: 12px; border-radius: 16px; background: var(--v2-card); border: 1px solid var(--v2-line-soft); cursor: pointer; min-width: 0; }
+.v2-po-karte:hover { border-color: var(--v2-accent); }
+.v2-po-oben { display: flex; gap: 12px; min-width: 0; }
+.v2-po-bild { flex: 0 0 76px; width: 76px; height: 76px; border-radius: 10px; overflow: hidden; background: var(--v2-line-soft); display: flex; align-items: center; justify-content: center; }
 .v2-po-bild img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.v2-po-bild i { font-style: normal; font-size: 22px; }
-.v2-po-text { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.v2-po-bild i { font-style: normal; font-size: 24px; }
+.v2-po-text { min-width: 0; display: flex; flex-direction: column; gap: 3px; }
 .v2-po-text small { color: var(--v2-muted); font-size: 12px; }
-.v2-po-text b { font-weight: 500; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.v2-po-z { text-align: right; font-variant-numeric: tabular-nums; font-size: 14px; }
-.v2-po-leer { color: var(--v2-muted); }
+.v2-po-text b { font-weight: 500; font-size: 13.5px; line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
 .v2-po-text b.v2-po-ohne { color: var(--v2-muted); font-weight: 400; }
-@media (max-width: 900px) {
-  .v2-po-kopf { display: none; }
-  .v2-po-zeile { grid-template-columns: 64px minmax(0, 1fr); grid-template-areas: "bild text" "zahlen zahlen"; row-gap: 8px; }
-  .v2-po-bild { grid-area: bild; width: 64px; height: 64px; } .v2-po-text { grid-area: text; }
-  .v2-po-text b { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
-  .v2-po-zeile .v2-po-z { text-align: left; font-size: 13px; }
-  .v2-po-zeile .v2-po-z::before { content: attr(data-label); display: block; font-size: 11px; color: var(--v2-muted); }
-  .v2-po-zeile { grid-template-columns: 64px repeat(5, minmax(0, 1fr)); grid-template-areas: "bild text text text text text" ". a b c d e"; column-gap: 10px; }
-  .v2-po-bild { grid-area: bild; } .v2-po-text { grid-area: text; }
-  .v2-po-zeile > .v2-po-z:nth-of-type(3) { grid-area: a; } .v2-po-zeile > .v2-po-z:nth-of-type(4) { grid-area: b; }
-  .v2-po-zeile > .v2-po-z:nth-of-type(5) { grid-area: c; } .v2-po-zeile > .v2-po-z:nth-of-type(6) { grid-area: d; }
-  .v2-po-zeile > .v2-po-z:nth-of-type(7) { grid-area: e; }
-  .v2-po-z { white-space: nowrap; }
-}
-@media (max-width: 520px) {   /* iPhone: Bildspalte = eine Zahlenspalte, Zahlen ueber die volle Breite */
-  .v2-po-zeile { grid-template-columns: repeat(5, minmax(0, 1fr)); grid-template-areas: "bild text text text text" "a b c d e"; column-gap: 6px; }
-  .v2-po-bild { width: 56px; height: 56px; }
-  .v2-po-zeile .v2-po-z { font-size: 12.5px; }
+.v2-po-zahlen { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; border-top: 1px solid var(--v2-line-soft); padding-top: 8px; margin-top: auto; }
+.v2-po-zahlen span { display: flex; flex-direction: column; font-variant-numeric: tabular-nums; font-size: 13.5px; font-weight: 600; white-space: nowrap; min-width: 0; }
+.v2-po-zahlen small { font-size: 11px; font-weight: 400; color: var(--v2-muted); }
+.v2-po-zahlen span.an { color: var(--v2-accent); }
+.v2-po-leer { color: var(--v2-muted); font-weight: 400; }
+@media (max-width: 520px) {
+  .v2-po-leiste { padding: 10px; } .v2-po-filter { gap: 8px; } .v2-po-rest { flex-basis: 100%; }
+  .v2-po-karten { grid-template-columns: 1fr; }
+  .v2-po-zahlen span { font-size: 12.5px; }
 }
 
 /* SOCIAL_ZAHLEN_NETZ N5: Abdeckung je Reihe und Tag */

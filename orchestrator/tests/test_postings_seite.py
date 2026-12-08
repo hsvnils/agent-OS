@@ -109,14 +109,39 @@ class TestOberflaeche(unittest.TestCase):
         self.assertIn('case "po-sort": PO.sort = val;', JS)
         self.assertIn('data-act="mz-beitrag"', JS.split("async function renderPostings(")[1].split("\nRENDER.postings")[0])
 
-    def test_2_darstellung_drei_groessen(self):
+    def test_2_karten_ohne_freiflaechen(self):
+        # CEO 2026-12-08: „ohne die ganzen Freiflaechen“ -- Karten im Raster statt Tabelle, kompakte Filterleiste
         import re
         ohne = re.sub(r"/\*.*?\*/", "", CSS, flags=re.S)
-        self.assertIn(".v2-po-zeile { display: grid; grid-template-columns: 56px minmax(0, 1fr) repeat(5, 92px);", ohne)
-        self.assertIn('grid-template-columns: 64px repeat(5, minmax(0, 1fr)); grid-template-areas: "bild text text text text text" ". a b c d e"', ohne)
-        self.assertIn('@media (max-width: 520px)', ohne)
-        self.assertLess(CSS.index(".v2-po-liste {"), CSS.index("GLAS G1 (CEO"))                 # fuer beide Stile
+        self.assertIn(".v2-po-karten { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));", ohne)
+        self.assertIn(".v2-po-zahlen { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr));", ohne)
+        self.assertIn(".v2-po-rest input { flex: 1 1 0; width: 0; }", ohne)                    # Suche fuellt die Zeile, kein Ueberstand
+        self.assertIn(".v2-po-karten { grid-template-columns: 1fr; }", ohne)                    # iPhone: eine Spalte
+        self.assertLess(CSS.index(".v2-po-karten {"), CSS.index("GLAS G1 (CEO"))                # fuer beide Stile
         self.assertNotIn("GLAS G1", ohne)
+        po = JS.split("async function renderPostings(")[1].split("\nRENDER.postings")[0]
+        self.assertIn('<div class="v2-po-karten">', po)
+        self.assertIn('id="po-sort"', po)
+        self.assertNotIn('tile("Filter"', po)                                                 # keine grosse Filter-Kachel mehr
+        self.assertNotIn("v2-po-zeile", JS)
+
+    def test_3_kopfkacheln_symmetrisch(self):
+        sm = JS.split("function smDashboard(")[1].split("\nfunction ")[0]
+        self.assertEqual(sm.count("kanalTile(\""), 5)                                        # alle fuenf gleich aufgebaut
+        self.assertIn('const KAN = [["instagram", "Instagram"], ["facebook", "Facebook"], ["youtube", "YouTube"]];', sm)
+        self.assertIn('kanalTile("Engagement-Rate", pz(er.gesamt)', sm)
+        self.assertNotIn("Follower & Engagement", JS)
+        self.assertIn(".v2-sm-kopf .v2-sm-fuss { margin-top: auto; }", CSS)                    # Fusszeilen auf einer Linie
+        self.assertIn('<div class="v2-kz-reihe v2-sm-kopf" data-n="5" style="--kz-n:5">', sm)
+
+    def test_4_engagement_mit_youtube(self):
+        meta = _meta()
+        meta.eintragen([{"typ": "stand", "plattform": "youtube", "datum": "2026-12-08", "werte": {"follower": 100}}])
+        e = mz.engagement_rate({("youtube", "Y1"): {"datum": "2026-12-03", "werte": {"total_interactions": 4}},
+                                ("instagram", "I"): {"datum": "2026-12-03", "werte": {"total_interactions": 50}}},
+                               {"youtube": 100, "instagram": 1000}, H)
+        self.assertEqual((e["youtube"]["rate"], e["instagram"]["rate"]), (4.0, 5.0))
+        self.assertEqual(e["gesamt"], round(54 / 1100 * 100, 2))                              # YouTube zaehlt in die Gesamt-ER
 
 
 if __name__ == "__main__":

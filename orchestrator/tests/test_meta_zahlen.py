@@ -1146,7 +1146,7 @@ class TestApi(ApiBasis):
         js = (Path(self.w.__file__).parent / "static" / "app-v2.js").read_text(encoding="utf-8")
         for teil in ("/api/reichweite/meta", "function mzHtml", 'label: "Social-Media"', "meta-vorschlag",
                      'class="v2-rw-abruf"', "function smDashboard", 'b.id === "content" && darf("trends")',
-                     "Follower & Engagement", "function mzErKurve", "Engagement-Rate · Verlauf", "function mzAusbau",
+                     'kanalTile("Engagement-Rate", ', "function mzErKurve", "Engagement-Rate · Verlauf", "function mzAusbau",
                      "function mzBeitragDetail", 'data-act="mz-beitrag"'):
             self.assertIn(teil, js)
         self.assertIn('data-act="rw-fb"', js)

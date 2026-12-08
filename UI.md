@@ -340,6 +340,15 @@ das einzige Design. UI-V2 ist ein **helles, glasiges, dashboard-/sektionsbasiert
   ueber die volle Breite mit kurzen Beschriftungen. „–“ = liefert der Kanal fuer die Beitragsart nicht (Tooltip). Klick ->
   Verlauf je Beitrag (`mzBeitragDetail`). 50 je Seite, „Weitere laden“. Daten `GET /api/reichweite/postings`, Bilder
   `GET /api/reichweite/bild/<plattform>/<id>`. Style v150 / App v257.
+  **Neu gestaltet (CEO 2026-12-08, „ohne die ganzen Freiflaechen“):** statt Filter-Kachel und Tabelle eine kompakte Leiste
+  `.v2-po-leiste` (Chips Kanal/Art/Zeitraum, darunter Sortierung `#po-sort` + Suche ueber die volle Breite) und Karten
+  `.v2-po-karte` im Raster `repeat(auto-fill, minmax(300px, 1fr))` (Rechner 4, iPad 2, iPhone 1): oben Bild 76 px + Kanal/Datum
+  + bis zu 3 Zeilen Text, unten Zahlenleiste `.v2-po-zahlen` (5 gleiche Spalten, sortierte Zahl in Akzentfarbe).
+- **Kopfreihe Social-Media symmetrisch (CEO 2026-12-08):** fuenf gleich aufgebaute Kacheln `kanalTile` in einer
+  Kennzahl-Reihe (`.v2-sm-kopf`, `--kz-n:5`): Follower (YouTube = Abonnenten), **Engagement-Rate (eigene Kachel, gesamt + je
+  Kanal, YouTube eingerechnet)**, Aufrufe 7 Tage, Interaktionen 7 Tage, neue Follower 7 Tage -- je grosse Zahl (+ Delta), dann
+  Instagram/Facebook/YouTube mit Farbpunkt `.v2-sm-kanaele`, Fusszeile `.v2-sm-fuss` per `margin-top:auto` auf einer Linie.
+  Style v151 / App v258.
 - **Startseite Social-Media (MZ7):** ueber den Bereichs-Kennzahlen vier Kacheln `w3` (Follower gesamt mit Engagement-Rate daneben `.v2-sm-zwei`, Aufrufe 7 Tage,
   Interaktionen 7 Tage, neue Follower netto; Vergleich zur Vorwoche nur als Prozent im Badge, Vorwochenwert in der
   Unterzeile), Kurve `w8` „Aufrufe je Tag · 28 Tage“ (Facebook `--v2-ak-0`, Instagram `--v2-ak-2`, gemeinsame Skala,

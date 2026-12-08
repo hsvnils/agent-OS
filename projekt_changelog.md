@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-08 16:15] — Claude Code
+- **Was:** Postings-Seite neu gestaltet (kompakte Filterleiste mit Sortierung und Suche, Beitraege als Karten im Raster: Rechner 4, iPad 2, iPhone 1) und Social-Media-Kopfreihe symmetrisch: fuenf gleich aufgebaute Kacheln (Follower, eigene Engagement-Rate-Kachel, Aufrufe, Interaktionen, neue Follower) mit je Instagram/Facebook/YouTube und Fusszeile auf einer Linie; YouTube zaehlt in die Engagement-Rate (gesamt, je Kanal, Nachrechnen). Style v151 / App v258.
+- **Warum:** CEO 2026-12-08 („Postings-Seite ohne die ganzen Freiflaechen … Follower- und Engagement-Kachel symmetrischer und uebersichtlicher“), Beispiele abgenommen.
+- **Betroffen:** `orchestrator/channels/web/static/app-v2.js`, `orchestrator/channels/web/static/style-v2.css`, `orchestrator/channels/web/static/index-v2.html`, `orchestrator/core/meta_zahlen.py`, `orchestrator/tests/test_postings_seite.py`, `orchestrator/tests/test_meta_zahlen.py`, `UI.md`, `POSTINGS_ROADMAP.md`, `projekt_changelog.md`. Suite 2224 gruen.
+
 ## [2026-12-08 16:03] — Claude Code
 - **Was:** Deploy Postings P4 + P3 geprueft: sieben Dateien md5-gleich mit main, LUNA-OS liefert style v150 / app v257; `/api/reichweite/postings` liefert 133 Beitraege (30 Tage) mit ersten Texten und Vorschaubildern; erster stuendlicher Lauf schrieb Story-Staende mit den neuen Werten (Reposts, Link-Klicks).
 - **Warum:** CEO meldet „Deploy gemacht“; Abnahme read-only.
