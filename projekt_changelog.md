@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-08 17:52] — Claude Code
+- **Was:** Deploy OFC-Beitragslauf B1 + B2 geprueft (read-only): md5 der 5 Dateien NAS = main, LUNA-OS liefert app v259 mit Kachel, `GET /api/ofc/beitraege?jahr=2027` mit 64 bereit, 0 gesendet, keine Testmail, kein Lauf; Vorschau liefert den freigegebenen Betreff. Keine Mail gesendet.
+- **Warum:** CEO 2026-12-08: „Deploy gemacht“.
+- **Betroffen:** NAS `luna-os`; `projekt_changelog.md`
+
 ## [2026-12-08 17:50] — Claude Code
 - **Was:** Merge `ai/ofc-beitrag-b1-b2` nach main (OFC-Beitragslauf B1 + B2 inkl. Roadmap-Commits), Branch geloescht; Deploy vorbereitet.
 - **Warum:** CEO 2026-12-08: „Push gemacht, Go fuer Merge, Push und Deploy“.
