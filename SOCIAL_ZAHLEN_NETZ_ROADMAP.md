@@ -5,8 +5,8 @@
 - Arbeitsbranch: `ai/plan-social-netz` (Plan); Umsetzung je Etappe auf eigenem Branch `ai/social-netz-n<n>`
 - Basiscommit: `229d4e2`
 - Naechster Schritt: N1 + N2 live seit 2026-12-08 (Deploy geprueft, erster Lauf 09:08 alle vier Teile ok,
-  `meta_zahlen/tageslauf.json` angelegt) -> drei Naechte beobachten (Gate N2, bis 2026-12-11). N3 gebaut (CEO-Go 2026-12-08,
-  Branch `ai/social-netz-n3`) -> Merge + Deploy. N4/N5 erst nach CEO-Go, N6 ist CEO-Tor.
+  `meta_zahlen/tageslauf.json` angelegt) -> drei Naechte beobachten (Gate N2, bis 2026-12-11). N3 live seit 2026-12-08 09:56
+  (erster Luecken-Lauf ok, keine Luecken; Waechter sieht `social_alter_h`). N4/N5 erst nach CEO-Go, N6 ist CEO-Tor.
 - Hinweis: Diese Roadmap ist ein geplanter Ablauf und wird nur durch einen ausdruecklichen CEO-Auftrag zur aktuellen Arbeit.
   Sie aktiviert keine Umsetzung automatisch.
 
@@ -111,6 +111,9 @@ auch wenn sich nichts geaendert hat. Faellt ein Lauf aus, wird er **am selben Ta
   24 h, Entwarnung). Probe an einer Kopie der echten Daten: keine Luecken; nachgerechnete Engagement-Rate = gespeicherte
   (08.12. und 06.12. gleich, 07.12. 2,80 statt 2,79 % -- ein Beitrags-Stand kam spaeter am Tag). Tests `TestN3Luecken` 1-6,
   7 Gegenproben rot.
+- **Deploy 2026-12-08:** Code auf der NAS md5-gleich mit main; `GET /api/betrieb/status` liefert `social_alter_h` (0,8 h);
+  der Waechter auf dem MACO470 (`--probe`) sieht keine Befunde; erster Luecken-Lauf 09:56 ok -- keine Luecken, nichts
+  nachgetragen, kein `fehlt`.
 
 ### N4 Stories pruefen und absichern (klein, Risiko niedrig)
 - Ursachenklaerung entfaellt: Stories werden gesichert (Befund 7, korrigiert). Uebrig bleibt die Absicherung.

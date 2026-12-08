@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-08 09:56] — Claude Code
+- **Was:** Deploy SOCIAL_ZAHLEN_NETZ N3 auf der NAS geprueft: sechs Code-Dateien md5-gleich mit main; `GET /api/betrieb/status` liefert `social_alter_h` (0,8 h); Waechter auf dem MACO470 im Probelauf ohne Befunde; erster Luecken-Lauf 09:56 ok (keine Luecken, nichts nachgetragen, kein `fehlt`).
+- **Warum:** CEO meldet „Deploy gemacht“; Abnahme read-only.
+- **Betroffen:** `SOCIAL_ZAHLEN_NETZ_ROADMAP.md`, `ROADMAP.md`, `projekt_changelog.md`
+
 ## [2026-12-08 09:47] — Claude Code
 - **Was:** `ai/social-netz-n3` nach `main` gemergt (SOCIAL_ZAHLEN_NETZ N3: Luecken-Waechter mit Nachtrag, Frische-Warnung ueber den MACO470-Waechter). Deploy braucht Neustart von `luna-telegram` und `luna-os`.
 - **Warum:** CEO-Go 2026-12-08 fuer Merge, Push und Deploy.
