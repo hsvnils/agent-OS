@@ -8,7 +8,7 @@
   `meta_zahlen/tageslauf.json` angelegt) -> drei Naechte beobachten (Gate N2, bis 2026-12-11). N3 live seit 2026-12-08 09:56
   (erster Luecken-Lauf ok, keine Luecken; Waechter sieht `social_alter_h`). N4 live seit 2026-12-08 10:16 (erster Vermerk:
   2 Stories sichtbar, 2 Staende gesichert). N5 live seit 2026-12-08 (Abdeckung in LUNA-OS, alle Reihen
-  vollstaendig). To-do `A-2f7b3ebe` (15.12.): eine Woche ohne Luecke beobachten (bis 2026-12-15) und CEO-Abnahme der
+  vollstaendig; Sichtabnahme CEO 2026-12-08 ok). To-do `A-2f7b3ebe` (15.12.): eine Woche ohne Luecke beobachten (bis 2026-12-15) und CEO-Abnahme der
   Roadmap. N6 ist CEO-Tor.
 - Hinweis: Diese Roadmap ist ein geplanter Ablauf und wird nur durch einen ausdruecklichen CEO-Auftrag zur aktuellen Arbeit.
   Sie aktiviert keine Umsetzung automatisch.
@@ -144,6 +144,7 @@ auch wenn sich nichts geaendert hat. Faellt ein Lauf aus, wird er **am selben Ta
 - **Deploy 2026-12-08:** Code md5-gleich mit main, ausgelieferte JS/CSS gleich (app v253, style v147); `/api/reichweite/meta`
   liefert die Abdeckung (alle sieben Reihen vollstaendig, z. B. Facebook-Tageswerte 29/29) und den Story-Status (3 Laeufe seit
   10:16, letzter 11:48, ok).
+- **Sichtabnahme CEO 2026-12-08:** „Sichtabnahme passt“. Offen bleibt nur die Woche ohne Luecke (To-do `A-2f7b3ebe`, 15.12.).
 
 ### N6 TikTok und YouTube taeglich (Planung, CEO-Tor)
 - Taegliche Zahlen gibt es nur ueber die offiziellen Schnittstellen (YouTube Analytics API, TikTok-API fuer Creator). Das braucht
