@@ -4,11 +4,12 @@ Vorher hing der Lauf an der Buchhaltungs-Schleife und lief nur in der Stunde ab 
 die Buchhaltungsdatei, fiel der ganze Tag aus; bei einem Meta-Fehler gab es keinen zweiten Versuch. Jetzt:
 
 - eigener Tagesstatus `meta_zahlen/tageslauf.json` ({datum: {teil: {ok, versuche, zuletzt, fehler}}});
-- Teile einzeln: `reichweite` (Wochen-Follower montags, Beitragszahl je Woche), `facebook`, `instagram`, `engagement`;
+- Teile einzeln: `reichweite` (Wochen-Follower montags, Beitragszahl je Woche), `facebook`, `instagram`, `engagement`,
+  `luecken` (N3: 30 Tage auf fehlende Tage pruefen, nachholen, Rest vermerken -- `core/social_luecken.py`);
 - ab 5 Uhr; was nicht erledigt ist, wird stuendlich erneut versucht (bis 23 Uhr, hoechstens 8 Versuche je Teil und Tag);
 - „erledigt“ heisst: die Zahlen des Tages sind wirklich gesichert (das entscheidet die Aufgabe selbst);
-- die Engagement-Rate wird nach jedem Facebook-/Instagram-Versuch neu gerechnet und gilt erst als erledigt, wenn beide
-  erledigt sind (oder einer aufgegeben wurde);
+- die Engagement-Rate und der Luecken-Waechter laufen nach jedem Facebook-/Instagram-Versuch und gelten erst als erledigt,
+  wenn beide erledigt sind (oder einer aufgegeben wurde);
 - aufgegebene Teile meldet der Aufrufer einmal je Tag (`aufgegeben`).
 
 Nur Ablaufsteuerung -- die eigentlichen Abrufe uebergibt der Bot als Funktionen (testbar ohne Meta).
@@ -19,7 +20,8 @@ import json
 from datetime import datetime, timedelta
 from pathlib import Path
 
-TEILE = ("reichweite", "facebook", "instagram", "engagement")
+TEILE = ("reichweite", "facebook", "instagram", "engagement", "luecken")
+NACH_QUELLEN = ("engagement", "luecken")   # laufen erst, wenn Facebook und Instagram fertig sind (N3: Luecken zuletzt)
 START_STUNDE, LETZTE_STUNDE = 5, 23
 MAX_VERSUCHE = 8
 ABSTAND_MINUTEN = 55                     # „stuendlich“ mit Spiel fuer den 5-Minuten-Takt der Bot-Schleife
@@ -90,7 +92,7 @@ def tageslauf(status: Tagesstatus, jetzt: datetime, aufgaben: dict) -> dict:
     datum, gelaufen = jetzt.date().isoformat(), {}
     faellig = faellige_teile(status, jetzt)
     for t in faellig:
-        if t == "engagement":
+        if t in NACH_QUELLEN:
             continue
         try:
             ok, fehler = aufgaben[t]()
@@ -100,18 +102,23 @@ def tageslauf(status: Tagesstatus, jetzt: datetime, aufgaben: dict) -> dict:
         gelaufen[t] = (bool(ok), fehler)
     fb, ig = status.teil(datum, "facebook"), status.teil(datum, "instagram")
     quellen_fertig = all(x.get("ok") or _aufgegeben(x) for x in (fb, ig))
-    e = status.teil(datum, "engagement")
-    if not e.get("ok") and ("facebook" in gelaufen or "instagram" in gelaufen or "engagement" in faellig):
+    for t in NACH_QUELLEN:
+        if status.teil(datum, t).get("ok") or not ("facebook" in gelaufen or "instagram" in gelaufen or t in faellig):
+            continue
+        if t == "luecken" and not quellen_fertig:       # erst pruefen, wenn der Tag selbst gesichert ist
+            status.warten(datum, t, "wartet auf Facebook/Instagram", jetzt)
+            gelaufen[t] = (False, "wartet auf Facebook/Instagram")
+            continue
         try:
-            ok, fehler = aufgaben["engagement"]()
+            ok, fehler = aufgaben[t]()
         except Exception as exc:
             ok, fehler = False, exc.__class__.__name__
         if ok and not quellen_fertig:                   # gerechnet, aber Facebook/Instagram folgen noch -> spaeter neu
-            status.warten(datum, "engagement", "wartet auf Facebook/Instagram", jetzt)
-            gelaufen["engagement"] = (False, "wartet auf Facebook/Instagram")
+            status.warten(datum, t, "wartet auf Facebook/Instagram", jetzt)
+            gelaufen[t] = (False, "wartet auf Facebook/Instagram")
         else:
-            status.ergebnis(datum, "engagement", ok, fehler, jetzt)
-            gelaufen["engagement"] = (bool(ok), fehler)
+            status.ergebnis(datum, t, ok, fehler, jetzt)
+            gelaufen[t] = (bool(ok), fehler)
     return gelaufen
 
 

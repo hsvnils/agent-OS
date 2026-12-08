@@ -1571,6 +1571,47 @@ def posting_vorschlag(meta: MetaZahlen, link: str, fmt: str, datum: str, messpun
             "messpunkt": messpunkt, "hinweis": f"Zahlen von Meta (Stand {stand(e)}) -- bitte pruefen und bestaetigen."}
 
 
+def engagement_rate(letzte: dict, follower: dict, heute: date) -> dict:
+    """Engagement-Rate wie ueblich: Interaktionen je Beitrag / Follower, Mittel ueber die Beitraege der letzten 30 Tage
+    (ohne Stories, ohne Beitraege von heute/gestern -- deren Anfangsstand wuerde die Rate druecken).
+    `letzte` = {(plattform, id): neuester Beitrags-Stand}, `follower` = {plattform: Follower}."""
+    ab30, bis2 = (heute - timedelta(days=30)).isoformat(), (heute - timedelta(days=2)).isoformat()
+    engagement, summe_i, summe_n = {}, 0, 0.0
+    for p in ("instagram", "facebook"):
+        fol = follower.get(p)
+        bs = [e for (pl, _), e in letzte.items() if pl == p and ab30 <= str(e.get("datum", "")) <= bis2]
+        inter = [_interaktionen(e) for e in bs]
+        inter = [i for i in inter if i is not None]
+        if fol and inter:
+            engagement[p] = {"rate": round(sum(inter) / len(inter) / fol * 100, 2), "beitraege": len(inter)}
+            summe_i += sum(inter)
+            summe_n += len(inter) * fol
+    if summe_n:
+        engagement["gesamt"] = round(summe_i / summe_n * 100, 2)
+    return engagement
+
+
+def engagement_am(meta: "MetaZahlen", tag: date) -> dict:
+    """SOCIAL_ZAHLEN_NETZ N3: Engagement-Rate eines vergangenen Tages aus den gesicherten Rohdaten nachrechnen -- so, wie
+    sie an jenem Tag auf der Startseite stand: Beitrags-Staende bis Ende des Tages, Follower-Stand dieses Tages (Instagram:
+    letzter Profil-Stand bis zum Tag, Facebook: letzter Tageswert vor dem Tag). -> Werte wie `engagement_sichern` oder {}."""
+    t = tag.isoformat()
+    letzte: dict[tuple, dict] = {}
+    for e in meta.staende():
+        if e.get("typ") == "beitrag" and str(e.get("stand_am") or e.get("ts") or "")[:10] <= t:
+            letzte[(e.get("plattform"), str(e.get("id")))] = e
+    ig = [w.get("follower") for d, w in meta.tage("instagram", "stand").items() if d <= t and w.get("follower")]
+    fb = [w["follower"] for d, w in meta.tage("facebook").items() if d < t and isinstance(w.get("follower"), (int, float))]
+    e = engagement_rate(letzte, {"instagram": ig[-1] if ig else None, "facebook": fb[-1] if fb else None}, tag)
+    if not e:
+        return {}
+    werte = {"gesamt": e.get("gesamt")}
+    for p in ("instagram", "facebook"):
+        if p in e:
+            werte[p], werte[p + "_beitraege"] = e[p]["rate"], e[p]["beitraege"]
+    return {k: v for k, v in werte.items() if v is not None}
+
+
 def dashboard(meta: MetaZahlen, heute: date | None = None) -> dict:
     """META_ZAHLEN MZ7: Social-Media-Dashboard auf der Bereichs-Startseite -- letzte 7 ganze Tage gegen die 7 davor,
     Aufrufe je Tag (28 Tage) je Plattform, Follower-Stand, bester Beitrag der Woche, Einnahmen-Schaetzung im Monat."""
@@ -1606,21 +1647,7 @@ def dashboard(meta: MetaZahlen, heute: date | None = None) -> dict:
                                  if e.get("typ") == "beitrag"}
     kandidaten = [e for e in letzte.values() if str(e.get("datum", "")) >= ab7]
     beste = max(kandidaten, key=_aufrufe) if kandidaten else None
-    # Engagement-Rate wie ueblich: Interaktionen je Beitrag / Follower, Mittel ueber die Beitraege der letzten 30 Tage
-    # (ohne Stories, ohne Beitraege von heute/gestern -- deren Anfangsstand wuerde die Rate druecken)
-    ab30, bis2 = (heute - timedelta(days=30)).isoformat(), (heute - timedelta(days=2)).isoformat()
-    engagement, summe_i, summe_n = {}, 0, 0.0
-    for p in ("instagram", "facebook"):
-        fol = follower[p]
-        bs = [e for (pl, _), e in letzte.items() if pl == p and ab30 <= str(e.get("datum", "")) <= bis2]
-        inter = [_interaktionen(e) for e in bs]
-        inter = [i for i in inter if i is not None]
-        if fol and inter:
-            engagement[p] = {"rate": round(sum(inter) / len(inter) / fol * 100, 2), "beitraege": len(inter)}
-            summe_i += sum(inter)
-            summe_n += len(inter) * fol
-    if summe_n:
-        engagement["gesamt"] = round(summe_i / summe_n * 100, 2)
+    engagement = engagement_rate(letzte, follower, heute)
     monat, vormonat = heute.strftime("%Y-%m"), (heute.replace(day=1) - timedelta(days=1)).strftime("%Y-%m")
     ein = meta.tage("facebook", "einnahmen")
     usd = lambda m: round(sum(float(w.get("summe") or 0) for d, w in ein.items() if d.startswith(m)) * 100)

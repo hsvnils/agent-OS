@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-08 09:19] — Claude Code
+- **Was:** SOCIAL_ZAHLEN_NETZ N3 gebaut: Luecken-Waechter `orchestrator/core/social_luecken.py` als fuenfter Teil `luecken` des Social-Laufs -- prueft je Nacht 30 Tage aller Tagesreihen (je ab Beginn der taeglichen Fuehrung), holt Fehlendes bei Meta nach (Facebook bis 90 Tage, Instagram-Tage, 7-Tage-Fenster), rechnet die Engagement-Rate aus den gesicherten Staenden nach (`meta_zahlen.engagement_am`, markiert `nachgetragen`; Rechnung dafuer aus `dashboard` in `engagement_rate` herausgeloest) und vermerkt nicht mehr Holbares als `fehlt` mit einmaliger Telegram-Meldung. Frische-Warnung: `/api/betrieb/status` liefert `social_alter_h`, der Waechter auf dem MACO470 meldet ab 26 h ohne gesicherte Social-Zahlen. Probe an einer Datenkopie: keine Luecken, nachgerechnete Engagement-Rate = gespeicherte.
+- **Warum:** CEO-Go 2026-12-08 fuer N3.
+- **Betroffen:** `orchestrator/core/social_luecken.py` (neu), `orchestrator/core/meta_zahlen.py`, `orchestrator/core/social_tageslauf.py`, `orchestrator/core/betriebswaechter.py`, `orchestrator/channels/telegram/bot.py`, `orchestrator/channels/web/app.py`, `orchestrator/tests/test_social_netz.py` (+6 Tests), `orchestrator/tests/test_betriebswaechter.py`, `SOCIAL_ZAHLEN_NETZ_ROADMAP.md`, `ROADMAP.md`, `docs/datenfluesse.md`, `projekt_changelog.md`. Suite 2170 gruen.
+
 ## [2026-12-08 09:09] — Claude Code
 - **Was:** Deploy SOCIAL_ZAHLEN_NETZ N1+N2 auf der NAS geprueft: `bot.py`, `meta_zahlen.py`, `social_tageslauf.py` md5-gleich mit main; der neue Bot-Thread `social-loop` lief nach dem Neustart um 09:08 und hat alle vier Teile (Reichweite, Facebook, Instagram, Engagement) im ersten Versuch gesichert, `meta_zahlen/tageslauf.json` angelegt; Facebook-Tage 22.11.-07.12. tragen jetzt die 28-Tage-Werte (`*_28t`).
 - **Warum:** CEO meldet „Deploy gemacht“; Abnahme read-only.

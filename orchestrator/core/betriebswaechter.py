@@ -8,6 +8,8 @@ sie mit. Dieser Waechter prueft deshalb **von aussen** (MACO470, `deploy/luna_wa
   3. **Zustellung**         -- keine Telegram-Meldung haengt laenger als 30 Minuten in der Outbox
                                (`notifications/log.jsonl`: `queued` ohne `sent`; Lehre „erzeugt ist nicht angekommen“).
   4. **Backup**             -- der naechtliche `luna-backup.service` auf dem MACO470 lief erfolgreich (< 26 h).
+  5. **Social-Zahlen**      -- der Social-Lauf im Bot hat Facebook und Instagram vor weniger als 26 h gesichert
+                               (`meta_zahlen/tageslauf.json`, SOCIAL_ZAHLEN_NETZ N3).
 
 Gemeldet wird **direkt per Telegram vom MACO470** (zweiter Weg, unabhaengig von der NAS), nur bei Aenderungen: ein Befund
 muss zwei Laeufe in Folge bestehen (kein Alarm beim Container-Neustart), dann eine Meldung; bleibt er, eine Erinnerung
@@ -23,6 +25,7 @@ from pathlib import Path
 BOT_STUMM_MIN = 45          # drei verpasste 15-Minuten-Abrufe
 ZUSTELLUNG_MIN = 30         # aelteste unzugestellte Meldung
 BACKUP_STUNDEN = 26         # naechtlicher Lauf 03:20 + Puffer
+SOCIAL_STUNDEN = 26         # SOCIAL_ZAHLEN_NETZ N3: Social-Lauf ab 05:00 + Puffer
 ERINNERN_STUNDEN = 24
 
 # Nutzersichtbar (Telegram) -> echte Umlaute; eigener Text fuer die Entwarnung (CEO-Hinweis 2026-09-29)
@@ -31,12 +34,14 @@ TEXTE = {
     "bot_stumm": "Der Telegram-Bot auf der NAS meldet sich nicht mehr (kein Herzschlag).",
     "zustellung": "Telegram-Meldungen werden nicht zugestellt (sie hängen in der Warteschlange).",
     "backup": "Das nächtliche Backup auf dem MACO470 ist ausgefallen oder fehlgeschlagen.",
+    "social": "Die Social-Media-Zahlen wurden seit über 26 Stunden nicht gesichert (Social-Lauf im Bot).",
 }
 OK_TEXTE = {
     "luna_os": "LUNA-OS auf der NAS ist wieder erreichbar.",
     "bot_stumm": "Der Telegram-Bot auf der NAS meldet sich wieder.",
     "zustellung": "Telegram-Meldungen werden wieder zugestellt.",
     "backup": "Das Backup auf dem MACO470 ist wieder gelaufen.",
+    "social": "Die Social-Media-Zahlen werden wieder gesichert.",
 }
 
 
@@ -69,8 +74,34 @@ def _naechstes_briefing(ts: str) -> str:
     return b.astimezone(t.tzinfo).replace(tzinfo=None).isoformat(timespec="seconds")
 
 
-def status(herzschlag: Path, notifications_log: Path, *, jetzt: float | None = None) -> dict:
-    """Fuer `GET /api/betrieb/status`: Alter des Bot-Herzschlags und der aeltesten unzugestellten Meldung (Minuten)."""
+def social_alter_h(tageslauf: Path, jetzt: float) -> float | None:
+    """SOCIAL_ZAHLEN_NETZ N3: Stunden seit dem letzten Erfolg von Facebook UND Instagram -- je Quelle der juengste Erfolg,
+    davon zaehlt der aeltere (beide muessen frisch sein). `zuletzt` ist deutsche Zeit ohne Zone. None = keine Datei oder
+    noch nie beide erfolgreich (dann kein Alarm)."""
+    from zoneinfo import ZoneInfo
+    try:
+        st = json.loads(tageslauf.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+    juengste = {}
+    for tag in st.values():
+        for teil in ("facebook", "instagram"):
+            x = (tag or {}).get(teil) or {}
+            if x.get("ok") and x.get("zuletzt"):
+                juengste[teil] = max(juengste.get(teil, ""), str(x["zuletzt"]))
+    if len(juengste) < 2:
+        return None
+    try:
+        letzter = datetime.fromisoformat(min(juengste.values())).replace(tzinfo=ZoneInfo("Europe/Berlin"))
+    except ValueError:
+        return None
+    return round((jetzt - letzter.timestamp()) / 3600, 1)
+
+
+def status(herzschlag: Path, notifications_log: Path, *, jetzt: float | None = None,
+           tageslauf: Path | None = None) -> dict:
+    """Fuer `GET /api/betrieb/status`: Alter des Bot-Herzschlags und der aeltesten unzugestellten Meldung (Minuten),
+    dazu das Alter der Social-Zahlen in Stunden (N3)."""
     jetzt = jetzt if jetzt is not None else time.time()
     try:
         bot_min = round((jetzt - float(json.loads(herzschlag.read_text(encoding="utf-8"))["ts"])) / 60, 1)
@@ -100,7 +131,8 @@ def status(herzschlag: Path, notifications_log: Path, *, jetzt: float | None = N
             aelteste = round((datetime.fromtimestamp(jetzt) - datetime.fromisoformat(min(offen))).total_seconds() / 60, 1)
         except ValueError:
             aelteste = None
-    return {"bot_alter_min": bot_min, "unzugestellt": len(offen), "aelteste_unzugestellt_min": aelteste}
+    return {"bot_alter_min": bot_min, "unzugestellt": len(offen), "aelteste_unzugestellt_min": aelteste,
+            "social_alter_h": social_alter_h(tageslauf, jetzt) if tageslauf is not None else None}
 
 
 # -- MACO470-Seite: pruefen und melden -------------------------------------------------------------------------------
@@ -115,6 +147,8 @@ def befunde(nas: dict | None, backup: dict | None) -> list[str]:
             out.append("bot_stumm")
         if (nas.get("aelteste_unzugestellt_min") or 0) > ZUSTELLUNG_MIN:
             out.append("zustellung")
+        if (nas.get("social_alter_h") or 0) > SOCIAL_STUNDEN:          # None = unbekannt -> kein Fehlalarm
+            out.append("social")
     if backup is not None and (not backup.get("ok") or (backup.get("alter_h") or 0) > BACKUP_STUNDEN):
         out.append("backup")
     return out

@@ -57,7 +57,7 @@ class TestN1Taktgeber(unittest.TestCase):
         a.aufrufe.clear()
         a.ok["facebook"] = True
         erg = st.tageslauf(s, _um(6, 0), a())
-        self.assertEqual(a.aufrufe, ["facebook", "engagement"])                    # Instagram/Reichweite nicht erneut
+        self.assertEqual(a.aufrufe, ["facebook", "engagement", "luecken"])         # Instagram/Reichweite nicht erneut
         self.assertTrue(erg["facebook"][0] and erg["engagement"][0])
 
     def test_4_engagement_erst_fertig_wenn_facebook_und_instagram_fertig(self):
@@ -168,6 +168,147 @@ class TestN2JedenTag(unittest.TestCase):
         mz.facebook_lauf(meta, _RW(), "P", "T", T, tage=2, http=fb, beitraege=False, einnahmen=False)
         werte = next(iter(meta.tage("facebook").values()))
         self.assertTrue(any(k.endswith("_28t") and v == 4000 for k, v in werte.items()), werte)
+
+
+# --- N3: Luecken-Waechter und Nachtrag -------------------------------------------------------------------------------
+from orchestrator.core import betriebswaechter as bw   # noqa: E402
+from orchestrator.core import social_luecken as sl     # noqa: E402
+
+H = date(2026, 12, 20)
+APP = (ROOT / "orchestrator" / "channels" / "web" / "app.py").read_text(encoding="utf-8")
+
+
+def _d(n):
+    return (H - timedelta(days=n)).isoformat()
+
+
+class _Meta:
+    """Attrappe fuer Facebook- und Instagram-Abrufe; zaehlt Abrufe, liefert fuer jeden Tag Werte (ausser `leer`)."""
+
+    def __init__(self, leer=()):
+        self.leer, self.abrufe = set(leer), []
+
+    def __call__(self, pfad, p):
+        self.abrufe.append((pfad, dict(p)))
+        if pfad.startswith("P/"):
+            if p.get("period") != "day" or p.get("breakdown") == "is_from_followers":
+                return {"data": []}
+            ab, bis = date.fromisoformat(p["since"]), date.fromisoformat(p["until"])
+            tage = [ab + timedelta(days=i) for i in range((bis - ab).days)]
+            extra = {"monetization_tool": "content_monetization"} if p.get("breakdown") == "monetization_tool" else {}
+            return {"data": [{"values": [{"value": 100 if not extra else 1.5, "end_time": f"{(t + timedelta(days=1)).isoformat()}T08:00:00+0000", **extra}
+                                         for t in tage if t.isoformat() not in self.leer]}]}
+        if pfad == "IG/insights":
+            if p.get("breakdown") or p.get("metric") == "follows_and_unfollows":
+                return {"data": []}
+            if str(p.get("since")) in self.leer_pt():
+                return {"data": []}
+            return {"data": [{"name": m, "total_value": {"value": 50}} for m in str(p["metric"]).split(",")]}
+        return {"data": []}
+
+    def leer_pt(self):
+        return {str(mz._pt_grenze(date.fromisoformat(d))) for d in self.leer}
+
+
+def _bestand(meta, ohne=None, bis=1):
+    """Alle Reihen von vor 40 Tagen bis `bis` Tage vor H, ohne die Tage in `ohne` = {(typ, plattform): {tage}}."""
+    ohne = ohne or {}
+    for (typ, pl), (seit, _, _) in sl.REIHEN.items():
+        tage = [_d(i) for i in range(40, bis - 1, -1) if _d(i) >= seit and _d(i) not in ohne.get((typ, pl), set())]
+        werte = {"follower": 1000, "aufrufe": 10} if typ in ("tag", "stand") else {"x": 1}
+        if typ == "engagement":
+            werte = {"gesamt": 2.0}
+        meta.schreiben({t: werte for t in tage}, pl, typ=typ)
+    meta.eintragen([{"typ": "beitrag", "plattform": "instagram", "id": "B1", "format": "FEED", "datum": _d(12),
+                     "stand_am": _d(9), "werte": {"total_interactions": 30, "reach": 300}}])
+
+
+class TestN3Luecken(unittest.TestCase):
+    def _meta(self):
+        return mz.MetaZahlen(Path(tempfile.mkdtemp()) / "log.jsonl")
+
+    def test_1_luecken_nur_ab_taeglich_und_im_fenster(self):
+        meta = self._meta()
+        _bestand(meta, ohne={("tag", "facebook"): {_d(5)}, ("stand", "instagram"): {_d(3)}})
+        l = sl.luecken(meta, H)
+        self.assertEqual(l, {("tag", "facebook"): [_d(5)], ("stand", "instagram"): [_d(3)]})
+        # Gegenprobe: Instagram-Stand vor dem 08.12. war nur bei Aenderung -> keine Luecke
+        meta2 = self._meta()
+        _bestand(meta2, ohne={("stand", "instagram"): {"2026-12-07", "2026-12-06"}})
+        self.assertEqual(sl.luecken(meta2, H), {})
+
+    def test_2_geloeschter_tag_wird_nachgetragen_rest_vermerkt_und_einmal_gemeldet(self):
+        meta = self._meta()
+        _bestand(meta, ohne={("tag", "facebook"): {_d(5)}, ("einnahmen", "facebook"): {_d(5)},
+                             ("tag", "instagram"): {_d(7)}, ("fenster7", "instagram"): {_d(4)},
+                             ("engagement", "alle"): {_d(4)}, ("stand", "instagram"): {_d(3)}})
+        res = sl.nachtragen(meta, _RW(), H, seite=("P", "T"), instagram=("IG", "T"), http=_Meta())
+        self.assertEqual(res["nachgetragen"], {"facebook/tag": 1, "facebook/einnahmen": 1, "instagram/tag": 1,
+                                               "instagram/fenster7": 1, "alle/engagement": 1})
+        self.assertIn(_d(5), meta.tage("facebook"))
+        self.assertIn(_d(7), meta.tage("instagram"))
+        eng = [json.loads(z) for z in meta.pfad.read_text().splitlines() if '"engagement"' in z and _d(4) in z]
+        self.assertTrue(eng[-1]["nachgetragen"])                                          # markiert „nachgetragen“
+        self.assertEqual(eng[-1]["werte"]["instagram"], 3.0)                               # 30 Interaktionen / 1000
+        self.assertEqual(res["fehlt_neu"], [{"reihe": "instagram/stand", "datum": _d(3),
+                                             "grund": "Meta liefert den Profil-Stand nur fuer heute"}])
+        self.assertIn("instagram/stand", sl.meldung(res))
+        res2 = sl.nachtragen(meta, _RW(), H, seite=("P", "T"), instagram=("IG", "T"), http=_Meta())
+        self.assertEqual((res2["luecken"], res2["fehlt_neu"], sl.meldung(res2)), ({}, [], ""))   # nur einmal
+
+    def test_3_bot_zwei_tage_aus_nachtrag_und_warnung(self):
+        meta = self._meta()
+        _bestand(meta, bis=3)                                                              # H-2 und H-1 fehlen ueberall
+        res = sl.nachtragen(meta, _RW(), H, seite=("P", "T"), instagram=("IG", "T"), http=_Meta())
+        for r in ("facebook/tag", "facebook/einnahmen", "instagram/tag", "instagram/fenster7", "alle/engagement"):
+            self.assertEqual(res["nachgetragen"].get(r), 2, r)
+        self.assertEqual(sorted((f["reihe"], f["datum"]) for f in res["fehlt_neu"]),
+                         [("instagram/demografie", _d(2)), ("instagram/demografie", _d(1)),
+                          ("instagram/stand", _d(2)), ("instagram/stand", _d(1))])
+        # Frische-Warnung des Waechters auf dem MACO470: letzter Erfolg vor 50 h
+        pfad = Path(tempfile.mkdtemp()) / "tageslauf.json"
+        pfad.write_text(json.dumps({_d(2): {"facebook": {"ok": True, "zuletzt": f"{_d(3)}T07:00"},
+                                            "instagram": {"ok": True, "zuletzt": f"{_d(3)}T07:00"}}}))
+        jetzt = datetime.fromisoformat(f"{_d(1)}T09:00").timestamp() + 3600   # Ortszeit Test ~= Berlin
+        alter = bw.social_alter_h(pfad, jetzt)
+        self.assertGreater(alter, 26)
+        self.assertIn("social", bw.befunde({"bot_alter_min": 1, "social_alter_h": alter}, None))
+
+    def test_4_frische_nur_wenn_beide_frisch(self):
+        pfad = Path(tempfile.mkdtemp()) / "tageslauf.json"
+        jetzt = datetime.fromisoformat(f"{H.isoformat()}T12:00").timestamp()
+        pfad.write_text(json.dumps({H.isoformat(): {"facebook": {"ok": True, "zuletzt": f"{H.isoformat()}T05:00"},
+                                                     "instagram": {"ok": False, "zuletzt": f"{H.isoformat()}T05:00"}},
+                                    _d(2): {"instagram": {"ok": True, "zuletzt": f"{_d(2)}T05:00"}}}))
+        self.assertGreater(bw.social_alter_h(pfad, jetzt), 50)                          # Instagram zaehlt (aelter)
+        self.assertIsNone(bw.social_alter_h(pfad.with_name("fehlt.json"), jetzt))
+        self.assertNotIn("social", bw.befunde({"bot_alter_min": 1, "social_alter_h": None}, None))   # unbekannt: still
+        self.assertNotIn("social", bw.befunde({"bot_alter_min": 1, "social_alter_h": 25.9}, None))
+        self.assertIn("social", bw.TEXTE)
+        self.assertIn("social", bw.OK_TEXTE)
+        st_ = bw.status(Path("/nix"), Path("/nix"), jetzt=jetzt, tageslauf=pfad)
+        self.assertIn("social_alter_h", st_)
+        self.assertIn('tageslauf=ROOT / "meta_zahlen" / "tageslauf.json"', APP)
+
+    def test_5_letzte_chance_wird_vermerkt_sonst_offen(self):
+        meta = self._meta()
+        _bestand(meta, ohne={("tag", "instagram"): {_d(30), _d(10)}})
+        res = sl.nachtragen(meta, _RW(), H, instagram=("IG", "T"), http=_Meta(leer={_d(30), _d(10)}))
+        self.assertEqual([(f["reihe"], f["datum"]) for f in res["fehlt_neu"]], [("instagram/tag", _d(30))])
+        self.assertEqual(res["offen"], {"instagram/tag": [_d(10)]})                     # morgen neuer Versuch
+
+    def test_6_luecken_laufen_zuletzt_und_warten_auf_quellen(self):
+        s, a = _status(), Aufgaben(instagram=False)
+        erg = st.tageslauf(s, _um(5), a())
+        self.assertEqual(erg["luecken"], (False, "wartet auf Facebook/Instagram"))
+        self.assertNotIn("luecken", a.aufrufe)                                           # nicht vor dem Tag selbst
+        s, a = _status(), Aufgaben()
+        st.tageslauf(s, _um(5), a())
+        self.assertEqual(a.aufrufe[-1], "luecken")
+        auf = BOT.split("def _social_aufgaben(ctx, jetzt) -> dict:")[1].split("\ndef _start_social_loop")[0]
+        self.assertIn("_sl.nachtragen(", auf)
+        self.assertIn('"luecken": luecken', auf)
+        self.assertIn("_sl.meldung(res)", auf)
 
 
 if __name__ == "__main__":

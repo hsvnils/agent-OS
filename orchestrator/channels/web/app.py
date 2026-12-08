@@ -876,7 +876,8 @@ async def prefs_set(request: Request):
 def betrieb_status():
     """Fuer den Waechter auf dem MACO470 (BETRIEB_ROADMAP Etappe 3): Bot-Herzschlag + haengende Telegram-Meldungen."""
     from ...core.betriebswaechter import status as _status
-    return _status(ROOT / "orchestrator" / "state" / "bot_herzschlag.json", ROOT / "notifications" / "log.jsonl")
+    return _status(ROOT / "orchestrator" / "state" / "bot_herzschlag.json", ROOT / "notifications" / "log.jsonl",
+                   tageslauf=ROOT / "meta_zahlen" / "tageslauf.json")     # SOCIAL_ZAHLEN_NETZ N3: Frische-Warnung
 
 
 @app.get("/api/antraege/{antrag_id}")
