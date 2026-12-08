@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-08 15:56] — Claude Code
+- **Was:** `ai/postings-p3` (enthaelt `ai/postings-p4`) nach `main` gemergt: POSTINGS P4 (alle Meta-Zahlen jeden Tag) und P3 (Unterpunkt „Postings“). Deploy: Sync + ein Neustart-Befehl fuer `luna-telegram` und `luna-os`.
+- **Warum:** CEO-Go 2026-12-08 fuer Merge, Push und Deploy.
+- **Betroffen:** `main`, `projekt_changelog.md`; Branches `ai/postings-p4`, `ai/postings-p3` geloescht.
+
 ## [2026-12-08 15:55] — Claude Code
 - **Was:** POSTINGS P3 final eingebaut (Beispiele abgenommen): neuer Unterpunkt „🧾 Postings“ unter Social-Media -- alle Beitraege und Stories von Instagram, Facebook und YouTube mit Vorschaubild, Kanal, Format, Datum, Text-Anfang, Aufrufen, Erreichten, Interaktionen, Engagement und +Follower; Filter (Kanal, Art, Zeitraum, Textsuche), Sortierung nach jeder Zahl, 50 je Seite, Klick -> Verlauf mit allen Werten. Neues Modul `orchestrator/core/social_postings.py` (Zahlen je Kanal vereinheitlicht), Endpunkte `/api/reichweite/postings` und `/api/reichweite/bild/<plattform>/<id>`. Style v150 / App v257.
 - **Warum:** CEO-Go 2026-12-08 fuer P3, Beispiele abgenommen („passt, bau P3 final ein“).
