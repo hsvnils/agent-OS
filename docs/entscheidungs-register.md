@@ -22,7 +22,7 @@
 
 | Quelle / Idee | Geprueft | Entscheidung | Ergebnis / wohin |
 |---|---|---|---|
-| **TikTok und YouTube taeglich sichern** (SOCIAL_ZAHLEN_NETZ N6): YouTube Analytics API (Tageswerte, rueckwirkend), TikTok Display API (taeglicher Stand) oder TikTok API for Business (Tageswerte, nur Business-Konto) | 2026-12-08 | **SPAETER/OPTIONAL** -- Plan fertig, Umsetzung wartet auf CEO-Angaben (Kanal-Inhaber, TikTok-Kontotyp) und CEO-Tor/CISO fuer neue Zugaenge | Empfehlung: YouTube zuerst (kostenlos, alles nachholbar); TikTok Weg je Kontotyp; Plan in `SOCIAL_ZAHLEN_NETZ_ROADMAP.md` N6 |
+| **TikTok und YouTube taeglich sichern** (SOCIAL_ZAHLEN_NETZ N6): YouTube Analytics API (Tageswerte, rueckwirkend), TikTok Display API (taeglicher Stand) oder TikTok API for Business (Tageswerte, nur Business-Konto) | 2026-12-08 | **BESCHLOSSEN fuer YouTube** (CEO-Freigabe N6b: nur lesend inkl. Einnahmen ueber das Kanal-Inhaberkonto; gebaut N6c); TikTok **SPAETER/OPTIONAL** bis Kontotyp/Weg geklaert | Empfehlung: YouTube zuerst (kostenlos, alles nachholbar); TikTok Weg je Kontotyp; Plan in `SOCIAL_ZAHLEN_NETZ_ROADMAP.md` N6 |
 | **MACO470: WSL bekommt 24 statt ca. 14 GB Arbeitsspeicher** (`.wslconfig` `[wsl2] memory=24GB`, Windows behaelt ca. 6 GB) gegen BF-98 (Backoffice nachts ohne RAM) | 2026-12-07 | **BESCHLOSSEN** (CEO: „Mehr Speicher für Linux“) -- Einstellung setzt der CEO | `FRONTDESK_BACKOFFICE_ROADMAP.md`, BF-98 |
 | **LUNA-OS Stil Glas als Standard** (Jarvis bleibt per Umschalter waehlbar) | 2026-12-07 | **BESCHLOSSEN** (CEO-Abfrage) -- Umsetzung auf eigenem Branch | `LUNA_OS_UI_ROADMAP.md` |
 | **Vertragsvorlagen v2 ohne Anwaltspruefung freigegeben** (CEO bestaetigt: Dokumente freigegeben und zu nutzen; Status „geprueft“ setzt der CEO je Vorlage in LUNA-OS) | 2026-12-07 | **BESCHLOSSEN** (CEO) -- Hinweis: rechtliche Pruefung bewusst entfallen | `VERTRAGSWERK_ROADMAP.md` |
@@ -384,6 +384,10 @@ Business-Konto voraus (nur kommerzielle Musikbibliothek). Beide kostenlos. **Ent
 **Verworfen:** Drittanbieter-Dienste und Auslesen ohne offizielle Schnittstelle (Kosten, fremde Weitergabe der Zugaenge,
 Bruch der Plattform-Regeln). **Empfehlung:** YouTube zuerst. **Ist-Stand:** fuer TikTok/YouTube liegen bisher keine Werte im
 Reichweiten-Speicher.
+**Nachtrag 2026-12-08:** Kanal gehoert direkt dem Hauptkonto des CEO (kein Brand-Account). CEO hat im Google-Projekt „LUNA“ die
+beiden YouTube-Schnittstellen aktiviert und drei Lese-Rechte eingetragen (inkl. Einnahmen) und N6b freigegeben -> eigener,
+nur-lesender Token, getrennt von LUNAs Google-Zugang (bewusste, eng begrenzte Ausnahme von der Abschottung vom 2026-09-28).
+Keine Pruefung bei Google eingereicht (eigener Kanal). N6c gebaut.
 **Quellen:** developers.google.com/youtube/analytics (Channel Reports, Reports: Query, Sample Requests, Authorization) ·
 developers.tiktok.com/doc/tiktok-api-scopes · business-api.tiktok.com/portal/docs (Accounts Insights data latency, Get post data
 of a TikTok account) · Drittanbieter-Hinweise zu Verwalter-Zugang und App-Pruefung (help.agencyanalytics.com, bundle.social).

@@ -327,6 +327,8 @@ das einzige Design. UI-V2 ist ein **helles, glasiges, dashboard-/sektionsbasiert
   „heute“) unten, darunter das Lebenszeichen des Story-Laufs. Unter 700 px Name ueber der Tageszeile, Felder 14 px hoch,
   gruene Felder ohne Zeichen. Tageskurven (`mzLinie`, `mzErKurve`) legen die Werte auf eine lueckenlose Tagesachse
   (`mzTagesachse`) und zeichnen fehlende Tage als Unterbrechung (`mzStuecke`), nicht als Verbindungslinie.
+  Seit N6c (2026-12-08) zusaetzlich die YouTube-Reihen (erst ab dem ersten gesicherten Tag); `morgen` heisst „kommt noch“
+  (heute bzw. 3 Tage YouTube-Verzug). App v254.
 - **Startseite Social-Media (MZ7):** ueber den Bereichs-Kennzahlen vier Kacheln `w3` (Follower gesamt mit Engagement-Rate daneben `.v2-sm-zwei`, Aufrufe 7 Tage,
   Interaktionen 7 Tage, neue Follower netto; Vergleich zur Vorwoche nur als Prozent im Badge, Vorwochenwert in der
   Unterzeile), Kurve `w8` „Aufrufe je Tag · 28 Tage“ (Facebook `--v2-ak-0`, Instagram `--v2-ak-2`, gemeinsame Skala,

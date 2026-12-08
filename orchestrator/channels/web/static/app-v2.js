@@ -7546,7 +7546,7 @@ function mzErKurve(v) {   // MZ8: Engagement-Rate je Tag (Prozent), drei Reihen,
     <small class="v2-sub">${esc(datumDe(v[0].datum))} – ${esc(datumDe(v[v.length - 1].datum))} · Interaktionen je Beitrag ÷ Follower, Beiträge der letzten 30 Tage</small>`;
 }
 // SOCIAL_ZAHLEN_NETZ N5: Abdeckung je Reihe und Tag (letzte 30 Tage) + Lebenszeichen des Story-Laufs
-const MZ_ABD = { ok: ["✓", "gesichert"], nach: ["↺", "nachgetragen"], fehlt: ["✗", "fehlt – nicht mehr zu holen"], offen: ["·", "noch offen – wird nachgeholt"], morgen: ["", "kommt morgen"], vor: ["", "vor Beginn der täglichen Sicherung"] };
+const MZ_ABD = { ok: ["✓", "gesichert"], nach: ["↺", "nachgetragen"], fehlt: ["✗", "fehlt – nicht mehr zu holen"], offen: ["·", "noch offen – wird nachgeholt"], morgen: ["", "kommt noch (heute bzw. Verzug der Plattform)"], vor: ["", "vor Beginn der täglichen Sicherung"] };
 function mzAbdeckung(a, sl) {
   if (!a || !(a.reihen || []).length) return "";
   const kurz = (d) => d.slice(8, 10) + "." + d.slice(5, 7) + ".";
@@ -7558,7 +7558,7 @@ function mzAbdeckung(a, sl) {
   const leg = `<div class="v2-legend v2-abd-leg">${["ok", "nach", "fehlt", "offen", "vor"].map(z => `<span><i class="v2-abd ${z}">${MZ_ABD[z][0]}</i>${esc(MZ_ABD[z][1].split(" – ")[0])}</span>`).join("")}</div>`;
   const st = sl ? `<div class="v2-kv"><span>Story-Lauf</span><b class="${sl.ok && sl.alter_h <= 3 ? "" : "v2-abd-warn"}">${sl.ok ? "✓" : "⚠"} ${esc(String(sl.zeit || "").slice(11, 16))} · ${rwZahl(sl.stories)} Stories · ${rwZahl(sl.vermerke_24h)}/24 Läufe in 24 h</b></div>` : "";
   return tile("🧩 Abdeckung · letzte 30 Tage", `${leg}<div class="v2-abd-gitter">${zeilen}${achse}</div>${st}
-    <small class="v2-sub">Jede Reihe ab dem Tag, seit dem LUNA sie täglich sichert. Fehlt ein Tag, holt LUNA ihn nachts nach, solange Meta ihn noch liefert (↺); was Meta nur für den laufenden Tag zeigt (Follower-Stand, Zielgruppe), ist danach verloren (✗) und wird per Telegram gemeldet. Tageswerte von heute kommen morgen früh.</small>`, "w12");
+    <small class="v2-sub">Jede Reihe ab dem Tag, seit dem LUNA sie täglich sichert. Fehlt ein Tag, holt LUNA ihn nachts nach, solange Meta ihn noch liefert (↺); was Meta nur für den laufenden Tag zeigt (Follower-Stand, Zielgruppe), ist danach verloren (✗) und wird per Telegram gemeldet. Tageswerte von heute kommen morgen früh, bei YouTube mit 2–3 Tagen Verzug.</small>`, "w12");
 }
 function mzNach(n) {   // MZ10: Stand der Nachfuehrung
   if (!n || !Object.keys(n).length) return "";
