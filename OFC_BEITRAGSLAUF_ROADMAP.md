@@ -123,6 +123,7 @@ Feste Vorlagen, keine KI. Platzhalter: {Vorname}, {Stufe} (Gold/Foerder), {Betra
 - Gate: Test mit kuenstlichem Datum; Trockenlauf-Liste am 07.01. per Telegram.
 
 ### B5 Vormerken und Freigabe (mittel, Risiko mittel -- Rechtsfolge, nur nach CEO-Klick)
+- CEO 2026-12-08: Wechsel auf Standard nach Rueckmeldung stellt der CEO selbst im Verzeichnis um (👥 Mitglieder) -- kein eigener Knopf in B5.
 - Ab dem Stichtag laut E-B3 Liste „vorgemerkt“ (Telegram-Hinweis); je Mitglied Buttons laut E-B3 („auf Standard herabstufen“
   und/oder „Kuendigung freigeben“), mit Bestaetigung.
 - „Kuendigung freigeben“ -> Mail 3 -> Status „Gekuendigt (Archiv)“ im Verzeichnis (keine weiteren Nachrichten) -> Protokoll.

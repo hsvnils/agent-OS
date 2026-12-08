@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-08 18:07] — Claude Code
+- **Was:** OFC-Beitragslauf B5: Entscheidung vermerkt -- Wechsel auf Standard nach Rueckmeldung macht der CEO von Hand im Verzeichnis, kein eigener Knopf.
+- **Warum:** CEO 2026-12-08: „Mache ich manuell“.
+- **Betroffen:** `OFC_BEITRAGSLAUF_ROADMAP.md`
+
 ## [2026-12-08 18:05] — Claude Code
 - **Was:** Deploy OFC-Beitragslauf B3 geprueft (read-only): md5 der 5 Dateien NAS = main, app v260, Vorschau enthaelt den neuen Kuendigungsabsatz (kein „herabgestuft“ mehr), Eingaenge lesbar. 63 statt 64 bereit, weil der CEO am 08.12. um 17:55 ein Mitglied auf Standard gesetzt hat (Verzeichnis, kein Fehler). Bisher nur Testmail, kein Versand; Satzung gueltig F2, Entwurf F3 offen.
 - **Warum:** CEO 2026-12-08: „Deploy gemacht“.
