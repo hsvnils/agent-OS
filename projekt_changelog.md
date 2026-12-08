@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-08 13:43] — Claude Code
+- **Was:** Abdeckungs-Kachel (Social-Media -> Reichweiten) nachgebessert: heute links, nach rechts in die Vergangenheit; eigene, saubere Legende mit Feldern wie im Raster fuer alle sechs Zustaende (inkl. „kommt noch“). Ursache der unsauberen Legende: allgemeine Legenden-Klasse mit runden 9-px-Punkten. Style v148 / App v255.
+- **Warum:** CEO 2026-12-08 („LINKS heute … Legende nicht sauber“), Beispiele abgenommen („Passt, bau das final ein“).
+- **Betroffen:** `orchestrator/channels/web/static/app-v2.js`, `orchestrator/channels/web/static/style-v2.css`, `orchestrator/channels/web/static/index-v2.html`, `orchestrator/tests/test_social_netz.py` (+2 Tests), `UI.md`, `SOCIAL_ZAHLEN_NETZ_ROADMAP.md`, `projekt_changelog.md`.
+
 ## [2026-12-08 13:36] — Claude Code
 - **Was:** YouTube-Anbindung (SOCIAL_ZAHLEN_NETZ N6c) live und geprueft: Zustimmung des CEO per `deploy/youtube_oauth.py` (Kanal bestaetigt, Token MACO470 + NAS), Container neu erstellt, erster Lauf 13:34 ok. Gesichert: 980 Tage Tageswerte ab 31.03.2024 ohne Luecke, 980 Einnahmen-Tage (0,00 EUR, Kanal nicht monetarisiert), Abonnenten-Stand, Zielgruppe, 26 Videos, 139 Wochen in den Reichweiten; Abdeckung YouTube 27/27.
 - **Warum:** CEO meldet Zustimmung und „Neu erstellt“; Abnahme read-only.
