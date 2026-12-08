@@ -233,6 +233,9 @@ auch wenn sich nichts geaendert hat. Faellt ein Lauf aus, wird er **am selben Ta
   YouTube 27/27 Tage. Beobachtung: Summe der Tagesaufrufe (24.030) > Aufrufe gesamt laut Kanal (20.425) und 26 Videos statt
   20 -- YouTube zaehlt im Kanal-Stand nur oeffentliche Videos bzw. andere Zaehlweise; Werte werden so gespeichert, wie
   YouTube sie liefert.
+- **Abdeckung nachgebessert (CEO 2026-12-08, Beispiele abgenommen):** heute links, nach rechts in die Vergangenheit;
+  Legende mit eigenen, gleich grossen Feldern fuer alle Zustaende (vorher verrutscht, weil sie die allgemeine Legenden-Klasse
+  mit runden Punkten nutzte). Tests `TestAbdeckungRichtungLegende`, 3 Gegenproben rot.
 
 Reihenfolge: N1 -> N2 -> N3 -> N4 -> N5; N6 unabhaengig, nur nach CEO-Go.
 

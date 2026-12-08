@@ -429,5 +429,27 @@ class TestN5Abdeckung(unittest.TestCase):
         self.assertNotIn(".filter(Boolean).join", er)                                         # vorher: Nullwerte weggefiltert
 
 
+class TestAbdeckungRichtungLegende(unittest.TestCase):
+    """CEO 2026-12-08: heute links, nach rechts in die Vergangenheit; Legende sauber (eigene Felder wie im Raster)."""
+
+    def test_1_heute_links(self):
+        f = JS.split("function mzAbdeckung(")[1].split("\nfunction ")[0]
+        self.assertIn("tage: [...a.tage].reverse()", f)
+        self.assertIn("zellen: [...r.zellen].reverse()", f)
+        achse = f.split("v2-abd-tage-achse")[1].split("</div>")[0]
+        self.assertLess(achse.index("heute"), achse.index("a.tage.length - 1"))            # heute zuerst, aeltester Tag rechts
+
+    def test_2_legende_eigen_und_vollstaendig(self):
+        f = JS.split("function mzAbdeckung(")[1].split("\nfunction ")[0]
+        leg = f.split("const leg = ")[1].split(";\n")[0]
+        self.assertNotIn("v2-legend", leg)                                                   # deren <i> sind runde Punkte
+        self.assertIn('<b class="v2-abd ${z}">', leg)
+        for z in ("ok:", "nach:", "fehlt:", "offen:", "morgen:", "vor:"):
+            self.assertIn(z, f.split("const LEG = ")[1].split("};")[0])
+        import re
+        ohne = re.sub(r"/\*.*?\*/", "", CSS, flags=re.S)
+        self.assertIn(".v2-abd-leg .v2-abd { width: 22px; height: 18px;", ohne)
+
+
 if __name__ == "__main__":
     unittest.main()

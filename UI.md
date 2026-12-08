@@ -329,6 +329,9 @@ das einzige Design. UI-V2 ist ein **helles, glasiges, dashboard-/sektionsbasiert
   (`mzTagesachse`) und zeichnen fehlende Tage als Unterbrechung (`mzStuecke`), nicht als Verbindungslinie.
   Seit N6c (2026-12-08) zusaetzlich die YouTube-Reihen (erst ab dem ersten gesicherten Tag); `morgen` heisst „kommt noch“
   (heute bzw. 3 Tage YouTube-Verzug). App v254.
+  **CEO 2026-12-08:** Tagesfelder **heute links**, nach rechts in die Vergangenheit (Achse „heute“ · Mitte · aeltester Tag);
+  eigene Legende `.v2-abd-leg` (nicht `.v2-legend` -- deren `<i>` sind runde 9-px-Punkte) mit Feldern wie im Raster
+  (22×18 px) fuer alle sechs Zustaende inkl. „kommt noch“. Style v148 / App v255.
 - **Startseite Social-Media (MZ7):** ueber den Bereichs-Kennzahlen vier Kacheln `w3` (Follower gesamt mit Engagement-Rate daneben `.v2-sm-zwei`, Aufrufe 7 Tage,
   Interaktionen 7 Tage, neue Follower netto; Vergleich zur Vorwoche nur als Prozent im Badge, Vorwochenwert in der
   Unterzeile), Kurve `w8` „Aufrufe je Tag · 28 Tage“ (Facebook `--v2-ak-0`, Instagram `--v2-ak-2`, gemeinsame Skala,

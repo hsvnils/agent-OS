@@ -7549,13 +7549,17 @@ function mzErKurve(v) {   // MZ8: Engagement-Rate je Tag (Prozent), drei Reihen,
 const MZ_ABD = { ok: ["✓", "gesichert"], nach: ["↺", "nachgetragen"], fehlt: ["✗", "fehlt – nicht mehr zu holen"], offen: ["·", "noch offen – wird nachgeholt"], morgen: ["", "kommt noch (heute bzw. Verzug der Plattform)"], vor: ["", "vor Beginn der täglichen Sicherung"] };
 function mzAbdeckung(a, sl) {
   if (!a || !(a.reihen || []).length) return "";
+  // CEO 2026-12-08: heute links, nach rechts geht es in die Vergangenheit
+  a = { ...a, tage: [...a.tage].reverse(), reihen: a.reihen.map(r => ({ ...r, zellen: [...r.zellen].reverse() })) };
   const kurz = (d) => d.slice(8, 10) + "." + d.slice(5, 7) + ".";
   const zeilen = a.reihen.map(r => {
     const voll = r.erwartet && r.gesichert === r.erwartet, farbe = voll ? "ok" : r.zellen.includes("fehlt") ? "err" : r.zellen.includes("offen") ? "warn" : "";
     return `<div class="v2-abd-zeile"><div class="v2-abd-name"><b>${esc(r.name)}</b><small class="v2-abd-zahl ${farbe}">${r.gesichert}/${r.erwartet}</small></div>
       <div class="v2-abd-tage" role="img" aria-label="${esc(r.name)}: ${r.gesichert} von ${r.erwartet} Tagen gesichert">${r.zellen.map((z, i) => `<i class="v2-abd ${z}" title="${esc(datumDe(a.tage[i]))}: ${esc(MZ_ABD[z][1])}">${MZ_ABD[z][0]}</i>`).join("")}</div></div>`; }).join("");
-  const achse = `<div class="v2-abd-zeile v2-abd-achse"><div class="v2-abd-name"></div><div class="v2-abd-tage-achse"><small>${esc(kurz(a.tage[0]))}</small><small>${esc(kurz(a.tage[Math.floor(a.tage.length / 2)]))}</small><small>heute</small></div></div>`;
-  const leg = `<div class="v2-legend v2-abd-leg">${["ok", "nach", "fehlt", "offen", "vor"].map(z => `<span><i class="v2-abd ${z}">${MZ_ABD[z][0]}</i>${esc(MZ_ABD[z][1].split(" – ")[0])}</span>`).join("")}</div>`;
+  const achse = `<div class="v2-abd-zeile v2-abd-achse"><div class="v2-abd-name"></div><div class="v2-abd-tage-achse"><small>heute</small><small>${esc(kurz(a.tage[Math.floor(a.tage.length / 2)]))}</small><small>${esc(kurz(a.tage[a.tage.length - 1]))}</small></div></div>`;
+  // eigene Legende (nicht .v2-legend: deren <i> sind runde Punkte); gleiche Felder wie im Raster, alle Zustaende
+  const LEG = { ok: "gesichert", nach: "nachgetragen", fehlt: "fehlt", offen: "noch offen", morgen: "kommt noch", vor: "vor Beginn" };
+  const leg = `<div class="v2-abd-leg">${Object.entries(LEG).map(([z, n]) => `<span><b class="v2-abd ${z}">${MZ_ABD[z][0]}</b>${esc(n)}</span>`).join("")}</div>`;
   const st = sl ? `<div class="v2-kv"><span>Story-Lauf</span><b class="${sl.ok && sl.alter_h <= 3 ? "" : "v2-abd-warn"}">${sl.ok ? "✓" : "⚠"} ${esc(String(sl.zeit || "").slice(11, 16))} · ${rwZahl(sl.stories)} Stories · ${rwZahl(sl.vermerke_24h)}/24 Läufe in 24 h</b></div>` : "";
   return tile("🧩 Abdeckung · letzte 30 Tage", `${leg}<div class="v2-abd-gitter">${zeilen}${achse}</div>${st}
     <small class="v2-sub">Jede Reihe ab dem Tag, seit dem LUNA sie täglich sichert. Fehlt ein Tag, holt LUNA ihn nachts nach, solange Meta ihn noch liefert (↺); was Meta nur für den laufenden Tag zeigt (Follower-Stand, Zielgruppe), ist danach verloren (✗) und wird per Telegram gemeldet. Tageswerte von heute kommen morgen früh, bei YouTube mit 2–3 Tagen Verzug.</small>`, "w12");
