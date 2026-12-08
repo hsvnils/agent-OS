@@ -58,6 +58,8 @@ FILES=(
   reichweite/log.jsonl
   # META_ZAHLEN MZ1: Tageswerte der Facebook-Seite (append-only)
   meta_zahlen/log.jsonl
+  # POSTINGS P1: Text je Beitrag/Video (append-only)
+  meta_zahlen/texte.jsonl
   # OFC_ROADMAP O1: Fanclub HSVInside -- Spiele/Tickets/Zahlungen (append-only, getrennt von der Buchhaltung)
   fanclub/log.jsonl
   fanclub/satzung/logo.png       # OFC_PORTAL MP0a: Logo fuer Satzungs-PDF und Formular (kein JSONL)
@@ -106,6 +108,9 @@ ssh -n -o BatchMode=yes "$NAS_SSH" "cd ${NAS_PATH} && [ -d einwilligungen/pdf ] 
   | tar xzf - -C "$DEST" 2>/dev/null || true
 # META_ZAHLEN MZ11: Staende je Beitrag/Story in Monatsdateien (append-only, nie geloescht -- Historie je Posting)
 ssh -n -o BatchMode=yes "$NAS_SSH" "cd ${NAS_PATH} && [ -d meta_zahlen/beitraege ] && tar czf - meta_zahlen/beitraege 2>/dev/null" \
+  | tar xzf - -C "$DEST" 2>/dev/null || true
+# POSTINGS P2: Vorschaubilder je Beitrag/Video (je < 50 KB, nur einmal geladen, nie geloescht)
+ssh -n -o BatchMode=yes "$NAS_SSH" "cd ${NAS_PATH} && [ -d meta_zahlen/bilder ] && tar czf - meta_zahlen/bilder 2>/dev/null" \
   | tar xzf - -C "$DEST" 2>/dev/null || true
 # SKILL_WERKSTATT: freigegebene eigene Skills samt Versionen (nur NAS)
 ssh -n -o BatchMode=yes "$NAS_SSH" "cd ${NAS_PATH} && [ -d skills_eigen ] && tar czf - skills_eigen 2>/dev/null" \

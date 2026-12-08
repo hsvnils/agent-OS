@@ -17,10 +17,26 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-08 15:24] — Claude Code
+- **Was:** `ai/social-uebersicht-youtube` (YouTube in der Social-Media-Uebersicht) und `ai/postings-p1p2` (Postings P1 + P2, enthaelt `ai/plan-postings`) nach `main` gemergt; Changelog-Konflikt nach Zeitstempel aufgeloest. Deploy: Sync + Neustart `luna-telegram` und `luna-os` in einem Befehl.
+- **Warum:** CEO-Go 2026-12-08 fuer Merge, Push und Deploy.
+- **Betroffen:** `main`, `projekt_changelog.md`; Branches `ai/social-uebersicht-youtube`, `ai/plan-postings`, `ai/postings-p1p2` geloescht.
+
+## [2026-12-08 15:22] — Claude Code
+- **Was:** POSTINGS P1 + P2 gebaut: je Beitrag alle Kennzahlen, die Meta/YouTube liefern (Instagram follows, profile_visits, profile_activity nach Art, facebook_views, Reels reels_skip_rate, Stories profile_activity/facebook_views; Facebook Klicks nach Art, Personen je Aktion, Videowerte, Laenge; YouTube je Video Wiedergabezeit, Dauer, Abonnenten +/-, Shares), robuster Abruf bei abgelehnten Kennzahlen (BF-124), Text je Inhalt (`meta_zahlen/texte.jsonl`), Vorschaubild je Inhalt (`meta_zahlen/bilder/`, 320 px, nur von Metas/YouTubes Bildservern), naechtliches Nachholen bisheriger Beitraege (`anreichern`, 120 je Plattform und Nacht), Backup um Texte und Bilder ergaenzt. Echtprobe auf der NAS mit dem neuen Code (nur lesend) ohne Fehler. Beim Bauen versehentlich die bestehende `test_postings.py` (PROJEKTBERICHT) ueberschrieben -- vor dem Commit aus Git wiederhergestellt, neue Tests in `test_postings_zahlen.py`.
+- **Warum:** CEO-Go 2026-12-08 („Go fuer P1 und P2 am Stueck“).
+- **Betroffen:** `orchestrator/core/meta_zahlen.py`, `orchestrator/core/youtube_zahlen.py`, `orchestrator/channels/telegram/bot.py`, `orchestrator/tests/test_postings_zahlen.py` (neu, 12 Tests), `orchestrator/tests/test_netz_wache.py`, `deploy/backup-from-nas.sh`, `docs/datenfluesse.md`, `docs/bekannte-fehler.md`, `POSTINGS_ROADMAP.md`, `ROADMAP.md`, `META_ZAHLEN_ROADMAP.md`, `projekt_changelog.md`. Suite 2206 gruen.
+
+## [2026-12-08 14:47] — Claude Code
+- **Was:** Roadmap `POSTINGS_ROADMAP.md` angelegt (geplant): Bestandsaufnahme aller Kennzahlen je Beitragsart, live und nur lesend bei Meta geprueft (Instagram: follows/profile_visits/profile_activity/facebook_views fuer Beitraege, reels_skip_rate fuer Reels, bisher nicht gesichert; Facebook: Klicks nach Art, Personen je Aktion, Videowerte; Text und Bild ueber die Beitragslisten ohne neues Recht; YouTube je Video aus Analytics inkl. Abonnenten je Video). Etappen P1 alle Zahlen und Texte, P2 Vorschaubilder, P3 Unterpunkt „Postings“ (erst Beispielbilder). Ausserdem geprueft: Mitgliederzahl des Instagram-Broadcast-Kanals gibt es ueber keine offizielle Schnittstelle.
+- **Warum:** CEO 2026-12-08 („neuen Unterpunkt … einzelne Postings … hole dir ALLE Zahlen“).
+- **Betroffen:** `POSTINGS_ROADMAP.md` (neu), `ROADMAP.md`, `projekt_changelog.md`
+
 ## [2026-12-08 14:38] — Claude Code
 - **Was:** YouTube in der Social-Media-Uebersicht: Follower gesamt (Abonnenten als Follower), Aufrufe/Interaktionen/neue Follower 7 Tage mit eigenem YouTube-Fenster (Verzug), dritte Linie in „Aufrufe je Tag“ (neue Farbe `--v2-ak-3`, auf Farbsehschwaeche geprueft), Follower-Wachstum dreispaltig mit zurueckgerechnetem YouTube-Verlauf und YouTube-Wochenbalken, bester Beitrag auch von YouTube. Sichtabnahme der Abdeckung (heute links) vermerkt. Style v149 / App v256.
 - **Warum:** CEO 2026-12-08 („In der Uebersicht musst du aber YouTube noch mit reinrechnen“), Beispiele abgenommen.
 - **Betroffen:** `orchestrator/core/meta_zahlen.py`, `orchestrator/channels/web/static/app-v2.js`, `orchestrator/channels/web/static/style-v2.css`, `orchestrator/channels/web/static/index-v2.html`, `orchestrator/tests/test_youtube_zahlen.py` (+3 Tests), `orchestrator/tests/test_meta_zahlen.py`, `UI.md`, `SOCIAL_ZAHLEN_NETZ_ROADMAP.md`, `projekt_changelog.md`.
+
 
 ## [2026-12-08 13:52] — Claude Code
 - **Was:** Deploy Abdeckung (heute links, saubere Legende) geprueft: `luna-os` liefert `app-v2.js`, `style-v2.css`, `index-v2.html` md5-gleich mit main aus (style v148 / app v255).

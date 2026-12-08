@@ -1734,6 +1734,10 @@ def _social_aufgaben(ctx, jetzt) -> dict:
         text = _sl.meldung(res)
         if text and _mzn:
             _mzn(text, abteilung="CDO", kategorie="fehler", quelle="meta_zahlen", nach_briefing=False)
+        an = _mz.anreichern(meta(), seite=_mz.seite_aus_env(env), instagram=_mz.instagram_aus_env(env))   # POSTINGS P1
+        if an:
+            print("[social] Postings nachgeholt: " + ", ".join(f"{p} {x['geholt']} (offen {x['offen']})" for p, x in an.items()),
+                  flush=True)
         return True, ""
 
     return {"reichweite": reichweite, "facebook": facebook, "instagram": instagram, "youtube": youtube,

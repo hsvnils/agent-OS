@@ -1,0 +1,249 @@
+"""POSTINGS P1 + P2 (CEO-Go 2026-12-08): alle Kennzahlen je Beitrag, Text und Vorschaubild, Nachholen fuer bisherige Beitraege."""
+import io
+import json
+import tempfile
+import unittest
+from datetime import date, timedelta
+from pathlib import Path
+from unittest import mock
+
+from orchestrator.core import meta_zahlen as mz
+
+ROOT = Path(__file__).resolve().parents[2]
+BOT = (ROOT / "orchestrator" / "channels" / "telegram" / "bot.py").read_text(encoding="utf-8")
+H = date(2026, 12, 8)
+
+
+def _png(breite=800, hoehe=600) -> bytes:
+    from PIL import Image
+    aus = io.BytesIO()
+    Image.new("RGB", (breite, hoehe), (200, 30, 60)).save(aus, "PNG")
+    return aus.getvalue()
+
+
+def _meta():
+    return mz.MetaZahlen(Path(tempfile.mkdtemp()) / "log.jsonl")
+
+
+class IG:
+    """Attrappe Instagram: lehnt facebook_views ab (Code 100), Profil-Aktivitaet 2 (Link-Klicks)."""
+
+    def __init__(self):
+        self.abrufe = []
+
+    def __call__(self, pfad, p):
+        self.abrufe.append((pfad, dict(p)))
+        if pfad == "IG/media":
+            return {"data": [{"id": "F1", "timestamp": f"{H.isoformat()}T10:00:00+0000", "media_product_type": "FEED",
+                              "media_type": "IMAGE", "permalink": "https://i/F1", "caption": "Hallo HSV",
+                              "media_url": "https://scontent.cdninstagram.com/f1.jpg"},
+                             {"id": "R1", "timestamp": f"{H.isoformat()}T11:00:00+0000", "media_product_type": "REELS",
+                              "media_type": "VIDEO", "permalink": "https://i/R1", "caption": "",
+                              "thumbnail_url": "https://scontent.cdninstagram.com/r1.jpg"}]}
+        if pfad.endswith("/insights"):
+            ms = p["metric"].split(",")
+            if "facebook_views" in ms:
+                return {"error": {"message": "(#100) not supported", "code": 100}}
+            if p.get("breakdown") == "action_type":
+                return {"data": [{"name": "profile_activity", "total_value": {"value": 2, "breakdowns": [{"results": [
+                    {"dimension_values": ["BIO_LINK_CLICKED"], "value": 2}]}]}}]}
+            return {"data": [{"name": m, "values": [{"value": 2 if m == "profile_activity" else 7}]} for m in ms]}
+        if pfad in ("F1", "R1", "ALT1", "ALT2"):
+            if pfad == "ALT2":
+                return {"error": {"message": "(#100) Object does not exist", "code": 100}}
+            return {"caption": f"Text {pfad}", "media_url": f"https://scontent.cdninstagram.com/{pfad}.jpg",
+                    "media_product_type": "REELS" if pfad == "R1" else "FEED"}
+        return {"data": []}
+
+
+class TestP1Instagram(unittest.TestCase):
+    def test_1_alle_kennzahlen_je_format_und_text(self):
+        r = mz.ig_beitraege("IG", "T", H, http=IG())
+        b = {x["id"]: x for x in r["beitraege"]}
+        f = b["F1"]["werte"]
+        for k in ("views", "follows", "profile_visits", "profile_activity"):
+            self.assertEqual(f[k], 2 if k == "profile_activity" else 7, k)
+        self.assertEqual(f["profile_activity_BIO_LINK_CLICKED"], 2)                      # Aufteilung nach Art
+        self.assertNotIn("facebook_views", f)                                             # abgelehnt -> fehlt nur sie
+        self.assertEqual(b["R1"]["werte"]["reels_skip_rate"], 7)
+        self.assertNotIn("follows", b["R1"]["werte"])                                     # Reels: Meta liefert das nicht
+        self.assertEqual((b["F1"]["text"], b["F1"]["bild_url"]), ("Hallo HSV", "https://scontent.cdninstagram.com/f1.jpg"))
+        self.assertEqual(b["R1"]["bild_url"], "https://scontent.cdninstagram.com/r1.jpg")
+        self.assertEqual(r["fehler"], {})
+
+    def test_2_alles_abgelehnt_bleibt_fehler(self):
+        http = lambda pfad, p: {"error": {"message": "(#100) kaputt", "code": 100}}   # noqa: E731
+        w, msg, code = mz._ig_werte("X", mz.IG_MEDIEN, "T", http)
+        self.assertEqual((w, code), ({}, 100))
+        self.assertTrue(msg)
+
+    def test_3_kennzahl_listen(self):
+        self.assertTrue({"follows", "profile_visits", "profile_activity", "facebook_views"} <= set(mz.IG_MEDIEN))
+        self.assertIn("reels_skip_rate", mz.IG_REELS)
+        self.assertNotIn("follows", mz.IG_REELS)
+        self.assertEqual(mz.IG_STORY[-1], "navigation")
+        self.assertTrue({"profile_activity", "facebook_views"} <= set(mz.IG_STORY))
+
+
+class FB:
+    def __init__(self, ablehnen=("post_activity_by_action_type_unique",)):
+        self.ablehnen, self.abrufe = set(ablehnen), []
+
+    def __call__(self, pfad, p):
+        self.abrufe.append((pfad, dict(p)))
+        if pfad.endswith("/video_insights"):
+            return {"data": [{"name": "post_video_followers", "period": "lifetime", "values": [{"value": 4}]},
+                             {"name": "post_video_view_time", "period": "lifetime", "values": [{"value": 900}]}]}
+        if pfad.endswith("/insights"):
+            ms = p["metric"].split(",")
+            if self.ablehnen & set(ms):
+                return {"error": {"message": "(#100) The value must be a valid insights metric", "code": 100}}
+            return {"data": [{"name": m, "values": [{"value": {"link clicks": 3} if m == "post_clicks_by_type" else 5}]} for m in ms]}
+        if pfad == "P/video_reels":
+            return {"data": [{"id": "V1", "created_time": f"{H.isoformat()}T09:00:00+0000", "post_id": "P_9",
+                              "description": "Reel-Text", "picture": "https://scontent.fbcdn.net/v1.jpg", "length": 31.5}]}
+        if pfad == "P/posts":
+            return {"data": [{"id": "P_1", "created_time": f"{H.isoformat()}T08:00:00+0000", "status_type": "added_photos",
+                              "permalink_url": "https://f/1", "message": "Foto-Text", "full_picture": "https://scontent.fbcdn.net/p1.jpg"},
+                             {"id": "P_2", "created_time": f"{H.isoformat()}T07:00:00+0000", "status_type": "added_video",
+                              "permalink_url": "https://f/2", "message": "Video"}]}
+        return {"data": []}
+
+
+class TestP1Facebook(unittest.TestCase):
+    def test_1_neue_kennzahlen_text_bild_robust(self):
+        r = mz.fb_beitraege("P", "T", H, http=FB())
+        b = {x["id"]: x for x in r["beitraege"]}
+        self.assertEqual(b["P_1"]["werte"]["post_clicks_by_type_link_clicks"], 3)          # Leerzeichen -> _
+        self.assertNotIn("post_activity_by_action_type_unique", b["P_1"]["werte"])     # abgelehnt -> nur sie fehlt
+        self.assertEqual(b["P_1"]["werte"]["post_media_view"], 5)
+        self.assertNotIn("post_video_views", b["P_1"]["werte"])                          # Foto: keine Videowerte
+        self.assertEqual(b["P_2"]["werte"]["post_video_views"], 5)                       # Video: mit Videowerten
+        self.assertEqual((b["P_1"]["text"], b["P_1"]["bild_url"]), ("Foto-Text", "https://scontent.fbcdn.net/p1.jpg"))
+        v = b["V1"]["werte"]
+        self.assertEqual((v["post_video_followers"], v["post_video_view_time"], v["laenge_sek"]), (4, 900, 31.5))
+        self.assertEqual(b["V1"]["text"], "Reel-Text")
+        self.assertIn("message,full_picture", mz.FB_POST_FELDER)
+        self.assertIn("description,picture,length", mz.FB_REEL_FELDER)
+        self.assertEqual(r["fehler"], {})
+
+
+class TestP2Inhalte(unittest.TestCase):
+    def test_1_text_einmal_bild_einmal_klein(self):
+        meta, geladen = _meta(), []
+        laden = lambda url: (geladen.append(url), _png())[1]   # noqa: E731
+        b = [{"id": "F1", "text": "Hallo", "bild_url": "https://scontent.cdninstagram.com/f1.jpg"}]
+        self.assertEqual(mz.inhalte_sichern(meta, "instagram", b, laden=laden), {"texte": 1, "bilder": 1})
+        self.assertEqual(mz.inhalte_sichern(meta, "instagram", b, laden=laden), {"texte": 0, "bilder": 0})   # nichts doppelt
+        self.assertEqual(len(geladen), 1)
+        from PIL import Image
+        im = Image.open(meta.bild_pfad("instagram", "F1"))
+        self.assertLessEqual(max(im.size), mz.BILD_KANTE)
+        self.assertLess(meta.bild_pfad("instagram", "F1").stat().st_size, 50_000)
+        mz.inhalte_sichern(meta, "instagram", [{"id": "F1", "text": "Hallo!"}], laden=laden)  # Text geaendert
+        self.assertEqual(meta.texte()["instagram|F1"]["text"], "Hallo!")
+        self.assertEqual(len(meta.texte_pfad.read_text().splitlines()), 2)
+
+    def test_2_bild_nur_von_meta_und_youtube(self):
+        with mock.patch("urllib.request.urlopen") as uo:
+            self.assertIsNone(mz._bild_laden("https://boese.example.com/x.jpg"))
+            self.assertIsNone(mz._bild_laden("http://scontent.cdninstagram.com/x.jpg"))   # nur https
+            self.assertIsNone(mz._bild_laden("https://cdninstagram.com.boese.de/x.jpg"))
+            uo.assert_not_called()
+            uo.return_value.__enter__.return_value.read.return_value = b"bild"
+            self.assertEqual(mz._bild_laden("https://scontent-fra.cdninstagram.com/x.jpg"), b"bild")
+            self.assertEqual(mz._bild_laden("https://i.ytimg.com/vi/x/mqdefault.jpg"), b"bild")
+
+    def test_3_kein_bild_ohne_gueltige_daten(self):
+        meta = _meta()
+        mz.inhalte_sichern(meta, "facebook", [{"id": "P_1", "bild_url": "https://scontent.fbcdn.net/x"}], laden=lambda u: b"kein bild")
+        self.assertFalse(meta.bild_pfad("facebook", "P_1").exists())
+
+    def test_4_laeufe_sichern_inhalte(self):
+        meta = _meta()
+        with mock.patch.object(mz, "_bild_laden", return_value=_png()):
+            mz.instagram_lauf(meta, mock.Mock(wochen=lambda: {}), "IG", "T", H, http=IG(), tage=1, wochen=0)
+            mz.facebook_lauf(meta, mock.Mock(wochen=lambda: {}), "P", "T", H, tage=1, http=FB(), einnahmen=False)
+        t = meta.texte()
+        self.assertEqual((t["instagram|F1"]["text"], t["facebook|P_1"]["text"], t["facebook|V1"]["text"]),
+                         ("Hallo HSV", "Foto-Text", "Reel-Text"))
+        self.assertTrue(meta.bild_pfad("instagram", "R1").exists())
+        self.assertTrue(meta.bild_pfad("facebook", "V1").exists())
+
+
+class TestP1Nachholen(unittest.TestCase):
+    def _mit_alten(self):
+        meta = _meta()
+        meta.eintragen([{"typ": "beitrag", "plattform": "instagram", "id": i, "format": "FEED", "datum": d, "stand_am": d,
+                         "werte": {"views": 100}, "er_follower": 1.5, "link": f"https://i/{i}"}
+                        for i, d in (("ALT1", "2025-01-02"), ("ALT2", "2024-05-01"))])
+        return meta
+
+    def test_1_je_lauf_begrenzt_neueste_zuerst_bis_alle_fertig(self):
+        meta = self._mit_alten()
+        with mock.patch.object(mz, "_bild_laden", return_value=_png()):
+            r1 = mz.anreichern(meta, instagram=("IG", "T"), http=IG(), je_lauf=1, heute=H)
+            self.assertEqual(r1["instagram"], {"geholt": 1, "offen": 1, "neu": 1})
+            self.assertTrue(meta.texte()["instagram|ALT1"]["angereichert"])              # neuester zuerst
+            r2 = mz.anreichern(meta, instagram=("IG", "T"), http=IG(), je_lauf=1, heute=H)
+            self.assertEqual(r2["instagram"]["offen"], 0)
+            self.assertTrue(meta.texte()["instagram|ALT2"]["angereichert"])              # geloescht -> erledigt
+            r3 = mz.anreichern(meta, instagram=("IG", "T"), http=IG(), je_lauf=5, heute=H)
+            self.assertEqual(r3["instagram"]["geholt"], 0)
+        e = meta.letzte_ereignisse()["instagram|beitrag|ALT1"]
+        self.assertEqual((e["werte"]["views"], e["werte"]["follows"], e["er_follower"]), (7, 7, 1.5))   # ER bleibt alt
+        self.assertEqual(meta.texte()["instagram|ALT1"]["text"], "Text ALT1")
+        self.assertTrue(meta.bild_pfad("instagram", "ALT1").exists())
+
+    def test_2_facebook_ueber_listen(self):
+        meta = _meta()
+        meta.eintragen([{"typ": "beitrag", "plattform": "facebook", "id": i, "format": f, "datum": "2026-11-01",
+                         "stand_am": "2026-11-01", "werte": {"post_media_view": 1}}
+                        for i, f in (("P_1", "added_photos"), ("V1", "REEL"), ("P_WEG", "added_photos"))])
+        with mock.patch.object(mz, "_bild_laden", return_value=_png()):
+            r = mz.anreichern(meta, seite=("P", "T"), http=FB(ablehnen=()), heute=H)
+        self.assertEqual(r["facebook"]["geholt"], 3)
+        t = meta.texte()
+        self.assertEqual((t["facebook|P_1"]["text"], t["facebook|V1"]["text"]), ("Foto-Text", "Reel-Text"))
+        self.assertTrue(t["facebook|P_WEG"]["angereichert"])                              # nicht mehr in den Listen
+        self.assertEqual(meta.letzte_ereignisse()["facebook|beitrag|V1"]["werte"]["post_video_followers"], 4)
+        self.assertEqual(mz.anreichern(meta, seite=("P", "T"), http=FB(), heute=H), {})   # alles erledigt: keine Listen
+
+    def test_3_bot_holt_jede_nacht_nach(self):
+        auf = BOT.split("def _social_aufgaben(ctx, jetzt) -> dict:")[1].split("\ndef _start_social_loop")[0]
+        self.assertIn("_mz.anreichern(meta(), seite=_mz.seite_aus_env(env), instagram=_mz.instagram_aus_env(env))", auf)
+
+
+class TestP1YouTube(unittest.TestCase):
+    def test_1_je_video_analytics_text_bild(self):
+        from orchestrator.core import youtube_zahlen as yz
+        from orchestrator.tests.test_youtube_zahlen import Abruf, _rw
+
+        class A(Abruf):
+            def bericht(self, p):
+                if p.get("dimensions") == "video":
+                    self.berichte.append(dict(p))
+                    met = p["metrics"].split(",")
+                    return {"columnHeaders": [{"name": "video"}] + [{"name": m} for m in met],
+                            "rows": [["V1"] + [3 if m == "subscribersGained" else 1 for m in met]]}
+                return super().bericht(p)
+
+            def daten(self, res, p):
+                d = super().daten(res, p)
+                if res == "videos":
+                    for v in d["items"]:
+                        v["snippet"].update({"title": f"Titel {v['id']}", "description": "Beschreibung",
+                                             "thumbnails": {"medium": {"url": f"https://i.ytimg.com/vi/{v['id']}/mq.jpg"}}})
+                return d
+        meta = _meta()
+        with mock.patch.object(mz, "_bild_laden", return_value=_png()):
+            yz.youtube_lauf(meta, _rw(), A(), date(2026, 12, 20))
+        b = meta.letzte("beitrag", "youtube")
+        self.assertEqual((b["V1"]["follows"], b["V1"]["minuten"], b["V1"]["views"]), (3, 1, 900))   # Abonnenten je Video
+        self.assertNotIn("follows", b["V2"])                                               # keine Analytics-Zeile
+        self.assertEqual(meta.texte()["youtube|V1"]["text"], "Titel V1\nBeschreibung")
+        self.assertTrue(meta.bild_pfad("youtube", "V2").exists())
+
+
+if __name__ == "__main__":
+    unittest.main()

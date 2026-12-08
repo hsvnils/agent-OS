@@ -442,6 +442,8 @@ nimmt ab, Claude Code traegt „abgeschlossen“ ein.
 
 - **Dichtes Netz (2026-12-07/08):** taegliche Sicherung jeder Reihe, Nachholen, Luecken-Waechter, Story-Lebenszeichen und
   Abdeckungs-Kachel laufen in `SOCIAL_ZAHLEN_NETZ_ROADMAP.md`.
+- **Postings (2026-12-08):** alle Kennzahlen je Beitrag, Text, Vorschaubild und die Seite „Postings“ laufen in
+  `POSTINGS_ROADMAP.md`.
 
 - YouTube (Analytics-Schnittstelle inkl. geschaetzter Einnahmen; Zugang ueber Kanal-Konto klaeren), TikTok (Business-
   Schnittstelle, Entwickler-App mit Pruefung), Twitch (nur Live-Werte per Schnittstelle, Verlauf per CSV) -- eigene
