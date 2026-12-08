@@ -1702,7 +1702,21 @@ def _social_aufgaben(ctx, jetzt) -> dict:
             print(f"[meta_zahlen] Engagement-Rate {er.get('gesamt')} % gesichert", flush=True)
         return (True, "") if er else (False, "keine Beitraege/Follower fuer die Berechnung")
 
-    return {"reichweite": reichweite, "facebook": facebook, "instagram": instagram, "engagement": engagement}
+    def luecken():                                      # SOCIAL_ZAHLEN_NETZ N3: 30 Tage pruefen, nachholen, Rest vermerken
+        if not _mz.aktiv(env):
+            return True, ""
+        from ...core import social_luecken as _sl
+        res = _sl.nachtragen(meta(), _RW(ROOT / "reichweite" / "log.jsonl"), jetzt.date(),
+                             seite=_mz.seite_aus_env(env), instagram=_mz.instagram_aus_env(env))
+        print(f"[social] Luecken {res['luecken'] or 'keine'}, nachgetragen {res['nachgetragen'] or '-'}, "
+              f"fehlt {len(res['fehlt_neu'])}, offen {sum(len(v) for v in res['offen'].values())}", flush=True)
+        text = _sl.meldung(res)
+        if text and _mzn:
+            _mzn(text, abteilung="CDO", kategorie="fehler", quelle="meta_zahlen", nach_briefing=False)
+        return True, ""
+
+    return {"reichweite": reichweite, "facebook": facebook, "instagram": instagram, "engagement": engagement,
+            "luecken": luecken}
 
 
 def _start_social_loop(ctx) -> None:

@@ -5,8 +5,8 @@
 - Arbeitsbranch: `ai/plan-social-netz` (Plan); Umsetzung je Etappe auf eigenem Branch `ai/social-netz-n<n>`
 - Basiscommit: `229d4e2`
 - Naechster Schritt: N1 + N2 live seit 2026-12-08 (Deploy geprueft, erster Lauf 09:08 alle vier Teile ok,
-  `meta_zahlen/tageslauf.json` angelegt) -> drei Naechte beobachten (Gate N2, bis 2026-12-11). N3-N5 erst nach CEO-Go, N6 ist
-  CEO-Tor.
+  `meta_zahlen/tageslauf.json` angelegt) -> drei Naechte beobachten (Gate N2, bis 2026-12-11). N3 gebaut (CEO-Go 2026-12-08,
+  Branch `ai/social-netz-n3`) -> Merge + Deploy. N4/N5 erst nach CEO-Go, N6 ist CEO-Tor.
 - Hinweis: Diese Roadmap ist ein geplanter Ablauf und wird nur durch einen ausdruecklichen CEO-Auftrag zur aktuellen Arbeit.
   Sie aktiviert keine Umsetzung automatisch.
 
@@ -100,6 +100,17 @@ auch wenn sich nichts geaendert hat. Faellt ein Lauf aus, wird er **am selben Ta
 - Frische-Warnung: kein Social-Lauf seit 26 h -> Telegram (ueber den Waechter auf dem MACO470, damit es auch meldet, wenn der Bot
   selbst steht).
 - Gate: Test mit kuenstlich geloeschtem Tag -> nachgetragen; Test mit „Bot 2 Tage aus“ -> Warnung + Nachtrag.
+- **Stand 2026-12-08: gebaut.** `orchestrator/core/social_luecken.py` als fuenfter Teil `luecken` des Social-Laufs (laeuft
+  zuletzt, erst wenn Facebook und Instagram fertig sind). Reihen und Startdatum der taeglichen Fuehrung in `REIHEN`
+  (Facebook-Tag/Einnahmen und Instagram-Tag ganzes Fenster, 7-Tage-Fenster ab 05.12., Engagement ab 06.12., Profil-Stand und
+  Zielgruppe ab 08.12. -- davor nur bei Aenderung, also keine Luecke). Nachholbar: Facebook bis 90 Tage, Instagram-Tage und
+  7-Tage-Fenster je fehlendem Tag, Engagement aus Beitrags- und Follower-Staenden (`meta_zahlen.engagement_am`, markiert
+  `nachgetragen`). Nicht holbar (Profil-Stand, Zielgruppe, Engagement ohne Rohdaten, Instagram-Tag am letzten moeglichen Tag):
+  Ereignis `fehlt` mit Grund + einmal Telegram. Frische: `GET /api/betrieb/status` liefert `social_alter_h`, der Waechter auf
+  dem MACO470 meldet „seit ueber 26 Stunden nicht gesichert“ (wie die anderen Befunde: zwei Laeufe in Folge, Erinnerung je
+  24 h, Entwarnung). Probe an einer Kopie der echten Daten: keine Luecken; nachgerechnete Engagement-Rate = gespeicherte
+  (08.12. und 06.12. gleich, 07.12. 2,80 statt 2,79 % -- ein Beitrags-Stand kam spaeter am Tag). Tests `TestN3Luecken` 1-6,
+  7 Gegenproben rot.
 
 ### N4 Stories pruefen und absichern (klein, Risiko niedrig)
 - Ursachenklaerung entfaellt: Stories werden gesichert (Befund 7, korrigiert). Uebrig bleibt die Absicherung.
