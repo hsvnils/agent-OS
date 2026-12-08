@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-08 16:32] — Claude Code
+- **Was:** Deploy Social-UI Symmetrie geprueft: `luna-os` liefert `app-v2.js`, `style-v2.css`, `index-v2.html` md5-gleich mit main aus (style v151 / app v258), `meta_zahlen.py` auf der NAS gleich main; Engagement-Rate im Dashboard enthaelt YouTube.
+- **Warum:** CEO meldet „Deploy gemacht“; Abnahme read-only.
+- **Betroffen:** `projekt_changelog.md`
+
 ## [2026-12-08 16:29] — Claude Code
 - **Was:** `ai/social-ui-symmetrie` nach `main` gemergt (Postings als Karten, Social-Media-Kopfreihe symmetrisch mit eigener Engagement-Kachel, YouTube in der Engagement-Rate). Deploy: Sync + ein Neustart-Befehl fuer `luna-telegram` und `luna-os`.
 - **Warum:** CEO-Go 2026-12-08 fuer Merge, Push und Deploy.
