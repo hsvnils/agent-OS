@@ -1,11 +1,11 @@
 # Roadmap: Nachtlauf-Reel auf den MACO470, NAS als Ersatz
 
 - Status: in Umsetzung
-- Stand: 2026-12-07
+- Stand: 2026-12-08
 - Arbeitsbranch: `ai/plan-nachtlauf-maco` (Plan); Umsetzung je Etappe auf eigenem Branch `ai/nachtlauf-n<n>`
 - Basiscommit: `44408e9`
 - Naechster Schritt: N1-N3 deployt 2026-12-07 13:19 (NAS-Code geprueft, LUNA-OS antwortet, Worker neu, DSM 04:30 mit
-  `--nur-falls-fehlt`, MACO-Timer aktiv). N4: Nachtlauf 08.12. 10:00 pruefen; Wochenauswertung To-do `A-2bfde83c` (15.12.).
+  `--nur-falls-fehlt`, MACO-Timer aktiv). N4 Tag 1 (08.12.) bestanden; Wochenauswertung To-do `A-2bfde83c` (15.12.).
 - Hinweis: Diese Roadmap ist ein geplanter Ablauf und wird nur durch einen ausdruecklichen CEO-Auftrag zur
   aktuellen Arbeit. Sie aktiviert keine Umsetzung automatisch.
 
@@ -106,6 +106,7 @@ fehlendem Reel, Beobachtung und Revision von E1.
 - **Ziel:** Eine Woche Laufzeiten, Ueberblendungen, Ersatzfaelle, Sperr-Treffer beobachten; danach E1 im
   Entscheidungs-Register als revidiert eintragen und `docs/maco470-roadmap.md` anpassen.
 - **Gate:** 7 Naechte mit Reel (vom MACO470 oder Ersatz), keine Clip-Wiederholung innerhalb von 10 Tagen.
+- **Tag 1 (08.12.): bestanden.** Nachtlauf 08.12. geprueft (read-only, 2026-12-08): MACO470-Timer 03:00:13, Ende 03:02:23 (2 min 10 s), Exit 0; Reel `575fe3c67448` (art nacht, 10 Clips aus 6 Spielen, Kontaktbogen) in LUNA-OS, Telegram und Kontaktbogen zugestellt (`telegram`/`telegram_bogen` ok 03:02:58); NAS-Ersatz 04:30 hat nicht geschnitten (kein zweites Reel, kein Eintrag in der NAS-Sperrliste); Archiv NAS `reel_work/outbox/2026-12-08/` md5-gleich mit dem MACO-Original; Backup 03:20 hat es nach `~/LUNA-Backups/reel_archiv/2026-12-08/` gespiegelt (erster Spiegel-Lauf: 163 Dateien, 99 Tage). Sperre: keiner der 10 Clips in den 79 Clips der Reels 29.11.-07.12. (MACO- und NAS-Liste, Pfad und Dateigroesse); Gegenprobe: dieselbe Pruefung findet die heutigen Clips. Ueberblendungen 5 (`schnitt_weg=spielwechsel`). Tag 2-7 offen.
 
 ## Reihenfolge
 

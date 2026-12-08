@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-08 05:26] — Claude Code
+- **Was:** Nachtlauf 08.12. read-only geprueft, alles ok: MACO470 03:00-03:02 Exit 0, Reel `575fe3c67448` (nacht, 10 Clips, Kontaktbogen) in LUNA-OS, Telegram + Kontaktbogen zugestellt, NAS-Ersatz 04:30 hat nicht geschnitten, Archiv auf der NAS und im MACO-Backup md5-gleich. BF-92 nachgewiesen (`spielwechsel`, 5 Ueberblendungen, 1298 Bilder = Tabelle), Toneffekte auf shake/punch_in, BF-118 nachgewiesen (kein Clip der 10 Tage davor, Gegenprobe gruen); LUNA-OS-To-do `A-69a54bb6` erledigt. Neuer kleiner Befund BF-122 (gemeldete Dauer = Clipsumme).
+- **Warum:** Geplante Nachtlauf-Pruefung (NACHTLAUF_MACO N4 Tag 1, CUTTER_ARBEITSWEISE, To-do A-69a54bb6).
+- **Betroffen:** `NACHTLAUF_MACO_ROADMAP.md`, `CUTTER_ARBEITSWEISE_ROADMAP.md`, `docs/bekannte-fehler.md`, `projekt_changelog.md`; LUNA-OS-Aufgabe `A-69a54bb6`.
+
 ## [2026-12-07 23:58] — Claude Code
 - **Was:** Deploy der UI-Nacharbeit (vier groesste ungleiche Reihen) auf der NAS geprueft: `app-v2.js`, `style-v2.css`, `index-v2.html` auf der NAS md5-gleich mit main, der laufende Container `luna-os` liefert dieselben Dateien aus (app v252, style v146), Login-Seite antwortet 200.
 - **Warum:** CEO meldet „Deploy gemacht“; Abnahme read-only.

@@ -1,11 +1,11 @@
 # Roadmap: Werbevideo-Arbeitsweise im Cutter (Ereignistabelle, Kontaktbogen, Ton auf Bildereignisse)
 
 - Status: in Umsetzung
-- Stand: 2026-12-07
+- Stand: 2026-12-08
 - Arbeitsbranch: `ai/plan-cutter-arbeitsweise` (Plan); Umsetzung je Etappe auf eigenem Branch `ai/cutter-w<n>`
 - Basiscommit: `a754b19`
-- Naechster Schritt: W1-W4 live, W3b gestrichen. Nachtlauf 08.12. pruefen (Toneffekte, Tabelle, Kontaktbogen); Hoerabnahme
-  am echten Reel; danach Gesamtabnahme der Roadmap (W5 optional, nur bei Bedarf).
+- Naechster Schritt: W1-W4 live, W3b gestrichen. Nachtlauf 08.12. geprueft und ok (Toneffekte, Tabelle, Kontaktbogen); offen: Hoerabnahme
+  am echten Reel (`575fe3c67448`, wartet in LUNA-OS); danach Gesamtabnahme der Roadmap (W5 optional, nur bei Bedarf).
 - Hinweis: Diese Roadmap ist ein geplanter Ablauf und wird nur durch einen ausdruecklichen CEO-Auftrag zur
   aktuellen Arbeit. Sie aktiviert keine Umsetzung automatisch.
 
@@ -174,6 +174,7 @@ W1 (sofort, nur Doku) -> W2 -> W3 -> W4; W5 nur bei Bedarf. W3 und W4 bauen auf 
 - W2: `cutter/tests/` gruen inkl. neuer Tests; echtes Reel: Schnittpunkte laut Tabelle = Szenenwechsel laut ffmpeg +/- 1 Bild.
 - W3: Kontaktbogen-Datei existiert je Reel, Telegram-Zustellung mit `typ:"sent"` im Log des naechsten Nachtlaufs.
 - W4: C1-Bericht des Vergleichspaars: -14 LUFS +/- 1, True Peak <= -1 dBTP, Effekt-Zeitpunkte laut Tabelle.
+- **Nachweis Nachtlauf 08.12. (Reel `575fe3c67448`):** W2 -- Tabelle 1298 Bilder = Video 1298 Bilder (ffprobe -count_frames); harte Schnitte laut Tabelle Bild 138/399/638/904, ffmpeg-Szenenwechsel 138/398/638/904 (+/- 1). W3 -- `kontaktbogen.jpg` liegt am Reel, Telegram `telegram_bogen` ok. W4 -- `toneffekte.ok`, zwei `impact` genau auf `shake` (31,973 s) und `punch_in` (40,506 s), je ein Ereignis `art: ton`; Lautheit -24,1 LUFS / -6,6 dBTP = B-Roll-Ziel (Entscheidungs-Register). Nebenbefund BF-122: gemeldete Dauer 44,9 s statt 43,3 s.
 
 ## Dokumentationspflichten
 
