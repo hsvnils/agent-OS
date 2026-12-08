@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-08 16:03] — Claude Code
+- **Was:** Deploy Postings P4 + P3 geprueft: sieben Dateien md5-gleich mit main, LUNA-OS liefert style v150 / app v257; `/api/reichweite/postings` liefert 133 Beitraege (30 Tage) mit ersten Texten und Vorschaubildern; erster stuendlicher Lauf schrieb Story-Staende mit den neuen Werten (Reposts, Link-Klicks).
+- **Warum:** CEO meldet „Deploy gemacht“; Abnahme read-only.
+- **Betroffen:** `POSTINGS_ROADMAP.md`, `projekt_changelog.md`
+
 ## [2026-12-08 15:56] — Claude Code
 - **Was:** `ai/postings-p3` (enthaelt `ai/postings-p4`) nach `main` gemergt: POSTINGS P4 (alle Meta-Zahlen jeden Tag) und P3 (Unterpunkt „Postings“). Deploy: Sync + ein Neustart-Befehl fuer `luna-telegram` und `luna-os`.
 - **Warum:** CEO-Go 2026-12-08 fuer Merge, Push und Deploy.
