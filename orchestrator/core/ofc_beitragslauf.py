@@ -48,13 +48,36 @@ def text(m: dict, jahr: int) -> tuple[str, str]:
     return betreff, t
 
 
-def _mails(st: dict, jahr: int) -> list[dict]:
-    return sorted((x for x in (st.get("mails") or {}).values() if x.get("art") == MAIL_ART and x.get("jahr") == jahr),
+def erinnerung_text(m: dict, jahr: int) -> tuple[str, str]:
+    """Erinnerung am 08.01. (Mail 2, an Mail 1 angeglichen; CEO-Go B4 2026-12-08) -> (Betreff, Text)."""
+    betrag = _euro(m["soll_cent"])
+    vorname = (m.get("vorname") or (m.get("name") or "").split(" ")[0]).strip()
+    betreff = f"Erinnerung: Mitgliedsbeitrag {jahr} – bitte bis 14.01. zahlen"
+    t = (f"Moin {vorname},\n\n".replace(" ,", ",")
+         + f"wir haben deinen Mitgliedsbeitrag {jahr} ({betrag}) noch nicht erhalten. Bitte zahle ihn bis spätestens "
+         + f"14.01.{jahr} per PayPal an {PAYPAL} mit dem Verwendungszweck {zweck(jahr, m['nummer'])}.\n\n"
+         + f"Möchtest du lieber auf die kostenfreie Standard-Mitgliedschaft wechseln, antworte bitte bis zum 14.01.{jahr} "
+         + f"kurz auf diese Mail. Ohne Rückmeldung und ohne Zahlung kündigen wir deine Mitgliedschaft zum 15.01.{jahr} "
+         + "(§ 7 (2) unserer Satzung).\n\n"
+         + "Hast du schon gezahlt, vielleicht ohne Verwendungszweck? Dann antworte kurz auf diese Mail, wir ordnen es zu.\n\n"
+         + "Dein HSVInside-Vorstand\n")
+    return betreff, t
+
+
+ERINNERUNG = "erinnerung"
+KONF = {ART: {"mail_art": MAIL_ART, "feld": "aufforderung", "am": "aufgefordert_am", "text": text, "wort": "aufgefordert"},
+        ERINNERUNG: {"mail_art": "beitrag_erinnerung", "feld": "erinnerung", "am": "erinnert_am", "text": erinnerung_text,
+                     "wort": "erinnert"}}
+
+
+def _mails(st: dict, jahr: int, art: str = ART) -> list[dict]:
+    ma = KONF[art]["mail_art"]
+    return sorted((x for x in (st.get("mails") or {}).values() if x.get("art") == ma and x.get("jahr") == jahr),
                   key=lambda x: x.get("seq", 0))
 
 
-def _lauf(st: dict, jahr: int) -> dict | None:
-    return (st.get("beitrag_laeufe") or {}).get(f"{ART}|{jahr}")
+def _lauf(st: dict, jahr: int, art: str = ART) -> dict | None:
+    return (st.get("beitrag_laeufe") or {}).get(f"{art}|{jahr}")
 
 
 def _person(daten: dict | None, nummer: str) -> dict:
@@ -62,53 +85,55 @@ def _person(daten: dict | None, nummer: str) -> dict:
 
 
 def ergaenzen(st: dict, j: dict, daten: dict | None) -> dict:
-    """B1: Beitragsliste (`ob.jahr_stand`) um Verwendungszweck und Aufforderungs-Status je Mitglied ergaenzen, dazu die
-    Zusammenfassung des Laufs. Aendert nichts im Speicher."""
+    """B1: Beitragsliste (`ob.jahr_stand`) um Verwendungszweck sowie Aufforderungs- und (B4) Erinnerungs-Status je
+    Mitglied ergaenzen, dazu die Zusammenfassung je Lauf. Aendert nichts im Speicher."""
     if not j.get("ok"):
         return j
     from .ofc_verzeichnis import gekuendigte_nummern
     jahr, gek = j["jahr"], gekuendigte_nummern(st)
-    mails = _mails(st, jahr)
-    lauf = _lauf(st, jahr)
-    im_lauf = set(lauf["nummern"]) if lauf and lauf.get("aktion") == "start" else set()
-    z = {"bereit": 0, "gesendet": 0, "wartet": 0, "rueckfrage": 0, "gesperrt": 0, "fehler": 0}
     for m in j["mitglieder"]:
         m["zweck"] = zweck(jahr, m["nummer"]) if m.get("soll_cent") else ""
-        echt = [x for x in mails if x.get("nummer") == m["nummer"] and not x.get("test")]
-        ok = [x for x in echt if x.get("status") == "gesendet"]
-        fehl = [x for x in echt if x.get("status") == "fehler"]
-        m["aufgefordert_am"] = ok[-1]["ts"] if ok else ""
-        p = _person(daten, m["nummer"])
-        adresse = (p.get("email") or "").strip()
-        m["adresse_maskiert"] = maskiert(adresse)
-        if not m.get("soll_cent") or not j.get("erfasst"):
-            a, h = "", ""
-        elif ok:
-            a, h = "gesendet", ""
-        elif m["status"] in ("bezahlt", "erlassen"):
-            a, h = "", ""
-        elif m["nummer"] in gek:
-            a, h = "gesperrt", "Mitglied gekündigt – keine Nachrichten mehr."
-        elif "@" not in adresse:
-            a, h = "gesperrt", "Keine E-Mail-Adresse im Verzeichnis."
-        elif m["art"] not in STUFE:
-            a, h = "rueckfrage", ("Vorstand – nur einzeln senden (Entscheidung E-B2)." if m["art"] == "vorstand"
-                                  else "Mitgliedschaft unklar – bitte erst klären, dann einzeln senden.")
-        elif m["status"] == "teilweise":
-            a, h = "rueckfrage", "Schon teilweise bezahlt – nur einzeln senden."
-        elif len(fehl) >= MAX_FEHLVERSUCHE:
-            a, h = "fehler", "Senden zweimal fehlgeschlagen – bitte Adresse prüfen, dann einzeln senden."
-        elif m["nummer"] in im_lauf:
-            a, h = "wartet", ""
-        else:
-            a, h = "bereit", ""
-        m["aufforderung"], m["aufforderung_hinweis"] = a, h
-        if a:
-            z[a] += 1
-    test = [x for x in mails if x.get("test") and x.get("status") == "gesendet"]
-    j["aufforderung"] = z | {"test_am": test[-1]["ts"] if test else "", "limit_stunde": LIMIT_STUNDE,
-                             "lauf": {k: lauf.get(k) for k in ("aktion", "ts", "gestartet")} | {"anzahl": len(lauf["nummern"])}
-                             if lauf else None}
+        m["adresse_maskiert"] = maskiert((_person(daten, m["nummer"]).get("email") or "").strip())
+    for art, k in KONF.items():
+        mails, lauf = _mails(st, jahr, art), _lauf(st, jahr, art)
+        im_lauf = set(lauf["nummern"]) if lauf and lauf.get("aktion") == "start" else set()
+        z = {"bereit": 0, "gesendet": 0, "wartet": 0, "rueckfrage": 0, "gesperrt": 0, "fehler": 0}
+        for m in j["mitglieder"]:
+            echt = [x for x in mails if x.get("nummer") == m["nummer"] and not x.get("test")]
+            ok = [x for x in echt if x.get("status") == "gesendet"]
+            fehl = [x for x in echt if x.get("status") == "fehler"]
+            m[k["am"]] = ok[-1]["ts"] if ok else ""
+            adresse = (_person(daten, m["nummer"]).get("email") or "").strip()
+            if not m.get("soll_cent") or not j.get("erfasst"):
+                a, h = "", ""
+            elif ok:
+                a, h = "gesendet", ""
+            elif m["status"] in ("bezahlt", "erlassen"):
+                a, h = "", ""
+            elif m["nummer"] in gek:
+                a, h = "gesperrt", "Mitglied gekündigt – keine Nachrichten mehr."
+            elif "@" not in adresse:
+                a, h = "gesperrt", "Keine E-Mail-Adresse im Verzeichnis."
+            elif m["art"] not in STUFE:
+                a, h = "rueckfrage", ("Vorstand – nur einzeln senden (Entscheidung E-B2)." if m["art"] == "vorstand"
+                                      else "Mitgliedschaft unklar – bitte erst klären, dann einzeln senden.")
+            elif m["status"] == "teilweise":
+                a, h = "rueckfrage", "Schon teilweise bezahlt – nur einzeln senden."
+            elif len(fehl) >= MAX_FEHLVERSUCHE:
+                a, h = "fehler", "Senden zweimal fehlgeschlagen – bitte Adresse prüfen, dann einzeln senden."
+            elif m["nummer"] in im_lauf:
+                a, h = "wartet", ""
+            else:
+                a, h = "bereit", ""
+            m[k["feld"]], m[k["feld"] + "_hinweis"] = a, h
+            if a:
+                z[a] += 1
+        test = [x for x in mails if x.get("test") and x.get("status") == "gesendet"]
+        j[k["feld"]] = z | {"test_am": test[-1]["ts"] if test else "", "limit_stunde": LIMIT_STUNDE,
+                            "lauf": {x: lauf.get(x) for x in ("aktion", "ts", "gestartet")} | {"anzahl": len(lauf["nummern"])}
+                            if lauf else None}
+    j[ERINNERUNG]["automatik"] = automatik_an(st, jahr)
+    j[ERINNERUNG]["termin"] = f"{jahr}-01-08T{ERINNERUNG_STUNDE:02d}:00"
     return j
 
 
@@ -117,32 +142,33 @@ def _stand(store, daten: dict | None, jahr: int) -> dict:
     return ergaenzen(st, ob.jahr_stand(st, daten, jahr), daten)
 
 
-def vorschau(store, daten: dict | None, jahr: int, nummer: str = "") -> dict:
+def vorschau(store, daten: dict | None, jahr: int, nummer: str = "", art: str = ART) -> dict:
     """Mail-Vorschau (ein Mitglied, sonst das erste bereite) und Empfaenger-Uebersicht -- sendet nichts."""
+    f = KONF[art]["feld"]
     j = _stand(store, daten, jahr)
     if not j.get("ok"):
         return j
     if not j["erfasst"]:
         return {"ok": False, "hinweis": f"Beiträge vor {j['start_jahr']} liefen vor LUNA."}
-    kand = [m for m in j["mitglieder"] if m.get("aufforderung")]
+    kand = [m for m in j["mitglieder"] if m.get(f)]
     m = next((x for x in kand if x["nummer"] == nummer), None) if nummer else \
-        next((x for x in kand if x["aufforderung"] in ("bereit", "wartet")), None) or next(iter(kand), None)
+        next((x for x in kand if x[f] in ("bereit", "wartet")), None) or next(iter(kand), None)
     if not m:
         return {"ok": False, "hinweis": "Niemand mit offenem Beitrag."}
-    betreff, t = text(m | {"vorname": _person(daten, m["nummer"]).get("vorname", "")}, jahr)
-    return {"ok": True, "jahr": jahr, "beispiel": {k: m[k] for k in ("nummer", "name", "art_text", "zweck", "aufforderung")},
-            "betreff": betreff, "text": t, "uebersicht": j["aufforderung"],
-            "nicht_im_lauf": [{k: x[k] for k in ("nummer", "name", "aufforderung", "aufforderung_hinweis")}
-                              for x in kand if x["aufforderung"] in ("rueckfrage", "gesperrt", "fehler")]}
+    betreff, t = KONF[art]["text"](m | {"vorname": _person(daten, m["nummer"]).get("vorname", "")}, jahr)
+    return {"ok": True, "jahr": jahr, "art": art, "beispiel": {k: m[k] for k in ("nummer", "name", "art_text", "zweck")} | {"status": m[f]},
+            "betreff": betreff, "text": t, "uebersicht": j[f],
+            "nicht_im_lauf": [{"nummer": x["nummer"], "name": x["name"], "status": x[f], "hinweis": x[f + "_hinweis"]}
+                              for x in kand if x[f] in ("rueckfrage", "gesperrt", "fehler")]}
 
 
-def _senden(store, postfach, m: dict, daten: dict | None, jahr: int, *, test: bool, von: str) -> dict:
+def _senden(store, postfach, m: dict, daten: dict | None, jahr: int, *, test: bool, von: str, art: str = ART) -> dict:
     p = _person(daten, m["nummer"])
     an = PAYPAL if test else (p.get("email") or "").strip()
-    betreff, t = text(m | {"vorname": p.get("vorname", "")}, jahr)
+    betreff, t = KONF[art]["text"](m | {"vorname": p.get("vorname", "")}, jahr)
     r = postfach.mail_senden(an, ("[TEST] " if test else "") + betreff, t, bestaetigt=True, absender_name=ABSENDER_NAME,
                              ofc_freigabe=True)
-    store.erfassen("ofc_mail", {"id": "M-" + uuid.uuid4().hex[:10], "art": MAIL_ART, "jahr": jahr, "nummer": m["nummer"],
+    store.erfassen("ofc_mail", {"id": "M-" + uuid.uuid4().hex[:10], "art": KONF[art]["mail_art"], "jahr": jahr, "nummer": m["nummer"],
                                 "betrag_cent": m["soll_cent"], "verwendungszweck": m["zweck"], "an": maskiert(an), "test": test,
                                 "status": "gesendet" if r.get("ok") else "fehler", "message_id": r.get("message_id", ""),
                                 "hinweis": "" if r.get("ok") else str(r.get("hinweis", ""))[:200]}, von=von)
@@ -150,15 +176,15 @@ def _senden(store, postfach, m: dict, daten: dict | None, jahr: int, *, test: bo
 
 
 def testmail(store, postfach, daten: dict | None, jahr: int, nummer: str = "", *, von: str = "",
-             jetzt: datetime | None = None) -> dict:
+             jetzt: datetime | None = None, art: str = ART) -> dict:
     """Testmail an moin@ selbst (Betreff mit [TEST]) mit den Daten eines echten Mitglieds -- Pflicht vor dem Start."""
-    v = vorschau(store, daten, jahr, nummer)
+    v = vorschau(store, daten, jahr, nummer, art)
     if not v["ok"]:
         return v
     if _letzte_stunde(store.stand(), jetzt or datetime.now(timezone.utc)) >= LIMIT_STUNDE:
         return {"ok": False, "hinweis": f"Höchstens {LIMIT_STUNDE} Mails je Stunde – bitte später weiter."}
     m = next(x for x in _stand(store, daten, jahr)["mitglieder"] if x["nummer"] == v["beispiel"]["nummer"])
-    r = _senden(store, postfach, m, daten, jahr, test=True, von=von)
+    r = _senden(store, postfach, m, daten, jahr, test=True, von=von, art=art)
     return {"ok": bool(r.get("ok")), "an": maskiert(PAYPAL), "hinweis": "" if r.get("ok") else (r.get("hinweis") or "Senden fehlgeschlagen.")}
 
 
@@ -184,18 +210,19 @@ def starten(store, postfach, daten: dict | None, jahr: int, anzahl: int, *, von:
     return {"ok": True, "vorgemerkt": len(bereit)} | schritt(store, postfach, daten, jahr, jetzt=jetzt)
 
 
-def anhalten(store, jahr: int, *, von: str = "") -> dict:
-    lauf = _lauf(store.stand(), jahr)
+def anhalten(store, jahr: int, *, von: str = "", art: str = ART) -> dict:
+    lauf = _lauf(store.stand(), jahr, art)
     if not lauf or lauf.get("aktion") != "start":
         return {"ok": False, "hinweis": "Es läuft kein Versand."}
-    store.erfassen("ofc_beitrag_lauf", {"art": ART, "jahr": jahr, "aktion": "stopp"}, von=von)
+    store.erfassen("ofc_beitrag_lauf", {"art": art, "jahr": jahr, "aktion": "stopp"}, von=von)
     return {"ok": True}
 
 
-def schritt(store, postfach, daten: dict | None, jahr: int, *, jetzt: datetime | None = None) -> dict:
+def schritt(store, postfach, daten: dict | None, jahr: int, *, jetzt: datetime | None = None, art: str = ART) -> dict:
     """Wartende des laufenden Laufs senden, bis das Stundenlimit erreicht ist; zum Schluss „fertig“."""
     jetzt = jetzt or datetime.now(timezone.utc)
-    lauf = _lauf(store.stand(), jahr)
+    f = KONF[art]["feld"]
+    lauf = _lauf(store.stand(), jahr, art)
     if not lauf or lauf.get("aktion") != "start":
         return {"gesendet": 0, "fehler": 0, "offen": 0}
     if daten is None:                                                # Liste nicht lesbar -> naechster Lauf
@@ -203,13 +230,13 @@ def schritt(store, postfach, daten: dict | None, jahr: int, *, jetzt: datetime |
     gesendet = fehler = 0
     while True:
         j = _stand(store, daten, jahr)
-        warten = [m for m in j.get("mitglieder") or [] if m.get("aufforderung") == "wartet"]
+        warten = [m for m in j.get("mitglieder") or [] if m.get(f) == "wartet"]
         if not warten:
-            store.erfassen("ofc_beitrag_lauf", {"art": ART, "jahr": jahr, "aktion": "fertig"}, von="auto")
+            store.erfassen("ofc_beitrag_lauf", {"art": art, "jahr": jahr, "aktion": "fertig"}, von="auto")
             return {"gesendet": gesendet, "fehler": fehler, "offen": 0, "fertig": True}
         if _letzte_stunde(store.stand(), jetzt) >= LIMIT_STUNDE:
             return {"gesendet": gesendet, "fehler": fehler, "offen": len(warten)}
-        r = _senden(store, postfach, warten[0], daten, jahr, test=False, von="auto")
+        r = _senden(store, postfach, warten[0], daten, jahr, test=False, von="auto", art=art)
         gesendet, fehler = gesendet + bool(r.get("ok")), fehler + (not r.get("ok"))
 
 
@@ -232,10 +259,75 @@ def einzeln(store, postfach, daten: dict | None, jahr: int, nummer: str, *, erne
     return {"ok": bool(r.get("ok")), "an": m["adresse_maskiert"], "hinweis": "" if r.get("ok") else (r.get("hinweis") or "Senden fehlgeschlagen.")}
 
 
-def lauf_alle(store, postfach, daten: dict | None, *, jetzt: datetime | None = None) -> dict:
-    """Im 15-Minuten-Lauf: jeden gestarteten Aufforderungs-Lauf fortsetzen."""
+def lauf_alle(store, postfach, daten: dict | None, *, jetzt: datetime | None = None, melden=None) -> dict:
+    """Im 15-Minuten-Lauf: B4-Termine pruefen (Trockenlauf 07.01., Start 08.01.) und jeden gestarteten Lauf fortsetzen.
+    `melden(text)` legt eine Telegram-Nachricht an den CEO in die Outbox."""
+    erinnerung_termine(store, daten, jetzt=jetzt, melden=melden)
     ergebnis = {}
     for k, lf in (store.stand().get("beitrag_laeufe") or {}).items():
-        if lf.get("art") == ART and lf.get("aktion") == "start":
-            ergebnis[k] = schritt(store, postfach, daten, int(lf["jahr"]), jetzt=jetzt)
+        if lf.get("art") in KONF and lf.get("aktion") == "start":
+            r = ergebnis[k] = schritt(store, postfach, daten, int(lf["jahr"]), jetzt=jetzt, art=lf["art"])
+            if r.get("fertig") and lf["art"] == ERINNERUNG and melden:
+                j = _stand(store, daten, int(lf["jahr"]))
+                z = j.get(ERINNERUNG) or {}
+                melden(f"🎫 Beitrags-Erinnerung {lf['jahr']} fertig: {z.get('gesendet', 0)} Mitglieder erinnert"
+                       + (f", {z.get('fehler')} Fehler" if z.get("fehler") else "")
+                       + f". Noch offen: {(j.get('stand') or {}).get('offen', 0)}. Frist 14.01., Kündigung ab 15.01. nur per Klick.")
     return ergebnis
+
+
+# -- B4: Erinnerung am 08.01. automatisch -------------------------------------------------------------------------------
+ERINNERUNG_STUNDE = 10                  # 08.01. ab 10:00 (Berlin)
+VORSCHAU_STUNDE = 18                    # 07.01. ab 18:00: Trockenlauf-Liste per Telegram
+LETZTER_TAG = 13                        # nach dem 13.01. startet die Automatik nicht mehr (Frist 14.01.)
+
+
+def automatik_an(st: dict, jahr: int) -> bool:
+    """Notbremse: `ofc_einstellung` beitrag_erinnerung_aus_<jahr> = True schaltet die automatische Erinnerung ab."""
+    return not (st.get("einstellungen") or {}).get(f"beitrag_erinnerung_aus_{jahr}")
+
+
+def automatik_setzen(store, jahr: int, an: bool, *, von: str = "") -> dict:
+    store.erfassen("ofc_einstellung", {f"beitrag_erinnerung_aus_{jahr}": not an}, von=von)
+    return {"ok": True, "jahr": jahr, "automatik": bool(an)}
+
+
+def _berlin(jetzt: datetime) -> datetime:
+    from zoneinfo import ZoneInfo
+    return jetzt.astimezone(ZoneInfo("Europe/Berlin"))
+
+
+def erinnerung_termine(store, daten: dict | None, *, jetzt: datetime | None = None, melden=None) -> dict:
+    """07.01. ab 18 Uhr: Trockenlauf (wer morgen erinnert wird) per Telegram, einmal. 08.01. ab 10 Uhr (bis 13.01.): Lauf
+    „erinnerung“ mit allen dann noch Offenen starten, einmal -- nur wenn die Automatik an ist und niemand angehalten hat."""
+    lokal = _berlin(jetzt or datetime.now(timezone.utc))
+    jahr = lokal.year
+    if lokal.month != 1 or daten is None:
+        return {"aktion": ""}
+    st = store.stand()
+    lauf = _lauf(st, jahr, ERINNERUNG)
+    an = automatik_an(st, jahr)
+    if lokal.day == 7 and lokal.hour >= VORSCHAU_STUNDE and not lauf:
+        j = _stand(store, daten, jahr)
+        bereit = [m["nummer"] for m in j.get("mitglieder") or [] if m.get("erinnerung") == "bereit"]
+        store.erfassen("ofc_beitrag_lauf", {"art": ERINNERUNG, "jahr": jahr, "aktion": "vorschau", "nummern": bereit}, von="auto")
+        if melden:
+            melden(f"🎫 Morgen ab {ERINNERUNG_STUNDE} Uhr Beitrags-Erinnerung {jahr} an {len(bereit)} Mitglieder"
+                   + (f" (Nr. {', '.join(bereit[:40])}{' …' if len(bereit) > 40 else ''})" if bereit else "")
+                   + (". Automatik ist AUS – es geht nichts raus." if not an else
+                      ". Notbremse: LUNA-OS → OFC → Beiträge → „Automatik aus“."))
+        return {"aktion": "vorschau", "anzahl": len(bereit)}
+    if 8 <= lokal.day <= LETZTER_TAG and (lokal.day > 8 or lokal.hour >= ERINNERUNG_STUNDE) and an \
+            and (not lauf or lauf.get("aktion") == "vorschau"):
+        j = _stand(store, daten, jahr)
+        if not j.get("ok") or not j.get("erfasst"):
+            return {"aktion": ""}
+        bereit = [m["nummer"] for m in j["mitglieder"] if m.get("erinnerung") == "bereit"]
+        if not bereit:
+            store.erfassen("ofc_beitrag_lauf", {"art": ERINNERUNG, "jahr": jahr, "aktion": "fertig"}, von="auto")
+            if melden:
+                melden(f"🎫 Beitrags-Erinnerung {jahr}: niemand mehr offen – keine Mail nötig.")
+            return {"aktion": "fertig", "anzahl": 0}
+        store.erfassen("ofc_beitrag_lauf", {"art": ERINNERUNG, "jahr": jahr, "aktion": "start", "nummern": bereit}, von="auto")
+        return {"aktion": "start", "anzahl": len(bereit)}
+    return {"aktion": ""}

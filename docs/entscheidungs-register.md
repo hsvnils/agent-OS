@@ -22,6 +22,7 @@
 
 | Quelle / Idee | Geprueft | Entscheidung | Ergebnis / wohin |
 |---|---|---|---|
+| **OFC-Beitraege: Erinnerung automatisch am 08.01. ab 10 Uhr** (Trockenlauf 07.01. per Telegram, Notbremse, nachholbar bis 13.01.; Text vom CEO freigegeben) | 2026-12-08 | **BESCHLOSSEN** (CEO) | `OFC_BEITRAGSLAUF_ROADMAP.md` B4 |
 | **OFC-Beitraege: Teilzahlungen werden nicht angenommen; Zahlungsaufforderung nennt Wechsel auf Standard per Rueckmeldung, sonst Kuendigung zum 15.01.** | 2026-12-08 | **BESCHLOSSEN** (CEO) -- Ueberzahlung bezahlt + Hinweis; Kuendigung zum 15.01. setzt Satzung F3 voraus | `OFC_BEITRAGSLAUF_ROADMAP.md` E-B6, Mail 1 |
 | **OFC-Beitragslauf 2027: Kuendigung bei nicht gezahltem Gold-/Foerderbeitrag schon ab 15.01.** -- Satzung wird ergaenzt (Entwurf F3: § 7 (2) Satz 2, § 11 (2)); Zahlungsaufforderung per Button mit Testmail-Pflicht, 30 Mails je Stunde | 2026-12-08 | **BESCHLOSSEN** (CEO) -- Kuendigung ab 15.01. erst nach Freigabe von F3, sonst ab 12.02. (§ 7 (2) alt) | `OFC_BEITRAGSLAUF_ROADMAP.md` E-B3 |
 | **TikTok und YouTube taeglich sichern** (SOCIAL_ZAHLEN_NETZ N6): YouTube Analytics API (Tageswerte, rueckwirkend), TikTok Display API (taeglicher Stand) oder TikTok API for Business (Tageswerte, nur Business-Konto) | 2026-12-08 | **BESCHLOSSEN fuer YouTube** (CEO-Freigabe N6b: nur lesend inkl. Einnahmen ueber das Kanal-Inhaberkonto; gebaut N6c); TikTok **SPAETER/OPTIONAL** bis Kontotyp/Weg geklaert | Empfehlung: YouTube zuerst (kostenlos, alles nachholbar); TikTok Weg je Kontotyp; Plan in `SOCIAL_ZAHLEN_NETZ_ROADMAP.md` N6 |

@@ -1652,6 +1652,7 @@ i.v2-ak-fdash { background: transparent !important; border: 2px dashed var(--v2-
 .v2-sz-para p { margin: 6px 0; line-height: 1.5; text-align: left; hyphens: auto; overflow-wrap: anywhere; } .v2-sz-para p.ein { padding-left: 18px; }
 .v2-sz-logo { width: 72px; height: 72px; object-fit: contain; display: block; }
 /* OFC_PORTAL MP3: Vorschau der Willkommensmail */
+.v2-ofc-erin { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--v2-line, rgba(127,127,127,.2)); }
 .v2-ofc-mailtext { white-space: pre-wrap; font: inherit; font-size: .88rem; background: var(--v2-card2, rgba(127,127,127,.08)); border-radius: 10px; padding: 10px; margin: 6px 0 0; max-height: 320px; overflow: auto; }
 
 /* OFC_PORTAL MP7/MP9: Formularfelder in Dialogen untereinander (Handy) bzw. zweispaltig (breit), Haken mit Text daneben */

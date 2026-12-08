@@ -223,3 +223,111 @@ class TestApi(ApiBasis):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+# -- B4: Erinnerung am 08.01. automatisch -------------------------------------------------------------------------------
+from zoneinfo import ZoneInfo  # noqa: E402
+
+BER = ZoneInfo("Europe/Berlin")
+
+
+def _t(tag, stunde, minute=0):
+    return datetime(2027, 1, tag, stunde, minute, tzinfo=BER)
+
+
+class TestErinnerung(unittest.TestCase):
+    def setUp(self):
+        self.st, self.pf, self.meldungen = _store(), FakePf(), []
+        ob.beitrag_setzen(self.st, "0002", J, "bezahlt")                                # Bert hat bezahlt
+
+    def _lauf(self, jetzt):
+        return bl.lauf_alle(self.st, self.pf, DATEN, jetzt=jetzt, melden=self.meldungen.append)
+
+    def test_1_text(self):
+        m = _liste(self.st)["0001"]
+        betreff, t = bl.erinnerung_text(m | {"vorname": "Anna"}, J)
+        self.assertEqual(betreff, "Erinnerung: Mitgliedsbeitrag 2027 – bitte bis 14.01. zahlen")
+        for teil in ("Moin Anna,", "Mitgliedsbeitrag 2027 (40,00 €) noch nicht erhalten", "bis spätestens 14.01.2027 per PayPal an moin@hsvinside.de",
+                     "Verwendungszweck 2027-0001", "kostenfreie Standard-Mitgliedschaft wechseln, antworte bitte bis zum 14.01.2027",
+                     "kündigen wir deine Mitgliedschaft zum 15.01.2027 (§ 7 (2) unserer Satzung)", "vielleicht ohne Verwendungszweck",
+                     "Dein HSVInside-Vorstand"):
+            self.assertIn(teil, t)
+
+    def test_2_trockenlauf_07_und_start_08(self):
+        self.assertEqual(self._lauf(_t(7, 17, 59)), {})
+        self.assertEqual(self.meldungen, [])
+        self._lauf(_t(7, 18, 5))
+        self.assertEqual(len(self.meldungen), 1)
+        self.assertIn("Morgen ab 10 Uhr Beitrags-Erinnerung 2027 an 2 Mitglieder (Nr. 0001, 0005)", self.meldungen[0])
+        self._lauf(_t(7, 22))
+        self.assertEqual(len(self.meldungen), 1)                                       # nur einmal
+        self.assertEqual(self.pf.gesendet, [])                                         # Trockenlauf sendet nichts
+        self._lauf(_t(8, 9, 50))
+        self.assertEqual(self.pf.gesendet, [])                                         # vor 10 Uhr nichts
+        self._lauf(_t(8, 10, 5))
+        self.assertEqual(sorted(x[0] for x in self.pf.gesendet), ["anna@example.org", "emil@example.org"])   # nicht Bert (bezahlt)
+        self.assertTrue(all(x[1].startswith("Erinnerung: Mitgliedsbeitrag 2027") for x in self.pf.gesendet))
+        self.assertIn("Beitrags-Erinnerung 2027 fertig: 2 Mitglieder erinnert", self.meldungen[-1])
+        d = _liste(self.st)
+        self.assertEqual((d["0001"]["erinnerung"], d["0001"]["aufforderung"]), ("gesendet", "bereit"))   # getrennte Laeufe
+        n = len(self.pf.gesendet)
+        self._lauf(_t(9, 11))
+        self.assertEqual(len(self.pf.gesendet), n)                                     # nie doppelt
+
+    def test_3_notbremse(self):
+        bl.automatik_setzen(self.st, J, False)
+        self._lauf(_t(7, 19))
+        self.assertIn("Automatik ist AUS", self.meldungen[0])
+        self._lauf(_t(8, 12))
+        self.assertEqual(self.pf.gesendet, [])
+        self.assertFalse(_liste(self.st) and bl.ergaenzen(self.st.stand(), ob.jahr_stand(self.st.stand(), DATEN, J), DATEN)["erinnerung"]["automatik"])
+        bl.automatik_setzen(self.st, J, True)                                          # Gegenprobe: wieder an -> sendet
+        self._lauf(_t(8, 12, 15))
+        self.assertEqual(len(self.pf.gesendet), 2)
+
+    def test_4_anhalten_startet_nicht_neu(self):
+        with mock.patch.object(bl, "LIMIT_STUNDE", 1), \
+                mock.patch.object(bl, "_letzte_stunde", lambda st, jetzt: len(self.pf.gesendet)):   # Protokollzeit ist echt
+            self._lauf(_t(8, 10, 1))
+        self.assertEqual(len(self.pf.gesendet), 1)
+        self.assertTrue(bl.anhalten(self.st, J, art="erinnerung")["ok"])
+        self._lauf(_t(8, 12))
+        self._lauf(_t(9, 12))
+        self.assertEqual(len(self.pf.gesendet), 1)
+
+    def test_5_zeitfenster(self):
+        self._lauf(_t(14, 10, 30))                                                     # Frist-Tag: zu spaet
+        self._lauf(datetime(2027, 2, 8, 10, 30, tzinfo=BER))
+        self.assertEqual(self.pf.gesendet, [])
+        self._lauf(_t(10, 8))                                                          # verpasst (z. B. Ausfall) -> 10.01. reicht
+        self.assertEqual(len(self.pf.gesendet), 2)
+
+    def test_6_niemand_offen(self):
+        for nr in ("0001", "0005"):
+            ob.beitrag_setzen(self.st, nr, J, "bezahlt")
+        self._lauf(_t(8, 10, 30))
+        self.assertEqual(self.pf.gesendet, [])
+        self.assertIn("niemand mehr offen", self.meldungen[-1])
+
+
+class TestErinnerungApi(ApiBasis):
+    def test_vorschau_testmail_notbremse(self):
+        st, pf = _store(), FakePf()
+        with mock.patch.object(self.w, "_ofc_store", return_value=st), mock.patch.object(self.w, "_ofc_postfach", return_value=pf), \
+                mock.patch.object(self.w, "_ofc_mitglieder_daten", return_value=DATEN):
+            v = self.c.get("/api/ofc/beitraege/aufforderung?jahr=2027&art=erinnerung").json()
+            self.assertEqual((v["ok"], v["art"]), (True, "erinnerung"))
+            self.assertTrue(v["betreff"].startswith("Erinnerung: Mitgliedsbeitrag 2027"))
+            self.assertFalse(self.c.get("/api/ofc/beitraege/aufforderung?jahr=2027&art=quatsch").json()["ok"])
+            r = self.c.post("/api/ofc/beitraege/aufforderung/test", json={"jahr": J, "bestaetigt": True, "art": "erinnerung"}).json()
+            self.assertTrue(r["ok"], r)
+            self.assertTrue(pf.gesendet[-1][1].startswith("[TEST] Erinnerung"))
+            r = self.c.post("/api/ofc/beitraege/aufforderung/start", json={"jahr": J, "bestaetigt": True, "art": "erinnerung", "anzahl": 3}).json()
+            self.assertIn("automatisch am 08.01.", r["hinweis"])
+            self.assertFalse(self.c.post("/api/ofc/beitraege/aufforderung/automatik", json={"jahr": J, "an": False}).json()["ok"])
+            self.assertTrue(self.c.post("/api/ofc/beitraege/aufforderung/automatik", json={"jahr": J, "an": False, "bestaetigt": True}).json()["ok"])
+            self.assertFalse(self.c.get("/api/ofc/beitraege?jahr=2027").json()["erinnerung"]["automatik"])
+
+    def test_melden_an_telegram_outbox(self):
+        import inspect
+        self.assertIn("notifications.enqueue(text", inspect.getsource(self.w._ofc_beitrag_lauf))
