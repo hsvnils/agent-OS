@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-08 15:33] — Claude Code
+- **Was:** Deploy geprueft (YouTube in der Uebersicht, Postings P1 + P2): sechs Dateien md5-gleich mit main, LUNA-OS liefert style v149 / app v256; erster stuendlicher Lauf nach dem Neustart schrieb Staende mit den neuen Kennzahlen (Instagram follows/profile_visits/profile_activity/facebook_views, Facebook Klicks nach Art, Personen je Aktion, Reel-Follower, Laenge), 4 Texte in `meta_zahlen/texte.jsonl` und 6 Vorschaubilder (hoechstens 15 KB).
+- **Warum:** CEO meldet „Deploy gemacht“; Abnahme read-only.
+- **Betroffen:** `POSTINGS_ROADMAP.md`, `projekt_changelog.md`
+
 ## [2026-12-08 15:24] — Claude Code
 - **Was:** `ai/social-uebersicht-youtube` (YouTube in der Social-Media-Uebersicht) und `ai/postings-p1p2` (Postings P1 + P2, enthaelt `ai/plan-postings`) nach `main` gemergt; Changelog-Konflikt nach Zeitstempel aufgeloest. Deploy: Sync + Neustart `luna-telegram` und `luna-os` in einem Befehl.
 - **Warum:** CEO-Go 2026-12-08 fuer Merge, Push und Deploy.

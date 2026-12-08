@@ -4,8 +4,8 @@
 - Stand: 2026-12-08
 - Arbeitsbranch: `ai/plan-postings` (Plan); Umsetzung je Etappe auf eigenem Branch `ai/postings-p<n>`
 - Basiscommit: `1e767e6`
-- Naechster Schritt: P1 + P2 gebaut (CEO-Go 2026-12-08, Branch `ai/postings-p1p2`) -> Merge + Deploy, Readback auf der NAS;
-  danach P3 mit Beispielbildern (iPhone, iPad, Rechner).
+- Naechster Schritt: P1 + P2 live seit 2026-12-08 15:28 (Readback ok); Nachholen der bisherigen Beitraege laeuft je Nacht
+  (Fortschritt am 2026-12-09 pruefen). P3 erst nach CEO-Go, dann zuerst Beispielbilder (iPhone, iPad, Rechner).
 - Hinweis: Diese Roadmap ist ein geplanter Ablauf und wird nur durch einen ausdruecklichen CEO-Auftrag zur aktuellen Arbeit.
   Sie aktiviert keine Umsetzung automatisch.
 
@@ -100,6 +100,10 @@ der Data API (`snippet.title`, `snippet.description`, `snippet.thumbnails`).
 - **Stand 2026-12-08: gebaut.** `inhalte_sichern` laedt einmal je Inhalt (`_bild_laden`, nur `BILD_HOSTS`, nur https,
   hoechstens 8 MB) und verkleinert mit Pillow auf 320 px JPEG (Test: < 50 KB); Ordner `meta_zahlen/bilder/` im Backup
   (`deploy/backup-from-nas.sh`), Netz-Waechter-Eintrag. Echtprobe: Bild von Instagram geladen (206 KB roh).
+- **Deploy 2026-12-08 (P1 + P2):** Code und Oberflaeche md5-gleich mit main; erster stuendlicher Lauf 15:30: neue Staende
+  mit den neuen Kennzahlen (Instagram-Beitrag und -Story follows/profile_visits/profile_activity/facebook_views; Facebook-Reel
+  post_video_followers/laenge_sek/Klicks nach Art; Facebook-Foto Klicks nach Art, Personen je Aktion), 4 Texte, 6
+  Vorschaubilder (groesstes 15 KB).
 
 ### P3 Unterpunkt „Postings“ in LUNA-OS (mittel, Risiko niedrig)
 - Neue Seite unter Social-Media: Liste aller Beitraege, neueste oben; Spalten je nach Breite: Vorschaubild, Kanal + Format,
