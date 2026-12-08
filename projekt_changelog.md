@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-08 18:42] — Claude Code
+- **Was:** BF-125 eingetragen: nach dem Merge von B5 einmal 1 roter Test (Name nicht festgehalten), danach 4 volle Laeufe gruen und die OFC-Tests 25-mal gruen.
+- **Warum:** Fehler nachvollziehbar halten; Lehre: Testausgabe beim Merge nicht kuerzen.
+- **Betroffen:** `docs/bekannte-fehler.md`
+
 ## [2026-12-08 18:36] — Claude Code
 - **Was:** Merge `ai/ofc-beitrag-b5` nach main (Kuendigung ab 15.01. per Klick), Branch geloescht; Deploy vorbereitet.
 - **Warum:** CEO 2026-12-08: „Push gemacht, Go fuer Merge, Push und Deploy“.
