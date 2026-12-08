@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-08 16:29] — Claude Code
+- **Was:** `ai/social-ui-symmetrie` nach `main` gemergt (Postings als Karten, Social-Media-Kopfreihe symmetrisch mit eigener Engagement-Kachel, YouTube in der Engagement-Rate). Deploy: Sync + ein Neustart-Befehl fuer `luna-telegram` und `luna-os`.
+- **Warum:** CEO-Go 2026-12-08 fuer Merge, Push und Deploy.
+- **Betroffen:** `main`, `projekt_changelog.md`; Branch `ai/social-ui-symmetrie` geloescht.
+
 ## [2026-12-08 16:15] — Claude Code
 - **Was:** Postings-Seite neu gestaltet (kompakte Filterleiste mit Sortierung und Suche, Beitraege als Karten im Raster: Rechner 4, iPad 2, iPhone 1) und Social-Media-Kopfreihe symmetrisch: fuenf gleich aufgebaute Kacheln (Follower, eigene Engagement-Rate-Kachel, Aufrufe, Interaktionen, neue Follower) mit je Instagram/Facebook/YouTube und Fusszeile auf einer Linie; YouTube zaehlt in die Engagement-Rate (gesamt, je Kanal, Nachrechnen). Style v151 / App v258.
 - **Warum:** CEO 2026-12-08 („Postings-Seite ohne die ganzen Freiflaechen … Follower- und Engagement-Kachel symmetrischer und uebersichtlicher“), Beispiele abgenommen.
