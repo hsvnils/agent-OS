@@ -1598,54 +1598,8 @@ def _start_buchhaltung_loop(ctx) -> None:
                                 abteilung="CFO", kategorie="finanzen", quelle="lastschrift", detail="LUNA-OS -> Belege")
                     except Exception as _exc:
                         print(f"[lastschrift] Fehler: {_exc}", flush=True)
-                    try:                                    # MONETARISIERUNG M3 (montags Follower) + M4 (taeglich Beitraege)
-                        from ...core.posting_rhythmus import instagram_abrufen
-                        from ...core.reichweite import Reichweite as _RW, instagram_uebernehmen
-                        from ...core.social_kit import MetaInsights as _MI
-                        from ...governance.instagram_token import ig_reader_aus_env as _igr
-                        _r = _igr(ctx.secret_dict or {})
-                        if _r.verfuegbar:
-                            _rws, _mi = _RW(ROOT / "reichweite" / "log.jsonl"), _MI(_r.token, _r.own_id)
-                            if jetzt.weekday() == 0 and not instagram_uebernehmen(_rws, _mi.hole()):
-                                print("[reichweite] Instagram lieferte keine Werte", flush=True)
-                            if instagram_abrufen(_rws, _mi, jetzt.date()) is None:
-                                print("[reichweite] Instagram-Medienliste nicht abrufbar", flush=True)
-                    except Exception as _exc:
-                        print(f"[reichweite] Fehler: {_exc.__class__.__name__}", flush=True)
-                    try:                                    # META_ZAHLEN MZ1: Facebook-Seite taeglich (Tage + volle Wochen)
-                        from ...core import meta_zahlen as _mz
-                        from ...core.reichweite import Reichweite as _RW
-                        if _mz.aktiv(ctx.secret_dict or {}):
-                            _mzw = _mz.Waechter(ROOT / "meta_zahlen" / "waechter.json")      # MZ5: Fehler 2x -> 1 Meldung
-                            _mzn = ctx.notifications.enqueue if ctx.notifications else None
-                            _pid, _ptok = _mz.seite_aus_env(ctx.secret_dict or {})
-                            if not _ptok:
-                                _mzw.pruefen("facebook", {"zugang": "kein Seiten-Zugang (Token/Rechte)"}, notify=_mzn)
-                            if _ptok:
-                                _fb = _mz.facebook_lauf(_mz.MetaZahlen(ROOT / "meta_zahlen" / "log.jsonl"),
-                                                        _RW(ROOT / "reichweite" / "log.jsonl"), _pid, _ptok, jetzt.date(),
-                                                        plan=_mz.Pruefplan(ROOT / "meta_zahlen" / "pruefplan.json"))   # MZ10
-                                print(f"[meta_zahlen] Facebook: {_fb['tage_neu']} Tage, {_fb['beitraege_neu']} Beitraege, {len(_fb['wochen'])} Wochen"
-                                      + (f", Fehler bei {', '.join(sorted(_fb['fehler']))}" if _fb["fehler"] else ""), flush=True)
-                                _mzw.pruefen("facebook", _fb["fehler"], notify=_mzn)
-                            else:
-                                print("[meta_zahlen] kein Seiten-Zugang", flush=True)
-                            _ig, _igtok = _mz.instagram_aus_env(ctx.secret_dict or {})   # MZ3: Instagram naechtlich
-                            if _igtok:
-                                _ir = _mz.instagram_lauf(_mz.MetaZahlen(ROOT / "meta_zahlen" / "log.jsonl"),
-                                                         _RW(ROOT / "reichweite" / "log.jsonl"), _ig, _igtok, jetzt.date(),
-                                                         plan=_mz.Pruefplan(ROOT / "meta_zahlen" / "pruefplan.json"))   # MZ10
-                                print(f"[meta_zahlen] Instagram: {_ir['tage_neu']} Tage, {_ir['neu']['beitrag']} Beitraege, "
-                                      f"{len(_ir['wochen'])} Wochen" + (f", {len(_ir['fehler'])} Fehler" if _ir["fehler"] else "")
-                                      + (", Abfragegrenze erreicht" if _ir["abgebrochen"] else ""), flush=True)
-                                _mzw.pruefen("instagram", _ir["fehler"], notify=_mzn)
-                            else:
-                                _mzw.pruefen("instagram", {"zugang": "kein Instagram-Zugang (Token/IG-ID)"}, notify=_mzn)
-                            _er = _mz.engagement_sichern(_mz.MetaZahlen(ROOT / "meta_zahlen" / "log.jsonl"), jetzt.date())   # MZ8
-                            if _er:
-                                print(f"[meta_zahlen] Engagement-Rate {_er.get('gesamt')} % gesichert", flush=True)
-                    except Exception as _exc:
-                        print(f"[meta_zahlen] Fehler: {_exc.__class__.__name__}", flush=True)
+                    # SOCIAL_ZAHLEN_NETZ N1: Reichweiten und Meta-Zahlen laufen seit 2026-12-07 in _start_social_loop
+                    # (eigener Takt mit Nachholen und Nachversuch, unabhaengig von der Buchhaltung).
                     try:                                    # MONETARISIERUNG M6: Teilzeit-Antrag rechtzeitig (To-do einmal je Gate)
                         from ...core.aufgaben import AufgabenStore as _AS
                         from ...core.daten_rhythmus import teilzeit_erinnern
@@ -1681,6 +1635,108 @@ def _start_buchhaltung_loop(ctx) -> None:
 
     if ctx.agenda is not None and ctx.notifications is not None:
         threading.Thread(target=loop, daemon=True, name="buchhaltung-loop").start()
+
+
+def _social_aufgaben(ctx, jetzt) -> dict:
+    """SOCIAL_ZAHLEN_NETZ N1: die Teile des taeglichen Social-Laufs. Jede Aufgabe -> (ok, fehlertext); ok heisst: die Zahlen
+    von gestern (bzw. der Stand von heute) sind wirklich gesichert."""
+    from datetime import timedelta
+    from ...core import meta_zahlen as _mz
+    from ...core.reichweite import Reichweite as _RW
+    env = ctx.secret_dict or {}
+    gestern = (jetzt.date() - timedelta(days=1)).isoformat()
+    _mzw = _mz.Waechter(ROOT / "meta_zahlen" / "waechter.json")        # MZ5: Fehler 2x -> 1 Meldung
+    _mzn = ctx.notifications.enqueue if ctx.notifications else None
+    meta = lambda: _mz.MetaZahlen(ROOT / "meta_zahlen" / "log.jsonl")   # noqa: E731
+    plan = lambda: _mz.Pruefplan(ROOT / "meta_zahlen" / "pruefplan.json")   # noqa: E731
+
+    def reichweite():                                   # MONETARISIERUNG M3 (montags Follower) + M4 (taeglich Beitraege)
+        from ...core.posting_rhythmus import instagram_abrufen
+        from ...core.reichweite import instagram_uebernehmen
+        from ...core.social_kit import MetaInsights as _MI
+        from ...governance.instagram_token import ig_reader_aus_env as _igr
+        r = _igr(env)
+        if not r.verfuegbar:
+            return False, "kein Instagram-Lesezugang"
+        rws, mi = _RW(ROOT / "reichweite" / "log.jsonl"), _MI(r.token, r.own_id)
+        if jetzt.weekday() == 0 and not instagram_uebernehmen(rws, mi.hole()):
+            return False, "Instagram lieferte keine Wochenwerte"
+        if instagram_abrufen(rws, mi, jetzt.date()) is None:
+            return False, "Instagram-Medienliste nicht abrufbar"
+        return True, ""
+
+    def facebook():
+        if not _mz.aktiv(env):
+            return True, ""                             # META_ZAHLEN=0: bewusst aus
+        pid, tok = _mz.seite_aus_env(env)
+        if not tok:
+            _mzw.pruefen("facebook", {"zugang": "kein Seiten-Zugang (Token/Rechte)"}, notify=_mzn)
+            return False, "kein Seiten-Zugang"
+        fb = _mz.facebook_lauf(meta(), _RW(ROOT / "reichweite" / "log.jsonl"), pid, tok, jetzt.date(), plan=plan())
+        print(f"[meta_zahlen] Facebook: {fb['tage_neu']} Tage, {fb['beitraege_neu']} Beitraege, {len(fb['wochen'])} Wochen"
+              + (f", Fehler bei {', '.join(sorted(fb['fehler']))}" if fb["fehler"] else ""), flush=True)
+        _mzw.pruefen("facebook", fb["fehler"], notify=_mzn)
+        return (True, "") if fb["letzter_tag"] >= gestern else (False, f"Tageswerte nur bis {fb['letzter_tag'] or '-'}")
+
+    def instagram():
+        if not _mz.aktiv(env):
+            return True, ""
+        ig, tok = _mz.instagram_aus_env(env)
+        if not tok:
+            _mzw.pruefen("instagram", {"zugang": "kein Instagram-Zugang (Token/IG-ID)"}, notify=_mzn)
+            return False, "kein Instagram-Zugang"
+        ir = _mz.instagram_lauf(meta(), _RW(ROOT / "reichweite" / "log.jsonl"), ig, tok, jetzt.date(), plan=plan())
+        print(f"[meta_zahlen] Instagram: {ir['tage_neu']} Tage, {ir['neu']['beitrag']} Beitraege, "
+              f"{len(ir['wochen'])} Wochen" + (f", {len(ir['fehler'])} Fehler" if ir["fehler"] else "")
+              + (", Abfragegrenze erreicht" if ir["abgebrochen"] else ""), flush=True)
+        _mzw.pruefen("instagram", ir["fehler"], notify=_mzn)
+        if "profil" in ir["fehler"]:
+            return False, "Profil-Stand nicht abrufbar"
+        return (True, "") if ir["letzter_tag"] >= gestern else (False, f"Tageswerte nur bis {ir['letzter_tag'] or '-'}")
+
+    def engagement():
+        if not _mz.aktiv(env):
+            return True, ""
+        er = _mz.engagement_sichern(meta(), jetzt.date())   # MZ8
+        if er:
+            print(f"[meta_zahlen] Engagement-Rate {er.get('gesamt')} % gesichert", flush=True)
+        return (True, "") if er else (False, "keine Beitraege/Follower fuer die Berechnung")
+
+    return {"reichweite": reichweite, "facebook": facebook, "instagram": instagram, "engagement": engagement}
+
+
+def _start_social_loop(ctx) -> None:
+    """SOCIAL_ZAHLEN_NETZ N1 (CEO 2026-12-07): taeglicher Social-Lauf (Reichweiten, Facebook, Instagram, Engagement-Rate)
+    mit eigenem Tagesstatus -- ab 5 Uhr, Nachholen wenn der Bot aus war, stuendlicher Nachversuch je Teil bis 23 Uhr.
+    Aufgegebene Teile meldet LUNA einmal je Tag per Telegram. Nur lesend bei Meta, eigenes Konto, kein Modell."""
+    import threading
+    import time
+    from zoneinfo import ZoneInfo
+
+    from ...core import social_tageslauf as st
+
+    def loop():
+        time.sleep(90)
+        while True:
+            try:
+                jetzt = datetime.now(ZoneInfo("Europe/Berlin"))
+                status = st.Tagesstatus(ROOT / "meta_zahlen" / "tageslauf.json")
+                if st.faellige_teile(status, jetzt):
+                    erg = st.tageslauf(status, jetzt, _social_aufgaben(ctx, jetzt))
+                    print("[social] " + ", ".join(f"{t} {'ok' if ok else 'offen: ' + f}" for t, (ok, f) in erg.items()), flush=True)
+                    weg = st.aufgegeben(status, jetzt.date().isoformat())
+                    if weg and ctx.notifications is not None:
+                        ctx.notifications.enqueue(
+                            "📉 Social-Zahlen heute nicht vollstaendig gesichert: " + ", ".join(
+                                f"{t} ({status.teil(jetzt.date().isoformat(), t).get('fehler')})" for t in weg)
+                            + f" -- {st.MAX_VERSUCHE} Versuche. Fehlende Tageswerte holt der naechste Lauf nach, soweit Meta sie liefert.",
+                            abteilung="CDO", kategorie="fehler", quelle="meta_zahlen", nach_briefing=False)
+                    status.speichern(jetzt.date().isoformat())
+            except Exception as exc:
+                print(f"[social] Fehler: {exc.__class__.__name__}", flush=True)
+            time.sleep(300)
+
+    threading.Thread(target=loop, daemon=True, name="social-loop").start()
 
 
 def _start_rechtsquellen_loop(ctx) -> None:
@@ -2579,6 +2635,7 @@ def main() -> None:
     if secrets.get("SECURITY_AUDIT_ENABLED", "").strip().lower() in ("1", "true", "yes", "on"):
         print("Security-Audit-Loop aktiv (taeglich 04:00, regelbasiert, L1-Meldung).", flush=True)
     _start_buchhaltung_loop(ctx)
+    _start_social_loop(ctx)                   # SOCIAL_ZAHLEN_NETZ N1: Social-Zahlen taeglich mit Nachholen/Nachversuch
     _start_app_kennzahlen_loop(ctx, secrets)   # APP_KENNZAHLEN AK3: Tageskennzahlen der App (aus mit APP_KENNZAHLEN_AN=0)
     _start_meta_stories_loop(ctx, secrets)     # META_ZAHLEN MZ3: Instagram-Stories stuendlich sichern (aus mit META_ZAHLEN=0)
     _start_todo_loop(ctx, token, allowed)   # TODOS_ROADMAP T2: To-do-Erinnerungen (aus mit AUFGABEN_ERINNERUNG=0)

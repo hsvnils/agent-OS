@@ -730,7 +730,7 @@ class TestMZ10(unittest.TestCase):
     def test_1_abstaende(self):
         self.assertEqual([mz.pruef_abstand_stunden(h) for h in (0, 23.9, 24, 47, 48, 7 * 24 - 1, 7 * 24, 30 * 24, 31 * 24,
                                                                 90 * 24, 91 * 24)],
-                         [1, 1, 2, 2, 6, 6, 72, 72, 168, 168, 720])
+                         [1, 1, 2, 2, 6, 6, 24, 24, 168, 168, 720])   # N2: bis 30 Tage taeglich
         from datetime import datetime as DT
         plan = mz.Pruefplan(Path(tempfile.mkdtemp()) / "p.json")
         jung = "2026-12-05T08:00:00+0000"                                                         # erste 24 h: stuendlich
@@ -786,7 +786,7 @@ class TestMZ10(unittest.TestCase):
         http2 = FakeIG()
         mz.instagram_lauf(meta, rw, "IG", "T", HEUTE + timedelta(days=1), http=http2, plan=mz.Pruefplan(plan.pfad))
         geholt2 = {pfad.split("/")[0] for pfad, p in http2.aufrufe if pfad.endswith("/insights") and pfad != "IG/insights"}
-        self.assertEqual(geholt2, {"M1"})                                                       # nur der junge taeglich
+        self.assertEqual(geholt2, {"M1", "M2"})        # N2: bis 30 Tage taeglich (M2 vom 20.11.), aeltere nicht
 
     def test_4_obergrenze_und_fehler(self):
         meta, rw = _stores()
@@ -801,12 +801,14 @@ class TestMZ10(unittest.TestCase):
 
     def test_5_historie_je_beitrag(self):
         meta, rw = _stores()
-        for i, basis in enumerate((100, 100, 150, 220)):                                         # 4 Abrufe, 3 Staende
+        for i, basis in enumerate((100, 100, 150, 220)):                                         # 4 Abrufe an 4 Tagen
             mz.instagram_lauf(meta, rw, "IG", "T", HEUTE + timedelta(days=i), http=FakeIG(basis=basis))
         v = mz.beitrag_verlauf(meta, "instagram", "M1")
-        self.assertEqual([s["werte"]["views"] for s in v["staende"]], [100, 150, 220])           # nichts ueberschrieben
-        self.assertEqual([s["stand_am"] for s in v["staende"]],
-                         [HEUTE.isoformat(), (HEUTE + timedelta(days=2)).isoformat(), (HEUTE + timedelta(days=3)).isoformat()])
+        # SOCIAL_ZAHLEN_NETZ N2: junger Beitrag -> ein Stand je Tag, auch der unveraenderte zweite Tag
+        self.assertEqual([s["werte"]["views"] for s in v["staende"]], [100, 100, 150, 220])      # nichts ueberschrieben
+        self.assertEqual([s["stand_am"] for s in v["staende"]], [(HEUTE + timedelta(days=i)).isoformat() for i in range(4)])
+        mz.instagram_lauf(meta, rw, "IG", "T", HEUTE + timedelta(days=3), http=FakeIG(basis=220))   # gleicher Tag erneut
+        self.assertEqual(len(mz.beitrag_verlauf(meta, "instagram", "M1")["staende"]), 4)        # kein zweiter Tagesstand
         self.assertEqual(mz.beitrag_verlauf(meta, "instagram", "GIBTSNICHT"), {})
 
 

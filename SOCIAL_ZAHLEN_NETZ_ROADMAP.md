@@ -1,11 +1,11 @@
 # Roadmap: Dichtes Netz fuer Social-Media-Zahlen -- jede Zahl jeden Tag sichern
 
-- Status: geplant
+- Status: in Umsetzung
 - Stand: 2026-12-07
 - Arbeitsbranch: `ai/plan-social-netz` (Plan); Umsetzung je Etappe auf eigenem Branch `ai/social-netz-n<n>`
 - Basiscommit: `229d4e2`
-- Naechster Schritt: CEO liest den Plan und gibt Go je Etappe (Empfehlung: N1 + N2 zusammen zuerst -- schliessen die groessten
-  Verlust-Stellen). Vorher nichts umsetzen.
+- Naechster Schritt: N1 + N2 gebaut (CEO-Go 2026-12-07, Branch `ai/social-netz-n1n2`) -> Merge + Deploy, danach drei Naechte
+  beobachten (Gate N2, bis 2026-12-11). N3-N5 erst nach CEO-Go, N6 ist CEO-Tor.
 - Hinweis: Diese Roadmap ist ein geplanter Ablauf und wird nur durch einen ausdruecklichen CEO-Auftrag zur aktuellen Arbeit.
   Sie aktiviert keine Umsetzung automatisch.
 
@@ -52,8 +52,9 @@ fenster7 und Engagement-Rate erst seit 05./06.12.2026 (MZ live seit dann).
    Profilaufrufe 28 Tage, Anzahl Medien, Likes/Kommentare der letzten Posts.
 6. **Keine Frische-Warnung:** Laeuft der Bot nicht, meldet niemand etwas (anders als bei den App-Kennzahlen, die nach 30 h warnen);
    der Waechter meldet erst nach zwei gleichen Fehlern in Folge.
-7. **Pruefbedarf Stories:** Seit dem 05.12. kein neuer Story-Eintrag. Entweder wurden seitdem keine Stories gepostet, oder der
-   stuendliche Story-Lauf greift nicht -- in N4 klaeren (Frage an den CEO: Stories am 06./07.12. gepostet?).
+7. **Stories (korrigiert 2026-12-07):** Der erste Befund „seit 05.12. kein Story-Eintrag“ war falsch -- geprueft war nur
+   `log.jsonl`. Seit MZ11 (06.12.) liegen Story-Staende in `meta_zahlen/beitraege/JJJJ-MM.jsonl`: 369 Staende am 06.12., 89 am
+   07.12. (letzter 23:22), passend zu den Stories, die der CEO an beiden Tagen gepostet hat. Der Story-Lauf greift.
 8. **TikTok und YouTube:** gar keine Tageswerte, nur Wochenwerte von Hand/CSV (A14 wartet auf Exporte).
 
 ## Ziel
@@ -69,6 +70,11 @@ auch wenn sich nichts geaendert hat. Faellt ein Lauf aus, wird er **am selben Ta
 - Lauf ab 5:00; war der Bot aus oder ist ein Teil fehlgeschlagen, neuer Versuch zur naechsten vollen Stunde (bis 23 Uhr), je Teil
   (FB-Tage, FB-Einnahmen, IG-Tage, IG-Stand, Zielgruppe, Engagement) einzeln -- erledigt ist nur, was wirklich geschrieben wurde.
 - Gate: Test „Bot um 5 Uhr aus -> Lauf um 6 Uhr“, „Meta-Fehler -> Nachversuch“, „Buchhaltungsdatei fehlt -> Social laeuft trotzdem“.
+- **Stand 2026-12-07: gebaut.** `orchestrator/core/social_tageslauf.py` (Tagesstatus `meta_zahlen/tageslauf.json`, Teile
+  Reichweite/Facebook/Instagram/Engagement, ab 5 Uhr, Nachversuch nach 55 min bis 23 Uhr, hoechstens 8 Versuche, Aufgegebenes
+  einmal per Telegram); Bot-Thread `social-loop` (alle 5 min), Social-Teil aus `_start_buchhaltung_loop` entfernt. Erledigt
+  heisst: Facebook/Instagram haben den Vortag wirklich gesichert, Engagement erst wenn beide fertig sind. Tests
+  `orchestrator/tests/test_social_netz.py` (TestN1Taktgeber 1-8), Gegenproben rot.
 
 ### N2 Jeden Tag ein Eintrag fuer jede Zahl (mittel, Risiko niedrig)
 - Tagesschnappschuss fuer alle Reihen schreiben, auch unveraendert: FB/IG-Tageswerte, IG-Profil-Stand, Zielgruppe, fenster7,
@@ -78,6 +84,10 @@ auch wenn sich nichts geaendert hat. Faellt ein Lauf aus, wird er **am selben Ta
   je Beitrag taeglich vorliegen.
 - Speicherbedarf: grob 1-2 MB je Monat (Schaetzung, wird in N2 gemessen) -- im Backup enthalten.
 - Gate: nach 3 Naechten je Reihe 3 Eintraege; Readback-Test.
+- **Stand 2026-12-07: gebaut.** Instagram `stand` und `demografie` jeden Tag (auch unveraendert, nie doppelt am Tag);
+  Beitraege/Reels bis 30 Tage taeglich ein Stand (Pruefabstand 7-30 Tage von 72 h auf 24 h); Facebook-Tageseintrag zusaetzlich
+  mit den 28-Tage-Werten als Felder `*_28t`. FB/IG-Tageswerte, fenster7, Einnahmen und Engagement waren schon je Tag.
+  Tests TestN2JedenTag 1-3 + angepasste `test_meta_zahlen.py`. Offen: Gate (3 Naechte, Speicherbedarf messen) nach Deploy.
 
 ### N3 Luecken-Waechter und automatischer Nachtrag (mittel, Risiko niedrig)
 - Jede Nacht Pruefung aller Reihen der letzten 30 Tage: fehlt ein Tag, wird nachgeholt, was Meta noch liefert (FB 16 -> 90 Tage,
@@ -88,7 +98,7 @@ auch wenn sich nichts geaendert hat. Faellt ein Lauf aus, wird er **am selben Ta
 - Gate: Test mit kuenstlich geloeschtem Tag -> nachgetragen; Test mit „Bot 2 Tage aus“ -> Warnung + Nachtrag.
 
 ### N4 Stories pruefen und absichern (klein, Risiko niedrig)
-- Klaeren, warum seit 05.12. keine Story-Eintraege kommen (keine Stories gepostet oder Lauf greift nicht) -- Beleg aus dem Bot-Log.
+- Ursachenklaerung entfaellt: Stories werden gesichert (Befund 7, korrigiert). Uebrig bleibt die Absicherung.
 - Story-Lauf mit Lebenszeichen: jede Stunde ein Vermerk „geprueft, n Stories sichtbar“, Warnung bei 3 Stunden ohne Lauf.
 
 ### N5 Abdeckung sichtbar machen (klein, Risiko niedrig)
