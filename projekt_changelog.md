@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-08 14:47] — Claude Code
+- **Was:** Roadmap `POSTINGS_ROADMAP.md` angelegt (geplant): Bestandsaufnahme aller Kennzahlen je Beitragsart, live und nur lesend bei Meta geprueft (Instagram: follows/profile_visits/profile_activity/facebook_views fuer Beitraege, reels_skip_rate fuer Reels, bisher nicht gesichert; Facebook: Klicks nach Art, Personen je Aktion, Videowerte; Text und Bild ueber die Beitragslisten ohne neues Recht; YouTube je Video aus Analytics inkl. Abonnenten je Video). Etappen P1 alle Zahlen und Texte, P2 Vorschaubilder, P3 Unterpunkt „Postings“ (erst Beispielbilder). Ausserdem geprueft: Mitgliederzahl des Instagram-Broadcast-Kanals gibt es ueber keine offizielle Schnittstelle.
+- **Warum:** CEO 2026-12-08 („neuen Unterpunkt … einzelne Postings … hole dir ALLE Zahlen“).
+- **Betroffen:** `POSTINGS_ROADMAP.md` (neu), `ROADMAP.md`, `projekt_changelog.md`
+
 ## [2026-12-08 13:52] — Claude Code
 - **Was:** Deploy Abdeckung (heute links, saubere Legende) geprueft: `luna-os` liefert `app-v2.js`, `style-v2.css`, `index-v2.html` md5-gleich mit main aus (style v148 / app v255).
 - **Warum:** CEO meldet „Deploy gemacht“; Abnahme read-only.

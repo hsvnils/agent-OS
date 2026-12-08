@@ -1,0 +1,129 @@
+# Roadmap: Postings -- jeder Beitrag mit Herkunft und allen Zahlen
+
+- Status: geplant
+- Stand: 2026-12-08
+- Arbeitsbranch: `ai/plan-postings` (Plan); Umsetzung je Etappe auf eigenem Branch `ai/postings-p<n>`
+- Basiscommit: `1e767e6`
+- Naechster Schritt: CEO liest den Plan und gibt Go (Empfehlung: P1 + P2 am Stueck, dann P3 mit Beispielbildern). Vorher
+  nichts umsetzen.
+- Hinweis: Diese Roadmap ist ein geplanter Ablauf und wird nur durch einen ausdruecklichen CEO-Auftrag zur aktuellen Arbeit.
+  Sie aktiviert keine Umsetzung automatisch.
+
+## Anlass (CEO, 2026-12-08)
+
+„Baue einen neuen Unterpunkt bei Social Media, wo man die einzelnen Postings, woher sie kommen und die dazugehoerigen Zahlen
+sehen kann. Erst danach machen wir die anderen Socials. Mach dich nochmal schlau, was die Schnittstelle alles liefert, und hole
+dir ALLE Zahlen, die du bekommen kannst.“ Vorher: Frage, welcher Post wie viele Follower gebracht hat.
+
+## Bestandsaufnahme (read-only, 2026-12-08)
+
+Nachweis: jede Kennzahl einzeln live an eigenen, aktuellen Beitraegen abgefragt (Graph API v25, vorhandene Zugaenge, nur
+lesend); Protokoll der Abfrage in der Sitzung, Ergebnis hier. ✓ = liefert Werte, ✗ = von Meta fuer diese Beitragsart nicht
+unterstuetzt.
+
+### Instagram
+
+| Kennzahl | Beitrag/Karussell | Reel | Story | heute gesichert |
+|---|---|---|---|---|
+| views, reach, total_interactions, shares | ✓ | ✓ | ✓ | ja |
+| likes, comments, saved | ✓ | ✓ | ✗ | ja |
+| ig_reels_avg_watch_time, ig_reels_video_view_total_time | ✗ | ✓ | ✗ | ja (Reels) |
+| **follows** (neue Follower durch den Beitrag) | ✓ | ✗ | ✓ | **nein** (nur Stories) |
+| **profile_visits** | ✓ | ✗ | ✓ | **nein** (nur Stories) |
+| **profile_activity** (Klicks auf Link, Mail, Anruf, Route) | ✓ | ✗ | ✓ | **nein** |
+| **facebook_views** (Aufrufe des mitgeteilten Beitrags auf Facebook) | ✓ | ✗ (Meta-Fehler „Fatal“) | ✓ | **nein** |
+| **reels_skip_rate** (Anteil, der sofort weiterwischt) | ✗ | ✓ | ✗ | **nein** |
+| replies, navigation (mit Aufteilung) | ✗ | ✗ | ✓ | ja |
+| impressions, plays, clips_replays_count, video_views | ✗ (seit v22 abgeschaltet) | ✗ | ✗ | -- |
+
+Felder je Beitrag (kein Kontingent): `caption` (Text), `permalink`, `timestamp`, `media_type`/`media_product_type`,
+`like_count`, `comments_count`, `media_url`/`thumbnail_url` (Vorschaubild, Adresse laeuft ab), `shortcode`,
+`is_shared_to_feed`. Heute gesichert: Link, Zeit, Format -- **kein Text, kein Bild**.
+
+### Facebook
+
+| Kennzahl | Foto | Text/Link | Video | Reel | heute gesichert |
+|---|---|---|---|---|---|
+| post_media_view, post_total_media_view_unique, post_clicks, post_reactions_by_type_total, post_activity_by_action_type | ✓ | ✓ | ✓ | ✓ | ja |
+| **post_clicks_by_type** (Link-/Foto-/sonstige Klicks) | ✓ | ✓ | ✓ | ✓ | **nein** |
+| **post_activity_by_action_type_unique** (Personen statt Aktionen) | ✓ | ✓ | ✓ | ✓ | **nein** |
+| **post_video_views, post_video_avg_time_watched, post_video_view_time, post_video_complete_views_organic** | -- | -- | ✓ | ✓ | **nein** (Video), teils (Reel) |
+| Reel (video_insights): blue_reels_play_count, fb_reels_total_plays, fb_reels_replay_count, post_video_followers (**neue Follower je Reel**), post_video_retention_graph, post_video_social_actions, post_video_likes_by_reaction_type, post_video_view_time | -- | -- | -- | ✓ | ja (alle Standardwerte) |
+| post_impressions*, post_engaged_users, post_negative_feedback* | ✗ (von Meta abgeschaltet) | ✗ | ✗ | ✗ | -- |
+
+Felder: am einzelnen Beitrag braucht `message`/`full_picture` ein zusaetzliches Recht (`pages_read_user_content`) -- **ueber
+die Beitragsliste kommen sie aber mit**: `/posts` liefert `message`, `full_picture`; `/video_reels` und `/videos` liefern
+`description`, `picture`, `length`. Heute gesichert: Link, Zeit, Art -- **kein Text, kein Bild**. Neue Follower je Beitrag gibt
+es bei Facebook **nur fuer Reels/Videos** (`post_video_followers`), nicht fuer Fotos und Textbeitraege.
+
+### YouTube (seit N6c)
+
+Heute je Video nur Lebenszeit-Werte aus der Data API (Aufrufe, Likes, Kommentare). **Zusaetzlich moeglich** ueber YouTube
+Analytics je Video (`dimensions=video`, gleicher Zugang, keine neue Freigabe): Wiedergabezeit, durchschnittliche
+Wiedergabedauer und -anteil, **Abonnenten gewonnen/verloren je Video**, Shares, Playlist-Zugaenge; Text und Vorschaubild aus
+der Data API (`snippet.title`, `snippet.description`, `snippet.thumbnails`).
+
+## Ziel
+
+1. Jede Kennzahl, die die Schnittstellen je Beitrag liefern, wird gesichert (append-only, wie bisher je Stand).
+2. Unter Social-Media ein neuer Unterpunkt **„Postings“**: alle Beitraege aller Kanaele in einer Liste -- Herkunft (Kanal,
+   Format), Datum, Text-Anfang, Vorschaubild, die wichtigsten Zahlen, **neue Follower** wo vorhanden; filtern und nach jeder
+   Zahl sortieren; Klick oeffnet den bestehenden Verlauf je Beitrag (`mzBeitragDetail`) mit allen Zahlen.
+
+## Etappen
+
+### P1 Alle Zahlen und Texte holen (mittel, Risiko niedrig)
+- Instagram: Beitraege zusaetzlich `follows`, `profile_visits`, `profile_activity` (mit Aufteilung), `facebook_views`; Reels
+  zusaetzlich `reels_skip_rate`; Stories zusaetzlich `profile_activity`, `facebook_views`. Jede Kennzahl einzeln abgesichert:
+  eine von Meta abgeschaltete Kennzahl darf den Rest nicht verhindern (bekannte Stolperfalle: ein ungueltiger Name laesst
+  die ganze Sammelabfrage scheitern) -> Sammelabfrage je Format, bei Fehler einzeln nachholen (wie `_ig_sammel`).
+- Facebook: `post_clicks_by_type`, `post_activity_by_action_type_unique`, Videowerte fuer Videos; Text (`message` bzw.
+  `description`) und Laenge aus den Listen.
+- YouTube: je Video aus Analytics Wiedergabezeit, Dauer, Abonnenten +/-, Shares; Titel und Beschreibung.
+- Text je Beitrag wird einmal gespeichert (Feld `text`, gekuerzt auf 500 Zeichen) und bei Aenderung neu.
+- Rueckblick: alle bekannten Beitraege einmal mit den neuen Kennzahlen nachholen (Auslastungsbremse wie MZ11).
+- Gate: Tests mit Gegenprobe; Readback auf der NAS (je Format mindestens ein Beitrag mit den neuen Feldern).
+
+### P2 Vorschaubilder (klein, Risiko niedrig)
+- Metas Bildadressen laufen nach kurzer Zeit ab -> beim ersten Sichten ein kleines Vorschaubild (z. B. 320 px, JPEG) nach
+  `meta_zahlen/bilder/` speichern (eigene Inhalte, kein Modell); Backup wie `beitraege/`.
+- Speicherbedarf schaetzen und messen (Ziel: unter 50 KB je Beitrag).
+- Gate: Test; Readback (Bild je neuem Beitrag vorhanden).
+
+### P3 Unterpunkt „Postings“ in LUNA-OS (mittel, Risiko niedrig)
+- Neue Seite unter Social-Media: Liste aller Beitraege, neueste oben; Spalten je nach Breite: Vorschaubild, Kanal + Format,
+  Datum, Text-Anfang, Aufrufe, Reichweite, Interaktionen, Engagement, **+Follower**; Filter Kanal/Format/Zeitraum, Sortierung
+  nach jeder Zahl; „–“ heisst „liefert dieser Kanal nicht“ (Hinweis per Tooltip).
+- Klick -> bestehender Verlauf je Beitrag mit allen gesicherten Zahlen.
+- Endpunkt nur lesend (`GET /api/reichweite/postings` mit Filtern, seitenweise).
+- **Erst Beispielbilder (iPhone, iPad, Rechner), dann finaler Einbau** (CEO-Regel).
+- Gate: Tests mit Gegenprobe, Sichtabnahme CEO.
+
+Reihenfolge: P1 -> P2 -> P3. Danach die weiteren Kanaele (TikTok, Twitch) -- CEO 2026-12-08.
+
+## Scope / Nicht-Scope
+
+- Scope: eigene Beitraege von Instagram, Facebook, YouTube; nur lesend; vorhandene Zugaenge.
+- Nicht-Scope: neue Meta-Rechte (z. B. `pages_read_user_content`, App-Pruefung) -- nicht noetig, die Listen liefern Text und
+  Bild; Mitgliederzahl des Broadcast-Kanals (keine offizielle Schnittstelle, 2026-12-08 geprueft); Kommentar-Texte fremder
+  Personen; TikTok/Twitch (eigene Planung danach).
+
+## Risiko und Umkehrbarkeit
+
+Nur zusaetzliche Lese-Abfragen und zusaetzliche Felder in append-only-Staenden; alte Auswertungen bleiben unveraendert.
+Mehr Abfragen je Nacht -> Metas Auslastungsbremse (MZ11) greift wie bisher. Vorschaubilder sind eigene Inhalte. Rueckbau:
+Felder werden einfach nicht mehr geschrieben.
+
+## Gate je Etappe
+
+Tests mit Gegenprobe, volle Suite gruen, Doku-Check gruen; nach dem Deploy Readback auf der NAS; bei P3 Sichtabnahme.
+
+## Dokumentationspflicht
+
+`projekt_changelog.md`, diese Roadmap und `ROADMAP.md`, `docs/datenfluesse.md` (neue Felder, Vorschaubilder, Endpunkt), `UI.md`
+(P3), `docs/bekannte-fehler.md` (Funde), `META_ZAHLEN_ROADMAP.md` (Verweis).
+
+## Definition of Done
+
+P1-P3 umgesetzt, alle verfuegbaren Kennzahlen je Beitragsart werden gesichert, die Seite „Postings“ ist in drei Groessen
+abgenommen, CEO-Abnahme.
