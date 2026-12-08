@@ -4,8 +4,9 @@
 - Stand: 2026-12-08
 - Arbeitsbranch: `ai/plan-postings` (Plan); Umsetzung je Etappe auf eigenem Branch `ai/postings-p<n>`
 - Basiscommit: `1e767e6`
-- Naechster Schritt: P1 + P2 live seit 2026-12-08 15:28 (Readback ok); Nachholen der bisherigen Beitraege laeuft je Nacht
-  (Fortschritt am 2026-12-09 pruefen). P3 erst nach CEO-Go, dann zuerst Beispielbilder (iPhone, iPad, Rechner).
+- Naechster Schritt: P1 + P2 live seit 2026-12-08 15:28; P4 gebaut (CEO-Anweisung 2026-12-08, Branch `ai/postings-p4`) ->
+  Merge + Deploy, Readback; P3 (CEO-Go 2026-12-08) als Naechstes: zuerst Beispielbilder (iPhone, iPad, Rechner).
+  Nachholen der bisherigen Beitraege laeuft je Nacht (Fortschritt am 2026-12-09 pruefen).
 - Hinweis: Diese Roadmap ist ein geplanter Ablauf und wird nur durch einen ausdruecklichen CEO-Auftrag zur aktuellen Arbeit.
   Sie aktiviert keine Umsetzung automatisch.
 
@@ -114,7 +115,28 @@ der Data API (`snippet.title`, `snippet.description`, `snippet.thumbnails`).
 - **Erst Beispielbilder (iPhone, iPad, Rechner), dann finaler Einbau** (CEO-Regel).
 - Gate: Tests mit Gegenprobe, Sichtabnahme CEO.
 
-Reihenfolge: P1 -> P2 -> P3. Danach die weiteren Kanaele (TikTok, Twitch) -- CEO 2026-12-08.
+### P4 Alle Konto- und Seitenzahlen jeden Tag (CEO-Anweisung 2026-12-08)
+- CEO: „Ich will alle Zahlen, die du von Meta bekommen kannst, jeden Tag speichern, um sehr detaillierte Darstellungen zu
+  erreichen. Hol dir Hilfe im Netz … oder ziehe, was du ziehen kannst.“
+- Vorgehen: offizielle Meta-Referenzen ausgelesen (IG User Insights, IG Media Insights, Page Insights, Deprecation-Blog
+  2025-08-15) und **jede genannte Kennzahl einzeln live an den eigenen Konten abgefragt** (nur lesend): 93 Kennzahlen und
+  Aufteilungen liefern Daten, 38 sind von Meta abgeschaltet (u. a. `page_fans*`, `page_impressions*`, `impressions`,
+  `page_engaged_users`, `page_consumptions`, `page_negative_feedback`, Tab-/CTA-Klicks, Zeitraeume `last_30_days`/`last_90_days`
+  fuer Zielgruppen) oder nur mit Monetarisierungsrecht (`*ad_break*`).
+- **Neu gesichert jeden Tag:** Facebook-Seite `SEITE_TAG` (Reaktionen nach Art, Aktionen, aktive Follower, neue Follower
+  gesamt/bezahlt/unbezahlt, alle Videoaufrufe nach Art inkl. 30-s-Komplettaufrufe, Wiedergabezeit, neue Unterhaltungen),
+  Aufrufe aus Werbung/organisch, Follower nach Land und Stadt (`demografie`, Plattform `facebook`); Instagram-Konto Reposts,
+  Website-Klicks, Reichweite/Likes/Kommentare/Saves/Shares je Format, Profil-Klicks nach Art, neue Follower laut Meta,
+  Zielgruppe der Interagierenden und der Erreichten (Monat, Woche; Alter, Geschlecht, Stadt, Land); je Inhalt Instagram
+  Reposts und Story-Link-Klicks; je Facebook-Beitrag Aufrufe von Followern/Nicht-Followern und aus Werbung, je Video/Reel alle
+  Videowerte (Ton an, 15 s, 60 s, Autoplay/Klick, Wiedergabezeit nach Alter/Geschlecht, Region, Land, Verbreitung, beide
+  Zuschauerkurven).
+- Nicht verfuegbar trotz Versuch: `online_followers` (liefert leer), `crossposted_views` (Meta-Fehler), Werbeunterbrechungen.
+- **Stand 2026-12-08: gebaut.** Echtprobe auf der NAS mit dem neuen Code (nur lesend): keine Fehler; Facebook-Seite 40 Werte je
+  Tag, Follower nach 45 Laendern/45 Staedten, Instagram-Tag mit allen Format-Aufteilungen, 20 Zielgruppen-Aufstellungen,
+  Facebook-Reel rund 130 Werte. Tests `TestP4Alles` (6), 13 Gegenproben rot. Speicherbedarf nach einer Woche messen.
+
+Reihenfolge: P1 -> P2 -> P4 -> P3. Danach die weiteren Kanaele (TikTok, Twitch) -- CEO 2026-12-08.
 
 ## Scope / Nicht-Scope
 
