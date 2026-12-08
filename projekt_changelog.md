@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-08 13:50] — Claude Code
+- **Was:** `ai/social-abdeckung-richtung` nach `main` gemergt (Abdeckung: heute links, saubere Legende). Deploy: Sync + Neustart `luna-os`.
+- **Warum:** CEO-Go 2026-12-08 fuer Merge, Push und Deploy.
+- **Betroffen:** `main`, `projekt_changelog.md`; Branch `ai/social-abdeckung-richtung` geloescht.
+
 ## [2026-12-08 13:43] — Claude Code
 - **Was:** Abdeckungs-Kachel (Social-Media -> Reichweiten) nachgebessert: heute links, nach rechts in die Vergangenheit; eigene, saubere Legende mit Feldern wie im Raster fuer alle sechs Zustaende (inkl. „kommt noch“). Ursache der unsauberen Legende: allgemeine Legenden-Klasse mit runden 9-px-Punkten. Style v148 / App v255.
 - **Warum:** CEO 2026-12-08 („LINKS heute … Legende nicht sauber“), Beispiele abgenommen („Passt, bau das final ein“).
