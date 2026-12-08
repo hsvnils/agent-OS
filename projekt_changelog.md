@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-08 17:50] — Claude Code
+- **Was:** Merge `ai/ofc-beitrag-b1-b2` nach main (OFC-Beitragslauf B1 + B2 inkl. Roadmap-Commits), Branch geloescht; Deploy vorbereitet.
+- **Warum:** CEO 2026-12-08: „Push gemacht, Go fuer Merge, Push und Deploy“.
+- **Betroffen:** main; `OFC_BEITRAGSLAUF_ROADMAP.md`, `orchestrator/core/ofc_beitragslauf.py`, `orchestrator/channels/web/*`
+
 ## [2026-12-08 17:48] — Claude Code
 - **Was:** OFC-Beitragslauf B1 + B2: Beitragsliste mit Verwendungszweck „Jahr-Nummer“ und Versandstand; Zahlungsaufforderung per Button (Vorschau, Testmail-Pflicht an moin@, Start mit Bestaetigung, 30 Mails je Stunde, Rest im 15-Minuten-Lauf, Anhalten, je Mitglied einmal). Satzungsentwurf F3 (§ 7 (2), § 11 (2): Kuendigung bei nicht gezahltem Gold-/Foerderbeitrag) in LUNA-OS angelegt, Freigabe beim CEO. Kuendigung ab 15.01. entschieden.
 - **Warum:** CEO 2026-12-08: „Texte frei, Go fuer B1 und B2“, Satzung ergaenzen; „Passt, bau B1 und B2 final ein, Kuendigung ab 15.01.“
