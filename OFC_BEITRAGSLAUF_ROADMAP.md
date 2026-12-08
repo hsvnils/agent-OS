@@ -4,9 +4,9 @@
 - Stand: 2026-12-08
 - Arbeitsbranch: `ai/plan-ofc-beitragslauf` (Plan); Umsetzung je Etappe auf eigenem Branch `ai/ofc-beitrag-b<n>`
 - Basiscommit: `682271b`
-- Naechster Schritt: B1-B3 live, Satzung F3 freigegeben (2026-12-08). B4 gebaut (Branch `ai/ofc-beitrag-b4`, Beispiele und
-  Text vom CEO abgenommen) -> Push, Merge, Deploy. CEO versendet die Zahlungsaufforderung (63). Dann B5 (vor dem 15.01.).
-  Beobachten: 07.01.2027 Trockenlauf-Telegram, 08.01.2027 Versand der Erinnerung.
+- Naechster Schritt: B1-B4 live; B5 gebaut (Branch `ai/ofc-beitrag-b5`, Beispiele und Kuendigungstext vom CEO abgenommen
+  2026-12-08) -> Push, Merge, Deploy; danach versendet der CEO die Zahlungsaufforderung. Abnahmen: 08.01.2027 Erinnerung (B4),
+  15.01.2027 Vormerk-Telegram und erste Kuendigung per Klick (B5); danach Roadmap abschliessen.
 - Hinweis: Diese Roadmap ist ein geplanter Ablauf und wird nur durch einen ausdruecklichen CEO-Auftrag zur aktuellen Arbeit.
   Sie aktiviert keine Umsetzung automatisch.
 
@@ -88,7 +88,15 @@ Feste Vorlagen, keine KI. Platzhalter: {Vorname}, {Stufe} (Gold/Foerder), {Betra
 > entfallen. Du bleibst Mitglied bei HSVInside. Moechtest du wieder {Stufe} werden, melde dich unter moin@hsvinside.de.
 > Hast du doch schon gezahlt, antworte bitte kurz auf diese Mail, dann klaeren wir das. Dein HSVInside-Vorstand
 
-**4. Kuendigung (nur nach CEO-Klick, fruehestens 12.02.2027)** -- Betreff: „HSVInside: Beendigung deiner Mitgliedschaft“
+**4. Kuendigung (nur nach CEO-Klick, ab 15.01.2027; Text neu, vom CEO freigegeben 2026-12-08, gilt statt des Entwurfs unten)** -- Betreff: „HSVInside: Kuendigung deiner Mitgliedschaft“
+> Moin {Vorname}, leider haben wir deinen Mitgliedsbeitrag 2027 ({Betrag}) trotz Zahlungsaufforderung und Erinnerung bis zum
+> 14.01.2027 nicht erhalten, und du hast dich auch nicht fuer einen Wechsel auf die kostenfreie Standard-Mitgliedschaft
+> gemeldet. Der Vorstand kuendigt deshalb deine Mitgliedschaft bei HSVInside wegen nicht bezahlter Mitgliedsbeitraege zum
+> {Datum des Klicks} (§ 7 (2) unserer Satzung). [Nur wenn zutreffend: Karten fuer kommende Spiele, die noch nicht bezahlt
+> sind, gehen an den Fanclub zurueck.] Du erhaeltst danach keine Vereinsnachrichten mehr. Hast du doch gezahlt, antworte bitte
+> umgehend auf diese Mail, dann klaeren wir das. Danke fuer die gemeinsame Zeit! Dein HSVInside-Vorstand
+
+Alter Entwurf (ueberholt):
 > Moin {Vorname}, leider haben wir deinen Mitgliedsbeitrag 2027 trotz Zahlungsaufforderung und Erinnerung nicht erhalten;
 > du bist damit mehr als 4 Wochen im Verzug. Der Vorstand beendet deshalb deine Mitgliedschaft wegen nicht bezahlter
 > Mitgliedsbeitraege (Ausschluss nach § 7 (2) unserer Satzung) mit Wirkung zum {Datum}. Du erhaeltst danach keine
@@ -124,6 +132,7 @@ Feste Vorlagen, keine KI. Platzhalter: {Vorname}, {Stufe} (Gold/Foerder), {Betra
 - Gate: Test mit kuenstlichem Datum; Trockenlauf-Liste am 07.01. per Telegram.
 
 ### B5 Vormerken und Freigabe (mittel, Risiko mittel -- Rechtsfolge, nur nach CEO-Klick)
+- **Gebaut 2026-12-08:** Lauf `kuendigung` in `ofc_beitragslauf.py`: vor dem 15.01. gesperrt (nur Zaehler, Vorschau, Testmail), ab 15.01. „vorgemerkt“ (offen, Gold/Foerder, nicht umgestellt), 15.01. ab 09:00 Liste per Telegram (einmal); Kuendigung je Zeile oder alle (Testmail-Pflicht, Zahl muss passen, 30 je Stunde); nach gesendeter Mail: unbezahlte Karten kommender Spiele zurueck an den Fanclub, Archiv „Gekuendigt (Archiv)“, Beitrag des Jahres „erlassen“; Mail fehlgeschlagen -> kein Archiv; Vorstand/unklar nie per Klick. Protokoll `ofc_mail` art `beitrag_kuendigung`. Tests in `test_ofc_beitragslauf.py` (9 neu, Gegenproben).
 - CEO 2026-12-08: Wechsel auf Standard nach Rueckmeldung stellt der CEO selbst im Verzeichnis um (👥 Mitglieder) -- kein eigener Knopf in B5.
 - Ab dem Stichtag laut E-B3 Liste „vorgemerkt“ (Telegram-Hinweis); je Mitglied Buttons laut E-B3 („auf Standard herabstufen“
   und/oder „Kuendigung freigeben“), mit Bestaetigung.

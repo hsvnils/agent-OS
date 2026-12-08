@@ -331,3 +331,128 @@ class TestErinnerungApi(ApiBasis):
     def test_melden_an_telegram_outbox(self):
         import inspect
         self.assertIn("notifications.enqueue(text", inspect.getsource(self.w._ofc_beitrag_lauf))
+
+
+# -- B5: Kuendigung ab 15.01. nur per Klick -----------------------------------------------------------------------------
+from datetime import date as _date  # noqa: E402
+
+
+class TestKuendigung(unittest.TestCase):
+    def setUp(self):
+        self.st, self.pf, self.meldungen = _store(), FakePf(), []
+        for nr in ("0001", "0002", "0005"):
+            self.st.erfassen("ofc_verzeichnis", {"id": f"P-{nr}", "nummer": nr, "status": "mitglied"})
+        ob.beitrag_setzen(self.st, "0002", J, "bezahlt")
+        self.tag = _date(2027, 1, 10)
+        self.p = mock.patch.object(bl, "_heute_berlin", lambda jetzt=None: self.tag)
+        self.p.start()
+        self.k = mock.patch("orchestrator.core.ofc_bereich._kuendigung_tickets", return_value=([], False))
+        self.k.start()
+
+    def tearDown(self):
+        self.k.stop()
+        self.p.stop()
+
+    def _j(self):
+        s = self.st.stand()
+        return bl.ergaenzen(s, ob.jahr_stand(s, DATEN, J), DATEN)
+
+    def test_1_text(self):
+        m = _liste(self.st)["0001"]
+        betreff, t = bl.kuendigung_text(m | {"vorname": "Anna", "kuendigung_datum": "2027-01-15"}, J)
+        self.assertEqual(betreff, "HSVInside: Kündigung deiner Mitgliedschaft")
+        for teil in ("Moin Anna,", "Mitgliedsbeitrag 2027 (40,00 €) trotz Zahlungsaufforderung und Erinnerung bis zum 14.01.2027",
+                     "nicht für einen Wechsel auf die kostenfreie Standard-Mitgliedschaft gemeldet",
+                     "kündigt deshalb deine Mitgliedschaft bei HSVInside wegen nicht bezahlter Mitgliedsbeiträge zum 15.01.2027 (§ 7 (2) unserer Satzung)",
+                     "keine Vereinsnachrichten mehr", "Dein HSVInside-Vorstand"):
+            self.assertIn(teil, t)
+        self.assertNotIn("Karten", t)
+        self.assertIn("Karten für kommende Spiele", bl.kuendigung_text(m | {"karten_frei": 1}, J)[1])
+
+    def test_2_vor_dem_15_nichts(self):
+        j = self._j()
+        self.assertEqual(({m["kuendigung"] for m in j["mitglieder"]} - {"gesperrt"}, j["kuendigung"]["spaeter"], j["kuendigung"]["frei"]),
+                         ({""}, 2, False))
+        self.assertFalse(bl.einzeln(self.st, self.pf, DATEN, J, "0001", art="kuendigung")["ok"])
+        bl.testmail(self.st, self.pf, DATEN, J, art="kuendigung")                     # Vorschau/Test schon vorher
+        self.assertIn("zum 15.01.2027", self.pf.gesendet[-1][2])
+        self.assertIn("erst ab 15.01.2027", bl.starten(self.st, self.pf, DATEN, J, 2, art="kuendigung")["hinweis"])
+        self.assertEqual(len(self.pf.gesendet), 1)
+
+    def test_3_ab_15_alle_kuendigen(self):
+        self.tag = _date(2027, 1, 15)
+        j = self._j()
+        self.assertEqual(sorted(m["nummer"] for m in j["mitglieder"] if m["kuendigung"] == "bereit"), ["0001", "0005"])   # nicht Bert
+        self.assertIn("Testmail", bl.starten(self.st, self.pf, DATEN, J, 2, art="kuendigung")["hinweis"])
+        bl.testmail(self.st, self.pf, DATEN, J, art="kuendigung")
+        r = bl.starten(self.st, self.pf, DATEN, J, 2, art="kuendigung")
+        self.assertEqual((r["ok"], r["gesendet"], r.get("fertig")), (True, 2, True))
+        self.assertEqual(sorted(x[0] for x in self.pf.gesendet[1:]), ["anna@example.org", "emil@example.org"])
+        vz = self.st.stand()["verzeichnis"]
+        self.assertEqual((vz["P-0001"]["status"], vz["P-0001"]["gekuendigt_am"], vz["P-0002"]["status"]), ("archiv", "2027-01-15", "mitglied"))
+        self.assertIn("nicht bezahlter Mitgliedsbeiträge 2027", vz["P-0005"]["kuendigung_notiz"])
+        d = _liste(self.st)
+        self.assertEqual((d["0001"]["status"], d["0001"]["kuendigung"], d["0001"]["offen_cent"]), ("erlassen", "gesendet", 0))
+        self.assertEqual(d["0001"]["erinnerung"], "")                                  # keine Nachricht mehr
+
+    def test_4_einzeln_und_nie_doppelt(self):
+        self.tag = _date(2027, 1, 20)
+        r = bl.einzeln(self.st, self.pf, DATEN, J, "0001", art="kuendigung")
+        self.assertTrue(r["ok"] and r["archiv"]["ok"], r)
+        self.assertIn("zum 20.01.2027", self.pf.gesendet[-1][2])
+        self.assertFalse(bl.einzeln(self.st, self.pf, DATEN, J, "0001", art="kuendigung")["ok"])
+        self.assertFalse(bl.einzeln(self.st, self.pf, DATEN, J, "0002", art="kuendigung")["ok"])   # bezahlt
+        r = bl.einzeln(self.st, self.pf, DATEN, J, "0006", art="kuendigung")                     # Vorstand: selbst pruefen
+        self.assertEqual((r["ok"], r["hinweis"]), (False, "Nicht automatisch kündigen – bitte selbst prüfen."))
+        self.assertEqual(len(self.pf.gesendet), 1)
+
+    def test_5_mail_fehlgeschlagen_kein_archiv(self):
+        self.tag = _date(2027, 1, 15)
+        r = bl.einzeln(self.st, FakePf(ok=False), DATEN, J, "0001", art="kuendigung")
+        self.assertFalse(r["ok"])
+        self.assertEqual(self.st.stand()["verzeichnis"]["P-0001"]["status"], "mitglied")
+
+    def test_6_karten_zurueck(self):
+        self.tag = _date(2027, 1, 15)
+        gesetzt = []
+        with mock.patch("orchestrator.core.ofc_bereich._kuendigung_tickets", return_value=(["T1"], False)), \
+                mock.patch("orchestrator.core.ofc_store.mitglied_setzen", lambda s, tn, nr, von="": gesetzt.append((tn, nr))):
+            self.st.erfassen("ofc_ticket", {"ticketnr": "T1"})
+            r = bl.einzeln(self.st, self.pf, DATEN, J, "0005", art="kuendigung")
+        self.assertEqual((r["archiv"]["karten_frei"], gesetzt), (1, [("T1", "")]))
+        self.assertIn("Karten für kommende Spiele", self.pf.gesendet[-1][2])
+
+    def test_7_telegram_am_15(self):
+        def lauf(tag, stunde):
+            self.tag = _date(2027, 1, tag)
+            bl.lauf_alle(self.st, self.pf, DATEN, jetzt=datetime(2027, 1, tag, stunde, 5, tzinfo=BER), melden=self.meldungen.append)
+        bl.automatik_setzen(self.st, J, False)                                          # Erinnerung hier nicht testen
+        lauf(14, 20)
+        lauf(15, 8)
+        self.assertEqual(self.meldungen, [])
+        lauf(15, 9)
+        self.assertEqual(len(self.meldungen), 1)
+        self.assertIn("2 Mitglieder ohne Zahlung und ohne Wechsel – zur Kündigung vorgemerkt (Nr. 0001, 0005)", self.meldungen[0])
+        lauf(16, 9)
+        self.assertEqual(len(self.meldungen), 1)                                        # einmal
+        self.assertEqual(self.pf.gesendet, [])                                          # Vormerken sendet nie
+
+
+class TestKuendigungApi(ApiBasis):
+    def test_start_und_einzeln(self):
+        st, pf = _store(), FakePf()
+        st.erfassen("ofc_verzeichnis", {"id": "P-0001", "nummer": "0001", "status": "mitglied"})
+        with mock.patch.object(self.w, "_ofc_store", return_value=st), mock.patch.object(self.w, "_ofc_postfach", return_value=pf), \
+                mock.patch.object(self.w, "_ofc_mitglieder_daten", return_value=DATEN), \
+                mock.patch.object(bl, "_heute_berlin", lambda jetzt=None: _date(2027, 1, 15)), \
+                mock.patch("orchestrator.core.ofc_bereich._kuendigung_tickets", return_value=([], False)):
+            v = self.c.get("/api/ofc/beitraege/aufforderung?jahr=2027&art=kuendigung").json()
+            self.assertEqual((v["ok"], v["betreff"]), (True, "HSVInside: Kündigung deiner Mitgliedschaft"))
+            r = self.c.post("/api/ofc/beitraege/aufforderung/einzeln", json={"jahr": J, "nummer": "0001", "art": "kuendigung"}).json()
+            self.assertFalse(r["ok"])                                                   # ohne Bestaetigung
+            r = self.c.post("/api/ofc/beitraege/aufforderung/einzeln", json={"jahr": J, "nummer": "0001", "art": "kuendigung", "bestaetigt": True}).json()
+            self.assertTrue(r["ok"] and r["archiv"]["ok"], r)
+            self.assertFalse(self.c.post("/api/ofc/beitraege/aufforderung/einzeln", json={"jahr": J, "nummer": "0001", "art": "erinnerung",
+                                                                                         "bestaetigt": True}).json()["ok"])
+            with mock.patch.object(self.w, "_ceo_user", return_value={"role": "team", "allowed_modules": ["finanzen"]}):
+                self.assertEqual(self.c.post("/api/ofc/beitraege/aufforderung/einzeln", json={"bestaetigt": True}).status_code, 403)

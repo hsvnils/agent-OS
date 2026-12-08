@@ -283,6 +283,8 @@ das einzige Design. UI-V2 ist ein **helles, glasiges, dashboard-/sektionsbasiert
   Je Zeile „Zweck <Jahr>-<Nr>“ und Versand-Badge; Mails an Mitglieder immer mit `confirm()` und Zahl/Empfaenger im Text.
   B3: Teil-/Ueberzahlung als gelbes Badge in der Zeile des Zahlungseingangs (💶 Eingaenge).
   B4: Abschnitt „🔔 Erinnerung“ in derselben Kachel (`.v2-ofc-erin`, Trennlinie oben): Stand, „Erinnerung ansehen“, „Automatik aus/an“, „Anhalten“; Zeilen-Badge „🔔 erinnert <Datum>“.
+  B5: Abschnitt „✂️ Kuendigung“ (vor dem 15.01. nur Hinweis und Vorschau, danach „Alle N kuendigen“), Reiter „Vorgemerkt“,
+  Zeilen-Knopf „✂️ kuendigen“ und rote Badges „zur Kuendigung vorgemerkt“ / „gekuendigt <Datum>“.
 - **UI_FEINSCHLIFF F6 (CEO 2026-12-07) -- Kartenraster:** `.v2-cards` ab 621 px automatisch als Mauerwerk (`mauerwerk`), iPad
   2 Spalten, iPhone 1 Spalte; lange Texte in Karten mit `.v2-kuerzen` + Knopf `.v2-mehr` (`data-act="mehr-zeigen"`). Fremdtexte mit
   HTML-Codes vor dem Ausliefern umwandeln (Beispiel `_ohne_html_codes` in `app.py`), die Oberflaeche maskiert selbst.
