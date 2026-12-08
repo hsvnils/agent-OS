@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-08 17:34] — Claude Code
+- **Was:** Roadmap `OFC_BEITRAGSLAUF_ROADMAP.md` angelegt (geplant): Beitragslauf 2027 mit Zahlungsaufforderung per Button, Verwendungszweck „2027-NNNN“ (CEO entschieden, wie Satzung § 5), automatischem Abhaken ueber die PayPal-Mails, Erinnerung am 08.01., Vormerken und Kuendigung nur per CEO-Klick mit Archivierung; Analyse read-only (64 Gold-Mitglieder mit Mail, vorhandene Bausteine Soll-Beitrag, PayPal-Eingaenge, Mailversand, Archivstatus); Abweichung zur Satzung festgehalten (zahlbar bis 14.01., § 11 Herabstufung auf Standard, § 7 (2) Ausschluss erst nach mehr als 4 Wochen Verzug) mit Optionen fuer den CEO; Mail-Entwuerfe; Etappen B1-B5.
+- **Warum:** CEO 2026-12-08 (Mitgliedsbeitraege 2027: Mail jetzt, Abhaken, Erinnerung 08.01., Kuendigung mit Freigabe und Archivierung).
+- **Betroffen:** `OFC_BEITRAGSLAUF_ROADMAP.md` (neu), `ROADMAP.md`, `OFC_KASSE_ROADMAP.md`, `projekt_changelog.md`
+
 ## [2026-12-08 17:29] — Claude Code
 - **Was:** Sichtabnahme Postings-Seite und Kopfreihe vermerkt; Rest sauber zurueckgestellt: `POSTINGS_ROADMAP.md` abgeschlossen (Beobachtung Nachholen/Speicher als LUNA-OS-To-do `A-19ea469a`, 12.12.), `SOCIAL_ZAHLEN_NETZ_ROADMAP.md` zurueckgestellt (Wochenpruefung To-do 15.12.), offene Punkte S17-S21 in `SAMMEL_OFFEN_ROADMAP.md` (Wochenpruefung, TikTok, Twitch-Bestandsaufnahme, Broadcast-Eintragsfeld, Postings-Beobachtung), CEO-Fragen A21/A22 in `strategie/offene-punkte-ceo.md` (nicht im Git).
 - **Warum:** CEO 2026-12-08: „Sichtabnahme passt, den Rest bitte sauber zurueckstellen, damit wir uns um die Mitgliedsbeitraege kuemmern koennen.“
