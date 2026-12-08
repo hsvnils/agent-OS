@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-08 13:24] — Claude Code
+- **Was:** `ai/social-netz-n6c` nach `main` gemergt (SOCIAL_ZAHLEN_NETZ N6c YouTube). Deploy: Sync + Neustart `luna-telegram` und `luna-os`; danach Zustimmung des CEO per `deploy/youtube_oauth.py` und `force-recreate` beider Container (neuer Schluessel in der `.env`).
+- **Warum:** CEO-Go 2026-12-08 fuer Merge, Push und Deploy.
+- **Betroffen:** `main`, `projekt_changelog.md`; Branch `ai/social-netz-n6c` geloescht.
+
 ## [2026-12-08 13:21] — Claude Code
 - **Was:** SOCIAL_ZAHLEN_NETZ N6c gebaut (CEO-Freigabe N6b): YouTube-Zahlen des eigenen Kanals taeglich -- neues Modul `orchestrator/core/youtube_zahlen.py` (Tageswerte, Einnahmen in EUR, Kanal-Stand, Zielgruppe, Videos; erster Lauf holt die ganze Historie, volle Wochen in die Reichweiten), Teil `youtube` im Social-Lauf, Luecken-Waechter/Abdeckung mit YouTube-Reihen (3 Tage Plattform-Verzug, Tageswerte immer nachholbar), Zustimmungs-Skript `deploy/youtube_oauth.py` (eigener nur-lesender Token, prueft Kanal und Rechte, schreibt MACO470- und NAS-`.env` ohne Anzeige). Dienst in Anbieter-Register, Zugriffs-Policy, Datenfluesse und Entscheidungs-Register; App v254.
 - **Warum:** CEO-Freigabe N6b 2026-12-08 („Freigabe erteilt“) nach den Vorarbeiten im Google-Projekt „LUNA“.
