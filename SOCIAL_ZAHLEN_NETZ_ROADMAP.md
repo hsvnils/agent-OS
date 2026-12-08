@@ -7,8 +7,8 @@
 - Naechster Schritt: N1 + N2 live seit 2026-12-08 (Deploy geprueft, erster Lauf 09:08 alle vier Teile ok,
   `meta_zahlen/tageslauf.json` angelegt) -> drei Naechte beobachten (Gate N2, bis 2026-12-11). N3 live seit 2026-12-08 09:56
   (erster Luecken-Lauf ok, keine Luecken; Waechter sieht `social_alter_h`). N4 live seit 2026-12-08 10:16 (erster Vermerk:
-  2 Stories sichtbar, 2 Staende gesichert). N5 gebaut (Beispiele vom CEO abgenommen 2026-12-08, Branch
-  `ai/social-netz-n5`) -> Merge + Deploy. Danach eine Woche ohne Luecke beobachten (bis 2026-12-15) und CEO-Abnahme der
+  2 Stories sichtbar, 2 Staende gesichert). N5 live seit 2026-12-08 (Abdeckung in LUNA-OS, alle Reihen
+  vollstaendig). Jetzt eine Woche ohne Luecke beobachten (bis 2026-12-15) und CEO-Abnahme der
   Roadmap. N6 ist CEO-Tor.
 - Hinweis: Diese Roadmap ist ein geplanter Ablauf und wird nur durch einen ausdruecklichen CEO-Auftrag zur aktuellen Arbeit.
   Sie aktiviert keine Umsetzung automatisch.
@@ -141,6 +141,9 @@ auch wenn sich nichts geaendert hat. Faellt ein Lauf aus, wird er **am selben Ta
   schreibt je nachgeholtem Tag ein Ereignis `nachtrag` -- die erste Idee („spaeter als am Folgetag gespeichert“) haette den
   per Rueckblick gespeicherten Monat faelschlich als nachgetragen gezeigt (verworfen). Tageskurven zeigen Luecken als
   Unterbrechung. Tests `TestN5Abdeckung` 1-6, 5 Gegenproben rot.
+- **Deploy 2026-12-08:** Code md5-gleich mit main, ausgelieferte JS/CSS gleich (app v253, style v147); `/api/reichweite/meta`
+  liefert die Abdeckung (alle sieben Reihen vollstaendig, z. B. Facebook-Tageswerte 29/29) und den Story-Status (3 Laeufe seit
+  10:16, letzter 11:48, ok).
 
 ### N6 TikTok und YouTube taeglich (Planung, CEO-Tor)
 - Taegliche Zahlen gibt es nur ueber die offiziellen Schnittstellen (YouTube Analytics API, TikTok-API fuer Creator). Das braucht
