@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-08 14:38] — Claude Code
+- **Was:** YouTube in der Social-Media-Uebersicht: Follower gesamt (Abonnenten als Follower), Aufrufe/Interaktionen/neue Follower 7 Tage mit eigenem YouTube-Fenster (Verzug), dritte Linie in „Aufrufe je Tag“ (neue Farbe `--v2-ak-3`, auf Farbsehschwaeche geprueft), Follower-Wachstum dreispaltig mit zurueckgerechnetem YouTube-Verlauf und YouTube-Wochenbalken, bester Beitrag auch von YouTube. Sichtabnahme der Abdeckung (heute links) vermerkt. Style v149 / App v256.
+- **Warum:** CEO 2026-12-08 („In der Uebersicht musst du aber YouTube noch mit reinrechnen“), Beispiele abgenommen.
+- **Betroffen:** `orchestrator/core/meta_zahlen.py`, `orchestrator/channels/web/static/app-v2.js`, `orchestrator/channels/web/static/style-v2.css`, `orchestrator/channels/web/static/index-v2.html`, `orchestrator/tests/test_youtube_zahlen.py` (+3 Tests), `orchestrator/tests/test_meta_zahlen.py`, `UI.md`, `SOCIAL_ZAHLEN_NETZ_ROADMAP.md`, `projekt_changelog.md`.
+
 ## [2026-12-08 13:52] — Claude Code
 - **Was:** Deploy Abdeckung (heute links, saubere Legende) geprueft: `luna-os` liefert `app-v2.js`, `style-v2.css`, `index-v2.html` md5-gleich mit main aus (style v148 / app v255).
 - **Warum:** CEO meldet „Deploy gemacht“; Abnahme read-only.

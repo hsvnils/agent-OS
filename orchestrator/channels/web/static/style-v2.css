@@ -1486,6 +1486,8 @@ button.v2-chip.on { color: var(--v2-fg); font-weight: 700; background: var(--v2-
 .v2-mz-kv { margin: 6px 0; }
 .v2-mz-zwei { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
 @media (max-width: 760px) { .v2-mz-zwei { grid-template-columns: 1fr; } }
+.v2-mz-drei { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }   /* Follower-Wachstum FB/IG/YT */
+@media (max-width: 760px) { .v2-mz-drei { grid-template-columns: 1fr; } }
 .v2-mz-bar { display: grid; grid-template-columns: minmax(90px, 30%) 1fr 52px; gap: 8px; align-items: center; font-size: 13px; margin: 3px 0; }
 .v2-mz-bar span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .v2-mz-bar i { height: 8px; border-radius: 4px; background: var(--v2-line, rgba(127,127,127,.18)); overflow: hidden; display: block; }
@@ -1558,8 +1560,9 @@ button.v2-chip.on { color: var(--v2-fg); font-weight: 700; background: var(--v2-
 @media (max-width: 600px) { .v2-ofc-filter select, .v2-ofc-filter input { flex-basis: 100%; } }
 
 /* APP_KENNZAHLEN AK2: Bereich App -- Diagramme (Farben geprueft: OKLab-Abstand >= 8,7 auch bei Farbsehschwaeche; Status-Farben bleiben frei) */
-:root { --v2-ak-0: #2f6bff; --v2-ak-1: #a16207; --v2-ak-2: #be185d; }
-html.v2-dark { --v2-ak-0: #5b8bff; --v2-ak-1: #d4a017; --v2-ak-2: #e0619b; }
+:root { --v2-ak-0: #2f6bff; --v2-ak-1: #a16207; --v2-ak-2: #be185d; --v2-ak-3: #0e7490; }
+html.v2-dark { --v2-ak-0: #5b8bff; --v2-ak-1: #d4a017; --v2-ak-2: #e0619b; --v2-ak-3: #5eead4; }
+/* --v2-ak-3 = YouTube (2026-12-08): OKLab-Abstand zu den anderen >= 10,5 hell / >= 10,8 dunkel, auch bei Rot-Gruen-Schwaeche; Kontrast 5,4 bzw. 10,7 */
 .v2-ak-abschnitt { font-size: 13px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--v2-muted); margin: 22px 0 10px; }
 .v2-ak-chart { position: relative; touch-action: pan-y; }
 .v2-ak-bar0 { fill: var(--v2-ak-0); }

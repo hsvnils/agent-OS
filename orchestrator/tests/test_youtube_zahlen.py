@@ -221,5 +221,56 @@ class TestN6cZugang(unittest.TestCase):
         self.assertEqual(z, ["A=1", "GOOGLE_OAUTH_REFRESH_TOKEN=g", "YOUTUBE_OAUTH_REFRESH_TOKEN=neu2"])
 
 
+APP_JS = (ROOT / "orchestrator" / "channels" / "web" / "static" / "app-v2.js").read_text(encoding="utf-8")
+CSS = (ROOT / "orchestrator" / "channels" / "web" / "static" / "style-v2.css").read_text(encoding="utf-8")
+
+
+class TestUebersichtMitYouTube(unittest.TestCase):
+    """CEO 2026-12-08: YouTube in der Social-Media-Uebersicht mitrechnen (Abonnenten zaehlen wie Follower)."""
+
+    def _meta(self):
+        meta, rw = _meta(), _rw()
+        yz.youtube_lauf(meta, rw, Abruf(), H)                                               # Tage bis H-3, je 10
+        meta.schreiben({(H - timedelta(days=i)).isoformat(): {"aufrufe": 100, "interaktionen": 5, "follows": 2, "unfollows": 1,
+                                                                "follower": 900} for i in range(1, 15)}, "facebook")
+        return meta, rw
+
+    def test_1_follower_und_woche_mit_eigenem_fenster(self):
+        meta, rw = self._meta()
+        d = mz.dashboard(meta, H)
+        self.assertEqual(d["follower"]["youtube"], 1200)
+        y = d["woche"]["youtube"]
+        self.assertEqual(y["bis"], (H - timedelta(days=3)).isoformat())                    # Verzug: eigenes Fenster
+        self.assertEqual((y["tage"], y["aufrufe"], y["aufrufe_vorher"]), (7, 70, 70))      # 7 volle Tage, nicht 4
+        self.assertEqual(y["interaktionen"], 7 * 30)                                       # Likes + Kommentare + Shares
+        self.assertEqual(y["follower_netto"], 0)
+        self.assertEqual(d["woche"]["facebook"]["bis"], (H - timedelta(days=1)).isoformat())
+        self.assertIn("youtube", d["reihe"][0])
+
+    def test_2_abonnenten_verlauf_rueckgerechnet(self):
+        meta = _meta()
+        meta.schreiben({(H - timedelta(days=i)).isoformat(): {"follows": 3, "unfollows": 1} for i in range(4, 10)}, "youtube")
+        meta.eintragen([{"typ": "stand", "plattform": "youtube", "datum": H.isoformat(), "werte": {"follower": 500}}])
+        v = mz.youtube_follower_verlauf(meta, (H - timedelta(days=90)).isoformat())
+        self.assertEqual(v[H.isoformat()], 500)
+        self.assertEqual(v[(H - timedelta(days=4)).isoformat()], 500)                     # Ende des letzten Tages
+        self.assertEqual(v[(H - timedelta(days=9)).isoformat()], 500 - 5 * 2)              # je Tag netto +2 zurueck
+        a = mz.dashboard_ausbau(meta, H, rw=_rw())
+        self.assertEqual(a["wachstum"]["youtube"], v)
+        self.assertIn("youtube", a["wachstum"]["netto_je_woche"][0])
+
+    def test_3_oberflaeche(self):
+        sm = APP_JS.split("function smDashboard(")[1].split("\nfunction ")[0]
+        self.assertIn("plus(d.follower.facebook, d.follower.instagram, yfol,", sm)
+        self.assertIn('!["facebook", "instagram", "youtube"].includes(p.id)', sm)          # nicht doppelt zaehlen
+        self.assertIn("plus(fb.aufrufe, ig.aufrufe, yt.aufrufe)", sm)
+        self.assertIn("yt.bis", sm)
+        self.assertIn('["youtube", "YouTube", "var(--v2-ak-3)"]', APP_JS.split("function smKurve(")[1].split("\nfunction ")[0])
+        self.assertIn('youtube: "var(--v2-ak-3)"', APP_JS)
+        self.assertIn("--v2-ak-3: #0e7490;", CSS)
+        self.assertIn("--v2-ak-3: #5eead4;", CSS)
+        self.assertIn(".v2-mz-drei {", CSS)
+
+
 if __name__ == "__main__":
     unittest.main()

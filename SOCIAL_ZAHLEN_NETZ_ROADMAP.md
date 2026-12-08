@@ -235,7 +235,12 @@ auch wenn sich nichts geaendert hat. Faellt ein Lauf aus, wird er **am selben Ta
   YouTube sie liefert.
 - **Abdeckung nachgebessert (CEO 2026-12-08, Beispiele abgenommen):** heute links, nach rechts in die Vergangenheit;
   Legende mit eigenen, gleich grossen Feldern fuer alle Zustaende (vorher verrutscht, weil sie die allgemeine Legenden-Klasse
-  mit runden Punkten nutzte). Tests `TestAbdeckungRichtungLegende`, 3 Gegenproben rot.
+  mit runden Punkten nutzte). Tests `TestAbdeckungRichtungLegende`, 3 Gegenproben rot. Sichtabnahme CEO 2026-12-08 ok.
+- **YouTube in der Social-Media-Uebersicht (CEO 2026-12-08, Beispiele abgenommen):** `meta_zahlen.dashboard` rechnet YouTube
+  mit (eigenes 7-Tage-Fenster wegen Verzug, Interaktionen = Likes + Kommentare + Shares, Abonnenten als Follower),
+  `dashboard_ausbau` liefert den Abonnenten-Verlauf (`youtube_follower_verlauf`, vom Stand mit den Tageswerten
+  zurueckgerechnet) und YouTube-Wochenbalken. Engagement-Rate unveraendert (nur Meta) -- eigene Kachel folgt (CEO-Wunsch).
+  Tests `TestUebersichtMitYouTube`, 4 Gegenproben rot.
 
 Reihenfolge: N1 -> N2 -> N3 -> N4 -> N5; N6 unabhaengig, nur nach CEO-Go.
 
