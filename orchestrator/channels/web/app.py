@@ -8151,8 +8151,8 @@ def ofc_aufforderung_vorschau(request: Request, jahr: int = 0, nummer: str = "",
 
 @app.post("/api/ofc/beitraege/aufforderung/{aktion}")
 async def ofc_aufforderung(request: Request, aktion: str):
-    """B2: `test` (an moin@), `start` (alle bereiten, Zahl muss passen), `stopp`, `einzeln` (nummer, erneut) -- nur CEO,
-    nur mit Bestaetigung."""
+    """B2/B4/B5: `test` (an moin@), `start` (alle bereiten, Zahl muss passen; Aufforderung oder Kuendigung), `stopp`,
+    `einzeln` (nummer, erneut), `automatik` (Erinnerung) -- je `art`; nur CEO, nur mit Bestaetigung."""
     _nur_ceo(request)
     body = await _json(request)
     if body.get("bestaetigt") is not True:
@@ -8168,7 +8168,7 @@ async def ofc_aufforderung(request: Request, aktion: str):
         return bl.anhalten(_ofc_store(), jahr, von=_von(request), art=art)
     if aktion == "automatik":                                     # B4: Notbremse fuer die Erinnerung am 08.01.
         return bl.automatik_setzen(_ofc_store(), jahr, body.get("an") is True, von=_von(request))
-    if aktion == "start" and art != bl.ART:
+    if aktion == "start" and art == bl.ERINNERUNG:
         return {"ok": False, "hinweis": "Die Erinnerung startet automatisch am 08.01."}
     if aktion not in ("test", "start", "einzeln"):
         raise HTTPException(status.HTTP_404_NOT_FOUND, "unbekannt")
@@ -8185,9 +8185,11 @@ async def ofc_aufforderung(request: Request, aktion: str):
             anzahl = int(body.get("anzahl"))
         except (TypeError, ValueError):
             return {"ok": False, "hinweis": "Anzahl fehlt."}
-        return bl.starten(_ofc_store(), pf, daten, jahr, anzahl, von=_von(request))
-    return bl.einzeln(_ofc_store(), pf, daten, jahr, str(body.get("nummer") or ""), erneut=body.get("erneut") is True,
-                      von=_von(request))
+        return bl.starten(_ofc_store(), pf, daten, jahr, anzahl, von=_von(request), art=art)
+    if art == bl.ERINNERUNG:
+        return {"ok": False, "hinweis": "Erinnerungen gehen nur automatisch raus."}
+    return bl.einzeln(_ofc_store(), pf, daten, jahr, str(body.get("nummer") or ""), erneut=body.get("erneut") is True and art == bl.ART,
+                      von=_von(request), art=art)
 
 
 @app.get("/api/ofc/beitraege/export.csv")

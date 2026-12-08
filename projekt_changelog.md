@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-08 18:34] — Claude Code
+- **Was:** OFC-Beitragslauf B5: Kuendigung ab 15.01. nur per Klick (je Mitglied oder alle Vorgemerkten), Vormerk-Liste per Telegram am 15.01. ab 9 Uhr, Kuendigungsmail (Text vom CEO freigegeben), danach Archiv, unbezahlte Karten kommender Spiele zurueck an den Fanclub, Beitrag „erlassen“; Abschnitt „✂️ Kuendigung“ und Reiter „Vorgemerkt“ in LUNA-OS.
+- **Warum:** CEO 2026-12-08: „Go fuer B5“; „Passt, bau B5 final ein“.
+- **Betroffen:** `orchestrator/core/ofc_beitragslauf.py`, `orchestrator/channels/web/app.py`, `orchestrator/channels/web/static/app-v2.js`, `index-v2.html` (app v262), `orchestrator/tests/test_ofc_beitragslauf.py`, `OFC_BEITRAGSLAUF_ROADMAP.md`, `ROADMAP.md`, `UI.md`, `docs/datenfluesse.md`, `docs/entscheidungs-register.md`
+
 ## [2026-12-08 18:28] — Claude Code
 - **Was:** Deploy OFC-Beitragslauf B4 geprueft (read-only): md5 der 5 Dateien NAS = main, app v261 / style v152, Erinnerung eingeplant (Automatik an, Termin 2027-01-08 10:00, noch kein Lauf), Vorschau der Erinnerung liefert den freigegebenen Betreff. Zahlungsaufforderung weiter unversendet (63 bereit). To-dos in LUNA-OS angelegt: 07.01.2027 19:00 Telegram-Liste pruefen, 08.01.2027 14:00 Versand pruefen und B4 abnehmen.
 - **Warum:** CEO 2026-12-08: „Deploy gemacht“.

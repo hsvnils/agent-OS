@@ -6781,7 +6781,7 @@ async function renderOfcBeitraege(neu) {
         : tile("Nicht erfasst", `<div class="v2-kpi">–</div><div class="v2-sub">Beiträge vor ${d.start_jahr} liefen vor LUNA</div>`, "v2-ofc-kpi")}
       ${tile("Mitglieder", `<div class="v2-kpi">${s.mitglieder}</div><div class="v2-sub">Gold ${s.gold} · kostenfrei ${s.standard} · Förder ${s.foerder} · Vorstand ${s.vorstand}${s.unbekannt ? " · unklar " + s.unbekannt : ""}</div>`, "v2-ofc-kpi")}
       ${ofcBAuffKachel(d)}
-      <div class="v2-tile w12"><div class="v2-card-actions" style="margin:0 0 8px">${d.erfasst ? tab("offen", "Offen", n(x => x.offen_cent > 0)) + " " + tab("bezahlt", "Bezahlt", n(x => x.status === "bezahlt")) + " " : ""}${d.aufforderung && n(x => OFC_AUFF_KLAER.includes(x.aufforderung)) ? tab("klaeren", "Zu klären", n(x => OFC_AUFF_KLAER.includes(x.aufforderung))) + " " : ""}${tab("pflichtig", "Beitragspflichtig", s.beitragspflichtig)} ${tab("hinweis", "Mit Hinweis", n(x => x.hinweise.length))} ${tab("alle", "Alle", s.mitglieder)}
+      <div class="v2-tile w12"><div class="v2-card-actions" style="margin:0 0 8px">${d.erfasst ? tab("offen", "Offen", n(x => x.offen_cent > 0)) + " " + tab("bezahlt", "Bezahlt", n(x => x.status === "bezahlt")) + " " : ""}${d.kuendigung && d.kuendigung.frei && n(x => x.kuendigung === "bereit") ? tab("vorgemerkt", "Vorgemerkt", n(x => x.kuendigung === "bereit")) + " " : ""}${d.aufforderung && n(x => OFC_AUFF_KLAER.includes(x.aufforderung)) ? tab("klaeren", "Zu klären", n(x => OFC_AUFF_KLAER.includes(x.aufforderung))) + " " : ""}${tab("pflichtig", "Beitragspflichtig", s.beitragspflichtig)} ${tab("hinweis", "Mit Hinweis", n(x => x.hinweise.length))} ${tab("alle", "Alle", s.mitglieder)}
           <a class="v2-btn" href="/api/ofc/beitraege/export.pdf?jahr=${d.jahr}" target="_blank" rel="noopener">📄 PDF</a> <a class="v2-btn" href="/api/ofc/beitraege/export.csv?jahr=${d.jahr}">⬇︎ CSV</a></div>
         ${d.hinweise.length ? `<div class="v2-ofc-hinweise" style="margin-bottom:8px">${d.hinweise.map(h => `<span class="v2-badge warn">${esc(h)}</span>`).join("")}</div>` : ""}
         <input id="ofc-b-suche" class="v2-inp" style="width:100%;box-sizing:border-box" type="search" autocomplete="off" placeholder="Name oder Nummer suchen" value="${esc(OFC_B.suche)}">
@@ -6794,7 +6794,7 @@ async function renderOfcBeitraege(neu) {
 function ofcBListe() {
   const d = OFC_B.daten, q = OFC_B.suche.trim().toLowerCase(), el = $("#ofc-b-liste"); if (!d || !el) return;
   const f = OFC_B.filter;
-  const liste = d.mitglieder.filter(x => f === "alle" || (f === "hinweis" ? x.hinweise.length : f === "offen" ? x.offen_cent > 0 : f === "bezahlt" ? x.status === "bezahlt" : f === "klaeren" ? OFC_AUFF_KLAER.includes(x.aufforderung) : x.soll_cent > 0))
+  const liste = d.mitglieder.filter(x => f === "alle" || (f === "hinweis" ? x.hinweise.length : f === "offen" ? x.offen_cent > 0 : f === "bezahlt" ? x.status === "bezahlt" : f === "klaeren" ? OFC_AUFF_KLAER.includes(x.aufforderung) : f === "vorgemerkt" ? x.kuendigung === "bereit" : x.soll_cent > 0))
     .filter(x => !q || [x.name, x.nummer].some(v => (v || "").toLowerCase().includes(q)));
   el.innerHTML = liste.map(x => { const i = d.mitglieder.indexOf(x), b = OFC_BST[x.status] || ["neutral", x.status || ""];
     return `<div class="v2-list-row">
@@ -6825,7 +6825,18 @@ function ofcBAuffKachel(d) {
       <div class="v2-sub" style="margin-top:6px">${stand}</div>
       <div class="v2-sub">${a.test_am ? `✓ Testmail an moin@ am ${esc(zeit(a.test_am))}` : "Testmail: noch keine"} · fällig 01.01.${d.jahr}, spätestens 14.01.${d.jahr} · Verwendungszweck ${d.jahr}-Mitgliedsnummer</div>
       <div class="v2-card-actions" style="margin-top:8px"><button class="v2-btn" data-act="ofc-auff-vorschau">👁 Vorschau & Testmail</button> ${start}${laeuft ? ` <button class="v2-btn" data-act="ofc-auff-stopp">⏸ Anhalten</button>` : ""}</div>
-      ${ofcBErinnerung(d)}`, "w12");
+      ${ofcBErinnerung(d)}${ofcBKuendigung(d)}`, "w12");
+}
+/* OFC_BEITRAGSLAUF B5: Kündigung ab 15.01. nur per Klick (Mail 4, danach Archiv) */
+function ofcBKuendigung(d) {
+  const k = d.kuendigung; if (!k) return "";
+  const lf = k.lauf || {}, laeuft = lf.aktion === "start";
+  const stand = !k.frei ? `Ab ${esc(datumDe(k.ab))}: Wer dann weder bezahlt hat noch auf Standard umgestellt ist, wird vorgemerkt (heute wären es ${k.spaeter}). Gekündigt wird nur per Klick.`
+    : laeuft ? `⏳ Kündigungen laufen – ${k.wartet} warten, ${k.gesendet} gekündigt.`
+    : `${k.bereit} vorgemerkt · ${k.gesendet} gekündigt${k.rueckfrage ? ` · ${k.rueckfrage} selbst prüfen` : ""}${k.fehler ? ` · ${k.fehler} Fehler` : ""}. Kündigungsmail, dann Archiv.`;
+  const alle = k.frei && k.bereit && !laeuft ? ` <button class="v2-btn pri" data-act="ofc-kue-start" data-val="${k.bereit}" ${k.test_am ? "" : "disabled title=\"Erst die Testmail senden\""}>✂️ Alle ${k.bereit} kündigen</button>` : "";
+  return `<div class="v2-ofc-erin"><div class="v2-sub"><b>✂️ Kündigung</b> · ${stand}${k.test_am ? ` · ✓ Testmail ${esc(zeit(k.test_am))}` : ""}</div>
+    <div class="v2-card-actions" style="margin-top:6px"><button class="v2-btn" data-act="ofc-kue-vorschau">👁 Kündigungsmail ansehen</button>${alle}${laeuft ? ` <button class="v2-btn" data-act="ofc-kue-stopp">⏸ Anhalten</button>` : ""}</div></div>`;
 }
 /* OFC_BEITRAGSLAUF B4: Erinnerung am 08.01. ab 10 Uhr automatisch, Trockenlauf-Liste am 07.01. per Telegram, Notbremse */
 function ofcBErinnerung(d) {
@@ -6843,6 +6854,9 @@ function ofcBErinnerung(d) {
 }
 function ofcBAuffBadge(x) {
   const a = x.aufforderung;
+  if (x.kuendigung === "gesendet") return `<span class="v2-badge err">✂️ gekündigt ${esc(datumDe((x.gekuendigt_mail_am || "").slice(0, 10)))}</span>`;
+  if (x.kuendigung === "bereit") return `<span class="v2-badge err">✂️ zur Kündigung vorgemerkt</span>`;
+  if (x.kuendigung === "wartet") return `<span class="v2-badge neutral">✂️ Kündigung wartet auf Versand</span>`;
   if (a === "gesendet" && x.erinnerung !== "gesendet") return `<span class="v2-badge ok">📧 aufgefordert ${esc(datumDe((x.aufgefordert_am || "").slice(0, 10)))}</span>`;
   if (a === "wartet") return `<span class="v2-badge neutral">📧 wartet auf Versand</span>`;
   if (x.erinnerung === "gesendet") return `<span class="v2-badge ok">📧 aufgefordert ${esc(datumDe((x.aufgefordert_am || "").slice(0, 10)))}</span><span class="v2-badge warn">🔔 erinnert ${esc(datumDe((x.erinnert_am || "").slice(0, 10)))}</span>`;
@@ -6850,6 +6864,7 @@ function ofcBAuffBadge(x) {
   return "";
 }
 function ofcBAuffKnopf(x) {
+  if (["bereit", "fehler"].includes(x.kuendigung)) return `<button class="v2-btn sm" data-act="ofc-kue-einzeln" data-id="${esc(x.nummer)}">✂️ kündigen</button>`;
   if (["rueckfrage", "fehler"].includes(x.aufforderung)) return `<button class="v2-btn sm" data-act="ofc-auff-einzeln" data-id="${esc(x.nummer)}">📧 einzeln senden</button>`;
   if (x.aufforderung === "gesendet" && x.offen_cent > 0) return `<button class="v2-btn sm" data-act="ofc-auff-einzeln" data-id="${esc(x.nummer)}" data-val="erneut">📧 erneut senden</button>`;
   return "";
@@ -6858,29 +6873,30 @@ async function ofcAuffVorschau(art) {
   art = art || "aufforderung";
   const v = await jget(`/api/ofc/beitraege/aufforderung?jahr=${OFC_B.jahr}&art=${art}`);
   if (!v || !v.ok) return alert((v && v.hinweis) || "Vorschau nicht möglich.");
-  const u = v.uebersicht, b = v.beispiel, erin = art === "erinnerung";
-  openModal(erin ? `🔔 Erinnerung ${v.jahr} (08.01.)` : `📧 Zahlungsaufforderung ${v.jahr}`, `<div class="v2-kv"><span>${erin ? "Bekämen sie heute" : "Bekommen die Mail"}</span><b>${u.bereit + u.wartet}</b></div>
-    <div class="v2-kv"><span>${erin ? "Schon erinnert" : "Schon aufgefordert"}</span><b>${u.gesendet}</b></div>
+  const u = v.uebersicht, b = v.beispiel, erin = art === "erinnerung", kue = art === "kuendigung";
+  openModal(kue ? `✂️ Kündigung ${v.jahr}` : erin ? `🔔 Erinnerung ${v.jahr} (08.01.)` : `📧 Zahlungsaufforderung ${v.jahr}`, `<div class="v2-kv"><span>${kue ? (u.ab && !u.frei ? "Wären heute vorgemerkt" : "Vorgemerkt") : erin ? "Bekämen sie heute" : "Bekommen die Mail"}</span><b>${kue && !u.frei ? u.spaeter : u.bereit + u.wartet}</b></div>
+    <div class="v2-kv"><span>${kue ? "Schon gekündigt" : erin ? "Schon erinnert" : "Schon aufgefordert"}</span><b>${u.gesendet}</b></div>
     <div class="v2-kv"><span>Beispiel</span><b class="v2-umbruch">${esc(b.name)} (${esc(b.nummer)}) · ${esc(b.zweck)}</b></div>
     <div class="v2-kv"><span>Betreff</span><b class="v2-umbruch">${esc(v.betreff)}</b></div>
     <pre class="v2-ofc-mailtext">${esc(v.text)}</pre>
     ${v.nicht_im_lauf.length ? `<div class="v2-tile-h" style="margin-top:12px"><span class="t">Nicht im Versand (${v.nicht_im_lauf.length})</span></div>
       ${v.nicht_im_lauf.map(x => `<div class="v2-list-row"><span class="v2-badge neutral">${esc(x.nummer)}</span><div class="grow"><b class="v2-umbruch">${esc(x.name)}</b><small>${esc(x.hinweis)}</small></div></div>`).join("")}` : ""}
-    <div class="v2-sub" style="margin-top:8px">Feste Vorlage, keine KI. Die Testmail geht an moin@hsvinside.de (Betreff mit [TEST]) und nutzt die Daten des Beispiels.${erin ? " Wer bis zum 08.01. zahlt oder auf Standard umgestellt ist, bekommt keine Erinnerung." : ""}</div>
-    <div class="v2-card-actions"><button class="v2-btn pri" data-act="${erin ? "ofc-erin-test" : "ofc-auff-test"}">✉️ Testmail an moin@ senden</button></div>`);
+    <div class="v2-sub" style="margin-top:8px">Feste Vorlage, keine KI. Die Testmail geht an moin@hsvinside.de (Betreff mit [TEST]) und nutzt die Daten des Beispiels.${erin ? " Wer bis zum 08.01. zahlt oder auf Standard umgestellt ist, bekommt keine Erinnerung." : ""}${kue ? " Nach dem Senden kommt das Mitglied ins Archiv (keine Nachrichten mehr), unbezahlte Karten kommender Spiele gehen an den Fanclub zurück, der Beitrag gilt als erlassen. Zurückholen: 👥 Mitglieder → wieder aufnehmen." : ""}</div>
+    <div class="v2-card-actions"><button class="v2-btn pri" data-act="${kue ? "ofc-kue-test" : erin ? "ofc-erin-test" : "ofc-auff-test"}">✉️ Testmail an moin@ senden</button></div>`);
 }
 async function ofcAuffAktion(aktion, nummer, erneut, anzahl, art) {
-  const j = OFC_B.jahr, x = nummer ? OFC_B.daten.mitglieder.find(m => m.nummer === nummer) : null, erin = art === "erinnerung";
-  const frage = { test: `Testmail der ${erin ? "Erinnerung" : "Zahlungsaufforderung"} ${j} an moin@hsvinside.de senden?`,
+  const j = OFC_B.jahr, x = nummer ? OFC_B.daten.mitglieder.find(m => m.nummer === nummer) : null, erin = art === "erinnerung", kue = art === "kuendigung";
+  const frage = { test: `Testmail der ${kue ? "Kündigungsmail" : erin ? "Erinnerung" : "Zahlungsaufforderung"} ${j} an moin@hsvinside.de senden?`,
     automatik: anzahl === "an" ? `Automatische Erinnerung am 08.01.${j} wieder einschalten?` : `Automatische Erinnerung am 08.01.${j} ausschalten? Dann geht am 08.01. keine Erinnerung raus.`,
-    start: `Zahlungsaufforderung ${j} jetzt an ${anzahl} Mitglieder senden?\n\nHöchstens 30 Mails je Stunde, der Rest geht automatisch raus. Gesendete Mails lassen sich nicht zurückholen.`,
+    start: kue ? `${anzahl} Mitglieder jetzt kündigen?\n\nJedes bekommt die Kündigungsmail und kommt danach ins Archiv. Höchstens 30 Mails je Stunde, der Rest geht automatisch raus. Gesendete Mails lassen sich nicht zurückholen.` : `Zahlungsaufforderung ${j} jetzt an ${anzahl} Mitglieder senden?\n\nHöchstens 30 Mails je Stunde, der Rest geht automatisch raus. Gesendete Mails lassen sich nicht zurückholen.`,
     stopp: erin ? "Erinnerung anhalten? Sie startet dann nicht erneut." : "Versand anhalten? Wer noch nicht aufgefordert ist, bleibt „bereit“.",
-    einzeln: x ? `Zahlungsaufforderung ${j} ${erneut ? "erneut " : ""}an ${x.name} (${x.adresse_maskiert}) senden?` : "" }[aktion];
+    einzeln: x ? (kue ? `${x.name} (${x.nummer}) kündigen?\n\nDie Kündigungsmail geht an ${x.adresse_maskiert}, danach kommt das Mitglied ins Archiv.` : `Zahlungsaufforderung ${j} ${erneut ? "erneut " : ""}an ${x.name} (${x.adresse_maskiert}) senden?`) : "" }[aktion];
   if (!frage || !confirm(frage)) return;
   const r = await jpost(`/api/ofc/beitraege/aufforderung/${aktion}`, { jahr: j, bestaetigt: true, nummer: nummer || "", erneut: !!erneut,
     anzahl: Number(anzahl) || 0, art: art || "aufforderung", an: anzahl === "an" });
   if (!r || r.ok === false) return alert((r && r.hinweis) || "Fehler.");
   if (aktion === "test") alert(`✓ Testmail an ${r.an} gesendet – bitte im Postfach prüfen.`);
+  if (aktion === "einzeln" && kue) alert(`✓ Gekündigt und archiviert${r.archiv && r.archiv.karten_frei ? ` – ${r.archiv.karten_frei} unbezahlte Karte(n) zurück an den Fanclub` : ""}.`);
   if (aktion === "start") alert(`✓ ${r.gesendet} gesendet${r.offen ? `, ${r.offen} folgen automatisch (höchstens 30 je Stunde)` : ""}${r.fehler ? ` · ${r.fehler} Fehler` : ""}.`);
   closeModal();
   return renderOfcBeitraege(true);
@@ -8344,6 +8360,11 @@ async function handleAct(act, el) {
     case "ofc-auff-stopp": return ofcAuffAktion("stopp");
     case "ofc-auff-einzeln": return ofcAuffAktion("einzeln", id, val === "erneut");
     case "ofc-erin-vorschau": return ofcAuffVorschau("erinnerung");
+    case "ofc-kue-vorschau": return ofcAuffVorschau("kuendigung");
+    case "ofc-kue-test": return ofcAuffAktion("test", "", false, 0, "kuendigung");
+    case "ofc-kue-start": return ofcAuffAktion("start", "", false, val, "kuendigung");
+    case "ofc-kue-stopp": return ofcAuffAktion("stopp", "", false, 0, "kuendigung");
+    case "ofc-kue-einzeln": return ofcAuffAktion("einzeln", id, false, 0, "kuendigung");
     case "ofc-erin-test": return ofcAuffAktion("test", "", false, 0, "erinnerung");
     case "ofc-erin-stopp": return ofcAuffAktion("stopp", "", false, 0, "erinnerung");
     case "ofc-erin-auto": return ofcAuffAktion("automatik", "", false, val, "erinnerung");
