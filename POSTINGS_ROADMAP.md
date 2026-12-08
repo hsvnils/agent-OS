@@ -4,9 +4,9 @@
 - Stand: 2026-12-08
 - Arbeitsbranch: `ai/plan-postings` (Plan); Umsetzung je Etappe auf eigenem Branch `ai/postings-p<n>`
 - Basiscommit: `1e767e6`
-- Naechster Schritt: P1 + P2 live seit 2026-12-08 15:28; P4 gebaut (CEO-Anweisung 2026-12-08, Branch `ai/postings-p4`) ->
-  Merge + Deploy, Readback; P3 (CEO-Go 2026-12-08) als Naechstes: zuerst Beispielbilder (iPhone, iPad, Rechner).
-  Nachholen der bisherigen Beitraege laeuft je Nacht (Fortschritt am 2026-12-09 pruefen).
+- Naechster Schritt: P1 + P2 live seit 2026-12-08 15:28; P4 + P3 gebaut (Branches `ai/postings-p4`, `ai/postings-p3`) ->
+  Merge + Deploy, Readback, Sichtabnahme P3; Nachholen der bisherigen Beitraege laeuft je Nacht (Fortschritt am 2026-12-09
+  pruefen), Speicherbedarf nach einer Woche messen.
 - Hinweis: Diese Roadmap ist ein geplanter Ablauf und wird nur durch einen ausdruecklichen CEO-Auftrag zur aktuellen Arbeit.
   Sie aktiviert keine Umsetzung automatisch.
 
@@ -114,6 +114,11 @@ der Data API (`snippet.title`, `snippet.description`, `snippet.thumbnails`).
 - Endpunkt nur lesend (`GET /api/reichweite/postings` mit Filtern, seitenweise).
 - **Erst Beispielbilder (iPhone, iPad, Rechner), dann finaler Einbau** (CEO-Regel).
 - Gate: Tests mit Gegenprobe, Sichtabnahme CEO.
+- **Stand 2026-12-08: gebaut.** Beispiele (iPhone, iPad, Rechner, echte Zahlen der letzten 30 Tage) vom CEO abgenommen
+  („passt, bau P3 final ein“). `orchestrator/core/social_postings.py` (`kennzahlen` je Kanal, `liste` mit Filtern, Sortierung,
+  Summen, Seiten), Endpunkte `/api/reichweite/postings` und `/api/reichweite/bild/...`, Seite `renderPostings` (Details in
+  `UI.md`). Beim Bauen: Story-Formate (IMAGE/VIDEO) immer als „Story“, iPad-Bildspalte fest 64 px, iPhone kurze Beschriftungen.
+  Tests `orchestrator/tests/test_postings_seite.py` (7), 8 Gegenproben rot.
 
 ### P4 Alle Konto- und Seitenzahlen jeden Tag (CEO-Anweisung 2026-12-08)
 - CEO: „Ich will alle Zahlen, die du von Meta bekommen kannst, jeden Tag speichern, um sehr detaillierte Darstellungen zu

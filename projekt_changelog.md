@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-08 15:55] — Claude Code
+- **Was:** POSTINGS P3 final eingebaut (Beispiele abgenommen): neuer Unterpunkt „🧾 Postings“ unter Social-Media -- alle Beitraege und Stories von Instagram, Facebook und YouTube mit Vorschaubild, Kanal, Format, Datum, Text-Anfang, Aufrufen, Erreichten, Interaktionen, Engagement und +Follower; Filter (Kanal, Art, Zeitraum, Textsuche), Sortierung nach jeder Zahl, 50 je Seite, Klick -> Verlauf mit allen Werten. Neues Modul `orchestrator/core/social_postings.py` (Zahlen je Kanal vereinheitlicht), Endpunkte `/api/reichweite/postings` und `/api/reichweite/bild/<plattform>/<id>`. Style v150 / App v257.
+- **Warum:** CEO-Go 2026-12-08 fuer P3, Beispiele abgenommen („passt, bau P3 final ein“).
+- **Betroffen:** `orchestrator/core/social_postings.py` (neu), `orchestrator/channels/web/app.py`, `orchestrator/channels/web/static/app-v2.js`, `orchestrator/channels/web/static/style-v2.css`, `orchestrator/channels/web/static/index-v2.html`, `orchestrator/tests/test_postings_seite.py` (neu, 7 Tests), `UI.md`, `docs/datenfluesse.md`, `POSTINGS_ROADMAP.md`, `ROADMAP.md`, `projekt_changelog.md`. Suite 2222 gruen.
+
 ## [2026-12-08 15:47] — Claude Code
 - **Was:** POSTINGS P4 „alle Meta-Zahlen jeden Tag“: offizielle Meta-Referenzen ausgelesen und jede Kennzahl live an den eigenen Konten geprueft (93 liefern, 38 abgeschaltet bzw. nur mit Monetarisierungsrecht); neu gesichert: Facebook-Seite 20+ weitere Tageswerte (`SEITE_TAG`), Aufrufe aus Werbung/organisch, Follower nach Land/Stadt; Instagram-Konto Reposts, Website-Klicks, alle Werte je Format, Profil-Klicks nach Art, neue Follower laut Meta, Zielgruppe der Interagierenden/Erreichten (Monat, Woche); je Inhalt Reposts, Story-Link-Klicks, Facebook-Aufrufe nach Herkunft und alle Videowerte. Echtprobe auf der NAS ohne Fehler. Plan um P4 ergaenzt (Reihenfolge P1, P2, P4, P3).
 - **Warum:** CEO 2026-12-08 („ICH WILL ALLE ZAHLEN DIE DU VON META BEKOMMEN KANNST, JEDEN TAG SPEICHERN“).
