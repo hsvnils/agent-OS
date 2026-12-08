@@ -877,7 +877,8 @@ def betrieb_status():
     """Fuer den Waechter auf dem MACO470 (BETRIEB_ROADMAP Etappe 3): Bot-Herzschlag + haengende Telegram-Meldungen."""
     from ...core.betriebswaechter import status as _status
     return _status(ROOT / "orchestrator" / "state" / "bot_herzschlag.json", ROOT / "notifications" / "log.jsonl",
-                   tageslauf=ROOT / "meta_zahlen" / "tageslauf.json")     # SOCIAL_ZAHLEN_NETZ N3: Frische-Warnung
+                   tageslauf=ROOT / "meta_zahlen" / "tageslauf.json",     # SOCIAL_ZAHLEN_NETZ N3: Frische-Warnung
+                   stories_lauf=ROOT / "meta_zahlen" / "stories_lauf.json")  # N4: Lebenszeichen des Story-Laufs
 
 
 @app.get("/api/antraege/{antrag_id}")

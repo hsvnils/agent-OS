@@ -6,7 +6,8 @@
 - Basiscommit: `229d4e2`
 - Naechster Schritt: N1 + N2 live seit 2026-12-08 (Deploy geprueft, erster Lauf 09:08 alle vier Teile ok,
   `meta_zahlen/tageslauf.json` angelegt) -> drei Naechte beobachten (Gate N2, bis 2026-12-11). N3 live seit 2026-12-08 09:56
-  (erster Luecken-Lauf ok, keine Luecken; Waechter sieht `social_alter_h`). N4/N5 erst nach CEO-Go, N6 ist CEO-Tor.
+  (erster Luecken-Lauf ok, keine Luecken; Waechter sieht `social_alter_h`). N4 gebaut (CEO-Go 2026-12-08, Branch `ai/social-netz-n4`) -> Merge +
+  Deploy. N5 erst nach CEO-Go, N6 ist CEO-Tor.
 - Hinweis: Diese Roadmap ist ein geplanter Ablauf und wird nur durch einen ausdruecklichen CEO-Auftrag zur aktuellen Arbeit.
   Sie aktiviert keine Umsetzung automatisch.
 
@@ -118,6 +119,12 @@ auch wenn sich nichts geaendert hat. Faellt ein Lauf aus, wird er **am selben Ta
 ### N4 Stories pruefen und absichern (klein, Risiko niedrig)
 - Ursachenklaerung entfaellt: Stories werden gesichert (Befund 7, korrigiert). Uebrig bleibt die Absicherung.
 - Story-Lauf mit Lebenszeichen: jede Stunde ein Vermerk „geprueft, n Stories sichtbar“, Warnung bei 3 Stunden ohne Lauf.
+- **Stand 2026-12-08: gebaut.** `meta_zahlen.stories_vermerk` schreibt nach jedem Story-Lauf (auch ohne Zugang, dann mit
+  Grund) `meta_zahlen/stories_lauf.json`: Zeit, sichtbare Stories, neu gesicherte Staende, Fehler, ok (Story-Liste abrufbar),
+  Verlauf einer Woche. Der Vermerk steht vor der langen Beitrags-Nachfuehrung -- haengt diese, faellt auch das auf.
+  `GET /api/betrieb/status` liefert `stories_alter_h`, der Waechter auf dem MACO470 meldet ab 3 h ohne Lebenszeichen (zwei
+  Pruefungen in Folge, Erinnerung je 24 h, Entwarnung). Nebenbei behoben: ohne Instagram-Zugang brach der Story-Thread jede
+  Stunde mit einem NameError ab (BF-123). Tests `TestN4Stories` 1-3, 5 Gegenproben rot.
 
 ### N5 Abdeckung sichtbar machen (klein, Risiko niedrig)
 - LUNA-OS (Social-Media -> Reichweiten): Abdeckungsuebersicht Reihe x letzte 30 Tage (✓ gesichert, ↺ nachgetragen, ✗ fehlt).
