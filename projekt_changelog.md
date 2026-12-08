@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-08 09:47] — Claude Code
+- **Was:** `ai/social-netz-n3` nach `main` gemergt (SOCIAL_ZAHLEN_NETZ N3: Luecken-Waechter mit Nachtrag, Frische-Warnung ueber den MACO470-Waechter). Deploy braucht Neustart von `luna-telegram` und `luna-os`.
+- **Warum:** CEO-Go 2026-12-08 fuer Merge, Push und Deploy.
+- **Betroffen:** `main`, `projekt_changelog.md`; Branch `ai/social-netz-n3` geloescht.
+
 ## [2026-12-08 09:19] — Claude Code
 - **Was:** SOCIAL_ZAHLEN_NETZ N3 gebaut: Luecken-Waechter `orchestrator/core/social_luecken.py` als fuenfter Teil `luecken` des Social-Laufs -- prueft je Nacht 30 Tage aller Tagesreihen (je ab Beginn der taeglichen Fuehrung), holt Fehlendes bei Meta nach (Facebook bis 90 Tage, Instagram-Tage, 7-Tage-Fenster), rechnet die Engagement-Rate aus den gesicherten Staenden nach (`meta_zahlen.engagement_am`, markiert `nachgetragen`; Rechnung dafuer aus `dashboard` in `engagement_rate` herausgeloest) und vermerkt nicht mehr Holbares als `fehlt` mit einmaliger Telegram-Meldung. Frische-Warnung: `/api/betrieb/status` liefert `social_alter_h`, der Waechter auf dem MACO470 meldet ab 26 h ohne gesicherte Social-Zahlen. Probe an einer Datenkopie: keine Luecken, nachgerechnete Engagement-Rate = gespeicherte.
 - **Warum:** CEO-Go 2026-12-08 fuer N3.
