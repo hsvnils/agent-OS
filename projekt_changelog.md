@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-08 10:16] — Claude Code
+- **Was:** Deploy SOCIAL_ZAHLEN_NETZ N4 auf der NAS geprueft: vier Code-Dateien md5-gleich mit main; erster Story-Vermerk 10:16 (2 Stories sichtbar, 2 Staende neu gesichert, ok); `/api/betrieb/status` liefert `stories_alter_h`; Waechter auf dem MACO470 im Probelauf ohne Befund. CEO-Wunsch gemerkt: mehrere Container kuenftig in einem einzigen Neustart-Befehl.
+- **Warum:** CEO meldet „Deploy gemacht“; Abnahme read-only.
+- **Betroffen:** `SOCIAL_ZAHLEN_NETZ_ROADMAP.md`, `ROADMAP.md`, `projekt_changelog.md`
+
 ## [2026-12-08 10:03] — Claude Code
 - **Was:** `ai/social-netz-n4` nach `main` gemergt (SOCIAL_ZAHLEN_NETZ N4: Lebenszeichen des Story-Laufs, 3-h-Warnung ueber den MACO470-Waechter, BF-123). Deploy braucht Neustart von `luna-telegram` und `luna-os`.
 - **Warum:** CEO-Go 2026-12-08 fuer Merge, Push und Deploy.
