@@ -18,6 +18,11 @@ Eintragsformat:
 ## Eintraege
 
 ## [2026-12-08 10:03] — Claude Code
+- **Was:** `ai/social-netz-n4` nach `main` gemergt (SOCIAL_ZAHLEN_NETZ N4: Lebenszeichen des Story-Laufs, 3-h-Warnung ueber den MACO470-Waechter, BF-123). Deploy braucht Neustart von `luna-telegram` und `luna-os`.
+- **Warum:** CEO-Go 2026-12-08 fuer Merge, Push und Deploy.
+- **Betroffen:** `main`, `projekt_changelog.md`; Branch `ai/social-netz-n4` geloescht.
+
+## [2026-12-08 10:03] — Claude Code
 - **Was:** SOCIAL_ZAHLEN_NETZ N4 gebaut: stuendliches Lebenszeichen des Story-Laufs (`meta_zahlen.stories_vermerk` -> `meta_zahlen/stories_lauf.json`: geprueft, n Stories sichtbar, neu gesichert, Fehler, Verlauf einer Woche), `/api/betrieb/status` liefert `stories_alter_h`, der Waechter auf dem MACO470 meldet ab 3 h ohne Lebenszeichen. Nebenbei BF-123 behoben (NameError im Story-Thread ohne Instagram-Zugang).
 - **Warum:** CEO-Go 2026-12-08 fuer N4.
 - **Betroffen:** `orchestrator/core/meta_zahlen.py`, `orchestrator/core/betriebswaechter.py`, `orchestrator/channels/telegram/bot.py`, `orchestrator/channels/web/app.py`, `orchestrator/tests/test_social_netz.py` (+3 Tests), `orchestrator/tests/test_betriebswaechter.py`, `SOCIAL_ZAHLEN_NETZ_ROADMAP.md`, `ROADMAP.md`, `docs/datenfluesse.md`, `docs/bekannte-fehler.md`, `projekt_changelog.md`. Suite 2173 gruen.
