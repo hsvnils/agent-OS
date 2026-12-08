@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-08 12:34] — Claude Code
+- **Was:** N6a YouTube-Kanal-Inhaber vermerkt (Hauptkonto des CEO direkt, kein Brand-Account) und die Folge fuer die Zustimmung (eigener, nur-lesender YouTube-Token mit dem Hauptkonto; Freigabe in N6b).
+- **Warum:** CEO-Rueckmeldung mit Bildschirmfoto aus YouTube Studio -> Berechtigungen.
+- **Betroffen:** `SOCIAL_ZAHLEN_NETZ_ROADMAP.md`, `projekt_changelog.md`
+
 ## [2026-12-08 12:25] — Claude Code
 - **Was:** `ai/social-netz-n6-plan` nach `main` gemergt (N6 Plan und Bewertung TikTok/YouTube). CEO-Rueckmeldung zu N6a in der Roadmap vermerkt: YouTube gewuenscht (Anleitung fuer die Vorarbeiten an den CEO), TikTok vermutlich Business-Konto (CEO prueft in der App).
 - **Warum:** CEO-Go 2026-12-08 fuer Merge und Push; CEO-Rueckmeldung zu YouTube/TikTok.

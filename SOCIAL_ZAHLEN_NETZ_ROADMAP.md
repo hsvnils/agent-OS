@@ -201,6 +201,10 @@ auch wenn sich nichts geaendert hat. Faellt ein Lauf aus, wird er **am selben Ta
   zwei YouTube-Schnittstellen im Google-Projekt „LUNA“ aktivieren, zwei Lese-Rechte im Zustimmungsbildschirm eintragen). TikTok
   ist nach Einschaetzung des CEO bereits ein Business-Konto -- Pruefung durch den CEO in der App steht aus. Bau (N6c) erst nach
   Rueckmeldung und Go.
+- **CEO 2026-12-08 (N6a, Teil 2):** Kanal-Inhaber geprueft (YouTube Studio -> Berechtigungen): Inhaber ist das **Hauptkonto
+  des CEO direkt, kein Brand-Account**, keine weiteren Berechtigten. Folge: die Zustimmung fuer YouTube muss mit dem Hauptkonto
+  erfolgen -- bewusste, eng begrenzte Ausnahme von der Abschottung (2026-09-28): eigener Token nur mit
+  `yt-analytics.readonly` + `youtube.readonly`, getrennt von LUNAs Google-Zugang; Freigabe dafuer ist Teil von N6b.
 
 Reihenfolge: N1 -> N2 -> N3 -> N4 -> N5; N6 unabhaengig, nur nach CEO-Go.
 
