@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-08 12:25] — Claude Code
+- **Was:** `ai/social-netz-n6-plan` nach `main` gemergt (N6 Plan und Bewertung TikTok/YouTube). CEO-Rueckmeldung zu N6a in der Roadmap vermerkt: YouTube gewuenscht (Anleitung fuer die Vorarbeiten an den CEO), TikTok vermutlich Business-Konto (CEO prueft in der App).
+- **Warum:** CEO-Go 2026-12-08 fuer Merge und Push; CEO-Rueckmeldung zu YouTube/TikTok.
+- **Betroffen:** `main`, `SOCIAL_ZAHLEN_NETZ_ROADMAP.md`, `projekt_changelog.md`; Branch `ai/social-netz-n6-plan` geloescht.
+
 ## [2026-12-08 12:16] — Claude Code
 - **Was:** SOCIAL_ZAHLEN_NETZ N6 geplant: Bewertung TikTok/YouTube taeglich (YouTube Analytics API -- Tageswerte, rueckwirkend nachholbar, kostenlos; TikTok Display API mit taeglichem Stand oder TikTok API for Business mit Tageswerten nur fuer Business-Konto), Sicherheit (zwei neue feste Schnittstellen -> CISO), Kostenvoranschlag 0 EUR, Etappen N6a-N6e mit je eigenem CEO-Go. Keine Zugaenge angelegt, kein Code.
 - **Warum:** CEO-Go 2026-12-08 fuer N6 (Planungsetappe, CEO-Tor fuer neue Zugaenge).

@@ -197,6 +197,10 @@ auch wenn sich nichts geaendert hat. Faellt ein Lauf aus, wird er **am selben Ta
     erstelle ich), Zustimmung mit dem TikTok-Konto.
   - *N6e TikTok bauen:* taeglicher Stand bzw. Tageswerte, Waechter und Abdeckung wie oben.
   - Gate je Etappe wie bei N1-N5 (Tests mit Gegenprobe, Readback auf der NAS, eine Woche ohne Luecke).
+- **CEO 2026-12-08 (N6a, Teil 1):** YouTube „klingt gut“ -- Anleitung fuer die Vorarbeiten erhalten (Kanal-Inhaber pruefen,
+  zwei YouTube-Schnittstellen im Google-Projekt „LUNA“ aktivieren, zwei Lese-Rechte im Zustimmungsbildschirm eintragen). TikTok
+  ist nach Einschaetzung des CEO bereits ein Business-Konto -- Pruefung durch den CEO in der App steht aus. Bau (N6c) erst nach
+  Rueckmeldung und Go.
 
 Reihenfolge: N1 -> N2 -> N3 -> N4 -> N5; N6 unabhaengig, nur nach CEO-Go.
 
