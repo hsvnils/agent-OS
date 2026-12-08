@@ -31,7 +31,21 @@ REIHEN: dict[tuple[str, str], tuple[str, str | None, str]] = {
     ("engagement", "alle"): ("2026-12-06", "engagement", "keine Rohdaten fuer die Berechnung"),
     ("stand", "instagram"): ("2026-12-08", None, "Meta liefert den Profil-Stand nur fuer heute"),
     ("demografie", "instagram"): ("2026-12-08", None, "Meta liefert die Zielgruppe nur fuer heute"),
+    # N6c: YouTube -- „erster“ = ab dem ersten gesicherten Tag (vorher keine Reihe); Tageswerte immer nachholbar
+    ("tag", "youtube"): ("erster", "youtube", "YouTube liefert den Tag nicht"),
+    ("einnahmen", "youtube"): ("erster", "youtube", "YouTube liefert die Einnahmen des Tages nicht"),
+    ("stand", "youtube"): ("erster", None, "YouTube liefert den Abonnenten-Stand nur fuer heute"),
 }
+VERZUG = {("tag", "youtube"): 3, ("einnahmen", "youtube"): 3}   # Tage nach gestern, die noch fehlen duerfen (Plattform-Verzug)
+IMMER_NACHHOLBAR = {"youtube"}                                   # nie „letzte Chance“: YouTube liefert die ganze Historie
+
+
+def _seit(meta: "mz.MetaZahlen", reihe: tuple[str, str], seit: str) -> str | None:
+    """Startdatum der taeglichen Fuehrung; „erster“ = erster gesicherter Tag (None = Reihe hat noch keine Daten)."""
+    if seit != "erster":
+        return seit
+    tage = meta.tage(reihe[1], reihe[0])
+    return min(tage) if tage else None
 
 
 def _name(reihe: tuple[str, str]) -> str:
@@ -48,8 +62,11 @@ def luecken(meta: "mz.MetaZahlen", heute: date, *, tage: int = PRUEF_TAGE) -> di
     schon = vermerkte(meta)
     out = {}
     for reihe, (seit, _, _) in REIHEN.items():
+        seit = _seit(meta, reihe, seit)
+        if seit is None:
+            continue
         da = set(meta.tage(reihe[1], reihe[0]))
-        fehlt = [d for d in ((heute - timedelta(days=i)).isoformat() for i in range(tage, 0, -1))
+        fehlt = [d for d in ((heute - timedelta(days=i)).isoformat() for i in range(tage, VERZUG.get(reihe, 0), -1))
                  if d >= seit and d not in da and (_name(reihe), d) not in schon]
         if fehlt:
             out[reihe] = fehlt
@@ -57,7 +74,7 @@ def luecken(meta: "mz.MetaZahlen", heute: date, *, tage: int = PRUEF_TAGE) -> di
 
 
 def nachtragen(meta: "mz.MetaZahlen", rw, heute: date, *, seite: tuple = ("", ""), instagram: tuple = ("", ""),
-               http=None, von: str = "LUNA", tage: int = PRUEF_TAGE) -> dict:
+               http=None, von: str = "LUNA", tage: int = PRUEF_TAGE, youtube=None) -> dict:
     """Luecken suchen, Nachholbares holen bzw. nachrechnen, den Rest als `fehlt` vermerken.
     -> {luecken: {reihe: n}, nachgetragen: {reihe: n}, fehlt_neu: [{reihe, datum, grund}], offen: {reihe: [tage]},
         fehler: {...}}."""
@@ -70,6 +87,10 @@ def nachtragen(meta: "mz.MetaZahlen", rw, heute: date, *, seite: tuple = ("", ""
         res = mz.facebook_lauf(meta, rw, seite[0], seite[1], heute, tage=n, beitraege=False, einnahmen=True,
                                einnahmen_tage=n, http=http, von=von)
         fehler.update({f"facebook_{k}": v for k, v in (res.get("fehler") or {}).items()})
+    if "youtube" in arten and youtube is not None:                   # N6c: `youtube(n)` holt die letzten n Tage neu
+        fruehester = min(d for r, ds in vorher.items() if REIHEN[r][1] == "youtube" for d in ds)
+        res = youtube((heute - date.fromisoformat(fruehester)).days + 1)
+        fehler.update({f"youtube_{k}": v for k, v in (res.get("fehler") or {}).items()})
     ig, tok = instagram
     if ig and tok and ("tag", "instagram") in vorher:
         raeume = [(date.fromisoformat(d), date.fromisoformat(d) + timedelta(days=1)) for d in vorher[("tag", "instagram")]]
@@ -102,7 +123,7 @@ def nachtragen(meta: "mz.MetaZahlen", rw, heute: date, *, seite: tuple = ("", ""
     for reihe, ds in nachher.items():
         art, grund = REIHEN[reihe][1], REIHEN[reihe][2]
         for d in ds:
-            if art is None or art == "engagement" or d <= letzter_tag:
+            if art is None or art == "engagement" or (d <= letzter_tag and art not in IMMER_NACHHOLBAR):
                 fehlt_neu.append({"reihe": _name(reihe), "datum": d, "grund": grund})
             else:
                 offen.setdefault(_name(reihe), []).append(d)
@@ -132,14 +153,16 @@ def meldung(res: dict, max_zeilen: int = 6) -> str:
 NAMEN = {("tag", "facebook"): "Facebook · Tageswerte", ("einnahmen", "facebook"): "Facebook · Einnahmen",
          ("tag", "instagram"): "Instagram · Tageswerte", ("fenster7", "instagram"): "Instagram · 7-Tage-Wert",
          ("stand", "instagram"): "Instagram · Follower-Stand", ("demografie", "instagram"): "Instagram · Zielgruppe",
-         ("engagement", "alle"): "Engagement-Rate"}
+         ("engagement", "alle"): "Engagement-Rate", ("tag", "youtube"): "YouTube · Tageswerte",
+         ("einnahmen", "youtube"): "YouTube · Einnahmen", ("stand", "youtube"): "YouTube · Abonnenten-Stand"}
 
 
 def abdeckung(meta: "mz.MetaZahlen", heute: date, *, tage: int = 30) -> dict:
     """SOCIAL_ZAHLEN_NETZ N5: Abdeckung je Reihe fuer die letzten `tage` Tage bis heute -- je Tag ein Zustand:
     `ok` gesichert, `nach` vom Luecken-Waechter nachgetragen (Ereignis `nachtrag` bzw. `nachgetragen`), `fehlt` vermerkt
-    nicht mehr holbar, `offen` noch nicht da (wird noch nachgeholt), `morgen` Tageswert von heute (kommt erst morgen),
-    `vor` vor Beginn der taeglichen Fuehrung und ohne Eintrag. Liest log.jsonl einmal."""
+    nicht mehr holbar, `offen` noch nicht da (wird noch nachgeholt), `morgen` kommt noch (Tageswert von heute bzw. innerhalb
+    des Plattform-Verzugs, z. B. YouTube 3 Tage), `vor` vor Beginn der taeglichen Fuehrung und ohne Eintrag. Reihen ohne
+    Startdatum („erster“ und noch keine Daten) fehlen in der Anzeige. Liest log.jsonl einmal."""
     tage_liste = [(heute - timedelta(days=i)).isoformat() for i in range(tage - 1, -1, -1)]
     da, nach, fehlt = set(), set(), set()
     for e in meta._log():
@@ -156,13 +179,23 @@ def abdeckung(meta: "mz.MetaZahlen", heute: date, *, tage: int = 30) -> dict:
         if e.get("nachgetragen"):
             nach.add((_name(r), d))
     reihen = []
+    erste_tage: dict = {}
+    for e in meta._log():
+        r = (e.get("typ"), e.get("plattform"))
+        if r in REIHEN and REIHEN[r][0] == "erster" and e.get("datum"):
+            erste_tage[r] = min(erste_tage.get(r, "9999"), str(e["datum"]))
     for r, (seit, art, _) in REIHEN.items():
+        if seit == "erster":
+            if r not in erste_tage:
+                continue
+            seit = erste_tage[r]
         tag_reihe = r[0] in ("tag", "einnahmen", "fenster7")        # Wert gehoert zum Vortag des Laufs
+        kommt_noch = {(heute - timedelta(days=i)).isoformat() for i in range(0, VERZUG.get(r, 0) + (1 if tag_reihe else 0))}
         zellen = []
         for d in tage_liste:
             if (r, d) in da:
                 z = "nach" if (_name(r), d) in nach else "ok"
-            elif tag_reihe and d == tage_liste[-1]:
+            elif d in kommt_noch:
                 z = "morgen"
             elif (_name(r), d) in fehlt:
                 z = "fehlt"

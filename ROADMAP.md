@@ -64,7 +64,7 @@ Diese Datei ist die **Master-Roadmap**. Neue Roadmaps entstehen nach `governance
 
 | Roadmap | Thema | Art |
 |---|---|---|
-| `SOCIAL_ZAHLEN_NETZ_ROADMAP.md` | Dichtes Netz fuer Social-Media-Zahlen: jede Zahl jeden Tag sichern, Nachholen/Nachversuch, Luecken-Waechter mit Nachtrag, Abdeckung in LUNA-OS, TikTok/YouTube (Planung) | in Umsetzung (N1+N2 live 2026-12-08, Gate drei Naechte; N3 live 2026-12-08; N4 live 2026-12-08; N5 live 2026-12-08; Woche ohne Luecke bis 15.12., dann CEO-Abnahme; N6 geplant (wartet auf CEO-Angaben + CEO-Tor)) |
+| `SOCIAL_ZAHLEN_NETZ_ROADMAP.md` | Dichtes Netz fuer Social-Media-Zahlen: jede Zahl jeden Tag sichern, Nachholen/Nachversuch, Luecken-Waechter mit Nachtrag, Abdeckung in LUNA-OS, TikTok/YouTube (Planung) | in Umsetzung (N1+N2 live 2026-12-08, Gate drei Naechte; N3 live 2026-12-08; N4 live 2026-12-08; N5 live 2026-12-08; Woche ohne Luecke bis 15.12., dann CEO-Abnahme; N6c YouTube gebaut 2026-12-08 (Zustimmung CEO offen), TikTok offen) |
 | `UI_FEINSCHLIFF_ROADMAP.md` | LUNA-OS Feinschliff: leere Flaechen und Asymmetrien auf allen Seiten (80 Ansichten, iPhone + Rechner gemessen), 12 Befunde, Etappen F0-F7 | abgeschlossen (2026-12-07, CEO-Sichtabnahme: F0-F7) |
 | `SAMMEL_OFFEN_ROADMAP.md` | Sammelliste offener Punkte vom 2026-12-07 (16 Punkte, je mit Quell-Roadmap); erledigter Punkt zieht die Quell-Roadmap mit (Doku-Check `pruefe_sammel`) | geplant -- zurueckgestellt (CEO 2026-12-07: Dringendes zuerst) |
 | `META_ZAHLEN_ROADMAP.md` | Meta-Zahlen automatisch: Facebook-Seite, Reels/Beitraege, Instagram (aktuelle Metriken, Zielgruppe, Stories), geschaetzte Facebook-Einnahmen, Metrik-Waechter | abgeschlossen (2026-12-07, CEO-Gesamtabnahme) |

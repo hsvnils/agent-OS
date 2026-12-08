@@ -1697,6 +1697,22 @@ def _social_aufgaben(ctx, jetzt) -> dict:
             return False, "Profil-Stand nicht abrufbar"
         return (True, "") if ir["letzter_tag"] >= gestern else (False, f"Tageswerte nur bis {ir['letzter_tag'] or '-'}")
 
+    def youtube_abruf(tage=None, rueckblick=False):     # SOCIAL_ZAHLEN_NETZ N6c: eigener Kanal, nur lesend
+        from ...core import youtube_zahlen as _yz
+        return _yz.youtube_lauf(meta(), _RW(ROOT / "reichweite" / "log.jsonl"), _yz.GoogleAbruf(env), jetzt.date(),
+                                **({"tage": tage} if tage else {}), rueckblick=rueckblick)
+
+    def youtube():
+        from ...core import youtube_zahlen as _yz
+        if not _mz.aktiv(env) or not _yz.verfuegbar(env):
+            return True, "nicht eingerichtet"           # (noch) kein YouTube-Zugang: heute nichts zu tun, Hinweis merken
+        yr = youtube_abruf()
+        print(f"[youtube] {yr['tage_neu']} Tage, {yr['einnahmen_neu']} Einnahmen-Tage, {yr['videos']} Videos "
+              f"({yr.get('videos_neu', 0)} neue Staende), {yr['wochen']} Wochen"
+              + (f", Fehler bei {', '.join(sorted(yr['fehler']))}" if yr["fehler"] else ""), flush=True)
+        _mzw.pruefen("youtube", {k: v for k, v in yr["fehler"].items() if k != "einnahmen"}, notify=_mzn)
+        return _yz.lauf_ok(yr, jetzt.date())
+
     def engagement():
         if not _mz.aktiv(env):
             return True, ""
@@ -1709,8 +1725,10 @@ def _social_aufgaben(ctx, jetzt) -> dict:
         if not _mz.aktiv(env):
             return True, ""
         from ...core import social_luecken as _sl
+        from ...core import youtube_zahlen as _yz
         res = _sl.nachtragen(meta(), _RW(ROOT / "reichweite" / "log.jsonl"), jetzt.date(),
-                             seite=_mz.seite_aus_env(env), instagram=_mz.instagram_aus_env(env))
+                             seite=_mz.seite_aus_env(env), instagram=_mz.instagram_aus_env(env),
+                             youtube=(lambda n: youtube_abruf(tage=n)) if _yz.verfuegbar(env) else None)
         print(f"[social] Luecken {res['luecken'] or 'keine'}, nachgetragen {res['nachgetragen'] or '-'}, "
               f"fehlt {len(res['fehlt_neu'])}, offen {sum(len(v) for v in res['offen'].values())}", flush=True)
         text = _sl.meldung(res)
@@ -1718,8 +1736,8 @@ def _social_aufgaben(ctx, jetzt) -> dict:
             _mzn(text, abteilung="CDO", kategorie="fehler", quelle="meta_zahlen", nach_briefing=False)
         return True, ""
 
-    return {"reichweite": reichweite, "facebook": facebook, "instagram": instagram, "engagement": engagement,
-            "luecken": luecken}
+    return {"reichweite": reichweite, "facebook": facebook, "instagram": instagram, "youtube": youtube,
+            "engagement": engagement, "luecken": luecken}
 
 
 def _start_social_loop(ctx) -> None:
@@ -1738,6 +1756,9 @@ def _start_social_loop(ctx) -> None:
             try:
                 jetzt = datetime.now(ZoneInfo("Europe/Berlin"))
                 status = st.Tagesstatus(ROOT / "meta_zahlen" / "tageslauf.json")
+                from ...core.youtube_zahlen import verfuegbar as _yt_da
+                if _yt_da(ctx.secret_dict or {}):           # N6c: Zugang neu da -> YouTube heute gleich nachholen
+                    st.neu_einrichten(status, jetzt.date().isoformat(), "youtube")
                 if st.faellige_teile(status, jetzt):
                     erg = st.tageslauf(status, jetzt, _social_aufgaben(ctx, jetzt))
                     print("[social] " + ", ".join(f"{t} {'ok' if ok else 'offen: ' + f}" for t, (ok, f) in erg.items()), flush=True)

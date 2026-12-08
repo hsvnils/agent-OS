@@ -10,7 +10,8 @@
   2 Stories sichtbar, 2 Staende gesichert). N5 live seit 2026-12-08 (Abdeckung in LUNA-OS, alle Reihen
   vollstaendig; Sichtabnahme CEO 2026-12-08 ok). To-do `A-2f7b3ebe` (15.12.): eine Woche ohne Luecke beobachten (bis 2026-12-15) und CEO-Abnahme der
   Roadmap. N6: Plan und Bewertung stehen (2026-12-08); naechster Schritt N6a
-  -- CEO-Angaben zu YouTube-Kanal und TikTok-Kontotyp, dann CEO-Tor/CISO fuer die Zugaenge.
+  -- YouTube: Kanal-Inhaber geklaert, N6b freigegeben, N6c gebaut -> Merge, Deploy, Zustimmung durch den
+  CEO. TikTok: Kontotyp offen.
 - Hinweis: Diese Roadmap ist ein geplanter Ablauf und wird nur durch einen ausdruecklichen CEO-Auftrag zur aktuellen Arbeit.
   Sie aktiviert keine Umsetzung automatisch.
 
@@ -210,6 +211,20 @@ auch wenn sich nichts geaendert hat. Faellt ein Lauf aus, wird er **am selben Ta
   wuenscht auch die geschaetzten YouTube-Einnahmen je Tag) und `youtube.readonly`, mit Begruendung; **keine** Pruefung bei
   Google eingereicht (eigener Kanal, Hinweis „App nicht ueberprueft“ wird bei der Zustimmung weggeklickt). Offen: Freigabe
   N6b, TikTok-Kontotyp.
+- **CEO 2026-12-08: Freigabe N6b erteilt** (YouTube nur lesend inkl. Einnahmen ueber das Kanal-Inhaberkonto).
+- **N6c gebaut 2026-12-08** (Branch `ai/social-netz-n6c`): `orchestrator/core/youtube_zahlen.py` -- Teil `youtube` im
+  Social-Lauf (N1) zwischen Instagram und Engagement; erster Lauf holt die ganze Kanal-Historie ab Kanalstart (Abfragen je
+  365 Tage), danach je Lauf die letzten 7 Tage (YouTube schreibt sie fort): `tag` (12 Werte je Tag), `einnahmen` in EUR
+  (ohne Monetarisierung: Fehler wird vermerkt, kein Alarm, kein Abbruch), `stand` und `demografie` einmal je Tag, `beitrag` je
+  Video (Lebenszeit-Werte, Tagesstand bis 30 Tage, Interaktionen = Likes + Kommentare), volle Wochen in die Reichweiten.
+  „Erledigt“ = Kanal erreichbar und Tageswerte bis hoechstens 3 Tage vor gestern. Ohne Zugang gilt der Teil als erledigt mit
+  Hinweis „nicht eingerichtet“ und laeuft sofort erneut, sobald der Zugang da ist (`social_tageslauf.neu_einrichten`).
+  Luecken-Waechter (N3): YouTube-Reihen ab dem ersten Tag, 3 Tage Verzug zaehlen nicht als Luecke, Tageswerte nie „verloren“
+  (ganze Historie abrufbar), nur der Abonnenten-Stand ist nicht nachholbar. Abdeckung (N5) zeigt die Reihen automatisch.
+  Zustimmung per `deploy/youtube_oauth.py` (prueft Kanal-ID und alle drei Rechte, Analytics-Probe, dann Token in MACO470- und
+  NAS-`.env`, nichts angezeigt). Abruf ueber google-api-python-client (statische Beschreibung, Parameter in den Tests offline
+  geprueft). Tests `orchestrator/tests/test_youtube_zahlen.py` (13), 10 Gegenproben rot.
+  **Offen:** Merge + Deploy, dann Zustimmung durch den CEO, `force-recreate` beider Container, Readback (Historie, Abdeckung).
 
 Reihenfolge: N1 -> N2 -> N3 -> N4 -> N5; N6 unabhaengig, nur nach CEO-Go.
 

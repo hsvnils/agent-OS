@@ -20,7 +20,7 @@ import json
 from datetime import datetime, timedelta
 from pathlib import Path
 
-TEILE = ("reichweite", "facebook", "instagram", "engagement", "luecken")
+TEILE = ("reichweite", "facebook", "instagram", "youtube", "engagement", "luecken")   # N6c: YouTube
 NACH_QUELLEN = ("engagement", "luecken")   # laufen erst, wenn Facebook und Instagram fertig sind (N3: Luecken zuletzt)
 START_STUNDE, LETZTE_STUNDE = 5, 23
 MAX_VERSUCHE = 8
@@ -45,6 +45,10 @@ class Tagesstatus:
         x["zuletzt"] = jetzt.replace(tzinfo=None).isoformat(timespec="minutes")
         x["ok"] = bool(ok)
         x["fehler"] = "" if ok else str(fehler or "unbekannt")[:200]
+        if ok and fehler:                               # erledigt mit Hinweis, z. B. „nicht eingerichtet“ (N6c)
+            x["hinweis"] = str(fehler)[:200]
+        else:
+            x.pop("hinweis", None)
 
     def warten(self, datum: str, teil: str, grund: str, jetzt: datetime) -> None:
         """Gelaufen, aber noch nicht fertig, weil ein anderer Teil fehlt -- zaehlt nicht als Versuch."""
@@ -61,6 +65,18 @@ class Tagesstatus:
             tmp.replace(self.pfad)
         except OSError:
             pass
+
+
+NICHT_EINGERICHTET = "nicht eingerichtet"
+
+
+def neu_einrichten(status: Tagesstatus, datum: str, teil: str) -> bool:
+    """N6c: Ein Teil, der heute nur mangels Zugang „erledigt“ war, laeuft erneut, sobald der Zugang da ist (z. B. YouTube
+    direkt nach der Zustimmung statt erst am naechsten Morgen). -> True, wenn zurueckgesetzt."""
+    if status.teil(datum, teil).get("hinweis") == NICHT_EINGERICHTET:
+        (status.st.get(datum) or {}).pop(teil, None)
+        return True
+    return False
 
 
 def _aufgegeben(x: dict) -> bool:
