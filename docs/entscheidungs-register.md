@@ -22,6 +22,7 @@
 
 | Quelle / Idee | Geprueft | Entscheidung | Ergebnis / wohin |
 |---|---|---|---|
+| **OFC-Beitraege: Teilzahlungen werden nicht angenommen; Zahlungsaufforderung nennt Wechsel auf Standard per Rueckmeldung, sonst Kuendigung zum 15.01.** | 2026-12-08 | **BESCHLOSSEN** (CEO) -- Ueberzahlung bezahlt + Hinweis; Kuendigung zum 15.01. setzt Satzung F3 voraus | `OFC_BEITRAGSLAUF_ROADMAP.md` E-B6, Mail 1 |
 | **OFC-Beitragslauf 2027: Kuendigung bei nicht gezahltem Gold-/Foerderbeitrag schon ab 15.01.** -- Satzung wird ergaenzt (Entwurf F3: § 7 (2) Satz 2, § 11 (2)); Zahlungsaufforderung per Button mit Testmail-Pflicht, 30 Mails je Stunde | 2026-12-08 | **BESCHLOSSEN** (CEO) -- Kuendigung ab 15.01. erst nach Freigabe von F3, sonst ab 12.02. (§ 7 (2) alt) | `OFC_BEITRAGSLAUF_ROADMAP.md` E-B3 |
 | **TikTok und YouTube taeglich sichern** (SOCIAL_ZAHLEN_NETZ N6): YouTube Analytics API (Tageswerte, rueckwirkend), TikTok Display API (taeglicher Stand) oder TikTok API for Business (Tageswerte, nur Business-Konto) | 2026-12-08 | **BESCHLOSSEN fuer YouTube** (CEO-Freigabe N6b: nur lesend inkl. Einnahmen ueber das Kanal-Inhaberkonto; gebaut N6c); TikTok **SPAETER/OPTIONAL** bis Kontotyp/Weg geklaert | Empfehlung: YouTube zuerst (kostenlos, alles nachholbar); TikTok Weg je Kontotyp; Plan in `SOCIAL_ZAHLEN_NETZ_ROADMAP.md` N6 |
 | **MACO470: WSL bekommt 24 statt ca. 14 GB Arbeitsspeicher** (`.wslconfig` `[wsl2] memory=24GB`, Windows behaelt ca. 6 GB) gegen BF-98 (Backoffice nachts ohne RAM) | 2026-12-07 | **BESCHLOSSEN** (CEO: „Mehr Speicher für Linux“) -- Einstellung setzt der CEO | `FRONTDESK_BACKOFFICE_ROADMAP.md`, BF-98 |
@@ -372,6 +373,14 @@
 ---
 
 ## Eintraege (neueste oben)
+
+### 2026-12-08 — OFC-Beitraege: keine Teilzahlungen, Kuendigung zum 15.01. in der Zahlungsaufforderung
+
+**Was:** E-B6 wie empfohlen (Zuordnung ueber Verwendungszweck, sonst Name + Betrag, sonst „Zuordnen“; Ueberzahlung = bezahlt
++ Hinweis), aber **Teilzahlungen werden nicht angenommen** -- der Beitrag bleibt voll offen, die Zahlung erscheint als Hinweis.
+Der Text der Zahlungsaufforderung wurde vor dem Versand geaendert: Wer von Gold auf Standard wechseln moechte, meldet sich bis
+14.01.; ohne Rueckmeldung und ohne Zahlung wird zum 15.01. gekuendigt (statt Herabstufung). **Warum:** CEO-Anweisung
+2026-12-08. **Folge:** Die Kuendigung zum 15.01. braucht die Freigabe von Satzung F3 vor dem Versand.
 
 ### 2026-12-08 — OFC-Beitragslauf: Kuendigung ab 15.01. mit Satzungsergaenzung
 

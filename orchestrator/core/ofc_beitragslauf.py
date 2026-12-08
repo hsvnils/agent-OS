@@ -31,15 +31,18 @@ def text(m: dict, jahr: int) -> tuple[str, str]:
     """Zahlungsaufforderung (Mail 1, Wortlaut vom CEO freigegeben) -> (Betreff, Text)."""
     betrag = _euro(m["soll_cent"])
     vorname = (m.get("vorname") or (m.get("name") or "").split(" ")[0]).strip()
+    stufe = STUFE.get(m["art"], m.get("art_text", ""))
     betreff = f"HSVInside: Mitgliedsbeitrag {jahr} – fällig zum 01.01.{jahr}"
     t = (f"Moin {vorname},\n\n".replace(" ,", ",")
-         + f"dein Jahresbeitrag für deine {STUFE.get(m['art'], m.get('art_text', ''))}-Mitgliedschaft bei HSVInside beträgt "
+         + f"dein Jahresbeitrag für deine {stufe}-Mitgliedschaft bei HSVInside beträgt "
          + f"für {jahr} {betrag}. Er ist zum 01.01.{jahr} fällig und muss spätestens am 14.01.{jahr} bei uns eingegangen sein "
          + "(§ 5 und § 11 unserer Satzung).\n\n"
          + f"So zahlst du:\n• per PayPal an {PAYPAL}\n• Betrag: {betrag}\n• Verwendungszweck: {zweck(jahr, m['nummer'])}\n\n"
          + "Bitte gib den Verwendungszweck genau so an, nur so können wir deine Zahlung automatisch zuordnen. "
          + "PayPal ist laut Satzung unser einziger Zahlungsweg.\n\n"
-         + f"Geht bis zum 14.01.{jahr} keine Zahlung ein, wird deine Mitgliedschaft laut § 11 auf Standard herabgestuft.\n\n"
+         + f"Möchtest du lieber von {stufe} auf die kostenfreie Standard-Mitgliedschaft wechseln, antworte bitte bis zum "
+         + f"14.01.{jahr} kurz auf diese Mail. Ohne Rückmeldung und ohne Zahlung bis zum 14.01.{jahr} kündigen wir deine "
+         + f"Mitgliedschaft zum 15.01.{jahr} (§ 7 (2) unserer Satzung).\n\n"
          + "Eine Rechnung im steuerlichen Sinn stellen wir nicht aus.\n\n"
          + "Danke, dass du dabei bist!\nDein HSVInside-Vorstand\n")
     return betreff, t

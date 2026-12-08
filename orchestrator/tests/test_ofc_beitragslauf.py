@@ -88,10 +88,13 @@ class TestText(unittest.TestCase):
         self.assertEqual(betreff, "HSVInside: Mitgliedsbeitrag 2027 – fällig zum 01.01.2027")
         self.assertTrue(t.startswith("Moin Emil,\n\ndein Jahresbeitrag für deine Förder-Mitgliedschaft bei HSVInside beträgt für 2027 60,00 €."))
         for teil in ("spätestens am 14.01.2027", "• per PayPal an moin@hsvinside.de", "• Betrag: 60,00 €",
-                     "• Verwendungszweck: 2027-0005", "laut § 11 auf Standard herabgestuft", "Rechnung im steuerlichen Sinn",
+                     "• Verwendungszweck: 2027-0005", "von Förder auf die kostenfreie Standard-Mitgliedschaft wechseln, antworte bitte bis zum 14.01.2027",
+                     "Ohne Rückmeldung und ohne Zahlung bis zum 14.01.2027 kündigen wir deine Mitgliedschaft zum 15.01.2027 (§ 7 (2) unserer Satzung).",
+                     "Rechnung im steuerlichen Sinn",
                      "Dein HSVInside-Vorstand"):
             self.assertIn(teil, t)
         self.assertNotIn("{", t)
+        self.assertNotIn("herabgestuft", t)                                             # CEO 2026-12-08: Kuendigung statt Herabstufung
 
 
 class TestVersand(unittest.TestCase):

@@ -140,7 +140,8 @@ class TestKA1(_KA1Basis):
         e = self.plan(_erhalten("Erika Muster", "40,00"))[0]
         self.assertEqual((e["zuordnung"], e["art"]), ("auto", "beitrag"))                     # kein Ticket passt
         e = self.plan(_erhalten("Lena Muster", "30,00", "Mitgliedsbeitrag"))[0]
-        self.assertEqual((e["zuordnung"], e["beitrag_vorschlaege"][0]["beitrag"][0]["nummer"]), ("offen", "12"))
+        self.assertEqual((e["zuordnung"], e["beitrag_vorschlaege"]), ("offen", []))           # E-B6: keine Teilzahlung vorschlagen
+        self.assertIn("Teilzahlung 2027-12: 30,00 € statt 40,00 € – wird nicht angenommen", e["beitrag_hinweis"])
         e = self.plan(_erhalten("Unbekannt Person", "40,00", "Beitrag 2027"))[0]
         self.assertEqual(e["zuordnung"], "offen")                                             # nicht als „kein Ticket“
 
@@ -191,17 +192,19 @@ class TestKA2(_KA1Basis):
     def test_12_stand_bezahlt_teilweise_erlassen_ueberfaellig(self):
         oe.eingang_anwenden(self.st, [_erhalten("Paul Muster", "40,00")], mitglieder=MITGLIEDER)
         oe.eingang_anwenden(self.st, [_erhalten("Lena Muster", "20,00", tc="5LL55555LL5555555", mid="<l@p>")], mitglieder=MITGLIEDER)
-        oe.eingang_art(self.st, "e-5LL55555LL5555555", "beitrag", beitrag=[{"nummer": "12", "jahr": 2027}], mitglieder=MITGLIEDER)
+        r = oe.eingang_art(self.st, "e-5LL55555LL5555555", "beitrag", beitrag=[{"nummer": "12", "jahr": 2027}], mitglieder=MITGLIEDER)
+        self.assertFalse(r["ok"])                                                              # E-B6: keine Teilzahlung von Hand
+        self.assertIn("Teilzahlung wird nicht angenommen (2027-12: 20,00 € statt 40,00 €)", r["hinweis"])
         ob.beitrag_setzen(self.st, "14", 2027, "erlassen", daten=MITGLIEDER)
         j = ob.jahr_stand(self.st.stand(), MITGLIEDER, 2027, heute=date(2027, 3, 1))
         m = {x["nummer"]: x for x in j["mitglieder"]}
         self.assertEqual({k: m[k]["status"] for k in ("10", "11", "12", "13", "14", "15")},
-                         {"10": "offen", "11": "bezahlt", "12": "teilweise", "13": "frei", "14": "erlassen", "15": "offen"})
-        self.assertEqual((m["12"]["offen_cent"], m["12"]["bezahlt_cent"]), (2000, 2000))
+                         {"10": "offen", "11": "bezahlt", "12": "offen", "13": "frei", "14": "erlassen", "15": "offen"})
+        self.assertEqual((m["12"]["offen_cent"], m["12"]["bezahlt_cent"]), (4000, 0))
         self.assertTrue(m["10"]["ueberfaellig"] and "40,00 €" in m["10"]["text"] and "Hallo Erika" in m["10"]["text"])
         self.assertEqual(m["11"]["text"], "")
         s = j["stand"]
-        self.assertEqual((s["soll_cent"], s["bezahlt_cent"], s["offen_cent"], s["ueberfaellig"]), (16000, 6000, 10000, 3))
+        self.assertEqual((s["soll_cent"], s["bezahlt_cent"], s["offen_cent"], s["ueberfaellig"]), (16000, 4000, 12000, 3))
         self.assertFalse(ob.jahr_stand(self.st.stand(), MITGLIEDER, 2027, heute=date(2027, 1, 20))["mitglieder"][0]["ueberfaellig"])
         j26 = ob.jahr_stand(self.st.stand(), MITGLIEDER, 2026)
         self.assertEqual((j26["erfasst"], {x["status"] for x in j26["mitglieder"]}), (False, {"nicht_erfasst", "frei"}))
@@ -213,7 +216,7 @@ class TestKA2(_KA1Basis):
         self.assertFalse(ob.beitrag_setzen(self.st, "10", 2027, "xyz")["ok"])
         self.assertFalse(ob.beitrag_setzen(self.st, "99", 2027, "bezahlt", daten=MITGLIEDER)["ok"])
         h = ob.beitrag_hinweis(self.st.stand(), MITGLIEDER, heute=date(2027, 3, 1))
-        self.assertEqual((h["ueberfaellig"], h["offen_cent"]), (3, 10000))
+        self.assertEqual((h["ueberfaellig"], h["offen_cent"]), (3, 12000))
 
     def test_13_export_csv_pdf_hochkant(self):
         j = ob.jahr_stand(self.st.stand(), MITGLIEDER, 2027)

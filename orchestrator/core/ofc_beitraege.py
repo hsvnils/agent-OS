@@ -154,6 +154,17 @@ def bezahlt_je_jahr(st: dict) -> dict[str, dict]:
     return out
 
 
+def ueberzahlungen(st: dict) -> dict[str, int]:
+    """E-B6: "nummer|jahr" -> Betrag, der ueber den Beitrag hinaus gezahlt wurde (aus zugeordneten Beitrags-Eingaengen)."""
+    out: dict = {}
+    for e in st.get("eingaenge", {}).values():
+        u = e.get("ueberzahlung") or {}
+        if e.get("art") == "beitrag" and e.get("zuordnung") in ("auto", "manuell") and not e.get("ersetzt") and u.get("cent"):
+            k = f"{u['nummer']}|{u['jahr']}"
+            out[k] = out.get(k, 0) + int(u["cent"])
+    return out
+
+
 def offene_beitraege(st: dict, daten: dict | None, bis_jahr: int) -> dict[str, int]:
     """"nummer|jahr" -> offener Betrag fuer alle erfassten Jahre (ab Startjahr) bis `bis_jahr`."""
     bz = bezahlt_je_jahr(st)
@@ -179,23 +190,40 @@ def _name_passt_mitglied(p: dict, zahler: set[str]) -> bool:
     return len(w) >= 2 and w <= zahler
 
 
-ZWECK_BEITRAG = re.compile(r"(?<![\d])(20\d{2})\s*[-–/]\s*(\d{3,5})(?![\d])")
+# OFC_BEITRAGSLAUF B3 (CEO 2026-12-08): auch „2027 0011“, „20270011“, „2027/0011“, „2027_0011“, „2027.0011“ (3-5 Ziffern)
+ZWECK_BEITRAG = re.compile(r"(?<![\d])(20\d{2})\s*[-–/_.]?\s*(\d{3,5})(?![\d])")
+
+
+def teilzahlung_hinweis(nummer: str, jahr: int, gezahlt: int, offen: int) -> str:
+    return (f"Teilzahlung {jahr}-{nummer}: {_euro(gezahlt)} statt {_euro(offen)} – wird nicht angenommen "
+            f"(Beitrag bleibt offen, bitte klären)")
+
+
+def ueberzahlung_hinweis(cent: int) -> str:
+    return f"{_euro(cent)} mehr gezahlt als der Beitrag (z. B. Spende)"
 
 
 def zweck_beitrag(z: dict, ms: list[dict], offen_b: dict[str, int]) -> dict | None:
-    """E9e (CEO 2026-11-30): Verwendungszweck „<Jahr>-<Mitgliedsnummer>“ (z. B. 2027-0001). Passt der Betrag genau zum
-    offenen Beitrag dieses Jahres -> automatisch; sonst nur Vorschlag. Ohne offenen Beitrag fuer das Jahr -> None."""
+    """E9e (CEO 2026-11-30): Verwendungszweck „<Jahr>-<Mitgliedsnummer>“ (z. B. 2027-0001). OFC_BEITRAGSLAUF E-B6 (CEO
+    2026-12-08): genauer Betrag -> automatisch; mehr -> automatisch abgehakt, der Rest als Hinweis (Ueberzahlung);
+    weniger -> **Teilzahlung wird nicht angenommen**: kein Abhaken, kein Vorschlag, nur Hinweis. Ohne offenen Beitrag -> None."""
     for m in ZWECK_BEITRAG.finditer(z.get("mitteilung") or ""):
         jahr, nr = int(m.group(1)), m.group(2).lstrip("0")
         p = next((x for x in ms if str(x.get("nummer") or "").lstrip("0") == nr and nr), None)
         offen = offen_b.get(f"{p['nummer']}|{jahr}") if p else None
         if not offen:
             continue
-        item = [{"nummer": p["nummer"], "name": p.get("name", ""), "jahr": jahr, "cent": min(offen, z["betrag_cent"])}]
-        genau = offen == z["betrag_cent"]
-        return {"auto": item if genau else None, "wort": True, "zweck": f"{jahr}-{p['nummer']}",
-                "vorschlaege": [{"art": "beitrag", "beitrag": item, "summe": item[0]["cent"],
-                                 "gruende": [f"Verwendungszweck {m.group(0)}"] + (["Betrag passt"] if genau else [])}]}
+        betrag = z["betrag_cent"]
+        if betrag < offen:
+            return {"auto": None, "wort": True, "zweck": f"{jahr}-{p['nummer']}", "vorschlaege": [],
+                    "hinweis": teilzahlung_hinweis(p["nummer"], jahr, betrag, offen)}
+        item = [{"nummer": p["nummer"], "name": p.get("name", ""), "jahr": jahr, "cent": offen}]
+        mehr = betrag - offen
+        return {"auto": item, "wort": True, "zweck": f"{jahr}-{p['nummer']}",
+                "ueberzahlung": {"nummer": p["nummer"], "jahr": jahr, "cent": mehr} if mehr else {},
+                "hinweis": ueberzahlung_hinweis(mehr) if mehr else "",
+                "vorschlaege": [{"art": "beitrag", "beitrag": item, "summe": offen,
+                                 "gruende": [f"Verwendungszweck {m.group(0)}", "Betrag passt" if not mehr else ueberzahlung_hinweis(mehr)]}]}
     return None
 
 
@@ -238,15 +266,19 @@ def beitrag_vorschlag(z: dict, st: dict, daten: dict | None, offen_b: dict[str, 
     gruende = ["Name passt"] + (["Mitteilung nennt Beitrag"] if wort else [])
     vorschlaege = [{"art": "beitrag", "beitrag": t, "summe": sum(b["cent"] for b in t), "gruende": gruende + ["Betrag passt"]}
                    for t in treffer]
-    if not treffer:
+    hinweis = ""
+    if not treffer:                                              # E-B6: nur volle Beitraege vorschlagen, keine Teilzahlung
         for p in kandidaten:
             js = offen_jahre(p)
-            if js:
+            if js and z["betrag_cent"] >= js[0][1]:
+                mehr = z["betrag_cent"] - js[0][1]
                 vorschlaege.append({"art": "beitrag", "beitrag": [{"nummer": p["nummer"], "name": p.get("name", ""),
-                                                                   "jahr": js[0][0], "cent": min(js[0][1], z["betrag_cent"])}],
-                                    "summe": min(js[0][1], z["betrag_cent"]), "gruende": gruende})
+                                                                   "jahr": js[0][0], "cent": js[0][1]}],
+                                    "summe": js[0][1], "gruende": gruende + ([ueberzahlung_hinweis(mehr)] if mehr else [])})
+            elif js and wort and not hinweis:
+                hinweis = teilzahlung_hinweis(p["nummer"], js[0][0], z["betrag_cent"], js[0][1])
     auto = treffer[0] if len(treffer) == 1 and not namen_doppelt else None
-    return {"auto": auto, "vorschlaege": vorschlaege[:4], "wort": wort}
+    return {"auto": auto, "vorschlaege": vorschlaege[:4], "wort": wort, "hinweis": hinweis}
 
 
 def beitrag_text(items: list[dict]) -> str:
@@ -271,9 +303,13 @@ def jahr_stand(st: dict, daten: dict | None, jahr: int, heute: date | None = Non
     status = st.get("beitrag_status") or {}
     s = {"soll_cent": 0, "bezahlt_cent": 0, "offen_cent": 0, "offen": 0, "bezahlt": 0, "teilweise": 0, "erlassen": 0,
          "ueberfaellig": 0}
+    mehr = ueberzahlungen(st)
     for m in basis["mitglieder"]:
         k = f"{m['nummer']}|{jahr}"
         x = bz.get(k) or {"cent": 0, "zahlungen": []}
+        m["ueberzahlung_cent"] = mehr.get(k, 0)
+        if m["ueberzahlung_cent"]:
+            m["hinweise"] = m["hinweise"] + [ueberzahlung_hinweis(m["ueberzahlung_cent"])]
         st_hand = (status.get(k) or {}).get("status", "")
         m.update(bezahlt_cent=x["cent"], zahlungen=x["zahlungen"], status_hand=st_hand)
         if not m["soll_cent"]:

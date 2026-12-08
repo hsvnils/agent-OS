@@ -418,7 +418,7 @@ def _neu_bewerten(e: dict) -> bool:
 
 
 def _gleich(a: dict, b: dict) -> bool:
-    keys = ("zuordnung", "tickets", "wahl", "grund", "art", "beitrag")
+    keys = ("zuordnung", "tickets", "wahl", "grund", "art", "beitrag", "beitrag_hinweis", "ueberzahlung")
     if [(tuple((x["nummer"], x["jahr"]) for x in m["beitrag"])) for m in a.get("beitrag_vorschlaege") or []] != \
             [(tuple((x["nummer"], x["jahr"]) for x in m["beitrag"])) for m in b.get("beitrag_vorschlaege") or []]:
         return False
@@ -447,8 +447,10 @@ def eingang_plan(store: OfcStore, mails: list[dict], mitglieder: dict | None = N
         wort = bool(ob.BEITRAG_WORT.search(z.get("mitteilung") or ""))
         if bv:
             e["beitrag_vorschlaege"] = bv["vorschlaege"]
+            e["beitrag_hinweis"] = bv.get("hinweis") or ""                # E-B6: Teil- oder Ueberzahlung
             if bv["auto"] and (wort or bv.get("zweck") or e["zuordnung"] != "auto"):   # E9e: Zweck „Jahr-Nummer“ zaehlt wie „Beitrag“
-                e.update(zuordnung="auto", tickets=[], art="beitrag", beitrag=bv["auto"], grund=ob.beitrag_text(bv["auto"]))
+                e.update(zuordnung="auto", tickets=[], art="beitrag", beitrag=bv["auto"], grund=ob.beitrag_text(bv["auto"]),
+                         ueberzahlung=bv.get("ueberzahlung") or {})
                 for b in bv["auto"]:
                     offen_b.pop(f"{b['nummer']}|{b['jahr']}", None)
         if wort and e["zuordnung"] == "info" and e.get("art") in ("merch", "spende"):
@@ -461,6 +463,8 @@ def eingang_plan(store: OfcStore, mails: list[dict], mitglieder: dict | None = N
         e.setdefault("beitrag", [])
         e.setdefault("grund", None)
         e.setdefault("beitrag_vorschlaege", [])
+        e.setdefault("beitrag_hinweis", "")
+        e.setdefault("ueberzahlung", {})
         neu.append(e)
     _teilzahlungen(neu, st, offen)
     neu = [e for e in neu if not (e["id"] in alt and _gleich(alt[e["id"]], e))]
@@ -556,15 +560,19 @@ def eingang_art(store: OfcStore, eid: str, art: str, *, beitrag: list[dict] | No
             if nr not in ms or not 2000 <= j <= 2100:
                 return {"ok": False, "hinweis": f"Mitglied {nr} / Jahr {j} unbekannt."}
             soll = offen_b.get(f"{nr}|{j}", ob.soll(ms[nr], j)["soll_cent"])
-            teil = rest if i == len(beitrag) - 1 else min(rest, soll)
-            items.append({"nummer": nr, "name": ms[nr].get("name", ""), "jahr": j, "cent": max(teil, 0)})
-            rest -= max(teil, 0)
+            if rest < soll:                                          # E-B6 (CEO 2026-12-08): keine Teilzahlungen
+                return {"ok": False, "hinweis": f"Teilzahlung wird nicht angenommen ({j}-{nr}: {ob._euro(max(rest, 0))} statt "
+                        f"{ob._euro(soll)}) – bitte als „Sonstiges“ einordnen und mit dem Mitglied klären."}
+            items.append({"nummer": nr, "name": ms[nr].get("name", ""), "jahr": j, "cent": soll})
+            rest -= soll
         zahler = _woerter(_falten(e.get("name") or ""))
         for b in items:
             if not ob._name_passt_mitglied(ms[b["nummer"]], zahler) and b["nummer"] not in neu_alias:
                 neu_alias.append(b["nummer"])
+    mehr = {"nummer": items[-1]["nummer"], "jahr": items[-1]["jahr"], "cent": rest} if items and rest > 0 else {}
     store.erfassen("ofc_eingang", {"id": eid, "tickets": [], "zuordnung": "manuell", "von_hand": True, "art": art,
-                                   "beitrag": items, "grund": ob.beitrag_text(items) if items else None}, von=von)
+                                   "beitrag": items, "grund": ob.beitrag_text(items) if items else None, "ueberzahlung": mehr,
+                                   "beitrag_hinweis": ob.ueberzahlung_hinweis(rest) if mehr else ""}, von=von)
     for nr in neu_alias:
         store.erfassen("ofc_beitrag_alias", {"zahler": _norm(e.get("name") or ""), "nummer": nr}, von=von)
     return {"ok": True, "id": eid, "art": art, "beitrag": items, "aliase_neu": neu_alias}

@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-08 17:59] — Claude Code
+- **Was:** OFC-Beitragslauf B3: Verwendungszweck in mehr Schreibweisen, Ueberzahlung automatisch bezahlt mit Hinweis, Teilzahlungen werden nicht angenommen (auch nicht von Hand), Hinweis in den Eingaengen. Text der Zahlungsaufforderung geaendert (Wechsel auf Standard per Rueckmeldung bis 14.01., sonst Kuendigung zum 15.01.); Erinnerungsentwurf angeglichen. Bisher nur eine Testmail versendet, keine Mail an Mitglieder.
+- **Warum:** CEO 2026-12-08: „E-B6 passt, Teilzahlungen werden nicht mehr akzeptiert, Go fuer B3“ und Ergaenzung der Mail.
+- **Betroffen:** `orchestrator/core/ofc_beitraege.py`, `orchestrator/core/ofc_eingang.py`, `orchestrator/core/ofc_beitragslauf.py`, `orchestrator/channels/web/static/app-v2.js`, `index-v2.html` (app v260), `orchestrator/tests/test_ofc_beitrag_b3.py` (neu), `test_ofc_beitraege.py`, `test_ofc_beitragslauf.py`, `OFC_BEITRAGSLAUF_ROADMAP.md`, `ROADMAP.md`, `UI.md`, `docs/datenfluesse.md`, `docs/entscheidungs-register.md`
+
 ## [2026-12-08 17:52] — Claude Code
 - **Was:** Deploy OFC-Beitragslauf B1 + B2 geprueft (read-only): md5 der 5 Dateien NAS = main, LUNA-OS liefert app v259 mit Kachel, `GET /api/ofc/beitraege?jahr=2027` mit 64 bereit, 0 gesendet, keine Testmail, kein Lauf; Vorschau liefert den freigegebenen Betreff. Keine Mail gesendet.
 - **Warum:** CEO 2026-12-08: „Deploy gemacht“.
