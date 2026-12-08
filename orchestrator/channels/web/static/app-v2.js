@@ -6376,6 +6376,7 @@ async function renderOfcEingaenge() {
   const zeile = (e) => `<div class="v2-list-row v2-ofc-zeile"><div class="v2-ofc-datum"><b>${esc(datumDe(e.datum))}</b><small>${e.betrag_cent < 0 ? "−" : ""}${esc(cent2eur(Math.abs(e.betrag_cent)))}</small></div>
       <div class="grow"><b class="v2-umbruch">${esc(e.name)}</b>${e.rueckzahlung ? ` <span class="v2-badge neutral">Rückzahlung</span>` : ""}
         ${e.mitteilung ? `<small class="v2-umbruch">„${esc(e.mitteilung)}“</small>` : ""}
+        ${e.beitrag_hinweis ? `<div class="v2-ofc-hinweise"><span class="v2-badge warn">${esc(e.beitrag_hinweis)}</span></div>` : ""}
         ${(e.tickets || []).length ? `<small class="v2-umbruch">→ ${esc(tkText(e.tickets))}${e.grund ? " · " + esc(e.grund) : ""} <a href="#" data-act="ofc-ein-zu" data-id="${esc(e.id)}" data-val="">lösen</a></small>`
           : ofcEinArtZu(e) ? `<small class="v2-umbruch">→ ${esc(ofcEinArtText(e))} <a href="#" data-act="ofc-ein-zu" data-id="${esc(e.id)}" data-val="">lösen</a></small>`
           : e.zuordnung === "ignoriert" || e.zuordnung === "info" ? `<div class="v2-sub">${esc(e.grund || "kein Ticket (z. B. Beitrag)")} · <a href="#" data-act="ofc-ein-zu" data-id="${esc(e.id)}" data-val="">wieder aufnehmen</a></div>`

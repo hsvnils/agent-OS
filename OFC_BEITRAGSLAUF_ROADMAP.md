@@ -4,9 +4,9 @@
 - Stand: 2026-12-08
 - Arbeitsbranch: `ai/plan-ofc-beitragslauf` (Plan); Umsetzung je Etappe auf eigenem Branch `ai/ofc-beitrag-b<n>`
 - Basiscommit: `682271b`
-- Naechster Schritt: B1 + B2 gebaut (Branch `ai/ofc-beitrag-b1-b2`, CEO-OK der Beispiele 2026-12-08) -> Push, Merge,
-  Deploy; danach Testmail und Versand per Klick durch den CEO. CEO gibt Satzungsentwurf F3 frei (Kuendigung ab 15.01.).
-  Offen: E-B6. Dann B3, B4 (vor dem 08.01.), B5 (vor dem 15.01.).
+- Naechster Schritt: B1 + B2 live (2026-12-08). B3 gebaut (Branch `ai/ofc-beitrag-b3`) inkl. geaendertem Text der
+  Zahlungsaufforderung (Wechsel auf Standard per Rueckmeldung, sonst Kuendigung zum 15.01.) -> Push, Merge, Deploy; **erst
+  danach** versendet der CEO (bisher nur Testmail). CEO gibt Satzungsentwurf F3 frei. Dann B4 (vor dem 08.01.), B5 (vor dem 15.01.).
 - Hinweis: Diese Roadmap ist ein geplanter Ablauf und wird nur durch einen ausdruecklichen CEO-Auftrag zur aktuellen Arbeit.
   Sie aktiviert keine Umsetzung automatisch.
 
@@ -58,7 +58,7 @@ Satzung so nicht. Ich bin kein Anwalt -- der CLO-Agent liefert hier nur Entwuerf
 | E-B3 | Was passiert nach der Frist? | **Entschieden (CEO 2026-12-08): Variante a, Kuendigung ab 15.01.** Der CEO laesst die Satzung ergaenzen (Entwurf F3 in LUNA-OS: § 7 (2) Satz 2 und § 11 (2) -- Vorstand kann Gold-/Foerdermitglieder nach Ablauf der Zahlungsfrist kuendigen); der Kuendigungsknopf ab 15.01. setzt die Freigabe von F3 voraus, sonst gilt 12.02. Je Mitglied entweder Herabstufung (ab 15.01.) oder Kuendigung (ab 12.02.); wer herabgestuft ist, faellt aus der Kuendigungsliste. Empfehlung (satzungskonform): 08.01. automatische Erinnerung (Frist 14.01.); ab 15.01. **vorgemerkt** -- Liste „ueberfaellig“ mit Telegram-Hinweis; per Klick **Herabstufung auf Standard** (§ 11) moeglich; **Kuendigung/Ausschluss per Klick fruehestens ab 12.02.** (mehr als 4 Wochen Verzug, § 7 (2)). Alternativen: (b) Satzung vorher aendern (Vorstand einstimmig, Info per WhatsApp-Gruppe, § 5) und dann wie gewuenscht ab 15.01. kuendigen; (c) wie gewuenscht ab 15.01. kuendigen (Satzung stuetzt das nicht -- Risiko). |
 | E-B4 | Text der drei Mails | Entwuerfe unten (feste Vorlagen, keine KI); CEO gibt sie frei, Aenderungen jederzeit. |
 | E-B5 | Kuendigung: was genau passiert? | Klick je Mitglied (oder alle Vorgemerkten) mit Bestaetigung -> Mail „Kuendigung wegen nicht bezahlter Mitgliedsbeitraege“ -> Status **„Gekuendigt (Archiv)“** im Verzeichnis (gibt es schon; danach keine Nachrichten mehr, Daten bleiben bis zu den Loeschfristen MP10). Zahlt jemand noch vor dem Klick, faellt er automatisch aus der Liste. |
-| E-B6 | Zahlung ohne/mit falschem Verwendungszweck, Teil- oder Ueberzahlung | Eindeutig ueber Verwendungszweck -> automatisch abgehakt; sonst wie heute ueber Name + Betrag (E-K4); alles Unklare in der Liste „Zuordnen“ zum Klicken. Ueberzahlung = Hinweis (z. B. Spende), Teilzahlung = bleibt offen mit Restbetrag. |
+| E-B6 | Zahlung ohne/mit falschem Verwendungszweck, Teil- oder Ueberzahlung | **Entschieden (CEO 2026-12-08): wie empfohlen, aber Teilzahlungen werden nicht angenommen** (kein Abhaken, kein Vorschlag, auch nicht von Hand; Hinweis in den Eingaengen, Beitrag bleibt voll offen). Ueberzahlung: bezahlt + Hinweis. Eindeutig ueber Verwendungszweck -> automatisch abgehakt; sonst wie heute ueber Name + Betrag (E-K4); alles Unklare in der Liste „Zuordnen“ zum Klicken. Ueberzahlung = Hinweis (z. B. Spende), Teilzahlung = bleibt offen mit Restbetrag. |
 
 ## Mail-Entwuerfe (E-B4, Variante a, dem CEO am 2026-12-08 gezeigt)
 
@@ -70,14 +70,16 @@ Feste Vorlagen, keine KI. Platzhalter: {Vorname}, {Stufe} (Gold/Foerder), {Betra
 > zum 01.01.2027 faellig und muss spaetestens am 14.01.2027 bei uns eingegangen sein (§ 5 und § 11 unserer Satzung).
 > So zahlst du: per PayPal an moin@hsvinside.de -- Betrag {Betrag} -- Verwendungszweck {Zweck}. Bitte den Verwendungszweck
 > genau so angeben, nur so koennen wir deine Zahlung automatisch zuordnen. PayPal ist laut Satzung unser einziger
-> Zahlungsweg. Geht bis zum 14.01.2027 keine Zahlung ein, wird deine Mitgliedschaft laut § 11 auf Standard herabgestuft.
+> Zahlungsweg. Moechtest du lieber von {Stufe} auf die kostenfreie Standard-Mitgliedschaft wechseln, antworte bitte bis zum
+> 14.01.2027 kurz auf diese Mail. Ohne Rueckmeldung und ohne Zahlung bis zum 14.01.2027 kuendigen wir deine Mitgliedschaft
+> zum 15.01.2027 (§ 7 (2) unserer Satzung). [Geaendert CEO 2026-12-08, vor dem Versand; setzt Freigabe von Satzung F3 voraus.]
 > Eine Rechnung im steuerlichen Sinn stellen wir nicht aus. Danke, dass du dabei bist! Dein HSVInside-Vorstand
 
-**2. Erinnerung (automatisch am 08.01.2027, nur wer noch offen ist)** -- Betreff: „Erinnerung: Mitgliedsbeitrag 2027 -- bitte bis 14.01. zahlen“
+**2. Erinnerung (automatisch am 08.01.2027, nur wer noch offen ist; an Mail 1 angepasst 2026-12-08, Freigabe mit B4)** -- Betreff: „Erinnerung: Mitgliedsbeitrag 2027 -- bitte bis 14.01. zahlen“
 > Moin {Vorname}, wir haben deinen Mitgliedsbeitrag 2027 ({Betrag}) noch nicht erhalten. Bitte zahle ihn bis spaetestens
-> 14.01.2027 per PayPal an moin@hsvinside.de mit dem Verwendungszweck {Zweck}. Geht bis dahin keine Zahlung ein, wird deine
-> Mitgliedschaft laut § 11 unserer Satzung auf Standard herabgestuft; bei mehr als 4 Wochen Verzug ist laut § 7 (2) auch
-> ein Ausschluss moeglich. Hast du schon gezahlt (vielleicht ohne Verwendungszweck)? Dann antworte kurz auf diese Mail, wir
+> 14.01.2027 per PayPal an moin@hsvinside.de mit dem Verwendungszweck {Zweck}. Moechtest du lieber auf die kostenfreie
+> Standard-Mitgliedschaft wechseln, antworte bitte bis zum 14.01.2027 kurz auf diese Mail. Ohne Rueckmeldung und ohne
+> Zahlung kuendigen wir deine Mitgliedschaft zum 15.01.2027 (§ 7 (2) unserer Satzung). Hast du schon gezahlt (vielleicht ohne Verwendungszweck)? Dann antworte kurz auf diese Mail, wir
 > ordnen es zu. Dein HSVInside-Vorstand
 
 **3. Herabstufung (nur nach CEO-Klick, fruehestens 15.01.2027)** -- Betreff: „HSVInside: deine Mitgliedschaft ist jetzt Standard“
@@ -109,6 +111,7 @@ Feste Vorlagen, keine KI. Platzhalter: {Vorname}, {Stufe} (Gold/Foerder), {Betra
 - Gate: Testmail vom CEO geprueft; Versandprotokoll ohne Mailtext.
 
 ### B3 Automatisch abhaken (mittel, Risiko niedrig)
+- **Gebaut 2026-12-08:** Verwendungszweck auch mit Leerzeichen, ohne Trenner, mit / _ . (3-5 Ziffern); Ueberzahlung automatisch bezahlt (Rest als Hinweis `ueberzahlung` am Eingang, in der Beitragsliste); Teilzahlung nicht angenommen (`beitrag_hinweis`, Hand-Zuordnung abgelehnt). Tests `test_ofc_beitrag_b3.py` (7, mit Gegenproben), Alt-Tests in `test_ofc_beitraege.py` auf E-B6 umgestellt.
 - Jeder PayPal-Eingang (`ofc_eingang`) mit Verwendungszweck `2027-NNNN` und passendem Betrag -> Beitrag bezahlt; sonst Name +
   Betrag (E-K4) oder Liste „Zuordnen“; Kassenbuch-Kategorie „Beitraege“ wie bisher.
 - Gate: Tests (Verwendungszweck in verschiedenen Schreibweisen, Teil-/Ueberzahlung, falsche Nummer); Probe mit dem ersten
