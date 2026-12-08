@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-08 18:44] — Claude Code
+- **Was:** Deploy OFC-Beitragslauf B5 geprueft (read-only): md5 der 4 Dateien NAS = main, app v262; Aufforderung 63 bereit/0 gesendet, Erinnerung Automatik an (08.01.), Kuendigung gesperrt bis 2027-01-15 (63 waeren vorgemerkt), Vorschau der Kuendigungsmail ok. To-do 15.01.2027 12:00 angelegt (Kuendigungen pruefen, B5 abnehmen). Nichts versendet.
+- **Warum:** CEO 2026-12-08: „Deploy gemacht“.
+- **Betroffen:** NAS `luna-os`, `todos/log.jsonl`; `projekt_changelog.md`
+
 ## [2026-12-08 18:42] — Claude Code
 - **Was:** BF-125 eingetragen: nach dem Merge von B5 einmal 1 roter Test (Name nicht festgehalten), danach 4 volle Laeufe gruen und die OFC-Tests 25-mal gruen.
 - **Warum:** Fehler nachvollziehbar halten; Lehre: Testausgabe beim Merge nicht kuerzen.
