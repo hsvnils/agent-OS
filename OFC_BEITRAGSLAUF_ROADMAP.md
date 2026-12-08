@@ -4,9 +4,9 @@
 - Stand: 2026-12-08
 - Arbeitsbranch: `ai/plan-ofc-beitragslauf` (Plan); Umsetzung je Etappe auf eigenem Branch `ai/ofc-beitrag-b<n>`
 - Basiscommit: `682271b`
-- Naechster Schritt: B1 + B2 live (2026-12-08). B3 gebaut (Branch `ai/ofc-beitrag-b3`) inkl. geaendertem Text der
-  Zahlungsaufforderung (Wechsel auf Standard per Rueckmeldung, sonst Kuendigung zum 15.01.) -> Push, Merge, Deploy; **erst
-  danach** versendet der CEO (bisher nur Testmail). CEO gibt Satzungsentwurf F3 frei. Dann B4 (vor dem 08.01.), B5 (vor dem 15.01.).
+- Naechster Schritt: B1-B3 live, Satzung F3 freigegeben (2026-12-08). B4 gebaut (Branch `ai/ofc-beitrag-b4`, Beispiele und
+  Text vom CEO abgenommen) -> Push, Merge, Deploy. CEO versendet die Zahlungsaufforderung (63). Dann B5 (vor dem 15.01.).
+  Beobachten: 07.01.2027 Trockenlauf-Telegram, 08.01.2027 Versand der Erinnerung.
 - Hinweis: Diese Roadmap ist ein geplanter Ablauf und wird nur durch einen ausdruecklichen CEO-Auftrag zur aktuellen Arbeit.
   Sie aktiviert keine Umsetzung automatisch.
 
@@ -75,7 +75,7 @@ Feste Vorlagen, keine KI. Platzhalter: {Vorname}, {Stufe} (Gold/Foerder), {Betra
 > zum 15.01.2027 (§ 7 (2) unserer Satzung). [Geaendert CEO 2026-12-08, vor dem Versand; setzt Freigabe von Satzung F3 voraus.]
 > Eine Rechnung im steuerlichen Sinn stellen wir nicht aus. Danke, dass du dabei bist! Dein HSVInside-Vorstand
 
-**2. Erinnerung (automatisch am 08.01.2027, nur wer noch offen ist; an Mail 1 angepasst 2026-12-08, Freigabe mit B4)** -- Betreff: „Erinnerung: Mitgliedsbeitrag 2027 -- bitte bis 14.01. zahlen“
+**2. Erinnerung (automatisch am 08.01.2027, nur wer noch offen ist; an Mail 1 angepasst, vom CEO freigegeben 2026-12-08)** -- Betreff: „Erinnerung: Mitgliedsbeitrag 2027 -- bitte bis 14.01. zahlen“
 > Moin {Vorname}, wir haben deinen Mitgliedsbeitrag 2027 ({Betrag}) noch nicht erhalten. Bitte zahle ihn bis spaetestens
 > 14.01.2027 per PayPal an moin@hsvinside.de mit dem Verwendungszweck {Zweck}. Moechtest du lieber auf die kostenfreie
 > Standard-Mitgliedschaft wechseln, antworte bitte bis zum 14.01.2027 kurz auf diese Mail. Ohne Rueckmeldung und ohne
@@ -118,6 +118,7 @@ Feste Vorlagen, keine KI. Platzhalter: {Vorname}, {Stufe} (Gold/Foerder), {Betra
   echten Eingang.
 
 ### B4 Erinnerung am 08.01. automatisch (klein, Risiko mittel -- automatischer Versand, vom CEO ausdruecklich gewuenscht)
+- **Gebaut 2026-12-08:** `ofc_beitragslauf.erinnerung_termine` im 15-Minuten-Lauf: 07.01. ab 18 Uhr Trockenlauf-Liste per Telegram (einmal), 08.01. ab 10 Uhr Lauf `erinnerung` an alle dann Offenen (nachholbar bis 13.01.), Abschlussmeldung per Telegram; Notbremse `ofc_einstellung` beitrag_erinnerung_aus_<Jahr> (Knopf „Automatik aus“), Anhalten ohne Neustart; Vorschau/Testmail `art=erinnerung`; Protokoll `ofc_mail` art `beitrag_erinnerung`. Tests in `test_ofc_beitragslauf.py` (8 neu, Gegenproben).
 - Am 08.01.2027 ab 10:00 Mail 2 an alle noch Offenen, einmal; Telegram-Zusammenfassung an den CEO (wie viele erinnert, wie
   viele offen). Notbremse: Schalter in LUNA-OS „automatische Erinnerung aus“.
 - Gate: Test mit kuenstlichem Datum; Trockenlauf-Liste am 07.01. per Telegram.

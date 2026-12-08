@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-08 18:14] — Claude Code
+- **Was:** OFC-Beitragslauf B4: Erinnerung am 08.01. ab 10 Uhr automatisch an alle dann Offenen (Trockenlauf-Liste 07.01. ab 18 Uhr und Abschluss per Telegram, Notbremse „Automatik aus“, Anhalten, nachholbar bis 13.01., nie doppelt, 30 je Stunde); Vorschau und Testmail der Erinnerung; Abschnitt „🔔 Erinnerung“ in der Kachel. Text vom CEO freigegeben.
+- **Warum:** CEO 2026-12-08: „Satzung freigegeben, Go fuer B4“; „Passt, bau B4 final ein“.
+- **Betroffen:** `orchestrator/core/ofc_beitragslauf.py`, `orchestrator/channels/web/app.py`, `orchestrator/channels/web/static/app-v2.js`, `style-v2.css`, `index-v2.html` (app v261, style v152), `orchestrator/tests/test_ofc_beitragslauf.py`, `OFC_BEITRAGSLAUF_ROADMAP.md`, `ROADMAP.md`, `UI.md`, `docs/datenfluesse.md`, `docs/entscheidungs-register.md`
+
 ## [2026-12-08 18:07] — Claude Code
 - **Was:** OFC-Beitragslauf B5: Entscheidung vermerkt -- Wechsel auf Standard nach Rueckmeldung macht der CEO von Hand im Verzeichnis, kein eigener Knopf.
 - **Warum:** CEO 2026-12-08: „Mache ich manuell“.

@@ -6725,7 +6725,10 @@ def _ofc_post_starten():
 def _ofc_beitrag_lauf(st, pf):
     """OFC_BEITRAGSLAUF B2: gestartete Zahlungsaufforderungen fortsetzen (hoechstens 30 Mails je Stunde)."""
     from ...core.ofc_beitragslauf import lauf_alle
-    lauf_alle(st, pf, _ofc_mitglieder_daten())
+
+    def melden(text):                                              # B4: Trockenlauf 07.01. und Abschluss per Telegram
+        notifications.enqueue(text, abteilung="OFC", kategorie="ofc", quelle="ofc_beitrag", dedup_stunden=0)
+    lauf_alle(st, pf, _ofc_mitglieder_daten(), melden=melden)
 
 
 def _ofc_zustellung_lauf(st, pf):
@@ -8137,13 +8140,13 @@ def _ofc_jahr(body: dict) -> int:
 
 
 @app.get("/api/ofc/beitraege/aufforderung")
-def ofc_aufforderung_vorschau(request: Request, jahr: int = 0, nummer: str = ""):
-    """OFC_BEITRAGSLAUF B2: Vorschau der Zahlungsaufforderung (Text + Empfaenger-Uebersicht) -- sendet nichts."""
+def ofc_aufforderung_vorschau(request: Request, jahr: int = 0, nummer: str = "", art: str = "aufforderung"):
+    """OFC_BEITRAGSLAUF B2/B4: Vorschau der Zahlungsaufforderung bzw. (`art=erinnerung`) der Erinnerung -- sendet nichts."""
     _nur_ceo(request)
-    from ...core.ofc_beitragslauf import vorschau
-    if not 2020 <= jahr <= 2100:
-        return {"ok": False, "hinweis": "Jahr ungültig."}
-    return vorschau(_ofc_store(), _ofc_mitglieder_daten(), jahr, str(nummer or ""))
+    from ...core.ofc_beitragslauf import KONF, vorschau
+    if not 2020 <= jahr <= 2100 or art not in KONF:
+        return {"ok": False, "hinweis": "Jahr oder Art ungültig."}
+    return vorschau(_ofc_store(), _ofc_mitglieder_daten(), jahr, str(nummer or ""), art)
 
 
 @app.post("/api/ofc/beitraege/aufforderung/{aktion}")
@@ -8158,8 +8161,15 @@ async def ofc_aufforderung(request: Request, aktion: str):
     jahr = _ofc_jahr(body)
     if not jahr:
         return {"ok": False, "hinweis": "Jahr ungültig."}
+    art = str(body.get("art") or bl.ART)
+    if art not in bl.KONF:
+        return {"ok": False, "hinweis": "Art unbekannt."}
     if aktion == "stopp":
-        return bl.anhalten(_ofc_store(), jahr, von=_von(request))
+        return bl.anhalten(_ofc_store(), jahr, von=_von(request), art=art)
+    if aktion == "automatik":                                     # B4: Notbremse fuer die Erinnerung am 08.01.
+        return bl.automatik_setzen(_ofc_store(), jahr, body.get("an") is True, von=_von(request))
+    if aktion == "start" and art != bl.ART:
+        return {"ok": False, "hinweis": "Die Erinnerung startet automatisch am 08.01."}
     if aktion not in ("test", "start", "einzeln"):
         raise HTTPException(status.HTTP_404_NOT_FOUND, "unbekannt")
     pf = _ofc_postfach()
@@ -8169,7 +8179,7 @@ async def ofc_aufforderung(request: Request, aktion: str):
     if daten is None:
         return {"ok": False, "hinweis": "Mitgliederliste nicht lesbar."}
     if aktion == "test":
-        return bl.testmail(_ofc_store(), pf, daten, jahr, str(body.get("nummer") or ""), von=_von(request))
+        return bl.testmail(_ofc_store(), pf, daten, jahr, str(body.get("nummer") or ""), von=_von(request), art=art)
     if aktion == "start":
         try:
             anzahl = int(body.get("anzahl"))
