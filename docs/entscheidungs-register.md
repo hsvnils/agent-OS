@@ -22,6 +22,7 @@
 
 | Quelle / Idee | Geprueft | Entscheidung | Ergebnis / wohin |
 |---|---|---|---|
+| **OFC-Beitragslauf 2027: Kuendigung bei nicht gezahltem Gold-/Foerderbeitrag schon ab 15.01.** -- Satzung wird ergaenzt (Entwurf F3: § 7 (2) Satz 2, § 11 (2)); Zahlungsaufforderung per Button mit Testmail-Pflicht, 30 Mails je Stunde | 2026-12-08 | **BESCHLOSSEN** (CEO) -- Kuendigung ab 15.01. erst nach Freigabe von F3, sonst ab 12.02. (§ 7 (2) alt) | `OFC_BEITRAGSLAUF_ROADMAP.md` E-B3 |
 | **TikTok und YouTube taeglich sichern** (SOCIAL_ZAHLEN_NETZ N6): YouTube Analytics API (Tageswerte, rueckwirkend), TikTok Display API (taeglicher Stand) oder TikTok API for Business (Tageswerte, nur Business-Konto) | 2026-12-08 | **BESCHLOSSEN fuer YouTube** (CEO-Freigabe N6b: nur lesend inkl. Einnahmen ueber das Kanal-Inhaberkonto; gebaut N6c); TikTok **SPAETER/OPTIONAL** bis Kontotyp/Weg geklaert | Empfehlung: YouTube zuerst (kostenlos, alles nachholbar); TikTok Weg je Kontotyp; Plan in `SOCIAL_ZAHLEN_NETZ_ROADMAP.md` N6 |
 | **MACO470: WSL bekommt 24 statt ca. 14 GB Arbeitsspeicher** (`.wslconfig` `[wsl2] memory=24GB`, Windows behaelt ca. 6 GB) gegen BF-98 (Backoffice nachts ohne RAM) | 2026-12-07 | **BESCHLOSSEN** (CEO: „Mehr Speicher für Linux“) -- Einstellung setzt der CEO | `FRONTDESK_BACKOFFICE_ROADMAP.md`, BF-98 |
 | **LUNA-OS Stil Glas als Standard** (Jarvis bleibt per Umschalter waehlbar) | 2026-12-07 | **BESCHLOSSEN** (CEO-Abfrage) -- Umsetzung auf eigenem Branch | `LUNA_OS_UI_ROADMAP.md` |
@@ -371,6 +372,14 @@
 ---
 
 ## Eintraege (neueste oben)
+
+### 2026-12-08 — OFC-Beitragslauf: Kuendigung ab 15.01. mit Satzungsergaenzung
+
+**Was:** Der CEO entscheidet Variante a des Beitragslaufs (Erinnerung 08.01., Herabstufung nach § 11) und laesst die Satzung
+ergaenzen: Der Vorstand kann Gold- und Foerdermitglieder kuendigen, wenn der Jahresbeitrag nicht bis zum Fristende eingegangen
+ist. **Warum:** Die gueltige Satzung (F2) erlaubt den Ausschluss erst nach mehr als 4 Wochen Verzug (§ 7 (2)). **Folge:**
+Entwurf F3 liegt in LUNA-OS; der Kuendigungsknopf (B5) ab 15.01. setzt die Freigabe von F3 durch den CEO voraus.
+Mailtexte (Zahlungsaufforderung, Erinnerung, Herabstufung, Kuendigung) vom CEO freigegeben.
 
 ### 2026-12-08 — TikTok und YouTube taeglich (SOCIAL_ZAHLEN_NETZ N6, CEO-Go fuer die Planung)
 

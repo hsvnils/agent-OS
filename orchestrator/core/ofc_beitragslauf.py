@@ -1,0 +1,238 @@
+"""OFC_BEITRAGSLAUF B1/B2 (CEO-Go 2026-12-08): Beitragsliste je Jahr mit Verwendungszweck und Zahlungsaufforderung per Mail.
+
+Regeln (CEO E-B1 bis E-B4, Roadmap `OFC_BEITRAGSLAUF_ROADMAP.md`):
+- Verwendungszweck „<Jahr>-<Mitgliedsnummer>“ (z. B. 2027-0001, § 5 (1) f der Satzung).
+- Aufgefordert werden Gold- und Foerdermitglieder mit offenem Beitrag und E-Mail-Adresse, nicht Gekuendigte. Vorstand ohne
+  Gold/Foerder und unklare Mitgliedschaft: „Rueckfrage“ -- nicht im Lauf, nur einzeln per Klick (E-B2 offen).
+- Feste Vorlage (vom CEO am 2026-12-08 freigegeben), keine KI. Absender moin@hsvinside.de.
+- Erst eine Testmail an moin@, dann Start nach Bestaetigung; je Mitglied hoechstens einmal (erneut nur einzeln und bewusst);
+  hoechstens `ofc_versand.LIMIT_STUNDE` Mails je Stunde (gemeinsam mit allen OFC-Mails) -- der Rest folgt im
+  15-Minuten-Lauf. Anhalten jederzeit. Protokoll `ofc_mail` ohne Mailtext, Adresse maskiert.
+"""
+from __future__ import annotations
+
+import uuid
+from datetime import datetime, timezone
+
+from . import ofc_beitraege as ob
+from .ofc_versand import ABSENDER_NAME, LIMIT_STUNDE, PAYPAL, _euro, _letzte_stunde, maskiert
+
+ART = "aufforderung"
+MAIL_ART = "beitrag_aufforderung"
+STUFE = {"gold": "Gold", "foerder": "Förder"}
+MAX_FEHLVERSUCHE = 2
+
+
+def zweck(jahr: int, nummer: str) -> str:
+    return f"{int(jahr)}-{str(nummer).strip().zfill(4)}"
+
+
+def text(m: dict, jahr: int) -> tuple[str, str]:
+    """Zahlungsaufforderung (Mail 1, Wortlaut vom CEO freigegeben) -> (Betreff, Text)."""
+    betrag = _euro(m["soll_cent"])
+    vorname = (m.get("vorname") or (m.get("name") or "").split(" ")[0]).strip()
+    betreff = f"HSVInside: Mitgliedsbeitrag {jahr} – fällig zum 01.01.{jahr}"
+    t = (f"Moin {vorname},\n\n".replace(" ,", ",")
+         + f"dein Jahresbeitrag für deine {STUFE.get(m['art'], m.get('art_text', ''))}-Mitgliedschaft bei HSVInside beträgt "
+         + f"für {jahr} {betrag}. Er ist zum 01.01.{jahr} fällig und muss spätestens am 14.01.{jahr} bei uns eingegangen sein "
+         + "(§ 5 und § 11 unserer Satzung).\n\n"
+         + f"So zahlst du:\n• per PayPal an {PAYPAL}\n• Betrag: {betrag}\n• Verwendungszweck: {zweck(jahr, m['nummer'])}\n\n"
+         + "Bitte gib den Verwendungszweck genau so an, nur so können wir deine Zahlung automatisch zuordnen. "
+         + "PayPal ist laut Satzung unser einziger Zahlungsweg.\n\n"
+         + f"Geht bis zum 14.01.{jahr} keine Zahlung ein, wird deine Mitgliedschaft laut § 11 auf Standard herabgestuft.\n\n"
+         + "Eine Rechnung im steuerlichen Sinn stellen wir nicht aus.\n\n"
+         + "Danke, dass du dabei bist!\nDein HSVInside-Vorstand\n")
+    return betreff, t
+
+
+def _mails(st: dict, jahr: int) -> list[dict]:
+    return sorted((x for x in (st.get("mails") or {}).values() if x.get("art") == MAIL_ART and x.get("jahr") == jahr),
+                  key=lambda x: x.get("seq", 0))
+
+
+def _lauf(st: dict, jahr: int) -> dict | None:
+    return (st.get("beitrag_laeufe") or {}).get(f"{ART}|{jahr}")
+
+
+def _person(daten: dict | None, nummer: str) -> dict:
+    return next((p for p in (daten or {}).get("mitglieder") or [] if str(p.get("nummer")) == str(nummer)), {})
+
+
+def ergaenzen(st: dict, j: dict, daten: dict | None) -> dict:
+    """B1: Beitragsliste (`ob.jahr_stand`) um Verwendungszweck und Aufforderungs-Status je Mitglied ergaenzen, dazu die
+    Zusammenfassung des Laufs. Aendert nichts im Speicher."""
+    if not j.get("ok"):
+        return j
+    from .ofc_verzeichnis import gekuendigte_nummern
+    jahr, gek = j["jahr"], gekuendigte_nummern(st)
+    mails = _mails(st, jahr)
+    lauf = _lauf(st, jahr)
+    im_lauf = set(lauf["nummern"]) if lauf and lauf.get("aktion") == "start" else set()
+    z = {"bereit": 0, "gesendet": 0, "wartet": 0, "rueckfrage": 0, "gesperrt": 0, "fehler": 0}
+    for m in j["mitglieder"]:
+        m["zweck"] = zweck(jahr, m["nummer"]) if m.get("soll_cent") else ""
+        echt = [x for x in mails if x.get("nummer") == m["nummer"] and not x.get("test")]
+        ok = [x for x in echt if x.get("status") == "gesendet"]
+        fehl = [x for x in echt if x.get("status") == "fehler"]
+        m["aufgefordert_am"] = ok[-1]["ts"] if ok else ""
+        p = _person(daten, m["nummer"])
+        adresse = (p.get("email") or "").strip()
+        m["adresse_maskiert"] = maskiert(adresse)
+        if not m.get("soll_cent") or not j.get("erfasst"):
+            a, h = "", ""
+        elif ok:
+            a, h = "gesendet", ""
+        elif m["status"] in ("bezahlt", "erlassen"):
+            a, h = "", ""
+        elif m["nummer"] in gek:
+            a, h = "gesperrt", "Mitglied gekündigt – keine Nachrichten mehr."
+        elif "@" not in adresse:
+            a, h = "gesperrt", "Keine E-Mail-Adresse im Verzeichnis."
+        elif m["art"] not in STUFE:
+            a, h = "rueckfrage", ("Vorstand – nur einzeln senden (Entscheidung E-B2)." if m["art"] == "vorstand"
+                                  else "Mitgliedschaft unklar – bitte erst klären, dann einzeln senden.")
+        elif m["status"] == "teilweise":
+            a, h = "rueckfrage", "Schon teilweise bezahlt – nur einzeln senden."
+        elif len(fehl) >= MAX_FEHLVERSUCHE:
+            a, h = "fehler", "Senden zweimal fehlgeschlagen – bitte Adresse prüfen, dann einzeln senden."
+        elif m["nummer"] in im_lauf:
+            a, h = "wartet", ""
+        else:
+            a, h = "bereit", ""
+        m["aufforderung"], m["aufforderung_hinweis"] = a, h
+        if a:
+            z[a] += 1
+    test = [x for x in mails if x.get("test") and x.get("status") == "gesendet"]
+    j["aufforderung"] = z | {"test_am": test[-1]["ts"] if test else "", "limit_stunde": LIMIT_STUNDE,
+                             "lauf": {k: lauf.get(k) for k in ("aktion", "ts", "gestartet")} | {"anzahl": len(lauf["nummern"])}
+                             if lauf else None}
+    return j
+
+
+def _stand(store, daten: dict | None, jahr: int) -> dict:
+    st = store.stand()
+    return ergaenzen(st, ob.jahr_stand(st, daten, jahr), daten)
+
+
+def vorschau(store, daten: dict | None, jahr: int, nummer: str = "") -> dict:
+    """Mail-Vorschau (ein Mitglied, sonst das erste bereite) und Empfaenger-Uebersicht -- sendet nichts."""
+    j = _stand(store, daten, jahr)
+    if not j.get("ok"):
+        return j
+    if not j["erfasst"]:
+        return {"ok": False, "hinweis": f"Beiträge vor {j['start_jahr']} liefen vor LUNA."}
+    kand = [m for m in j["mitglieder"] if m.get("aufforderung")]
+    m = next((x for x in kand if x["nummer"] == nummer), None) if nummer else \
+        next((x for x in kand if x["aufforderung"] in ("bereit", "wartet")), None) or next(iter(kand), None)
+    if not m:
+        return {"ok": False, "hinweis": "Niemand mit offenem Beitrag."}
+    betreff, t = text(m | {"vorname": _person(daten, m["nummer"]).get("vorname", "")}, jahr)
+    return {"ok": True, "jahr": jahr, "beispiel": {k: m[k] for k in ("nummer", "name", "art_text", "zweck", "aufforderung")},
+            "betreff": betreff, "text": t, "uebersicht": j["aufforderung"],
+            "nicht_im_lauf": [{k: x[k] for k in ("nummer", "name", "aufforderung", "aufforderung_hinweis")}
+                              for x in kand if x["aufforderung"] in ("rueckfrage", "gesperrt", "fehler")]}
+
+
+def _senden(store, postfach, m: dict, daten: dict | None, jahr: int, *, test: bool, von: str) -> dict:
+    p = _person(daten, m["nummer"])
+    an = PAYPAL if test else (p.get("email") or "").strip()
+    betreff, t = text(m | {"vorname": p.get("vorname", "")}, jahr)
+    r = postfach.mail_senden(an, ("[TEST] " if test else "") + betreff, t, bestaetigt=True, absender_name=ABSENDER_NAME,
+                             ofc_freigabe=True)
+    store.erfassen("ofc_mail", {"id": "M-" + uuid.uuid4().hex[:10], "art": MAIL_ART, "jahr": jahr, "nummer": m["nummer"],
+                                "betrag_cent": m["soll_cent"], "verwendungszweck": m["zweck"], "an": maskiert(an), "test": test,
+                                "status": "gesendet" if r.get("ok") else "fehler", "message_id": r.get("message_id", ""),
+                                "hinweis": "" if r.get("ok") else str(r.get("hinweis", ""))[:200]}, von=von)
+    return r
+
+
+def testmail(store, postfach, daten: dict | None, jahr: int, nummer: str = "", *, von: str = "",
+             jetzt: datetime | None = None) -> dict:
+    """Testmail an moin@ selbst (Betreff mit [TEST]) mit den Daten eines echten Mitglieds -- Pflicht vor dem Start."""
+    v = vorschau(store, daten, jahr, nummer)
+    if not v["ok"]:
+        return v
+    if _letzte_stunde(store.stand(), jetzt or datetime.now(timezone.utc)) >= LIMIT_STUNDE:
+        return {"ok": False, "hinweis": f"Höchstens {LIMIT_STUNDE} Mails je Stunde – bitte später weiter."}
+    m = next(x for x in _stand(store, daten, jahr)["mitglieder"] if x["nummer"] == v["beispiel"]["nummer"])
+    r = _senden(store, postfach, m, daten, jahr, test=True, von=von)
+    return {"ok": bool(r.get("ok")), "an": maskiert(PAYPAL), "hinweis": "" if r.get("ok") else (r.get("hinweis") or "Senden fehlgeschlagen.")}
+
+
+def starten(store, postfach, daten: dict | None, jahr: int, anzahl: int, *, von: str = "", jetzt: datetime | None = None) -> dict:
+    """Lauf starten: alle „bereit“ werden vorgemerkt; sofort so viele wie das Stundenlimit erlaubt, der Rest im 15-Minuten-
+    Lauf. `anzahl` muss der angezeigten Zahl entsprechen (Schutz vor Ueberraschungen)."""
+    j = _stand(store, daten, jahr)
+    if not j.get("ok"):
+        return j
+    if not j["erfasst"]:
+        return {"ok": False, "hinweis": f"Beiträge vor {j['start_jahr']} liefen vor LUNA."}
+    if not j["aufforderung"]["test_am"]:
+        return {"ok": False, "hinweis": "Bitte zuerst die Testmail an moin@ senden und prüfen."}
+    lauf = j["aufforderung"]["lauf"]
+    if lauf and lauf["aktion"] == "start":
+        return {"ok": False, "hinweis": "Der Versand läuft schon."}
+    bereit = [m["nummer"] for m in j["mitglieder"] if m.get("aufforderung") == "bereit"]
+    if not bereit:
+        return {"ok": False, "hinweis": "Niemand mehr bereit – alle aufgefordert oder gesperrt."}
+    if int(anzahl) != len(bereit):
+        return {"ok": False, "hinweis": f"Die Zahl hat sich geändert ({len(bereit)} statt {anzahl}) – bitte neu laden."}
+    store.erfassen("ofc_beitrag_lauf", {"art": ART, "jahr": jahr, "aktion": "start", "nummern": bereit}, von=von)
+    return {"ok": True, "vorgemerkt": len(bereit)} | schritt(store, postfach, daten, jahr, jetzt=jetzt)
+
+
+def anhalten(store, jahr: int, *, von: str = "") -> dict:
+    lauf = _lauf(store.stand(), jahr)
+    if not lauf or lauf.get("aktion") != "start":
+        return {"ok": False, "hinweis": "Es läuft kein Versand."}
+    store.erfassen("ofc_beitrag_lauf", {"art": ART, "jahr": jahr, "aktion": "stopp"}, von=von)
+    return {"ok": True}
+
+
+def schritt(store, postfach, daten: dict | None, jahr: int, *, jetzt: datetime | None = None) -> dict:
+    """Wartende des laufenden Laufs senden, bis das Stundenlimit erreicht ist; zum Schluss „fertig“."""
+    jetzt = jetzt or datetime.now(timezone.utc)
+    lauf = _lauf(store.stand(), jahr)
+    if not lauf or lauf.get("aktion") != "start":
+        return {"gesendet": 0, "fehler": 0, "offen": 0}
+    if daten is None:                                                # Liste nicht lesbar -> naechster Lauf
+        return {"gesendet": 0, "fehler": 0, "offen": len(lauf["nummern"]), "hinweis": "Mitgliederliste nicht lesbar."}
+    gesendet = fehler = 0
+    while True:
+        j = _stand(store, daten, jahr)
+        warten = [m for m in j.get("mitglieder") or [] if m.get("aufforderung") == "wartet"]
+        if not warten:
+            store.erfassen("ofc_beitrag_lauf", {"art": ART, "jahr": jahr, "aktion": "fertig"}, von="auto")
+            return {"gesendet": gesendet, "fehler": fehler, "offen": 0, "fertig": True}
+        if _letzte_stunde(store.stand(), jetzt) >= LIMIT_STUNDE:
+            return {"gesendet": gesendet, "fehler": fehler, "offen": len(warten)}
+        r = _senden(store, postfach, warten[0], daten, jahr, test=False, von="auto")
+        gesendet, fehler = gesendet + bool(r.get("ok")), fehler + (not r.get("ok"))
+
+
+def einzeln(store, postfach, daten: dict | None, jahr: int, nummer: str, *, erneut: bool = False, von: str = "",
+            jetzt: datetime | None = None) -> dict:
+    """Ein Mitglied einzeln auffordern (auch „Rueckfrage“ oder nach einem Fehler); schon Aufgeforderte nur mit „erneut“."""
+    j = _stand(store, daten, jahr)
+    if not j.get("ok"):
+        return j
+    m = next((x for x in j["mitglieder"] if x["nummer"] == str(nummer)), None)
+    if not m or not m.get("aufforderung"):
+        return {"ok": False, "hinweis": "Für dieses Mitglied ist kein Beitrag offen."}
+    if m["aufforderung"] == "gesperrt":
+        return {"ok": False, "hinweis": m["aufforderung_hinweis"]}
+    if m["aufforderung"] == "gesendet" and not erneut:
+        return {"ok": False, "hinweis": f"Schon am {m['aufgefordert_am'][:10]} aufgefordert – zum erneuten Senden „erneut“ wählen."}
+    if _letzte_stunde(store.stand(), jetzt or datetime.now(timezone.utc)) >= LIMIT_STUNDE:
+        return {"ok": False, "hinweis": f"Höchstens {LIMIT_STUNDE} Mails je Stunde – bitte später weiter."}
+    r = _senden(store, postfach, m, daten, jahr, test=False, von=von)
+    return {"ok": bool(r.get("ok")), "an": m["adresse_maskiert"], "hinweis": "" if r.get("ok") else (r.get("hinweis") or "Senden fehlgeschlagen.")}
+
+
+def lauf_alle(store, postfach, daten: dict | None, *, jetzt: datetime | None = None) -> dict:
+    """Im 15-Minuten-Lauf: jeden gestarteten Aufforderungs-Lauf fortsetzen."""
+    ergebnis = {}
+    for k, lf in (store.stand().get("beitrag_laeufe") or {}).items():
+        if lf.get("art") == ART and lf.get("aktion") == "start":
+            ergebnis[k] = schritt(store, postfach, daten, int(lf["jahr"]), jetzt=jetzt)
+    return ergebnis

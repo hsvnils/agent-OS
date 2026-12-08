@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-08 17:48] — Claude Code
+- **Was:** OFC-Beitragslauf B1 + B2: Beitragsliste mit Verwendungszweck „Jahr-Nummer“ und Versandstand; Zahlungsaufforderung per Button (Vorschau, Testmail-Pflicht an moin@, Start mit Bestaetigung, 30 Mails je Stunde, Rest im 15-Minuten-Lauf, Anhalten, je Mitglied einmal). Satzungsentwurf F3 (§ 7 (2), § 11 (2): Kuendigung bei nicht gezahltem Gold-/Foerderbeitrag) in LUNA-OS angelegt, Freigabe beim CEO. Kuendigung ab 15.01. entschieden.
+- **Warum:** CEO 2026-12-08: „Texte frei, Go fuer B1 und B2“, Satzung ergaenzen; „Passt, bau B1 und B2 final ein, Kuendigung ab 15.01.“
+- **Betroffen:** `orchestrator/core/ofc_beitragslauf.py` (neu), `orchestrator/core/ofc_store.py`, `orchestrator/channels/web/app.py`, `orchestrator/channels/web/static/app-v2.js`, `index-v2.html` (app v259), `orchestrator/tests/test_ofc_beitragslauf.py` (neu), `OFC_BEITRAGSLAUF_ROADMAP.md`, `ROADMAP.md`, `UI.md`, `docs/datenfluesse.md`, `docs/entscheidungs-register.md`; NAS-Daten: Satzungsentwurf F3 (`fanclub/log.jsonl`)
+
 ## [2026-12-08 17:37] — Claude Code
 - **Was:** OFC-Beitragslauf: E-B3 als Variante a (satzungskonform) eingetragen; Mail-Entwuerfe auf Variante a umgestellt (Zahlungsaufforderung, Erinnerung 08.01., neue Herabstufungs-Mail, Kuendigung ab 12.02.); Naechster Schritt aktualisiert.
 - **Warum:** CEO 2026-12-08: „Variante a, Texte bitte hier zeigen“.

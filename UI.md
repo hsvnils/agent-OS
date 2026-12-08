@@ -278,6 +278,9 @@ das einzige Design. UI-V2 ist ein **helles, glasiges, dashboard-/sektionsbasiert
   bleibt die Glasleiste.
 - **UI_FEINSCHLIFF F7 (CEO 2026-12-07) -- leere Zustaende und Kleinigkeiten:** `emptyRow()` allein in einer Kachel oder einem
   Kartenraster wird automatisch zur Hinweiskarte mit Symbol; Knoepfe nur fuer das iPhone mit `.v2-nur-schmal`.
+- **OFC_BEITRAGSLAUF B1/B2 (CEO 2026-12-08) -- Beitragsseite:** Kachel „📧 Zahlungsaufforderung <Jahr>“ (w12) zwischen KPI-Reihe
+  und Liste: Zaehler als Badges, Stand-Zeile, Knoepfe Vorschau/Testmail, „An N senden“ (erst nach Testmail aktiv), Anhalten.
+  Je Zeile „Zweck <Jahr>-<Nr>“ und Versand-Badge; Mails an Mitglieder immer mit `confirm()` und Zahl/Empfaenger im Text.
 - **UI_FEINSCHLIFF F6 (CEO 2026-12-07) -- Kartenraster:** `.v2-cards` ab 621 px automatisch als Mauerwerk (`mauerwerk`), iPad
   2 Spalten, iPhone 1 Spalte; lange Texte in Karten mit `.v2-kuerzen` + Knopf `.v2-mehr` (`data-act="mehr-zeigen"`). Fremdtexte mit
   HTML-Codes vor dem Ausliefern umwandeln (Beispiel `_ohne_html_codes` in `app.py`), die Oberflaeche maskiert selbst.

@@ -6716,9 +6716,16 @@ def _ofc_post_starten():
         from ...core.ofc_zahlung import lauf as zahl_lauf
         from ...core.ofc_ablage import lauf as ablage_lauf             # zuletzt: erst verarbeiten, dann ablegen
         starten(_ofc_store, _ofc_postfach, weitere=(zahl_lauf, lambda st, pf: eingang_lauf(st, pf, mitglieder=_ofc_mitglieder_daten()),
-                                                    _ofc_ticket_auto, _ofc_hsv_taeglich, _ofc_zustellung_lauf, ablage_lauf))
+                                                    _ofc_ticket_auto, _ofc_beitrag_lauf, _ofc_hsv_taeglich, _ofc_zustellung_lauf,
+                                                    ablage_lauf))
     except Exception:
         pass
+
+
+def _ofc_beitrag_lauf(st, pf):
+    """OFC_BEITRAGSLAUF B2: gestartete Zahlungsaufforderungen fortsetzen (hoechstens 30 Mails je Stunde)."""
+    from ...core.ofc_beitragslauf import lauf_alle
+    lauf_alle(st, pf, _ofc_mitglieder_daten())
 
 
 def _ofc_zustellung_lauf(st, pf):
@@ -8082,8 +8089,10 @@ def _ofc_beitrag_jahr(jahr: int, neu: bool = False) -> dict:
         return {"ok": False, "hinweis": "Jahr ungültig."}
     try:
         from ...core.ofc_verzeichnis import quelle
+        from ...core.ofc_beitragslauf import ergaenzen
         daten = _ofc_mitglieder_daten() if quelle(_ofc_store().stand()) == "luna" else lesen(_google().auth, neu=neu)
-        return jahr_stand(_ofc_store().stand(), daten, jahr or _date.today().year)
+        st = _ofc_store().stand()
+        return ergaenzen(st, jahr_stand(st, daten, jahr or _date.today().year), daten)   # B1: Zweck + Aufforderung
     except Exception as exc:                                  # ohne Fehlertext (koennte Kennungen enthalten)
         return {"ok": False, "hinweis": f"Mitgliederliste nicht lesbar ({exc.__class__.__name__})."}
 
@@ -8117,6 +8126,58 @@ async def ofc_beitrag_setzen(request: Request):
         return {"ok": False, "hinweis": "Jahr ungültig."}
     return beitrag_setzen(_ofc_store(), str(body.get("nummer") or ""), jahr, str(body.get("status") or ""),
                           daten=_ofc_mitglieder_daten(), von=_von(request))
+
+
+def _ofc_jahr(body: dict) -> int:
+    try:
+        j = int(body.get("jahr") or 0)
+    except (TypeError, ValueError):
+        return 0
+    return j if 2020 <= j <= 2100 else 0
+
+
+@app.get("/api/ofc/beitraege/aufforderung")
+def ofc_aufforderung_vorschau(request: Request, jahr: int = 0, nummer: str = ""):
+    """OFC_BEITRAGSLAUF B2: Vorschau der Zahlungsaufforderung (Text + Empfaenger-Uebersicht) -- sendet nichts."""
+    _nur_ceo(request)
+    from ...core.ofc_beitragslauf import vorschau
+    if not 2020 <= jahr <= 2100:
+        return {"ok": False, "hinweis": "Jahr ungültig."}
+    return vorschau(_ofc_store(), _ofc_mitglieder_daten(), jahr, str(nummer or ""))
+
+
+@app.post("/api/ofc/beitraege/aufforderung/{aktion}")
+async def ofc_aufforderung(request: Request, aktion: str):
+    """B2: `test` (an moin@), `start` (alle bereiten, Zahl muss passen), `stopp`, `einzeln` (nummer, erneut) -- nur CEO,
+    nur mit Bestaetigung."""
+    _nur_ceo(request)
+    body = await _json(request)
+    if body.get("bestaetigt") is not True:
+        return {"ok": False, "hinweis": "Braucht die Bestätigung."}
+    from ...core import ofc_beitragslauf as bl
+    jahr = _ofc_jahr(body)
+    if not jahr:
+        return {"ok": False, "hinweis": "Jahr ungültig."}
+    if aktion == "stopp":
+        return bl.anhalten(_ofc_store(), jahr, von=_von(request))
+    if aktion not in ("test", "start", "einzeln"):
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "unbekannt")
+    pf = _ofc_postfach()
+    if not pf.verfuegbar():
+        return {"ok": False, "hinweis": "Postfach moin@ ist nicht eingerichtet."}
+    daten = _ofc_mitglieder_daten()
+    if daten is None:
+        return {"ok": False, "hinweis": "Mitgliederliste nicht lesbar."}
+    if aktion == "test":
+        return bl.testmail(_ofc_store(), pf, daten, jahr, str(body.get("nummer") or ""), von=_von(request))
+    if aktion == "start":
+        try:
+            anzahl = int(body.get("anzahl"))
+        except (TypeError, ValueError):
+            return {"ok": False, "hinweis": "Anzahl fehlt."}
+        return bl.starten(_ofc_store(), pf, daten, jahr, anzahl, von=_von(request))
+    return bl.einzeln(_ofc_store(), pf, daten, jahr, str(body.get("nummer") or ""), erneut=body.get("erneut") is True,
+                      von=_von(request))
 
 
 @app.get("/api/ofc/beitraege/export.csv")

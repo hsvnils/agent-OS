@@ -1,11 +1,12 @@
 # Roadmap: OFC-Beitragslauf 2027 -- Zahlungsaufforderung, Abhaken, Erinnerung, Kuendigung
 
-- Status: geplant
+- Status: in Umsetzung
 - Stand: 2026-12-08
 - Arbeitsbranch: `ai/plan-ofc-beitragslauf` (Plan); Umsetzung je Etappe auf eigenem Branch `ai/ofc-beitrag-b<n>`
 - Basiscommit: `682271b`
-- Naechster Schritt: E-B1 und E-B3 entschieden (Variante a); Mailtexte dem CEO im Wortlaut gezeigt (2026-12-08) ->
-  Freigabe der Texte (E-B4), Antworten zu E-B2 (Vorstand) und E-B6, dann Go fuer B1 + B2. Vorher keine Mail an Mitglieder.
+- Naechster Schritt: B1 + B2 gebaut (Branch `ai/ofc-beitrag-b1-b2`, CEO-OK der Beispiele 2026-12-08) -> Push, Merge,
+  Deploy; danach Testmail und Versand per Klick durch den CEO. CEO gibt Satzungsentwurf F3 frei (Kuendigung ab 15.01.).
+  Offen: E-B6. Dann B3, B4 (vor dem 08.01.), B5 (vor dem 15.01.).
 - Hinweis: Diese Roadmap ist ein geplanter Ablauf und wird nur durch einen ausdruecklichen CEO-Auftrag zur aktuellen Arbeit.
   Sie aktiviert keine Umsetzung automatisch.
 
@@ -53,8 +54,8 @@ Satzung so nicht. Ich bin kein Anwalt -- der CLO-Agent liefert hier nur Entwuerf
 | Nr | Frage | Empfehlung / Stand |
 |---|---|---|
 | E-B1 | Verwendungszweck | **Entschieden (CEO 2026-12-08): „2027-0001“** (Jahr-Mitgliedsnummer, wie § 5 (1) f). |
-| E-B2 | Wer bekommt die Zahlungsaufforderung? | Alle **Gold- und Foerdermitglieder** mit Mailadresse (heute 64), nicht Standard/Ehren, nicht Archiv. Vorstand: Beitrag laut Feld (heute 1 Person -- bekommt sie eine Mail?). Mitglied mit unklarer Mitgliedschaft (1): erst klaeren. |
-| E-B3 | Was passiert nach der Frist? | **Entschieden (CEO 2026-12-08): Variante a.** Je Mitglied entweder Herabstufung (ab 15.01.) oder Kuendigung (ab 12.02.); wer herabgestuft ist, faellt aus der Kuendigungsliste. Empfehlung (satzungskonform): 08.01. automatische Erinnerung (Frist 14.01.); ab 15.01. **vorgemerkt** -- Liste „ueberfaellig“ mit Telegram-Hinweis; per Klick **Herabstufung auf Standard** (§ 11) moeglich; **Kuendigung/Ausschluss per Klick fruehestens ab 12.02.** (mehr als 4 Wochen Verzug, § 7 (2)). Alternativen: (b) Satzung vorher aendern (Vorstand einstimmig, Info per WhatsApp-Gruppe, § 5) und dann wie gewuenscht ab 15.01. kuendigen; (c) wie gewuenscht ab 15.01. kuendigen (Satzung stuetzt das nicht -- Risiko). |
+| E-B2 | Wer bekommt die Zahlungsaufforderung? | **Erledigt (2026-12-08):** Vorstand und unklares Mitglied haben 0 EUR Beitrag und bekommen keine Mail; Abgleich mit den echten Daten: 64 Gold, alle mit Adresse. Faelle mit Beitrag ohne Gold/Foerder landen als „Rueckfrage“ (nur einzeln). Alle **Gold- und Foerdermitglieder** mit Mailadresse (heute 64), nicht Standard/Ehren, nicht Archiv. Vorstand: Beitrag laut Feld (heute 1 Person -- bekommt sie eine Mail?). Mitglied mit unklarer Mitgliedschaft (1): erst klaeren. |
+| E-B3 | Was passiert nach der Frist? | **Entschieden (CEO 2026-12-08): Variante a, Kuendigung ab 15.01.** Der CEO laesst die Satzung ergaenzen (Entwurf F3 in LUNA-OS: § 7 (2) Satz 2 und § 11 (2) -- Vorstand kann Gold-/Foerdermitglieder nach Ablauf der Zahlungsfrist kuendigen); der Kuendigungsknopf ab 15.01. setzt die Freigabe von F3 voraus, sonst gilt 12.02. Je Mitglied entweder Herabstufung (ab 15.01.) oder Kuendigung (ab 12.02.); wer herabgestuft ist, faellt aus der Kuendigungsliste. Empfehlung (satzungskonform): 08.01. automatische Erinnerung (Frist 14.01.); ab 15.01. **vorgemerkt** -- Liste „ueberfaellig“ mit Telegram-Hinweis; per Klick **Herabstufung auf Standard** (§ 11) moeglich; **Kuendigung/Ausschluss per Klick fruehestens ab 12.02.** (mehr als 4 Wochen Verzug, § 7 (2)). Alternativen: (b) Satzung vorher aendern (Vorstand einstimmig, Info per WhatsApp-Gruppe, § 5) und dann wie gewuenscht ab 15.01. kuendigen; (c) wie gewuenscht ab 15.01. kuendigen (Satzung stuetzt das nicht -- Risiko). |
 | E-B4 | Text der drei Mails | Entwuerfe unten (feste Vorlagen, keine KI); CEO gibt sie frei, Aenderungen jederzeit. |
 | E-B5 | Kuendigung: was genau passiert? | Klick je Mitglied (oder alle Vorgemerkten) mit Bestaetigung -> Mail „Kuendigung wegen nicht bezahlter Mitgliedsbeitraege“ -> Status **„Gekuendigt (Archiv)“** im Verzeichnis (gibt es schon; danach keine Nachrichten mehr, Daten bleiben bis zu den Loeschfristen MP10). Zahlt jemand noch vor dem Klick, faellt er automatisch aus der Liste. |
 | E-B6 | Zahlung ohne/mit falschem Verwendungszweck, Teil- oder Ueberzahlung | Eindeutig ueber Verwendungszweck -> automatisch abgehakt; sonst wie heute ueber Name + Betrag (E-K4); alles Unklare in der Liste „Zuordnen“ zum Klicken. Ueberzahlung = Hinweis (z. B. Spende), Teilzahlung = bleibt offen mit Restbetrag. |
@@ -95,12 +96,14 @@ Feste Vorlagen, keine KI. Platzhalter: {Vorname}, {Stufe} (Gold/Foerder), {Betra
 ## Etappen
 
 ### B1 Beitragsliste 2027 in LUNA-OS (mittel, Risiko niedrig)
+- **Gebaut 2026-12-08:** bestehende Beitragsseite (🎫 Beitraege) je Zeile um Verwendungszweck und Versandstand ergaenzt, Reiter „Zu klaeren“; Abgleich mit Kopie der echten Daten: 64 Gold, alle bereit.
 - Unter OFC eine Ansicht „Beitraege 2027“: je zahlendem Mitglied Nummer, Name, Art, Betrag, Verwendungszweck `2027-NNNN`,
   Stand (offen / bezahlt am / erinnert am / vorgemerkt / herabgestuft / gekuendigt), Summen (Soll, eingegangen, offen).
 - Ereignisse im Fanclub-Speicher (`fanclub/log.jsonl`, append-only, nur CEO sichtbar): `ofc_beitrag_lauf` je Schritt.
 - Gate: Tests mit Gegenprobe; Liste stimmt mit dem Verzeichnis (64 Gold) ueberein.
 
 ### B2 Button „Zahlungsaufforderung senden“ (mittel, Risiko mittel -- Mails an Mitglieder)
+- **Gebaut 2026-12-08:** `core/ofc_beitragslauf.py` (Vorschau, Testmail-Pflicht, Start nur mit passender Zahl, Lauf im 15-Minuten-Takt, Anhalten, je Mitglied einmal, zwei Fehlversuche), Ereignis `ofc_beitrag_lauf`, Protokoll `ofc_mail` art `beitrag_aufforderung`; Kachel „📧 Zahlungsaufforderung“ auf der Beitragsseite. Tests `test_ofc_beitragslauf.py` (13, mit Gegenproben).
 - Button in der Ansicht: Vorschau (Text + Empfaengerzahl), **Testmail an moin@**, dann Versand nach Bestaetigung; je Mitglied
   hoechstens einmal (erneut nur bewusst einzeln); 30 Mails je Stunde (64 Mails -> gut 2 Stunden), Zustellfehler sichtbar.
 - Gate: Testmail vom CEO geprueft; Versandprotokoll ohne Mailtext.
@@ -122,7 +125,7 @@ Feste Vorlagen, keine KI. Platzhalter: {Vorname}, {Stufe} (Gold/Foerder), {Betra
 - „Kuendigung freigeben“ -> Mail 3 -> Status „Gekuendigt (Archiv)“ im Verzeichnis (keine weiteren Nachrichten) -> Protokoll.
 - Gate: Tests mit Gegenprobe; erster echter Fall nur nach CEO-Klick.
 
-Reihenfolge: B1 -> B2 (Versand im Dezember) -> B3 -> B4 (vor dem 08.01.) -> B5 (vor dem Stichtag laut E-B3).
+Reihenfolge: B1 -> B2 (Versand im Dezember) -> B3 -> B4 (vor dem 08.01.) -> B5 (vor dem 15.01., Kuendigung ab 15.01. nach Freigabe von Satzung F3).
 
 ## Scope / Nicht-Scope
 
