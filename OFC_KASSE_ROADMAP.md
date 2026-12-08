@@ -8,6 +8,8 @@
 - Hinweis: Diese Roadmap ist ein geplanter Ablauf und wird nur durch einen ausdruecklichen CEO-Auftrag zur
   aktuellen Arbeit. Sie aktiviert keine Umsetzung automatisch.
 
+> Folge-Roadmap fuer den Beitragslauf 2027 (Aufforderung, Abhaken, Erinnerung, Kuendigung): `OFC_BEITRAGSLAUF_ROADMAP.md`.
+
 ## Anlass (CEO 2026-11-24)
 
 Folgethema aus `OFC_ROADMAP.md`: Die Mitgliedsbeitraege und die Kasse des Fanclubs laufen ueber PayPal. Der CEO

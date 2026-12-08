@@ -17,6 +17,21 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-08 17:48] — Claude Code
+- **Was:** OFC-Beitragslauf B1 + B2: Beitragsliste mit Verwendungszweck „Jahr-Nummer“ und Versandstand; Zahlungsaufforderung per Button (Vorschau, Testmail-Pflicht an moin@, Start mit Bestaetigung, 30 Mails je Stunde, Rest im 15-Minuten-Lauf, Anhalten, je Mitglied einmal). Satzungsentwurf F3 (§ 7 (2), § 11 (2): Kuendigung bei nicht gezahltem Gold-/Foerderbeitrag) in LUNA-OS angelegt, Freigabe beim CEO. Kuendigung ab 15.01. entschieden.
+- **Warum:** CEO 2026-12-08: „Texte frei, Go fuer B1 und B2“, Satzung ergaenzen; „Passt, bau B1 und B2 final ein, Kuendigung ab 15.01.“
+- **Betroffen:** `orchestrator/core/ofc_beitragslauf.py` (neu), `orchestrator/core/ofc_store.py`, `orchestrator/channels/web/app.py`, `orchestrator/channels/web/static/app-v2.js`, `index-v2.html` (app v259), `orchestrator/tests/test_ofc_beitragslauf.py` (neu), `OFC_BEITRAGSLAUF_ROADMAP.md`, `ROADMAP.md`, `UI.md`, `docs/datenfluesse.md`, `docs/entscheidungs-register.md`; NAS-Daten: Satzungsentwurf F3 (`fanclub/log.jsonl`)
+
+## [2026-12-08 17:37] — Claude Code
+- **Was:** OFC-Beitragslauf: E-B3 als Variante a (satzungskonform) eingetragen; Mail-Entwuerfe auf Variante a umgestellt (Zahlungsaufforderung, Erinnerung 08.01., neue Herabstufungs-Mail, Kuendigung ab 12.02.); Naechster Schritt aktualisiert.
+- **Warum:** CEO 2026-12-08: „Variante a, Texte bitte hier zeigen“.
+- **Betroffen:** `OFC_BEITRAGSLAUF_ROADMAP.md`
+
+## [2026-12-08 17:34] — Claude Code
+- **Was:** Roadmap `OFC_BEITRAGSLAUF_ROADMAP.md` angelegt (geplant): Beitragslauf 2027 mit Zahlungsaufforderung per Button, Verwendungszweck „2027-NNNN“ (CEO entschieden, wie Satzung § 5), automatischem Abhaken ueber die PayPal-Mails, Erinnerung am 08.01., Vormerken und Kuendigung nur per CEO-Klick mit Archivierung; Analyse read-only (64 Gold-Mitglieder mit Mail, vorhandene Bausteine Soll-Beitrag, PayPal-Eingaenge, Mailversand, Archivstatus); Abweichung zur Satzung festgehalten (zahlbar bis 14.01., § 11 Herabstufung auf Standard, § 7 (2) Ausschluss erst nach mehr als 4 Wochen Verzug) mit Optionen fuer den CEO; Mail-Entwuerfe; Etappen B1-B5.
+- **Warum:** CEO 2026-12-08 (Mitgliedsbeitraege 2027: Mail jetzt, Abhaken, Erinnerung 08.01., Kuendigung mit Freigabe und Archivierung).
+- **Betroffen:** `OFC_BEITRAGSLAUF_ROADMAP.md` (neu), `ROADMAP.md`, `OFC_KASSE_ROADMAP.md`, `projekt_changelog.md`
+
 ## [2026-12-08 17:29] — Claude Code
 - **Was:** Sichtabnahme Postings-Seite und Kopfreihe vermerkt; Rest sauber zurueckgestellt: `POSTINGS_ROADMAP.md` abgeschlossen (Beobachtung Nachholen/Speicher als LUNA-OS-To-do `A-19ea469a`, 12.12.), `SOCIAL_ZAHLEN_NETZ_ROADMAP.md` zurueckgestellt (Wochenpruefung To-do 15.12.), offene Punkte S17-S21 in `SAMMEL_OFFEN_ROADMAP.md` (Wochenpruefung, TikTok, Twitch-Bestandsaufnahme, Broadcast-Eintragsfeld, Postings-Beobachtung), CEO-Fragen A21/A22 in `strategie/offene-punkte-ceo.md` (nicht im Git).
 - **Warum:** CEO 2026-12-08: „Sichtabnahme passt, den Rest bitte sauber zurueckstellen, damit wir uns um die Mitgliedsbeitraege kuemmern koennen.“

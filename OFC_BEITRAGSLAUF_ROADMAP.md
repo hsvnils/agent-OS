@@ -1,0 +1,154 @@
+# Roadmap: OFC-Beitragslauf 2027 -- Zahlungsaufforderung, Abhaken, Erinnerung, Kuendigung
+
+- Status: in Umsetzung
+- Stand: 2026-12-08
+- Arbeitsbranch: `ai/plan-ofc-beitragslauf` (Plan); Umsetzung je Etappe auf eigenem Branch `ai/ofc-beitrag-b<n>`
+- Basiscommit: `682271b`
+- Naechster Schritt: B1 + B2 gebaut (Branch `ai/ofc-beitrag-b1-b2`, CEO-OK der Beispiele 2026-12-08) -> Push, Merge,
+  Deploy; danach Testmail und Versand per Klick durch den CEO. CEO gibt Satzungsentwurf F3 frei (Kuendigung ab 15.01.).
+  Offen: E-B6. Dann B3, B4 (vor dem 08.01.), B5 (vor dem 15.01.).
+- Hinweis: Diese Roadmap ist ein geplanter Ablauf und wird nur durch einen ausdruecklichen CEO-Auftrag zur aktuellen Arbeit.
+  Sie aktiviert keine Umsetzung automatisch.
+
+## Auftrag (CEO, 2026-12-08)
+
+„Ich moechte, dass wir die E-Mail fuer die Mitgliedsbeitraege jetzt schon rausschicken, dass sie zum 1.1. faellig sind. Und
+dafuer brauche ich irgendwo einen Button. Dann muessen wir natuerlich gucken, dass die, wenn die eingehen, dann abgehakt
+werden. Wir brauchen also den Verwendungszweck … Mitglieder, die am 8.1. noch nicht bezahlt haben, sollen nochmal automatisiert
+eine Erinnerung bekommen. Wenn sie dann weitere 7 Tage spaeter nicht bezahlt haben, dann werden die vorgemerkt fuer eine
+Kuendigung. Und die Kuendigung will ich im System dann aber freigeben. Und wenn ich da drauf druecke, dann sollen die eine
+E-Mail bekommen mit der Information Kuendigung wegen nicht bezahlter Mitgliedsbeitraege. Und dann werden die jeweiligen
+Kontakte automatisch archiviert.“ Nachtrag: Verwendungszweck „2027-0001“ (Jahr-Mitgliedsnummer).
+
+## Analyse (read-only, 2026-12-08)
+
+- **Mitglieder** (eigenes Verzeichnis `core/ofc_verzeichnis.py`, seit OFC_MITGLIEDER nur noch in LUNA-OS): 119 Mitglieder,
+  davon **64 Gold** (alle mit Mailadresse, Beitrag-Feld je 40,00 €), 54 Standard (kostenfrei), 1 unklar, 0 Foerder;
+  4 bereits im Archiv („Gekuendigt (Archiv)“ -- an diese Nummern geht schon heute keine Nachricht mehr,
+  `gekuendigte_nummern`). Mitgliedsnummern durchgehend vierstellig.
+- **Soll-Beitrag** gibt es schon (`core/ofc_beitraege.py`, OFC_KASSE KA0): Gold 40 €, Foerder eigener Betrag (mind. 40,01 €),
+  Standard/Ehren 0 €, Beitragsjahr = Kalenderjahr (E-K1).
+- **Zahlungseingaenge** kommen schon automatisch: `core/ofc_eingang.py` liest die PayPal-Mails „Zahlung erhalten“ im
+  Postfach moin@hsvinside.de (nur lesend) mit Zahlername, Betrag, **Mitteilung** und Transaktionscode; Beitraege werden heute
+  ueber Name + Betrag erkannt (OFC_KASSE KA1, E-K4). Mit dem Verwendungszweck wird das eindeutig.
+- **Mailversand** an Mitglieder gibt es schon (`core/ofc_versand.py`, Zahlungsbitte fuer Tickets): aus moin@hsvinside.de,
+  feste Vorlage ohne KI, nur nach CEO-Klick mit Bestaetigung, Testmail an moin@ selbst, nie doppelt, hoechstens 30 Mails je
+  Stunde, Protokoll ohne Mailtext; Zustellfehler werden erkannt (`core/ofc_zustellung.py`).
+- **Satzung** (gueltige Fassung in LUNA, `core/ofc_satzung.py`):
+  - § 5 (1) f: „Mitgliedsbeitraege sind jaehrlich, **spaetestens bis zum 14.01.** eines jeden Jahres, an den OFC zu entrichten --
+    mit dem Verwendungszweck **„Jahr-Mitgliedsnummer“ (z. B. 2027-0001)** …“; § 5 (1) g: „der OFC erinnert per Mail“;
+    § 5 (2): einzige Zahlungsmethode PayPal.
+  - § 11 (1): „Der Mitgliedsbeitrag ist jaehrlich zum 01.01. und innerhalb von 14 Tagen faellig. **Andernfalls wird die
+    Mitgliedschaft auf eine Standardmitgliedschaft herab gestuft.**“
+  - § 7 (2): „Der Ausschluss aus dem Fanclub kann erfolgen, wenn sich das Mitglied mit der Beitragszahlung **mehr als 4 Wochen
+    im Verzug** befindet.“ § 6 (1) b: Der Ausschluss wird „per digitaler Kontaktwege mitgeteilt“.
+  - § 6 (3): bereits gezahlte Beitraege werden nicht erstattet.
+
+**Abweichungen zum Auftrag (rechtlich, CEO-Entscheidung, siehe E-B3):** Zahlbar ist bis 14.01. (nicht 01.01.); die Folge
+einer Nichtzahlung ist laut § 11 die **Herabstufung auf Standard**, ein **Ausschluss** ist laut § 7 (2) erst nach **mehr als
+4 Wochen Verzug** moeglich (Verzug ab 15.01. -> fruehestens ab 12.02.). Eine Kuendigung schon um den 15.01. traegt die
+Satzung so nicht. Ich bin kein Anwalt -- der CLO-Agent liefert hier nur Entwuerfe, die Endzeichnung liegt beim Vorstand.
+
+## Entscheidungen fuer den CEO
+
+| Nr | Frage | Empfehlung / Stand |
+|---|---|---|
+| E-B1 | Verwendungszweck | **Entschieden (CEO 2026-12-08): „2027-0001“** (Jahr-Mitgliedsnummer, wie § 5 (1) f). |
+| E-B2 | Wer bekommt die Zahlungsaufforderung? | **Erledigt (2026-12-08):** Vorstand und unklares Mitglied haben 0 EUR Beitrag und bekommen keine Mail; Abgleich mit den echten Daten: 64 Gold, alle mit Adresse. Faelle mit Beitrag ohne Gold/Foerder landen als „Rueckfrage“ (nur einzeln). Alle **Gold- und Foerdermitglieder** mit Mailadresse (heute 64), nicht Standard/Ehren, nicht Archiv. Vorstand: Beitrag laut Feld (heute 1 Person -- bekommt sie eine Mail?). Mitglied mit unklarer Mitgliedschaft (1): erst klaeren. |
+| E-B3 | Was passiert nach der Frist? | **Entschieden (CEO 2026-12-08): Variante a, Kuendigung ab 15.01.** Der CEO laesst die Satzung ergaenzen (Entwurf F3 in LUNA-OS: § 7 (2) Satz 2 und § 11 (2) -- Vorstand kann Gold-/Foerdermitglieder nach Ablauf der Zahlungsfrist kuendigen); der Kuendigungsknopf ab 15.01. setzt die Freigabe von F3 voraus, sonst gilt 12.02. Je Mitglied entweder Herabstufung (ab 15.01.) oder Kuendigung (ab 12.02.); wer herabgestuft ist, faellt aus der Kuendigungsliste. Empfehlung (satzungskonform): 08.01. automatische Erinnerung (Frist 14.01.); ab 15.01. **vorgemerkt** -- Liste „ueberfaellig“ mit Telegram-Hinweis; per Klick **Herabstufung auf Standard** (§ 11) moeglich; **Kuendigung/Ausschluss per Klick fruehestens ab 12.02.** (mehr als 4 Wochen Verzug, § 7 (2)). Alternativen: (b) Satzung vorher aendern (Vorstand einstimmig, Info per WhatsApp-Gruppe, § 5) und dann wie gewuenscht ab 15.01. kuendigen; (c) wie gewuenscht ab 15.01. kuendigen (Satzung stuetzt das nicht -- Risiko). |
+| E-B4 | Text der drei Mails | Entwuerfe unten (feste Vorlagen, keine KI); CEO gibt sie frei, Aenderungen jederzeit. |
+| E-B5 | Kuendigung: was genau passiert? | Klick je Mitglied (oder alle Vorgemerkten) mit Bestaetigung -> Mail „Kuendigung wegen nicht bezahlter Mitgliedsbeitraege“ -> Status **„Gekuendigt (Archiv)“** im Verzeichnis (gibt es schon; danach keine Nachrichten mehr, Daten bleiben bis zu den Loeschfristen MP10). Zahlt jemand noch vor dem Klick, faellt er automatisch aus der Liste. |
+| E-B6 | Zahlung ohne/mit falschem Verwendungszweck, Teil- oder Ueberzahlung | Eindeutig ueber Verwendungszweck -> automatisch abgehakt; sonst wie heute ueber Name + Betrag (E-K4); alles Unklare in der Liste „Zuordnen“ zum Klicken. Ueberzahlung = Hinweis (z. B. Spende), Teilzahlung = bleibt offen mit Restbetrag. |
+
+## Mail-Entwuerfe (E-B4, Variante a, dem CEO am 2026-12-08 gezeigt)
+
+Feste Vorlagen, keine KI. Platzhalter: {Vorname}, {Stufe} (Gold/Foerder), {Betrag} (z. B. 40,00 EUR), {Zweck} (z. B.
+2027-0001). Absender moin@hsvinside.de. In der Mail selbst stehen echte Umlaute.
+
+**1. Zahlungsaufforderung (Button, Dezember 2026)** -- Betreff: „HSVInside: Mitgliedsbeitrag 2027 -- faellig zum 01.01.2027“
+> Moin {Vorname}, dein Jahresbeitrag fuer deine {Stufe}-Mitgliedschaft bei HSVInside betraegt fuer 2027 {Betrag}. Er ist
+> zum 01.01.2027 faellig und muss spaetestens am 14.01.2027 bei uns eingegangen sein (§ 5 und § 11 unserer Satzung).
+> So zahlst du: per PayPal an moin@hsvinside.de -- Betrag {Betrag} -- Verwendungszweck {Zweck}. Bitte den Verwendungszweck
+> genau so angeben, nur so koennen wir deine Zahlung automatisch zuordnen. PayPal ist laut Satzung unser einziger
+> Zahlungsweg. Geht bis zum 14.01.2027 keine Zahlung ein, wird deine Mitgliedschaft laut § 11 auf Standard herabgestuft.
+> Eine Rechnung im steuerlichen Sinn stellen wir nicht aus. Danke, dass du dabei bist! Dein HSVInside-Vorstand
+
+**2. Erinnerung (automatisch am 08.01.2027, nur wer noch offen ist)** -- Betreff: „Erinnerung: Mitgliedsbeitrag 2027 -- bitte bis 14.01. zahlen“
+> Moin {Vorname}, wir haben deinen Mitgliedsbeitrag 2027 ({Betrag}) noch nicht erhalten. Bitte zahle ihn bis spaetestens
+> 14.01.2027 per PayPal an moin@hsvinside.de mit dem Verwendungszweck {Zweck}. Geht bis dahin keine Zahlung ein, wird deine
+> Mitgliedschaft laut § 11 unserer Satzung auf Standard herabgestuft; bei mehr als 4 Wochen Verzug ist laut § 7 (2) auch
+> ein Ausschluss moeglich. Hast du schon gezahlt (vielleicht ohne Verwendungszweck)? Dann antworte kurz auf diese Mail, wir
+> ordnen es zu. Dein HSVInside-Vorstand
+
+**3. Herabstufung (nur nach CEO-Klick, fruehestens 15.01.2027)** -- Betreff: „HSVInside: deine Mitgliedschaft ist jetzt Standard“
+> Moin {Vorname}, leider ist dein Mitgliedsbeitrag 2027 bis zum 14.01.2027 nicht bei uns eingegangen. Laut § 11 unserer
+> Satzung ist deine Mitgliedschaft deshalb ab sofort eine Standard-Mitgliedschaft; die Vorteile der {Stufe}-Mitgliedschaft
+> entfallen. Du bleibst Mitglied bei HSVInside. Moechtest du wieder {Stufe} werden, melde dich unter moin@hsvinside.de.
+> Hast du doch schon gezahlt, antworte bitte kurz auf diese Mail, dann klaeren wir das. Dein HSVInside-Vorstand
+
+**4. Kuendigung (nur nach CEO-Klick, fruehestens 12.02.2027)** -- Betreff: „HSVInside: Beendigung deiner Mitgliedschaft“
+> Moin {Vorname}, leider haben wir deinen Mitgliedsbeitrag 2027 trotz Zahlungsaufforderung und Erinnerung nicht erhalten;
+> du bist damit mehr als 4 Wochen im Verzug. Der Vorstand beendet deshalb deine Mitgliedschaft wegen nicht bezahlter
+> Mitgliedsbeitraege (Ausschluss nach § 7 (2) unserer Satzung) mit Wirkung zum {Datum}. Du erhaeltst danach keine
+> Vereinsnachrichten mehr. Hast du doch gezahlt, antworte bitte umgehend auf diese Mail, dann klaeren wir das. Danke fuer
+> die gemeinsame Zeit! Dein HSVInside-Vorstand
+
+## Etappen
+
+### B1 Beitragsliste 2027 in LUNA-OS (mittel, Risiko niedrig)
+- **Gebaut 2026-12-08:** bestehende Beitragsseite (🎫 Beitraege) je Zeile um Verwendungszweck und Versandstand ergaenzt, Reiter „Zu klaeren“; Abgleich mit Kopie der echten Daten: 64 Gold, alle bereit.
+- Unter OFC eine Ansicht „Beitraege 2027“: je zahlendem Mitglied Nummer, Name, Art, Betrag, Verwendungszweck `2027-NNNN`,
+  Stand (offen / bezahlt am / erinnert am / vorgemerkt / herabgestuft / gekuendigt), Summen (Soll, eingegangen, offen).
+- Ereignisse im Fanclub-Speicher (`fanclub/log.jsonl`, append-only, nur CEO sichtbar): `ofc_beitrag_lauf` je Schritt.
+- Gate: Tests mit Gegenprobe; Liste stimmt mit dem Verzeichnis (64 Gold) ueberein.
+
+### B2 Button „Zahlungsaufforderung senden“ (mittel, Risiko mittel -- Mails an Mitglieder)
+- **Gebaut 2026-12-08:** `core/ofc_beitragslauf.py` (Vorschau, Testmail-Pflicht, Start nur mit passender Zahl, Lauf im 15-Minuten-Takt, Anhalten, je Mitglied einmal, zwei Fehlversuche), Ereignis `ofc_beitrag_lauf`, Protokoll `ofc_mail` art `beitrag_aufforderung`; Kachel „📧 Zahlungsaufforderung“ auf der Beitragsseite. Tests `test_ofc_beitragslauf.py` (13, mit Gegenproben).
+- Button in der Ansicht: Vorschau (Text + Empfaengerzahl), **Testmail an moin@**, dann Versand nach Bestaetigung; je Mitglied
+  hoechstens einmal (erneut nur bewusst einzeln); 30 Mails je Stunde (64 Mails -> gut 2 Stunden), Zustellfehler sichtbar.
+- Gate: Testmail vom CEO geprueft; Versandprotokoll ohne Mailtext.
+
+### B3 Automatisch abhaken (mittel, Risiko niedrig)
+- Jeder PayPal-Eingang (`ofc_eingang`) mit Verwendungszweck `2027-NNNN` und passendem Betrag -> Beitrag bezahlt; sonst Name +
+  Betrag (E-K4) oder Liste „Zuordnen“; Kassenbuch-Kategorie „Beitraege“ wie bisher.
+- Gate: Tests (Verwendungszweck in verschiedenen Schreibweisen, Teil-/Ueberzahlung, falsche Nummer); Probe mit dem ersten
+  echten Eingang.
+
+### B4 Erinnerung am 08.01. automatisch (klein, Risiko mittel -- automatischer Versand, vom CEO ausdruecklich gewuenscht)
+- Am 08.01.2027 ab 10:00 Mail 2 an alle noch Offenen, einmal; Telegram-Zusammenfassung an den CEO (wie viele erinnert, wie
+  viele offen). Notbremse: Schalter in LUNA-OS „automatische Erinnerung aus“.
+- Gate: Test mit kuenstlichem Datum; Trockenlauf-Liste am 07.01. per Telegram.
+
+### B5 Vormerken und Freigabe (mittel, Risiko mittel -- Rechtsfolge, nur nach CEO-Klick)
+- Ab dem Stichtag laut E-B3 Liste „vorgemerkt“ (Telegram-Hinweis); je Mitglied Buttons laut E-B3 („auf Standard herabstufen“
+  und/oder „Kuendigung freigeben“), mit Bestaetigung.
+- „Kuendigung freigeben“ -> Mail 3 -> Status „Gekuendigt (Archiv)“ im Verzeichnis (keine weiteren Nachrichten) -> Protokoll.
+- Gate: Tests mit Gegenprobe; erster echter Fall nur nach CEO-Klick.
+
+Reihenfolge: B1 -> B2 (Versand im Dezember) -> B3 -> B4 (vor dem 08.01.) -> B5 (vor dem 15.01., Kuendigung ab 15.01. nach Freigabe von Satzung F3).
+
+## Scope / Nicht-Scope
+
+- Scope: Beitragsjahr 2027, Gold- und Foerdermitglieder, Mails aus moin@hsvinside.de, Zahlungen per PayPal.
+- Nicht-Scope: PayPal-API (kein Zugang, OFC_KASSE E-K7), Rechnungen im steuerlichen Sinn (§ 5 (1) g), Loeschen von Daten
+  (Loeschfristen MP10, CEO-Tor), Satzungsaenderung selbst (Vorstand; der CLO-Agent liefert bei Bedarf nur einen Entwurf).
+
+## Risiko und Umkehrbarkeit
+
+Mails an Mitglieder sind nicht rueckholbar -> Testmail, Vorschau, Bestaetigung, nie doppelt, Notbremse fuer die
+Automatik. Abhaken, Vormerken und Archivieren sind Ereignisse (append-only) und per Klick umkehrbar (z. B. „wieder Mitglied“).
+
+## Gate je Etappe
+
+Tests mit Gegenprobe, volle Suite gruen, Doku-Check gruen, Deploy mit Readback; Oberflaeche zuerst als Beispielbilder
+(iPhone, iPad, Rechner), dann finaler Einbau.
+
+## Dokumentationspflicht
+
+`projekt_changelog.md`, diese Roadmap und `ROADMAP.md`, `docs/datenfluesse.md` (Mails, Ereignisse), `docs/entscheidungs-register.md`
+(E-B1 bis E-B6), `UI.md`, `OFC_KASSE_ROADMAP.md` (Verweis).
+
+## Definition of Done
+
+Aufforderung verschickt, Eingaenge 2027 werden automatisch abgehakt, Erinnerung am 08.01. gelaufen, Vormerken/Freigabe
+funktioniert laut E-B3, CEO-Abnahme.

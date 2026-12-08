@@ -6779,12 +6779,13 @@ async function renderOfcBeitraege(neu) {
         + tile("Offen", `<div class="v2-kpi">${esc(cent2eur(st.offen_cent))}</div><div class="v2-sub">${st.offen + st.teilweise} Mitglieder${st.ueberfaellig ? ` · <b>${st.ueberfaellig} seit über 4 Wochen</b>` : ""}</div>`, "v2-ofc-kpi")
         : tile("Nicht erfasst", `<div class="v2-kpi">–</div><div class="v2-sub">Beiträge vor ${d.start_jahr} liefen vor LUNA</div>`, "v2-ofc-kpi")}
       ${tile("Mitglieder", `<div class="v2-kpi">${s.mitglieder}</div><div class="v2-sub">Gold ${s.gold} · kostenfrei ${s.standard} · Förder ${s.foerder} · Vorstand ${s.vorstand}${s.unbekannt ? " · unklar " + s.unbekannt : ""}</div>`, "v2-ofc-kpi")}
-      <div class="v2-tile w12"><div class="v2-card-actions" style="margin:0 0 8px">${d.erfasst ? tab("offen", "Offen", n(x => x.offen_cent > 0)) + " " + tab("bezahlt", "Bezahlt", n(x => x.status === "bezahlt")) + " " : ""}${tab("pflichtig", "Beitragspflichtig", s.beitragspflichtig)} ${tab("hinweis", "Mit Hinweis", n(x => x.hinweise.length))} ${tab("alle", "Alle", s.mitglieder)}
+      ${ofcBAuffKachel(d)}
+      <div class="v2-tile w12"><div class="v2-card-actions" style="margin:0 0 8px">${d.erfasst ? tab("offen", "Offen", n(x => x.offen_cent > 0)) + " " + tab("bezahlt", "Bezahlt", n(x => x.status === "bezahlt")) + " " : ""}${d.aufforderung && n(x => OFC_AUFF_KLAER.includes(x.aufforderung)) ? tab("klaeren", "Zu klären", n(x => OFC_AUFF_KLAER.includes(x.aufforderung))) + " " : ""}${tab("pflichtig", "Beitragspflichtig", s.beitragspflichtig)} ${tab("hinweis", "Mit Hinweis", n(x => x.hinweise.length))} ${tab("alle", "Alle", s.mitglieder)}
           <a class="v2-btn" href="/api/ofc/beitraege/export.pdf?jahr=${d.jahr}" target="_blank" rel="noopener">📄 PDF</a> <a class="v2-btn" href="/api/ofc/beitraege/export.csv?jahr=${d.jahr}">⬇︎ CSV</a></div>
         ${d.hinweise.length ? `<div class="v2-ofc-hinweise" style="margin-bottom:8px">${d.hinweise.map(h => `<span class="v2-badge warn">${esc(h)}</span>`).join("")}</div>` : ""}
         <input id="ofc-b-suche" class="v2-inp" style="width:100%;box-sizing:border-box" type="search" autocomplete="off" placeholder="Name oder Nummer suchen" value="${esc(OFC_B.suche)}">
         <div id="ofc-b-liste" style="margin-top:8px"></div></div>
-    </div><div class="v2-sub" style="margin-top:8px">Soll aus ${d.blatt === "LUNA-Verzeichnis" ? "dem LUNA-Verzeichnis (👥 Mitglieder)" : "der Tabelle „Mitgliedschaftsanfrage“ (nur lesend)"} · Kalenderjahr, fällig 01.01. · Gold 40 € · Eintritt im Jahr anteilig ab Beitrittsmonat · bezahlt aus den PayPal-Eingängen (💶) · erfasst ab ${d.start_jahr} · gelesen ${esc(zeit(d.gelesen))} · LUNA schreibt niemandem.</div>`;
+    </div><div class="v2-sub" style="margin-top:8px">Soll aus ${d.blatt === "LUNA-Verzeichnis" ? "dem LUNA-Verzeichnis (👥 Mitglieder)" : "der Tabelle „Mitgliedschaftsanfrage“ (nur lesend)"} · Kalenderjahr, fällig 01.01. · Gold 40 € · Eintritt im Jahr anteilig ab Beitrittsmonat · bezahlt aus den PayPal-Eingängen (💶) · erfasst ab ${d.start_jahr} · gelesen ${esc(zeit(d.gelesen))} · Mails an Mitglieder nur nach deinem Klick (📧).</div>`;
   const q = $("#ofc-b-suche"); q.addEventListener("input", () => { OFC_B.suche = q.value; ofcBListe(); });
   if (!d.erfasst && ["offen", "bezahlt"].includes(OFC_B.filter)) OFC_B.filter = "pflichtig";
   ofcBListe();
@@ -6792,21 +6793,77 @@ async function renderOfcBeitraege(neu) {
 function ofcBListe() {
   const d = OFC_B.daten, q = OFC_B.suche.trim().toLowerCase(), el = $("#ofc-b-liste"); if (!d || !el) return;
   const f = OFC_B.filter;
-  const liste = d.mitglieder.filter(x => f === "alle" || (f === "hinweis" ? x.hinweise.length : f === "offen" ? x.offen_cent > 0 : f === "bezahlt" ? x.status === "bezahlt" : x.soll_cent > 0))
+  const liste = d.mitglieder.filter(x => f === "alle" || (f === "hinweis" ? x.hinweise.length : f === "offen" ? x.offen_cent > 0 : f === "bezahlt" ? x.status === "bezahlt" : f === "klaeren" ? OFC_AUFF_KLAER.includes(x.aufforderung) : x.soll_cent > 0))
     .filter(x => !q || [x.name, x.nummer].some(v => (v || "").toLowerCase().includes(q)));
   el.innerHTML = liste.map(x => { const i = d.mitglieder.indexOf(x), b = OFC_BST[x.status] || ["neutral", x.status || ""];
     return `<div class="v2-list-row">
       <span class="v2-badge neutral">${esc(x.nummer)}</span>
       <div class="grow"><b class="v2-umbruch">${esc(x.name || "–")}</b>
-        <small>${[x.art_text, x.seit ? "seit " + datumDe(x.seit) : "", x.anteilig ? "anteilig, fällig " + datumDe(x.faellig) : "",
+        <small>${[x.art_text, x.zweck ? "Zweck " + x.zweck : "", x.seit ? "seit " + datumDe(x.seit) : "", x.anteilig ? "anteilig, fällig " + datumDe(x.faellig) : "",
           ...(x.zahlungen || []).map(z => "💶 " + datumDe(z.datum) + " " + cent2eur(z.cent) + (z.name && z.name !== x.name ? " von " + z.name : "")),
           x.status_hand ? "per Klick: " + x.status_hand : ""].filter(Boolean).map(esc).join(" · ")}</small>
-        ${x.hinweise.length || x.ueberfaellig ? `<div class="v2-ofc-hinweise">${x.ueberfaellig ? `<span class="v2-badge warn">seit über 4 Wochen offen</span>` : ""}${x.hinweise.map(h => `<span class="v2-badge warn">${esc(h)}</span>`).join("")}</div>` : ""}
-        ${d.erfasst && x.soll_cent ? `<div class="v2-ofc-zuordnen">${x.text ? `<button class="v2-btn sm" data-act="ofc-b-kopieren" data-val="${i}">📋 Erinnerung</button>` : ""}
+        ${x.hinweise.length || x.ueberfaellig || x.aufforderung ? `<div class="v2-ofc-hinweise">${ofcBAuffBadge(x)}${x.ueberfaellig ? `<span class="v2-badge warn">seit über 4 Wochen offen</span>` : ""}${x.hinweise.map(h => `<span class="v2-badge warn">${esc(h)}</span>`).join("")}</div>` : ""}
+        ${d.erfasst && x.soll_cent ? `<div class="v2-ofc-zuordnen">${ofcBAuffKnopf(x)}${x.text ? `<button class="v2-btn sm" data-act="ofc-b-kopieren" data-val="${i}">📋 Erinnerung</button>` : ""}
           ${x.status !== "bezahlt" && x.status !== "erlassen" ? `<button class="v2-btn sm" data-act="ofc-b-setzen" data-id="${esc(x.nummer)}" data-val="bezahlt">✓ bezahlt</button> <button class="v2-btn sm" data-act="ofc-b-setzen" data-id="${esc(x.nummer)}" data-val="erlassen">Erlassen</button>` : ""}
           ${x.status_hand && x.status_hand !== "offen" ? `<button class="v2-btn sm" data-act="ofc-b-setzen" data-id="${esc(x.nummer)}" data-val="offen">↩︎ zurücksetzen</button>` : ""}</div>` : ""}</div>
       <div style="text-align:right"><b>${esc(cent2eur(x.offen_cent > 0 ? x.offen_cent : x.soll_cent))}</b><br><span class="v2-badge ${b[0]}">${esc(b[1])}</span></div></div>`; }).join("")
     || emptyRow(q ? "Kein Treffer." : f === "offen" ? "Keine offenen Beiträge." : "Keine Einträge.");
+}
+/* OFC_BEITRAGSLAUF B2: Zahlungsaufforderung per Mail aus moin@ – Vorschau, Testmail, Start nach Bestätigung, 30 je Stunde */
+const OFC_AUFF_KLAER = ["rueckfrage", "gesperrt", "fehler"];
+function ofcBAuffKachel(d) {
+  const a = d.aufforderung; if (!d.erfasst || !a) return "";
+  const lf = a.lauf || {}, laeuft = lf.aktion === "start";
+  const zahl = (k, l, cls) => a[k] ? `<span class="v2-badge ${cls}">${l} ${a[k]}</span>` : "";
+  const stand = laeuft ? `⏳ Versand läuft – ${a.wartet} warten. Höchstens ${a.limit_stunde} Mails je Stunde, der Rest geht automatisch alle 15 Minuten raus.`
+    : lf.aktion === "fertig" ? `✓ Versand fertig am ${esc(datumDe((lf.ts || "").slice(0, 10)))}.`
+    : lf.aktion === "stopp" ? `⏸ Angehalten am ${esc(datumDe((lf.ts || "").slice(0, 10)))} – ${a.bereit} noch nicht aufgefordert.`
+    : a.bereit ? `Noch nicht gesendet. Zuerst Vorschau ansehen und die Testmail an moin@ prüfen.` : "Alle mit offenem Beitrag sind aufgefordert.";
+  const start = a.bereit && !laeuft ? `<button class="v2-btn pri" data-act="ofc-auff-start" data-val="${a.bereit}" ${a.test_am ? "" : "disabled title=\"Erst die Testmail senden\""}>📧 An ${a.bereit} senden</button>` : "";
+  return tile(`📧 Zahlungsaufforderung ${d.jahr}`, `<div class="v2-ofc-hinweise">${zahl("bereit", "bereit", "neutral")}${zahl("wartet", "wartet", "neutral")}${zahl("gesendet", "gesendet", "ok")}${zahl("rueckfrage", "Rückfrage", "warn")}${zahl("gesperrt", "gesperrt", "warn")}${zahl("fehler", "Fehler", "err")}</div>
+      <div class="v2-sub" style="margin-top:6px">${stand}</div>
+      <div class="v2-sub">${a.test_am ? `✓ Testmail an moin@ am ${esc(zeit(a.test_am))}` : "Testmail: noch keine"} · fällig 01.01.${d.jahr}, spätestens 14.01.${d.jahr} · Verwendungszweck ${d.jahr}-Mitgliedsnummer</div>
+      <div class="v2-card-actions" style="margin-top:8px"><button class="v2-btn" data-act="ofc-auff-vorschau">👁 Vorschau & Testmail</button> ${start}${laeuft ? ` <button class="v2-btn" data-act="ofc-auff-stopp">⏸ Anhalten</button>` : ""}</div>`, "w12");
+}
+function ofcBAuffBadge(x) {
+  const a = x.aufforderung;
+  if (a === "gesendet") return `<span class="v2-badge ok">📧 aufgefordert ${esc(datumDe((x.aufgefordert_am || "").slice(0, 10)))}</span>`;
+  if (a === "wartet") return `<span class="v2-badge neutral">📧 wartet auf Versand</span>`;
+  if (OFC_AUFF_KLAER.includes(a)) return `<span class="v2-badge ${a === "fehler" ? "err" : "warn"}">📧 ${esc(x.aufforderung_hinweis)}</span>`;
+  return "";
+}
+function ofcBAuffKnopf(x) {
+  if (["rueckfrage", "fehler"].includes(x.aufforderung)) return `<button class="v2-btn sm" data-act="ofc-auff-einzeln" data-id="${esc(x.nummer)}">📧 einzeln senden</button>`;
+  if (x.aufforderung === "gesendet" && x.offen_cent > 0) return `<button class="v2-btn sm" data-act="ofc-auff-einzeln" data-id="${esc(x.nummer)}" data-val="erneut">📧 erneut senden</button>`;
+  return "";
+}
+async function ofcAuffVorschau() {
+  const v = await jget(`/api/ofc/beitraege/aufforderung?jahr=${OFC_B.jahr}`);
+  if (!v || !v.ok) return alert((v && v.hinweis) || "Vorschau nicht möglich.");
+  const u = v.uebersicht, b = v.beispiel;
+  openModal(`📧 Zahlungsaufforderung ${v.jahr}`, `<div class="v2-kv"><span>Bekommen die Mail</span><b>${u.bereit + u.wartet}</b></div>
+    <div class="v2-kv"><span>Schon aufgefordert</span><b>${u.gesendet}</b></div>
+    <div class="v2-kv"><span>Beispiel</span><b class="v2-umbruch">${esc(b.name)} (${esc(b.nummer)}) · ${esc(b.zweck)}</b></div>
+    <div class="v2-kv"><span>Betreff</span><b class="v2-umbruch">${esc(v.betreff)}</b></div>
+    <pre class="v2-ofc-mailtext">${esc(v.text)}</pre>
+    ${v.nicht_im_lauf.length ? `<div class="v2-tile-h" style="margin-top:12px"><span class="t">Nicht im Versand (${v.nicht_im_lauf.length})</span></div>
+      ${v.nicht_im_lauf.map(x => `<div class="v2-list-row"><span class="v2-badge neutral">${esc(x.nummer)}</span><div class="grow"><b class="v2-umbruch">${esc(x.name)}</b><small>${esc(x.aufforderung_hinweis)}</small></div></div>`).join("")}` : ""}
+    <div class="v2-sub" style="margin-top:8px">Feste Vorlage, keine KI. Die Testmail geht an moin@hsvinside.de (Betreff mit [TEST]) und nutzt die Daten des Beispiels.</div>
+    <div class="v2-card-actions"><button class="v2-btn pri" data-act="ofc-auff-test">✉️ Testmail an moin@ senden</button></div>`);
+}
+async function ofcAuffAktion(aktion, nummer, erneut, anzahl) {
+  const j = OFC_B.jahr, x = nummer ? OFC_B.daten.mitglieder.find(m => m.nummer === nummer) : null;
+  const frage = { test: `Testmail der Zahlungsaufforderung ${j} an moin@hsvinside.de senden?`,
+    start: `Zahlungsaufforderung ${j} jetzt an ${anzahl} Mitglieder senden?\n\nHöchstens 30 Mails je Stunde, der Rest geht automatisch raus. Gesendete Mails lassen sich nicht zurückholen.`,
+    stopp: "Versand anhalten? Wer noch nicht aufgefordert ist, bleibt „bereit“.",
+    einzeln: x ? `Zahlungsaufforderung ${j} ${erneut ? "erneut " : ""}an ${x.name} (${x.adresse_maskiert}) senden?` : "" }[aktion];
+  if (!frage || !confirm(frage)) return;
+  const r = await jpost(`/api/ofc/beitraege/aufforderung/${aktion}`, { jahr: j, bestaetigt: true, nummer: nummer || "", erneut: !!erneut, anzahl: Number(anzahl || 0) });
+  if (!r || r.ok === false) return alert((r && r.hinweis) || "Fehler.");
+  if (aktion === "test") alert(`✓ Testmail an ${r.an} gesendet – bitte im Postfach prüfen.`);
+  if (aktion === "start") alert(`✓ ${r.gesendet} gesendet${r.offen ? `, ${r.offen} folgen automatisch (höchstens 30 je Stunde)` : ""}${r.fehler ? ` · ${r.fehler} Fehler` : ""}.`);
+  closeModal();
+  return renderOfcBeitraege(true);
 }
 async function ofcBKopieren(i, el) {
   const x = OFC_B.daten && OFC_B.daten.mitglieder[Number(i)]; if (!x || !x.text) return;
@@ -8261,6 +8318,11 @@ async function handleAct(act, el) {
     case "ofc-b-jahr": OFC_B.jahr += Number(val); return renderOfcBeitraege();
     case "ofc-b-filter": OFC_B.filter = id; return renderOfcBeitraege();
     case "ofc-b-kopieren": return ofcBKopieren(val, el);
+    case "ofc-auff-vorschau": return ofcAuffVorschau();
+    case "ofc-auff-test": return ofcAuffAktion("test");
+    case "ofc-auff-start": return ofcAuffAktion("start", "", false, val);
+    case "ofc-auff-stopp": return ofcAuffAktion("stopp");
+    case "ofc-auff-einzeln": return ofcAuffAktion("einzeln", id, val === "erneut");
     case "ofc-kasse": return renderOfcKasse();
     case "ofc-k-jahr": OFC_K.jahr = Number(val) || 0; return renderOfcKasse();
     case "ofc-k-filter": OFC_K.kat = val; return renderOfcKasse();
