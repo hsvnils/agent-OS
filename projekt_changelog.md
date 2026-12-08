@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-08 11:42] — Claude Code
+- **Was:** `ai/social-netz-n5` nach `main` gemergt (SOCIAL_ZAHLEN_NETZ N5: Abdeckungs-Kachel, Luecken als Unterbrechung, Nachtrag-Vermerk). Deploy braucht Neustart von `luna-os` und `luna-telegram` (der Bot hat `social_luecken.py` seit dem N3-Lauf geladen; der neue Nachtrag-Vermerk greift erst nach Neustart).
+- **Warum:** CEO-Go 2026-12-08 fuer Merge, Push und Deploy.
+- **Betroffen:** `main`, `projekt_changelog.md`; Branch `ai/social-netz-n5` geloescht.
+
 ## [2026-12-08 11:40] — Claude Code
 - **Was:** SOCIAL_ZAHLEN_NETZ N5 final eingebaut (Beispiele vom CEO abgenommen): Kachel „🧩 Abdeckung · letzte 30 Tage“ unter Social-Media -> Reichweiten (je Reihe 30 Tagesfelder: gesichert, nachgetragen, fehlt, offen, kommt morgen, vor Beginn; Lebenszeichen des Story-Laufs), Daten aus `social_luecken.abdeckung`/`stories_status` ueber `GET /api/reichweite/meta`; Luecken-Waechter vermerkt jeden nachgeholten Tag als Ereignis `nachtrag`; Tageskurven (Aufrufe, Engagement-Rate) zeigen fehlende Tage als Unterbrechung. Cache style v147 / app v253.
 - **Warum:** CEO-Go 2026-12-08 fuer N5 („Passt, bau N5 final ein“).
