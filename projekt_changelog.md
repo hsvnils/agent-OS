@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-08 13:29] — Claude Code
+- **Was:** Deploy N6c auf der NAS geprueft: sieben Code-Dateien md5-gleich mit main, LUNA-OS liefert app v254; Social-Lauf-Teil `youtube` lief 13:29 ohne Zugang sauber durch („nicht eingerichtet“). Naechster Schritt: Zustimmung des CEO per `deploy/youtube_oauth.py`.
+- **Warum:** CEO meldet „Deploy gemacht“; Abnahme read-only.
+- **Betroffen:** `SOCIAL_ZAHLEN_NETZ_ROADMAP.md`, `projekt_changelog.md`
+
 ## [2026-12-08 13:24] — Claude Code
 - **Was:** `ai/social-netz-n6c` nach `main` gemergt (SOCIAL_ZAHLEN_NETZ N6c YouTube). Deploy: Sync + Neustart `luna-telegram` und `luna-os`; danach Zustimmung des CEO per `deploy/youtube_oauth.py` und `force-recreate` beider Container (neuer Schluessel in der `.env`).
 - **Warum:** CEO-Go 2026-12-08 fuer Merge, Push und Deploy.

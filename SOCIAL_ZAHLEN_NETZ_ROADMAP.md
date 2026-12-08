@@ -224,7 +224,9 @@ auch wenn sich nichts geaendert hat. Faellt ein Lauf aus, wird er **am selben Ta
   Zustimmung per `deploy/youtube_oauth.py` (prueft Kanal-ID und alle drei Rechte, Analytics-Probe, dann Token in MACO470- und
   NAS-`.env`, nichts angezeigt). Abruf ueber google-api-python-client (statische Beschreibung, Parameter in den Tests offline
   geprueft). Tests `orchestrator/tests/test_youtube_zahlen.py` (13), 10 Gegenproben rot.
-  **Offen:** Merge + Deploy, dann Zustimmung durch den CEO, `force-recreate` beider Container, Readback (Historie, Abdeckung).
+  **Deploy 2026-12-08 13:28:** Code md5-gleich mit main, LUNA-OS liefert app v254; Teil `youtube` lief 13:29 ohne Zugang
+  sauber durch (erledigt mit Hinweis „nicht eingerichtet“). **Offen:** Zustimmung durch den CEO, `force-recreate` beider
+  Container, Readback (Historie, Abdeckung).
 
 Reihenfolge: N1 -> N2 -> N3 -> N4 -> N5; N6 unabhaengig, nur nach CEO-Go.
 
