@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-08 18:16] — Claude Code
+- **Was:** Merge `ai/ofc-beitrag-b4` nach main (Erinnerung am 08.01. automatisch), Branch geloescht; Deploy vorbereitet.
+- **Warum:** CEO 2026-12-08: „Push gemacht, Go fuer Merge, Push und Deploy“.
+- **Betroffen:** main; `orchestrator/core/ofc_beitragslauf.py`, `orchestrator/channels/web/*`
+
 ## [2026-12-08 18:14] — Claude Code
 - **Was:** OFC-Beitragslauf B4: Erinnerung am 08.01. ab 10 Uhr automatisch an alle dann Offenen (Trockenlauf-Liste 07.01. ab 18 Uhr und Abschluss per Telegram, Notbremse „Automatik aus“, Anhalten, nachholbar bis 13.01., nie doppelt, 30 je Stunde); Vorschau und Testmail der Erinnerung; Abschnitt „🔔 Erinnerung“ in der Kachel. Text vom CEO freigegeben.
 - **Warum:** CEO 2026-12-08: „Satzung freigegeben, Go fuer B4“; „Passt, bau B4 final ein“.
