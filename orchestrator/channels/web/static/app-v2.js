@@ -827,14 +827,20 @@ function smDashboard(m, rw) {
     <div class="v2-card-actions" style="margin-top:12px"><button class="v2-btn" data-go="reichweite">📊 Alle Zahlen</button></div>`;
   const er = d.engagement || {}, pz = (x) => x == null ? "–" : String(x).replace(".", ",") + " %";
   const vorher = (m.engagement_verlauf || []).filter(x => x.datum < heuteIso()), vortag = vorher.length ? vorher[vorher.length - 1].gesamt : null;
-  const folTile = tile("Follower & Engagement", `<div class="v2-sm-zwei"><div><div class="v2-kpi">${rwZahl(fol)}</div><div class="v2-sub">Follower gesamt</div></div>
-      <div><div class="v2-kpi">${pz(er.gesamt)}</div><div class="v2-sub">Engagement-Rate${vortag != null ? ` · Vortag ${pz(vortag)}` : ""}</div></div></div>
-    <div class="v2-sub">${je(d.follower.facebook, d.follower.instagram, yfol)}${andere.length ? " · " + andere.map(p => `${p.name} ${rwZahl(p.follower)}`).join(" · ") : ""}</div>
-    <div class="v2-sub" title="Interaktionen je Beitrag geteilt durch Follower, Mittel über die Beiträge der letzten 30 Tage (ohne Stories, ohne Beiträge von heute und gestern)">Engagement: Instagram ${pz((er.instagram || {}).rate)} · Facebook ${pz((er.facebook || {}).rate)} · je Beitrag ÷ Follower, 30 Tage</div>`, "w3");
-  return `${folTile}
-    ${kpiTile("Aufrufe 7 Tage", rwZahl(aufr), smDelta(aufr, aufrV), `${aufrV ? `Vorwoche ${rwZahl(aufrV)} · ` : ""}${je(fb.aufrufe, ig.aufrufe, yt.aufrufe)}`).replace('class="v2-tile ', 'class="v2-tile w3 ')}
-    ${kpiTile("Interaktionen 7 Tage", rwZahl(inter), smDelta(inter, interV), `${interV ? `Vorwoche ${rwZahl(interV)} · ` : ""}${je(fb.interaktionen, ig.interaktionen, yt.interaktionen)}`).replace('class="v2-tile ', 'class="v2-tile w3 ')}
-    ${kpiTile("Neue Follower 7 Tage", netto == null ? "–" : (netto >= 0 ? "+" : "") + rwZahl(netto), null, `netto (neu minus entfolgt) · ${je(fb.follower_netto, ig.follower_netto, yt.follower_netto)}`).replace('class="v2-tile ', 'class="v2-tile w3 ')}
+  // CEO 2026-12-08: Kopfreihe symmetrisch -- jede Kachel gleich aufgebaut: grosse Zahl, je Kanal eine Zeile, Fusszeile
+  const KAN = [["instagram", "Instagram"], ["facebook", "Facebook"], ["youtube", "YouTube"]];
+  const kanalTile = (titel, gross, delta, je_kanal, format, fuss, titelTip) => tile(titel, `<div class="v2-kpi">${gross}${delta ? " " + `<span class="delta ${delta.up ? "up" : "down"}">${delta.up ? "↗" : "↘"} ${esc(delta.text)}</span>` : ""}</div>
+    <div class="v2-sm-kanaele">${KAN.map(([k, n]) => `<div class="v2-kv"><span><i style="background:${MZ_FARBE[k]}"></i>${n}</span><b>${je_kanal[k] == null ? "–" : format(je_kanal[k])}</b></div>`).join("")}</div>
+    <div class="v2-sub v2-sm-fuss"${titelTip ? ` title="${esc(titelTip)}"` : ""}>${fuss}</div>`, "w3");
+  const plusZ = (v) => (v > 0 ? "+" : "") + rwZahl(v);
+  const folTile = kanalTile("Follower", rwZahl(fol), null, { instagram: d.follower.instagram, facebook: d.follower.facebook, youtube: yfol }, rwZahl,
+    `gesamt${andere.length ? " · dazu " + andere.map(p => `${p.name} ${rwZahl(p.follower)}`).join(" · ") : ""} · YouTube = Abonnenten`);
+  const erTile = kanalTile("Engagement-Rate", pz(er.gesamt), null, { instagram: (er.instagram || {}).rate, facebook: (er.facebook || {}).rate, youtube: (er.youtube || {}).rate }, pz,
+    vortag != null ? `Vortag ${pz(vortag)}` : "je Beitrag ÷ Follower, 30 Tage", "Interaktionen je Beitrag geteilt durch Follower, Mittel über die Beiträge der letzten 30 Tage (ohne Stories, ohne Beiträge von heute und gestern)");
+  return `<div class="v2-kz-reihe v2-sm-kopf" data-n="5" style="--kz-n:5">${folTile}${erTile}
+    ${kanalTile("Aufrufe 7 Tage", rwZahl(aufr), smDelta(aufr, aufrV), { instagram: ig.aufrufe, facebook: fb.aufrufe, youtube: yt.aufrufe }, rwZahl, aufrV ? `Vorwoche ${rwZahl(aufrV)}` : "letzte 7 Tage")}
+    ${kanalTile("Interaktionen 7 Tage", rwZahl(inter), smDelta(inter, interV), { instagram: ig.interaktionen, facebook: fb.interaktionen, youtube: yt.interaktionen }, rwZahl, interV ? `Vorwoche ${rwZahl(interV)}` : "letzte 7 Tage")}
+    ${kanalTile("Neue Follower 7 Tage", netto == null ? "–" : plusZ(netto), null, { instagram: ig.follower_netto, facebook: fb.follower_netto, youtube: yt.follower_netto }, plusZ, "netto (neu minus entfolgt)")}</div>
     ${tile("Aufrufe je Tag · 28 Tage", leer ? emptyRow("Noch keine Tageswerte – LUNA holt sie jede Nacht.") : smKurve(d.reihe || []), "w8")}
     ${tile("Diese Woche", rechts, "w4")}
     ${mzAusbau(m.ausbau)}
@@ -7537,7 +7543,7 @@ function mzBalken(liste) {
 }
 function mzErKurve(v) {   // MZ8: Engagement-Rate je Tag (Prozent), drei Reihen, gemeinsame Skala; N5: Luecken bleiben Luecken
   v = mzTagesachse(v, "gesamt");
-  const S = [["gesamt", "Gesamt", "var(--v2-ak-1)"], ["instagram", "Instagram", "var(--v2-ak-2)"], ["facebook", "Facebook", "var(--v2-ak-0)"]].filter(([k]) => v.some(r => r[k] != null));
+  const S = [["gesamt", "Gesamt", "var(--v2-ak-1)"], ["instagram", "Instagram", "var(--v2-ak-2)"], ["facebook", "Facebook", "var(--v2-ak-0)"], ["youtube", "YouTube", "var(--v2-ak-3)"]].filter(([k]) => v.some(r => r[k] != null));
   const pz = (x) => x == null ? "–" : String(x).replace(".", ",") + " %";
   const letzte = [...v].reverse().find(r => r.gesamt != null) || {};
   const kopf = `<div class="v2-legend" style="flex-wrap:wrap;row-gap:4px">${S.map(([k, n, f]) => `<span style="white-space:nowrap"><i style="background:${f}"></i>${n} ${pz(letzte[k])}</span>`).join("")}</div>`;
@@ -7615,24 +7621,27 @@ async function renderPostings(anhaengen) {
   if (!d) { $("#v2-app").innerHTML = secHead("🧾 Postings") + emptyRow("Postings nicht erreichbar (Modul Content nötig)."); return; }
   PO_LISTE = anhaengen ? PO_LISTE.concat(d.eintraege) : d.eintraege;
   const chips = (k, opts) => `<div class="v2-po-chips" role="group">${opts.map(([v, n]) => `<button class="v2-chip${PO[k] === v ? " an" : ""}" data-act="po-filter" data-k="${k}" data-val="${v}">${n}</button>`).join("")}</div>`;
+  // CEO 2026-12-08: ohne Freiflaechen -- kompakte Filterleiste, Beitraege als Karten im Raster
+  const SORT = [["datum", "Neueste"], ...PO_SP.map(([k, n]) => [k, n])];
   const filter = `<div class="v2-po-filter">
-    ${chips("plattform", [["", "Alle Kanäle"], ["instagram", "📸 Instagram"], ["facebook", "📘 Facebook"], ["youtube", "▶️ YouTube"]])}
+    ${chips("plattform", [["", "Alle"], ["instagram", "📸 Instagram"], ["facebook", "📘 Facebook"], ["youtube", "▶️ YouTube"]])}
     ${chips("art", [["", "Alle Arten"], ["reel", "Reels/Shorts"], ["bild", "Bilder"], ["video", "Videos"], ["story", "Stories"], ["text", "Text"]])}
-    ${chips("tage", [["7", "7 Tage"], ["30", "30 Tage"], ["90", "90 Tage"], ["365", "1 Jahr"], ["alle", "Alles"]])}
-    <input id="po-suche" class="v2-inp v2-po-suche" type="search" placeholder="Im Text suchen …" value="${esc(PO.suche)}"></div>`;
-  const kopf = `<div class="v2-po-zeile v2-po-kopf"><span></span><span>Beitrag</span>${PO_SP.map(([k, n]) => `<button class="v2-po-sp${PO.sort === k ? " an" : ""}" data-act="po-sort" data-val="${k}" title="sortieren">${n}${PO.sort === k ? " ↓" : ""}</button>`).join("")}</div>`;
-  const zeile = (x) => { const [ic, pn] = PO_PL[x.plattform] || ["📄", x.plattform];
-    return `<div class="v2-po-zeile klick" data-act="mz-beitrag" data-pl="${esc(x.plattform)}" data-id="${esc(x.id)}" role="button" tabindex="0" title="Verlauf und alle ${x.anzahl_werte} Werte ansehen">
-      <span class="v2-po-bild">${x.bild ? `<img src="${esc(x.bild)}" alt="" loading="lazy">` : `<i>${ic}</i>`}</span>
-      <span class="v2-po-text"><small>${ic} ${esc(pn)} · ${esc(x.format_name)} · ${esc(datumDe(x.datum))}</small>${x.text ? `<b>${esc(x.text.split("\n")[0])}</b>` : `<b class="v2-po-ohne">${x.art === "story" ? "Story" : "ohne Text"}</b>`}</span>
-      ${PO_SP.map(([k, , kurz]) => `<span class="v2-po-z" data-label="${kurz}">${poWert(x, k)}</span>`).join("")}</div>`; };
+    ${chips("tage", [["7", "7 T."], ["30", "30 T."], ["90", "90 T."], ["365", "1 Jahr"], ["alle", "Alles"]])}
+    <span class="v2-po-rest"><select id="po-sort" class="v2-inp" aria-label="Sortieren">${SORT.map(([k, n]) => `<option value="${k}" ${PO.sort === k ? "selected" : ""}>↓ ${n}</option>`).join("")}</select>
+    <input id="po-suche" class="v2-inp" type="search" placeholder="Im Text suchen …" value="${esc(PO.suche)}"></span></div>`;
+  const karte = (x) => { const [ic, pn] = PO_PL[x.plattform] || ["📄", x.plattform];
+    return `<div class="v2-po-karte klick" data-act="mz-beitrag" data-pl="${esc(x.plattform)}" data-id="${esc(x.id)}" role="button" tabindex="0" title="Verlauf und alle ${x.anzahl_werte} Werte ansehen">
+      <div class="v2-po-oben"><span class="v2-po-bild">${x.bild ? `<img src="${esc(x.bild)}" alt="" loading="lazy">` : `<i>${ic}</i>`}</span>
+        <span class="v2-po-text"><small>${ic} ${esc(pn)} · ${esc(x.format_name)} · ${esc(datumDe(x.datum))}</small>${x.text ? `<b>${esc(x.text)}</b>` : `<b class="v2-po-ohne">${x.art === "story" ? "Story" : "ohne Text"}</b>`}</span></div>
+      <div class="v2-po-zahlen">${PO_SP.map(([k, , kurz]) => `<span class="${PO.sort === k ? "an" : ""}"><small>${kurz}</small>${poWert(x, k)}</span>`).join("")}</div></div>`; };
   const s = d.summen || {};
   $("#v2-app").innerHTML = secHead("🧾 Postings", `<span class="v2-sub">${rwZahl(d.gesamt)} Beiträge · ${rwZahl(s.aufrufe)} Aufrufe · ${rwZahl(s.interaktionen)} Interaktionen · +${rwZahl(s.follower_neu)} Follower</span>`)
-    + `<div class="v2-grid">${tile("Filter", filter, "w12")}
-      ${tile(`Beiträge (${rwZahl(d.gesamt)})`, PO_LISTE.length ? `<div class="v2-po-liste">${kopf}${PO_LISTE.map(zeile).join("")}</div>`
-        + (PO_LISTE.length < d.gesamt ? `<div class="v2-card-actions"><button class="v2-btn" data-act="po-mehr">Weitere ${Math.min(d.je_seite, d.gesamt - PO_LISTE.length)} laden</button></div>` : "")
-        : emptyRow("Keine Beiträge für diese Auswahl."), "w12")}
-      <small class="v2-sub w12" style="grid-column:1/-1">Neuester Stand je Beitrag. „–“ heißt: Diese Zahl liefert der Kanal für diese Beitragsart nicht (z. B. neue Follower bei Instagram-Reels). Klick auf einen Beitrag zeigt den Verlauf und alle gesicherten Werte.</small></div>`;
+    + `<div class="v2-po-leiste">${filter}</div>`
+    + (PO_LISTE.length ? `<div class="v2-po-karten">${PO_LISTE.map(karte).join("")}</div>`
+      + (PO_LISTE.length < d.gesamt ? `<div class="v2-card-actions" style="justify-content:center"><button class="v2-btn" data-act="po-mehr">Weitere ${Math.min(d.je_seite, d.gesamt - PO_LISTE.length)} laden</button></div>` : "")
+      : emptyRow("Keine Beiträge für diese Auswahl."))
+    + `<small class="v2-sub" style="display:block;margin-top:10px">Neuester Stand je Beitrag. „–“ heißt: Diese Zahl liefert der Kanal für diese Beitragsart nicht (z. B. neue Follower bei Instagram-Reels). Klick auf einen Beitrag zeigt den Verlauf und alle gesicherten Werte.</small>`;
+  const so = $("#po-sort"); if (so) so.addEventListener("change", () => { PO.sort = so.value; PO.seite = 0; renderPostings(); });
   const su = $("#po-suche"); if (su) su.addEventListener("keydown", e => { if (e.key === "Enter") { PO.suche = su.value.trim(); PO.seite = 0; renderPostings(); } });
 }
 RENDER.postings = renderPostings;
