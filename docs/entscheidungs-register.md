@@ -22,6 +22,7 @@
 
 | Quelle / Idee | Geprueft | Entscheidung | Ergebnis / wohin |
 |---|---|---|---|
+| **TikTok und YouTube taeglich sichern** (SOCIAL_ZAHLEN_NETZ N6): YouTube Analytics API (Tageswerte, rueckwirkend), TikTok Display API (taeglicher Stand) oder TikTok API for Business (Tageswerte, nur Business-Konto) | 2026-12-08 | **SPAETER/OPTIONAL** -- Plan fertig, Umsetzung wartet auf CEO-Angaben (Kanal-Inhaber, TikTok-Kontotyp) und CEO-Tor/CISO fuer neue Zugaenge | Empfehlung: YouTube zuerst (kostenlos, alles nachholbar); TikTok Weg je Kontotyp; Plan in `SOCIAL_ZAHLEN_NETZ_ROADMAP.md` N6 |
 | **MACO470: WSL bekommt 24 statt ca. 14 GB Arbeitsspeicher** (`.wslconfig` `[wsl2] memory=24GB`, Windows behaelt ca. 6 GB) gegen BF-98 (Backoffice nachts ohne RAM) | 2026-12-07 | **BESCHLOSSEN** (CEO: „Mehr Speicher für Linux“) -- Einstellung setzt der CEO | `FRONTDESK_BACKOFFICE_ROADMAP.md`, BF-98 |
 | **LUNA-OS Stil Glas als Standard** (Jarvis bleibt per Umschalter waehlbar) | 2026-12-07 | **BESCHLOSSEN** (CEO-Abfrage) -- Umsetzung auf eigenem Branch | `LUNA_OS_UI_ROADMAP.md` |
 | **Vertragsvorlagen v2 ohne Anwaltspruefung freigegeben** (CEO bestaetigt: Dokumente freigegeben und zu nutzen; Status „geprueft“ setzt der CEO je Vorlage in LUNA-OS) | 2026-12-07 | **BESCHLOSSEN** (CEO) -- Hinweis: rechtliche Pruefung bewusst entfallen | `VERTRAGSWERK_ROADMAP.md` |
@@ -370,6 +371,22 @@
 ---
 
 ## Eintraege (neueste oben)
+
+### 2026-12-08 — TikTok und YouTube taeglich (SOCIAL_ZAHLEN_NETZ N6, CEO-Go fuer die Planung)
+
+**Was:** Bewertung, wie TikTok- und YouTube-Zahlen wie die Meta-Zahlen jeden Tag gesichert werden koennen. **Ergebnis:**
+YouTube Analytics API liefert Tageswerte je Kanal und Video und ist rueckwirkend fuer die ganze Historie abrufbar -- damit
+gibt es dort keine endgueltigen Luecken; kostenlos; Zustimmung durch das Konto, dem der Kanal gehoert, nur Lese-Rechte.
+TikTok: Display API (Privat-/Creator-Konto) liefert nur Lebenszeit-Werte und Profil-Stand -> taeglicher Stand noetig, nicht
+nachholbar, App-Pruefung durch TikTok; TikTok API for Business liefert Tageswerte mit 24-48 h Verzug, setzt aber ein
+Business-Konto voraus (nur kommerzielle Musikbibliothek). Beide kostenlos. **Entscheidung:** SPAETER/OPTIONAL bis CEO-Angaben
+(Kanal-Inhaber YouTube, TikTok-Kontotyp, Weg A/B/C) und CEO-Tor/CISO-Freigabe der neuen Zugaenge (`AGENTS.md` 5.4/5.7).
+**Verworfen:** Drittanbieter-Dienste und Auslesen ohne offizielle Schnittstelle (Kosten, fremde Weitergabe der Zugaenge,
+Bruch der Plattform-Regeln). **Empfehlung:** YouTube zuerst. **Ist-Stand:** fuer TikTok/YouTube liegen bisher keine Werte im
+Reichweiten-Speicher.
+**Quellen:** developers.google.com/youtube/analytics (Channel Reports, Reports: Query, Sample Requests, Authorization) ·
+developers.tiktok.com/doc/tiktok-api-scopes · business-api.tiktok.com/portal/docs (Accounts Insights data latency, Get post data
+of a TikTok account) · Drittanbieter-Hinweise zu Verwalter-Zugang und App-Pruefung (help.agencyanalytics.com, bundle.social).
 
 ### 2026-11-19 — Antworten von eigenen Adressen bleiben ignoriert (KONTAKTE K3/K4)
 
