@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-08 17:29] — Claude Code
+- **Was:** Sichtabnahme Postings-Seite und Kopfreihe vermerkt; Rest sauber zurueckgestellt: `POSTINGS_ROADMAP.md` abgeschlossen (Beobachtung Nachholen/Speicher als LUNA-OS-To-do `A-19ea469a`, 12.12.), `SOCIAL_ZAHLEN_NETZ_ROADMAP.md` zurueckgestellt (Wochenpruefung To-do 15.12.), offene Punkte S17-S21 in `SAMMEL_OFFEN_ROADMAP.md` (Wochenpruefung, TikTok, Twitch-Bestandsaufnahme, Broadcast-Eintragsfeld, Postings-Beobachtung), CEO-Fragen A21/A22 in `strategie/offene-punkte-ceo.md` (nicht im Git).
+- **Warum:** CEO 2026-12-08: „Sichtabnahme passt, den Rest bitte sauber zurueckstellen, damit wir uns um die Mitgliedsbeitraege kuemmern koennen.“
+- **Betroffen:** `POSTINGS_ROADMAP.md`, `SOCIAL_ZAHLEN_NETZ_ROADMAP.md`, `SAMMEL_OFFEN_ROADMAP.md`, `ROADMAP.md`, `projekt_changelog.md`; LUNA-OS-To-do `A-19ea469a`.
+
 ## [2026-12-08 16:32] — Claude Code
 - **Was:** Deploy Social-UI Symmetrie geprueft: `luna-os` liefert `app-v2.js`, `style-v2.css`, `index-v2.html` md5-gleich mit main aus (style v151 / app v258), `meta_zahlen.py` auf der NAS gleich main; Engagement-Rate im Dashboard enthaelt YouTube.
 - **Warum:** CEO meldet „Deploy gemacht“; Abnahme read-only.

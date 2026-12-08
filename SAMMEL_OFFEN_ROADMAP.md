@@ -1,7 +1,7 @@
-# Roadmap: Sammelliste offener Punkte (Stand 2026-12-07)
+# Roadmap: Sammelliste offener Punkte (Stand 2026-12-08)
 
 - Status: geplant
-- Stand: 2026-12-07
+- Stand: 2026-12-08
 - Arbeitsbranch: `ai/sammel-offen` (Anlage); Umsetzung je Punkt auf eigenem Branch bzw. in der Quell-Roadmap
 - Basiscommit: `93ec556`
 - Naechster Schritt: **zurueckgestellt** (CEO 2026-12-07: erst ein dringendes Thema beheben). Bei Wiederaufnahme
@@ -51,6 +51,11 @@ Wer: **CEO** = Schritt bei dir, **Claude** = Schritt bei mir, **beide** = erst d
 | S14 | Hoerabnahme Toneffekte am naechsten echten Reel, danach Gesamtabnahme | CEO | `CUTTER_ARBEITSWEISE_ROADMAP.md` | schliesst | ⏳ |
 | S15 | BF-117 Teil 2: Ursache des HTTP 500 beim ersten Instagram-Rueckblick (Container-Log noetig) | beide | BF-117 | - | ⏳ |
 | S16 | MZ6 am naechsten Kunden-Posting (To-do A-71c80e6b, 21.12.); Meta-Datenzugang erneuern 26.02.2027 (A-5f674957) | Claude | `META_ZAHLEN_ROADMAP.md` (abgeschlossen) | - | ⏳ Beobachtung |
+| S17 | Social-Zahlen: eine Woche ohne Luecke pruefen und Roadmap abnehmen (To-do A-2f7b3ebe, 15.12.) | beide | `SOCIAL_ZAHLEN_NETZ_ROADMAP.md` | schliesst | ⏳ Beobachtung |
+| S18 | TikTok anbinden: Kontotyp in der App nachsehen (Profil -> ☰ -> Einstellungen und Datenschutz -> Konto), dann Weg A/B waehlen, App-Anmeldung, Bau (N6a/N6d/N6e) | beide | `SOCIAL_ZAHLEN_NETZ_ROADMAP.md` | Teil | ⏳ wartet auf Kontotyp |
+| S19 | Twitch: Bestandsaufnahme wie bei Meta (welche Zahlen, welcher Zugang, Kosten), dann Plan (neu, CEO 2026-12-08) | Claude | `SOCIAL_ZAHLEN_NETZ_ROADMAP.md` | - | ⏳ |
+| S20 | Mitglieder des Instagram-Broadcast-Kanals: keine Schnittstelle -- Eintragsfeld + woechentliches To-do bauen? (Entscheidung) | CEO | `POSTINGS_ROADMAP.md` (abgeschlossen) | - | ⏳ wartet auf Entscheidung |
+| S21 | Postings: naechtliches Nachholen alter Beitraege und Speicherbedarf pruefen (To-do A-19ea469a, 12.12.) | Claude | `POSTINGS_ROADMAP.md` (abgeschlossen) | - | ⏳ Beobachtung |
 
 ## Nicht-Scope
 

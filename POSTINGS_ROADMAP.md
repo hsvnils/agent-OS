@@ -1,11 +1,12 @@
 # Roadmap: Postings -- jeder Beitrag mit Herkunft und allen Zahlen
 
-- Status: in Umsetzung
+- Status: abgeschlossen
 - Stand: 2026-12-08
 - Arbeitsbranch: `ai/plan-postings` (Plan); Umsetzung je Etappe auf eigenem Branch `ai/postings-p<n>`
 - Basiscommit: `1e767e6`
-- Naechster Schritt: P1-P4 live seit 2026-12-08 (P4 + P3 Deploy 15:57 geprueft) -> Sichtabnahme P3 durch den CEO; Nachholen der bisherigen Beitraege laeuft je Nacht (Fortschritt am 2026-12-09
-  pruefen), Speicherbedarf nach einer Woche messen.
+- Naechster Schritt: keiner -- abgeschlossen 2026-12-08 (CEO-Sichtabnahme „passt“ fuer die Seite Postings und die
+  Kopfreihe). Beobachtung: Nachholen der bisherigen Beitraege und Speicherbedarf (To-do `A-19ea469a`, 12.12.);
+  Broadcast-Eintragsfeld offen (`SAMMEL_OFFEN_ROADMAP.md` S20).
 - Hinweis: Diese Roadmap ist ein geplanter Ablauf und wird nur durch einen ausdruecklichen CEO-Auftrag zur aktuellen Arbeit.
   Sie aktiviert keine Umsetzung automatisch.
 
@@ -170,6 +171,13 @@ Tests mit Gegenprobe, volle Suite gruen, Doku-Check gruen; nach dem Deploy Readb
 
 `projekt_changelog.md`, diese Roadmap und `ROADMAP.md`, `docs/datenfluesse.md` (neue Felder, Vorschaubilder, Endpunkt), `UI.md`
 (P3), `docs/bekannte-fehler.md` (Funde), `META_ZAHLEN_ROADMAP.md` (Verweis).
+
+## Abschluss (2026-12-08)
+
+P1-P4 live und auf der NAS geprueft, Seite „Postings“ (Karten) und die symmetrische Kopfreihe vom CEO abgenommen („Sichtabnahme
+passt“). Zurueckgestellt (CEO: „den Rest sauber zurueckstellen, damit wir uns um die Mitgliedsbeitraege kuemmern koennen“):
+Beobachtung des naechtlichen Nachholens und des Speicherbedarfs (To-do `A-19ea469a`, 12.12.), Eintragsfeld fuer die Mitglieder
+des Broadcast-Kanals (Entscheidung CEO, Sammel S20).
 
 ## Definition of Done
 

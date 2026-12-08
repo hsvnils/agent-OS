@@ -4,14 +4,9 @@
 - Stand: 2026-12-08
 - Arbeitsbranch: `ai/plan-social-netz` (Plan); Umsetzung je Etappe auf eigenem Branch `ai/social-netz-n<n>`
 - Basiscommit: `229d4e2`
-- Naechster Schritt: N1 + N2 live seit 2026-12-08 (Deploy geprueft, erster Lauf 09:08 alle vier Teile ok,
-  `meta_zahlen/tageslauf.json` angelegt) -> drei Naechte beobachten (Gate N2, bis 2026-12-11). N3 live seit 2026-12-08 09:56
-  (erster Luecken-Lauf ok, keine Luecken; Waechter sieht `social_alter_h`). N4 live seit 2026-12-08 10:16 (erster Vermerk:
-  2 Stories sichtbar, 2 Staende gesichert). N5 live seit 2026-12-08 (Abdeckung in LUNA-OS, alle Reihen
-  vollstaendig; Sichtabnahme CEO 2026-12-08 ok). To-do `A-2f7b3ebe` (15.12.): eine Woche ohne Luecke beobachten (bis 2026-12-15) und CEO-Abnahme der
-  Roadmap. N6: Plan und Bewertung stehen (2026-12-08); naechster Schritt N6a
-  -- YouTube live seit 2026-12-08 (N6c, ganze Historie ab 31.03.2024 gesichert). TikTok: Kontotyp offen
-  (N6a/N6d/N6e).
+- Naechster Schritt: **zurueckgestellt** (CEO 2026-12-08: erst Mitgliedsbeitraege). N1-N5 und N6c (YouTube) live; offen:
+  Wochenpruefung ohne Luecke und CEO-Abnahme (To-do `A-2f7b3ebe`, 15.12.), TikTok N6a/N6d/N6e (Kontotyp vom CEO,
+  Sammel S18), Twitch-Bestandsaufnahme (neu, Sammel S19). Bei Wiederaufnahme mit dem To-do vom 15.12. beginnen.
 - Hinweis: Diese Roadmap ist ein geplanter Ablauf und wird nur durch einen ausdruecklichen CEO-Auftrag zur aktuellen Arbeit.
   Sie aktiviert keine Umsetzung automatisch.
 
