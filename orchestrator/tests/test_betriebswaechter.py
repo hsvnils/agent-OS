@@ -23,9 +23,11 @@ class TestStatus(unittest.TestCase):
             {"ts": (JETZT - timedelta(minutes=40)).isoformat(), "id": "N2", "typ": "queued"},
             {"ts": (JETZT - timedelta(minutes=5)).isoformat(), "id": "N3", "typ": "queued"})) + "\nkaputt\n")
         self.assertEqual(status(d / "hs.json", log, jetzt=t),
-                         {"bot_alter_min": 10.0, "unzugestellt": 2, "aelteste_unzugestellt_min": 40.0, "social_alter_h": None})
+                         {"bot_alter_min": 10.0, "unzugestellt": 2, "aelteste_unzugestellt_min": 40.0, "social_alter_h": None,
+                          "stories_alter_h": None})
         self.assertEqual(status(d / "fehlt.json", d / "fehlt.jsonl", jetzt=t),
-                         {"bot_alter_min": None, "unzugestellt": 0, "aelteste_unzugestellt_min": None, "social_alter_h": None})
+                         {"bot_alter_min": None, "unzugestellt": 0, "aelteste_unzugestellt_min": None, "social_alter_h": None,
+                          "stories_alter_h": None})
 
     def test_1b_briefing_meldung_kein_fehlalarm(self):
         """BF-52: eine nachts eingereihte Briefing-Meldung haengt erst, wenn sie nach dem Morgen-Briefing (08:00)
@@ -101,7 +103,7 @@ class TestApi(unittest.TestCase):
         r = TestClient(app).get("/api/betrieb/status")
         self.assertEqual(r.status_code, 200)
         self.assertEqual(set(r.json()), {"bot_alter_min", "unzugestellt", "aelteste_unzugestellt_min",
-                                         "social_alter_h"})   # SOCIAL_ZAHLEN_NETZ N3
+                                         "social_alter_h", "stories_alter_h"})   # SOCIAL_ZAHLEN_NETZ N3/N4
 
 
 if __name__ == "__main__":

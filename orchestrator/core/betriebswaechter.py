@@ -10,6 +10,8 @@ sie mit. Dieser Waechter prueft deshalb **von aussen** (MACO470, `deploy/luna_wa
   4. **Backup**             -- der naechtliche `luna-backup.service` auf dem MACO470 lief erfolgreich (< 26 h).
   5. **Social-Zahlen**      -- der Social-Lauf im Bot hat Facebook und Instagram vor weniger als 26 h gesichert
                                (`meta_zahlen/tageslauf.json`, SOCIAL_ZAHLEN_NETZ N3).
+  6. **Story-Lauf**         -- der stuendliche Story-Lauf hat sich vor weniger als 3 h gemeldet
+                               (`meta_zahlen/stories_lauf.json`, SOCIAL_ZAHLEN_NETZ N4).
 
 Gemeldet wird **direkt per Telegram vom MACO470** (zweiter Weg, unabhaengig von der NAS), nur bei Aenderungen: ein Befund
 muss zwei Laeufe in Folge bestehen (kein Alarm beim Container-Neustart), dann eine Meldung; bleibt er, eine Erinnerung
@@ -26,6 +28,7 @@ BOT_STUMM_MIN = 45          # drei verpasste 15-Minuten-Abrufe
 ZUSTELLUNG_MIN = 30         # aelteste unzugestellte Meldung
 BACKUP_STUNDEN = 26         # naechtlicher Lauf 03:20 + Puffer
 SOCIAL_STUNDEN = 26         # SOCIAL_ZAHLEN_NETZ N3: Social-Lauf ab 05:00 + Puffer
+STORIES_STUNDEN = 3         # SOCIAL_ZAHLEN_NETZ N4: Story-Lauf stuendlich -> drei verpasste Laeufe
 ERINNERN_STUNDEN = 24
 
 # Nutzersichtbar (Telegram) -> echte Umlaute; eigener Text fuer die Entwarnung (CEO-Hinweis 2026-09-29)
@@ -35,6 +38,7 @@ TEXTE = {
     "zustellung": "Telegram-Meldungen werden nicht zugestellt (sie hängen in der Warteschlange).",
     "backup": "Das nächtliche Backup auf dem MACO470 ist ausgefallen oder fehlgeschlagen.",
     "social": "Die Social-Media-Zahlen wurden seit über 26 Stunden nicht gesichert (Social-Lauf im Bot).",
+    "stories": "Der stündliche Story-Lauf hat sich seit über 3 Stunden nicht gemeldet (Instagram-Stories werden nicht gesichert).",
 }
 OK_TEXTE = {
     "luna_os": "LUNA-OS auf der NAS ist wieder erreichbar.",
@@ -42,6 +46,7 @@ OK_TEXTE = {
     "zustellung": "Telegram-Meldungen werden wieder zugestellt.",
     "backup": "Das Backup auf dem MACO470 ist wieder gelaufen.",
     "social": "Die Social-Media-Zahlen werden wieder gesichert.",
+    "stories": "Der Story-Lauf meldet sich wieder.",
 }
 
 
@@ -98,8 +103,16 @@ def social_alter_h(tageslauf: Path, jetzt: float) -> float | None:
     return round((jetzt - letzter.timestamp()) / 3600, 1)
 
 
+def stories_alter_h(stories_lauf: Path, jetzt: float) -> float | None:
+    """SOCIAL_ZAHLEN_NETZ N4: Stunden seit dem letzten Lebenszeichen des Story-Laufs (`ts` = Epoche). None = unbekannt."""
+    try:
+        return round((jetzt - float(json.loads(stories_lauf.read_text(encoding="utf-8"))["ts"])) / 3600, 1)
+    except (OSError, ValueError, KeyError, TypeError):
+        return None
+
+
 def status(herzschlag: Path, notifications_log: Path, *, jetzt: float | None = None,
-           tageslauf: Path | None = None) -> dict:
+           tageslauf: Path | None = None, stories_lauf: Path | None = None) -> dict:
     """Fuer `GET /api/betrieb/status`: Alter des Bot-Herzschlags und der aeltesten unzugestellten Meldung (Minuten),
     dazu das Alter der Social-Zahlen in Stunden (N3)."""
     jetzt = jetzt if jetzt is not None else time.time()
@@ -132,7 +145,8 @@ def status(herzschlag: Path, notifications_log: Path, *, jetzt: float | None = N
         except ValueError:
             aelteste = None
     return {"bot_alter_min": bot_min, "unzugestellt": len(offen), "aelteste_unzugestellt_min": aelteste,
-            "social_alter_h": social_alter_h(tageslauf, jetzt) if tageslauf is not None else None}
+            "social_alter_h": social_alter_h(tageslauf, jetzt) if tageslauf is not None else None,
+            "stories_alter_h": stories_alter_h(stories_lauf, jetzt) if stories_lauf is not None else None}
 
 
 # -- MACO470-Seite: pruefen und melden -------------------------------------------------------------------------------
@@ -149,6 +163,8 @@ def befunde(nas: dict | None, backup: dict | None) -> list[str]:
             out.append("zustellung")
         if (nas.get("social_alter_h") or 0) > SOCIAL_STUNDEN:          # None = unbekannt -> kein Fehlalarm
             out.append("social")
+        if (nas.get("stories_alter_h") or 0) > STORIES_STUNDEN:        # None = unbekannt -> kein Fehlalarm
+            out.append("stories")
     if backup is not None and (not backup.get("ok") or (backup.get("alter_h") or 0) > BACKUP_STUNDEN):
         out.append("backup")
     return out

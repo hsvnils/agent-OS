@@ -1293,6 +1293,38 @@ def stories_lauf(meta: MetaZahlen, ig: str, token: str, *, probe: bool = False, 
     return {"probe": probe, "stories": len(d.get("data") or []), "neu": len(neu), "fehler": fehler}
 
 
+STORIES_VERLAUF = 168                                   # SOCIAL_ZAHLEN_NETZ N4: eine Woche stuendlicher Vermerke
+
+
+def stories_vermerk(pfad: Path | str, r: dict | None, *, jetzt: float | None = None, grund: str = "") -> dict:
+    """SOCIAL_ZAHLEN_NETZ N4: Lebenszeichen des stuendlichen Story-Laufs -- „geprueft, n Stories sichtbar“ -- nach
+    `meta_zahlen/stories_lauf.json` ({ts, zeit, stories, neu, fehler, ok, grund, verlauf: [...]}, eine Woche). `r` =
+    Ergebnis von `stories_lauf` (None = nicht gelaufen, z. B. kein Zugang -> `grund`). Der Waechter auf dem MACO470 liest
+    das Alter ueber `/api/betrieb/status` und meldet ab 3 Stunden ohne Lauf."""
+    import time as _time
+    from zoneinfo import ZoneInfo
+    ts = jetzt if jetzt is not None else _time.time()
+    p = Path(pfad)
+    try:
+        alt = json.loads(p.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        alt = {}
+    zeit = datetime.fromtimestamp(ts, ZoneInfo("Europe/Berlin")).replace(tzinfo=None).isoformat(timespec="minutes")
+    eintrag = {"zeit": zeit, "stories": int((r or {}).get("stories") or 0), "neu": int((r or {}).get("neu") or 0),
+               "fehler": len((r or {}).get("fehler") or {}), "ok": bool(r) and "stories" not in (r.get("fehler") or {})}
+    if not r:
+        eintrag["grund"] = grund or "nicht gelaufen"
+    neu = {"ts": round(ts, 1), **eintrag, "verlauf": ((alt.get("verlauf") or []) + [eintrag])[-STORIES_VERLAUF:]}
+    try:
+        p.parent.mkdir(parents=True, exist_ok=True)
+        tmp = p.with_suffix(".tmp")
+        tmp.write_text(json.dumps(neu, ensure_ascii=False), encoding="utf-8")
+        tmp.replace(p)
+    except OSError:
+        pass
+    return neu
+
+
 def instagram_aus_env(env: dict) -> tuple[str, str]:
     """(ig_user_id, Seiten-Token) aus dem vorhandenen Meta-Zugang."""
     ig = str(env.get("INSTAGRAM_IG_USER_ID") or "").strip()

@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-08 10:03] — Claude Code
+- **Was:** SOCIAL_ZAHLEN_NETZ N4 gebaut: stuendliches Lebenszeichen des Story-Laufs (`meta_zahlen.stories_vermerk` -> `meta_zahlen/stories_lauf.json`: geprueft, n Stories sichtbar, neu gesichert, Fehler, Verlauf einer Woche), `/api/betrieb/status` liefert `stories_alter_h`, der Waechter auf dem MACO470 meldet ab 3 h ohne Lebenszeichen. Nebenbei BF-123 behoben (NameError im Story-Thread ohne Instagram-Zugang).
+- **Warum:** CEO-Go 2026-12-08 fuer N4.
+- **Betroffen:** `orchestrator/core/meta_zahlen.py`, `orchestrator/core/betriebswaechter.py`, `orchestrator/channels/telegram/bot.py`, `orchestrator/channels/web/app.py`, `orchestrator/tests/test_social_netz.py` (+3 Tests), `orchestrator/tests/test_betriebswaechter.py`, `SOCIAL_ZAHLEN_NETZ_ROADMAP.md`, `ROADMAP.md`, `docs/datenfluesse.md`, `docs/bekannte-fehler.md`, `projekt_changelog.md`. Suite 2173 gruen.
+
 ## [2026-12-08 09:56] — Claude Code
 - **Was:** Deploy SOCIAL_ZAHLEN_NETZ N3 auf der NAS geprueft: sechs Code-Dateien md5-gleich mit main; `GET /api/betrieb/status` liefert `social_alter_h` (0,8 h); Waechter auf dem MACO470 im Probelauf ohne Befunde; erster Luecken-Lauf 09:56 ok (keine Luecken, nichts nachgetragen, kein `fehlt`).
 - **Warum:** CEO meldet „Deploy gemacht“; Abnahme read-only.

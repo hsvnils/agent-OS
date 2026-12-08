@@ -311,5 +311,45 @@ class TestN3Luecken(unittest.TestCase):
         self.assertIn("_sl.meldung(res)", auf)
 
 
+# --- N4: Lebenszeichen des Story-Laufs --------------------------------------------------------------------------------
+class TestN4Stories(unittest.TestCase):
+    def test_1_vermerk_je_lauf_mit_anzahl_und_verlauf(self):
+        pfad = Path(tempfile.mkdtemp()) / "stories_lauf.json"
+        t0 = datetime(2026, 12, 8, 10, 0).timestamp()
+        mz.stories_vermerk(pfad, {"stories": 3, "neu": 2, "fehler": {}}, jetzt=t0)
+        x = mz.stories_vermerk(pfad, {"stories": 3, "neu": 0, "fehler": {"story_1": "x"}}, jetzt=t0 + 3600)
+        self.assertEqual((x["stories"], x["neu"], x["fehler"], x["ok"]), (3, 0, 1, True))   # Einzelfehler: Lauf lief
+        self.assertEqual(len(x["verlauf"]), 2)
+        x = mz.stories_vermerk(pfad, {"stories": 0, "neu": 0, "fehler": {"stories": "Token"}}, jetzt=t0 + 7200)
+        self.assertFalse(x["ok"])                                                          # Liste nicht abrufbar
+        x = mz.stories_vermerk(pfad, None, jetzt=t0 + 10800, grund="kein Instagram-Zugang")
+        self.assertEqual((x["ok"], x["grund"]), (False, "kein Instagram-Zugang"))
+        for i in range(mz.STORIES_VERLAUF + 5):
+            x = mz.stories_vermerk(pfad, {"stories": 1, "neu": 0, "fehler": {}}, jetzt=t0 + i)
+        self.assertEqual(len(json.loads(pfad.read_text())["verlauf"]), mz.STORIES_VERLAUF)   # eine Woche, nicht mehr
+
+    def test_2_waechter_meldet_ab_drei_stunden_ohne_lauf(self):
+        pfad = Path(tempfile.mkdtemp()) / "stories_lauf.json"
+        t0 = datetime(2026, 12, 8, 10, 0).timestamp()
+        mz.stories_vermerk(pfad, {"stories": 1, "neu": 0, "fehler": {}}, jetzt=t0)
+        self.assertEqual(bw.stories_alter_h(pfad, t0 + 2.5 * 3600), 2.5)
+        st_ = bw.status(Path("/nix"), Path("/nix"), jetzt=t0 + 3.5 * 3600, stories_lauf=pfad)
+        self.assertEqual(st_["stories_alter_h"], 3.5)
+        self.assertIn("stories", bw.befunde({"bot_alter_min": 1, **st_}, None))
+        self.assertNotIn("stories", bw.befunde({"bot_alter_min": 1, "stories_alter_h": 2.9}, None))
+        self.assertNotIn("stories", bw.befunde({"bot_alter_min": 1, "stories_alter_h": None}, None))   # unbekannt: still
+        self.assertIsNone(bw.stories_alter_h(pfad.with_name("fehlt.json"), t0))
+        self.assertIn("stories", bw.TEXTE)
+        self.assertIn("stories", bw.OK_TEXTE)
+        self.assertIn('stories_lauf=ROOT / "meta_zahlen" / "stories_lauf.json"', APP)
+
+    def test_3_bot_vermerkt_jeden_lauf_auch_ohne_zugang(self):
+        loop = BOT.split("def _start_meta_stories_loop(ctx, secrets) -> None:")[1].split("\ndef ")[0]
+        self.assertIn('mz.stories_vermerk(ROOT / "meta_zahlen" / "stories_lauf.json", r,', loop)
+        self.assertLess(loop.index("mz.stories_vermerk("), loop.index("mz.nachfuehren("))   # vor der langen Nachfuehrung
+        self.assertIn("            r = None\n", loop)                                    # kein NameError ohne Zugang
+        self.assertIn('if r and (r["neu"] or r["fehler"]):', loop)
+
+
 if __name__ == "__main__":
     unittest.main()

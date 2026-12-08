@@ -1523,12 +1523,15 @@ def _start_meta_stories_loop(ctx, secrets) -> None:
     def loop():
         time.sleep(120)
         while True:
+            r = None
             try:
                 ig, tok = mz.instagram_aus_env(ctx.secret_dict or secrets)
                 if tok:
                     r = mz.stories_lauf(mz.MetaZahlen(ROOT / "meta_zahlen" / "log.jsonl"), ig, tok)
                     mz.Waechter(ROOT / "meta_zahlen" / "waechter.json").pruefen(
                         "stories", r["fehler"], notify=ctx.notifications.enqueue if ctx.notifications else None)
+                # SOCIAL_ZAHLEN_NETZ N4: stuendliches Lebenszeichen „geprueft, n Stories sichtbar“ (Waechter: 3 h ohne -> Meldung)
+                mz.stories_vermerk(ROOT / "meta_zahlen" / "stories_lauf.json", r, grund="" if tok else "kein Instagram-Zugang")
                 from zoneinfo import ZoneInfo
                 env = ctx.secret_dict or secrets
                 if datetime.now(ZoneInfo("Europe/Berlin")).hour != 5:     # MZ11: um 5 Uhr laeuft der grosse Nachtlauf
@@ -1542,7 +1545,7 @@ def _start_meta_stories_loop(ctx, secrets) -> None:
                         print("[meta_zahlen] Nachfuehrung: " + ", ".join(
                             f"{p} {x['geprueft']} geprueft, {x['neu']} neu" + (", begrenzt" if x["begrenzt"] else "")
                             for p, x in nf.items()), flush=True)
-                    if r["neu"] or r["fehler"]:
+                    if r and (r["neu"] or r["fehler"]):
                         print(f"[meta_zahlen] Stories: {r['stories']} aktiv, {r['neu']} gesichert"
                               + (f", {len(r['fehler'])} Fehler" if r["fehler"] else ""), flush=True)
             except Exception as exc:
