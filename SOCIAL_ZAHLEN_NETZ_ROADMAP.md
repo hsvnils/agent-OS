@@ -205,6 +205,11 @@ auch wenn sich nichts geaendert hat. Faellt ein Lauf aus, wird er **am selben Ta
   des CEO direkt, kein Brand-Account**, keine weiteren Berechtigten. Folge: die Zustimmung fuer YouTube muss mit dem Hauptkonto
   erfolgen -- bewusste, eng begrenzte Ausnahme von der Abschottung (2026-09-28): eigener Token nur mit
   `yt-analytics.readonly` + `youtube.readonly`, getrennt von LUNAs Google-Zugang; Freigabe dafuer ist Teil von N6b.
+- **CEO 2026-12-08 (Vorarbeiten erledigt):** Im Google-Projekt „LUNA“ YouTube Analytics API und YouTube Data API v3 aktiv;
+  im Zustimmungsbildschirm drei Lese-Rechte gespeichert: `yt-analytics.readonly`, `yt-analytics-monetary.readonly` (CEO
+  wuenscht auch die geschaetzten YouTube-Einnahmen je Tag) und `youtube.readonly`, mit Begruendung; **keine** Pruefung bei
+  Google eingereicht (eigener Kanal, Hinweis „App nicht ueberprueft“ wird bei der Zustimmung weggeklickt). Offen: Freigabe
+  N6b, TikTok-Kontotyp.
 
 Reihenfolge: N1 -> N2 -> N3 -> N4 -> N5; N6 unabhaengig, nur nach CEO-Go.
 

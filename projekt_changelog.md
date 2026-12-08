@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-08 13:10] — Claude Code
+- **Was:** N6-Vorarbeiten des CEO im Google-Projekt „LUNA“ vermerkt: YouTube Analytics API + Data API v3 aktiv, drei Lese-Rechte (inkl. Einnahmen) im Zustimmungsbildschirm gespeichert, keine Google-Pruefung eingereicht.
+- **Warum:** CEO-Rueckmeldung mit Bildschirmfoto („Datenzugriffsaenderungen gespeichert“).
+- **Betroffen:** `SOCIAL_ZAHLEN_NETZ_ROADMAP.md`, `projekt_changelog.md`
+
 ## [2026-12-08 12:34] — Claude Code
 - **Was:** N6a YouTube-Kanal-Inhaber vermerkt (Hauptkonto des CEO direkt, kein Brand-Account) und die Folge fuer die Zustimmung (eigener, nur-lesender YouTube-Token mit dem Hauptkonto; Freigabe in N6b).
 - **Warum:** CEO-Rueckmeldung mit Bildschirmfoto aus YouTube Studio -> Berechtigungen.
