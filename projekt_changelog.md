@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-09 12:10] — Claude Code
+- **Was:** Roadmap `UMBENENNUNG_LUNA_OS_ROADMAP.md` angelegt (Plan, Status geplant): Bestandsaufnahme read-only (56 Stellen in 29 Repo-Dateien, 6 Systemdienste und `.venv` auf dem MACO470, 7 Pfade in `docker-compose.yml` auf der NAS, Claude-Gedaechtnis am Ordnerpfad), Entscheidungen E-U1 bis E-U4, Etappen U1-U5; im Roadmap-Verzeichnis eingetragen. Nichts umbenannt.
+- **Warum:** CEO 2026-12-09: „Koennen wir ‚KI-Unternehmen‘ umbenennen? … ‚LUNA-OS‘ … auch der Ordner“; „Weiter mit Umbenennung“.
+- **Betroffen:** `UMBENENNUNG_LUNA_OS_ROADMAP.md` (neu), `ROADMAP.md`
+
 ## [2026-12-09 12:08] — Claude Code
 - **Was:** Saeulen-Tabelle: Unterpunkte (Plattform-Monetarisierung, Fan-App) ein-/aufklappbar per Knopf ›, Standard zu, Zustand je Geraet gemerkt, Unterpunkte unter dem Namen eingerueckt (app v264, style v153); Test mit Gegenprobe. Neuer offener Punkt S22 (Soll/Ist und Ziele bei den Saeulen).
 - **Warum:** CEO 2026-12-09: „Lass uns diese Unterpunkte der Saeulen bitte ein- bzw. aufklappbar machen“; Sichtabnahme passt; „muessten bei den Saeulen nicht auch Ist/Soll-Werte stehen … Da muessen wir nochmal ran“.
