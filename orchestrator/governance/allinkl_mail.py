@@ -354,6 +354,7 @@ HSVINSIDE_ABSENDER_STANDARD = ("paypal.de", "paypal.com", "eventim.de", "eventim
 DMARC_BETREFF = re.compile(r"report\s+domain:\s*hsvinside\.de\b|dmarc[^\n]{0,60}hsvinside\.de|hsvinside\.de[^\n]{0,60}dmarc", re.I)
 
 
+_ORDNER_AUS_OHNE_GESENDET = re.compile(r"(?i)(papierkorb|trash|gel[oö]scht|deleted|spam|junk|entw[uü]rf|draft|archiv-spam)")
 _ORDNER_AUS = re.compile(r"(?i)(papierkorb|trash|gel[oö]scht|deleted|spam|junk|gesendet|sent|entw[uü]rf|draft|archiv-spam)")
 
 
@@ -428,8 +429,9 @@ class HsvInsideMail(AllInklMail):
         except Exception as exc:
             return {"ok": False, "imap": False, "imap_fehler": exc.__class__.__name__}
 
-    def _ordner(self, i) -> list[str]:
-        """Alle waehlbaren Ordner (IMAP LIST) ohne Papierkorb, Spam, Gesendet und Entwuerfe; INBOX zuerst. Ohne LIST nur INBOX."""
+    def _ordner(self, i, *, mit_gesendet: bool = False) -> list[str]:
+        """Alle waehlbaren Ordner (IMAP LIST) ohne Papierkorb, Spam, Gesendet und Entwuerfe; INBOX zuerst. Ohne LIST nur INBOX.
+        `mit_gesendet` (OFC_NACHRICHTEN, E-N3): „Gesendet“ zusaetzlich."""
         try:
             typ, zeilen = i.list()
         except Exception:
@@ -447,9 +449,10 @@ class HsvInsideMail(AllInklMail):
             name = m.group(2).decode("utf-8", "replace").strip()
             if name.startswith('"') and name.endswith('"'):
                 name = name[1:-1].replace('\\"', '"')
-            if "\\noselect" in flags or any(f in flags for f in ("\\trash", "\\junk", "\\sent", "\\drafts")):
+            ohne = ("\\trash", "\\junk", "\\drafts") + (() if mit_gesendet else ("\\sent",))
+            if "\\noselect" in flags or any(f in flags for f in ohne):
                 continue
-            if _ORDNER_AUS.search(name):
+            if (_ORDNER_AUS_OHNE_GESENDET if mit_gesendet else _ORDNER_AUS).search(name):
                 continue
             out.append(name)
         out = sorted(set(out), key=lambda n: (n.upper() != "INBOX", n.lower()))
@@ -512,6 +515,67 @@ class HsvInsideMail(AllInklMail):
             except Exception:
                 pass
         return out
+
+    def kopf_zaehlung(self, adressen: set, *, tage: int = 3650, eigene: tuple = ("hsvinside.de",)) -> dict:
+        """OFC_NACHRICHTEN N0 (CEO-Go 2026-12-09): nur zaehlen, wie viele Mails in allen Ordnern (mit „Gesendet“, ohne
+        Papierkorb/Spam/Entwuerfe) von oder an `adressen` gingen. Laedt **nur** Kopfzeilen From/To/Cc/Date (`BODY.PEEK[
+        HEADER.FIELDS]`), nur lesend; Rueckgabe nur Zahlen -- keine Adresse, kein Name, kein Betreff."""
+        from datetime import date, timedelta
+        from email.utils import getaddresses, parsedate_to_datetime
+        if not self.verfuegbar():
+            return {"ok": False, "hinweis": "Postfach nicht eingerichtet."}
+        adressen = {a.strip().lower() for a in adressen if a and "@" in a}
+        monate = ("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
+        d = date.today() - timedelta(days=tage)
+        seit = f"{d.day:02d}-{monate[d.month - 1]}-{d.year}"
+        z = {"ordner": 0, "mails_gesamt": 0, "rein": 0, "raus": 0, "personen_rein": 0, "personen_raus": 0, "jahre": {}}
+        pers_rein, pers_raus, gesehen = set(), set(), set()
+        i = self._imap()
+        try:
+            i.login(self.user, self._pw)
+            for ordner in self._ordner(i, mit_gesendet=True):
+                typ, _ = i.select(ordner if ordner == "INBOX" else _imap_name(ordner), readonly=True)
+                if typ != "OK":
+                    continue
+                z["ordner"] += 1
+                typ, daten = i.uid("SEARCH", None, "SINCE", seit)
+                uids = daten[0].split() if typ == "OK" and daten and daten[0] else []
+                for k in range(0, len(uids), 200):
+                    menge = b",".join(uids[k:k + 200])
+                    typ, teile = i.uid("FETCH", menge, "(BODY.PEEK[HEADER.FIELDS (FROM TO CC DATE MESSAGE-ID)])")
+                    for t in teile or []:
+                        if not (isinstance(t, tuple) and len(t) > 1):
+                            continue
+                        m = email.message_from_bytes(t[1] or b"")
+                        mid = str(m.get("Message-ID") or "").strip()
+                        if mid and mid in gesehen:
+                            continue
+                        gesehen.add(mid)
+                        z["mails_gesamt"] += 1
+                        von = {a.lower() for _, a in getaddresses([str(m.get("From") or "")]) if a}
+                        an = {a.lower() for _, a in getaddresses([str(m.get("To") or ""), str(m.get("Cc") or "")]) if a}
+                        r_von, r_an = von & adressen, an & adressen
+                        eigen = any(a.endswith("@" + e) for a in von for e in eigene)
+                        if not (r_von or (eigen and r_an)):
+                            continue
+                        if r_von:
+                            z["rein"] += 1
+                            pers_rein |= r_von
+                        else:
+                            z["raus"] += 1
+                            pers_raus |= r_an
+                        try:
+                            j = str(parsedate_to_datetime(str(m.get("Date") or "")).year)
+                        except Exception:
+                            j = "?"
+                        z["jahre"][j] = z["jahre"].get(j, 0) + 1
+        finally:
+            try:
+                i.logout()
+            except Exception:
+                pass
+        z.update(personen_rein=len(pers_rein), personen_raus=len(pers_raus), personen=len(pers_rein | pers_raus), ok=True)
+        return z
 
     def dmarc_berichte(self, *, tage: int = 400, max_mails: int = 1000) -> list[dict]:
         """DMARC-Sammelberichte im **Posteingang** (CEO 2026-12-09) -- Server-Suche nach `hsvinside.de` im Betreff, dann nur die

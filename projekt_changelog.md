@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-09 10:46] — Claude Code
+- **Was:** OFC_NACHRICHTEN N0: Bestandsaufnahme als Lese-Endpunkt `GET /api/ofc/nachrichten/bestand` (nur CEO) -- `HsvInsideMail.kopf_zaehlung` zaehlt in allen Ordnern von moin@ inkl. Gesendet (ohne Papierkorb/Spam/Entwuerfe) nur ueber Kopfzeilen, wie viele Mails von/an Adressen aus dem Verzeichnis gingen; Antwort nur Zahlen. Zugriffs-Policy und Datenfluesse ergaenzt.
+- **Warum:** CEO 2026-12-09: „Go fuer N0.“ (E-N1 wie empfohlen).
+- **Betroffen:** `orchestrator/governance/allinkl_mail.py`, `orchestrator/channels/web/app.py`, `orchestrator/tests/test_ofc_nachrichten.py` (neu), `OFC_NACHRICHTEN_ROADMAP.md`, `ROADMAP.md`, `governance/zugriffs-policy.md`, `docs/datenfluesse.md`
+
 ## [2026-12-09 10:43] — Claude Code
 - **Was:** BF-129 behoben: Beim Wechsel der Mitgliedschaft passt LUNA das Feld „Beitrag“ automatisch an (Standard leer, Gold 40,00 €, Foerder = Foerderbetrag), ausser der CEO aendert es im selben Schritt. Datenkorrektur: 4 Standard-Mitglieder mit „40,00 €“ (Nr. 1069, 2095, 3082, 3118) per LUNA-OS auf leer gesetzt (Ereignisse `ofc_verzeichnis`, umkehrbar).
 - **Warum:** CEO 2026-12-09: „Bei Aenderung der Mitgliedschaft musst du den Beitrag dementsprechend korrigieren. Ich habe Beinhorn eben auf Standard gestellt, aber der Betrag ist noch drin.“
