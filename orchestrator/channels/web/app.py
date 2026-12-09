@@ -1703,6 +1703,20 @@ def kunden_akte(nummer: str):
         raise HTTPException(status.HTTP_404_NOT_FOUND, "unbekannte Firma") from None
 
 
+@app.get("/api/crm/kunden/{nummer}/mails/verlauf")
+def kunden_mails_verlauf(nummer: str, ap: str = ""):
+    """Chat-Verlauf der Mails einer Firma (optional nur eines Ansprechpartners), aelteste zuerst -- gleiches Layout wie der
+    Fanclub-Verlauf (CEO 2026-12-09). Nur lesend aus der Firmenakte."""
+    from ...core.geschaeft_verlauf import verlauf
+    try:
+        docs = _akte().akte(nummer)
+    except KeyError:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "unbekannte Firma") from None
+    sec = _google_secrets()
+    eigene = _eigene_adressen() + [x for x in (sec.get("NILS_MAIL_USER", ""), sec.get("ALLINKL_MAIL_USER", "")) if "@" in x]
+    return verlauf(kunden_store.bh, docs, eigene, ap=ap)
+
+
 @app.post("/api/crm/akte/{did}/unterlage")
 async def akte_unterlage_korrigieren(did: str, request: Request):
     """UNTERLAGEN U3: Art/Richtung/Ausblenden einer Akten-Datei korrigieren -- {"i": N, "art"?, "richtung"?, "ausgeblendet"?}."""

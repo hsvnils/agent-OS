@@ -94,6 +94,12 @@ verwaltung). Der CLO-Agent liefert dazu nur einen Entwurf; die Freigabe bleibt b
 
 Reihenfolge: N0 -> N1 -> N2 -> N3 -> N4.
 
+### Nachtrag 2026-12-09: Chat-Layout im Geschaeftsbereich
+
+Auf CEO-Wunsch nutzt der Geschaeftsbereich denselben Chat-Baustein: Firmenseite Reiter „Mails“ und Verlauf am
+Ansprechpartner (`core/geschaeft_verlauf.py`, `GET /api/crm/kunden/{nummer}/mails/verlauf`). Quelle ist nur die Firmenakte;
+Richtung ueber eigene Adressen/Domain (Freemail zaehlt nicht), weitergeleitete Mails ab dem Original. Sichtabnahme CEO am Ende.
+
 ## Scope / Nicht-Scope
 
 - Scope: Postfach moin@hsvinside.de, Mails mit Adressen aus dem LUNA-Verzeichnis, Anzeige nur fuer den CEO.
