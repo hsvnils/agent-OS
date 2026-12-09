@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-09 13:39] — Claude Code
+- **Was:** Merge `ai/geschaeft-chat` nach main (OFC_NACHRICHTEN N3 Verlauf am Mitglied + Chat-Layout im Geschaeftsbereich).
+- **Warum:** CEO-Go fuer Merge und Deploy (2026-12-09).
+- **Betroffen:** main; Deploy luna-os
+
 ## [2026-12-09 13:35] — Claude Code
 - **Was:** Chat-Layout im Geschaeftsbereich: Firmenseite Reiter „Mails“ und „Verlauf (n)“ am Ansprechpartner zeigen die Mails
   der Firmenakte als Chat (Kunde links, CEO rechts, Tagestrenner, Suche, Anhaenge, Link „📄 Original“). Neu
