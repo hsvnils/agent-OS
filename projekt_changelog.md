@@ -17,6 +17,13 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-09 13:42] — Claude Code
+- **Was:** Deploy OFC N3 + Geschaefts-Chat geprueft (nur lesend): md5 der 6 geaenderten Dateien = main, Startseite laedt App v267 /
+  Style v156; `GET /api/crm/kunden/{nummer}/mails/verlauf` fuer alle 50 Firmen ok -- 17 mit Mails, 39 rein / 43 raus, alle 82 mit
+  lesbarem Text; `/api/ofc/nachrichten/stand` ok.
+- **Warum:** CEO: „Deploy und Neustart erledigt“.
+- **Betroffen:** NAS luna-os (keine Datei geaendert)
+
 ## [2026-12-09 13:39] — Claude Code
 - **Was:** Merge `ai/geschaeft-chat` nach main (OFC_NACHRICHTEN N3 Verlauf am Mitglied + Chat-Layout im Geschaeftsbereich).
 - **Warum:** CEO-Go fuer Merge und Deploy (2026-12-09).
