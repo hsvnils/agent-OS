@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-09 12:34] — Claude Code
+- **Was:** Merge `ai/umbenennung-u2` nach main, Suite 2303 gruen, Branch geloescht; Deploy vorbereitet (nur Code-Sync, kein Neustart). Backup-Skript auf dem MACO470 nutzt ab heute Nacht die Ordner-Erkennung.
+- **Warum:** CEO 2026-12-09: „Go“ (Merge, Push und Deploy).
+- **Betroffen:** main; `deploy/*`, `scripts/ui_pruefung/daten_holen.py`
+
 ## [2026-12-09 12:30] — Claude Code
 - **Was:** Umbenennung U2: wirksame Pfade namensunabhaengig gemacht (`ki-unternehmen` oder `LUNA-OS`) -- `deploy/docker-compose.yml` relativ zum Repo (mit `docker compose config` in Wegwerf-Kopie auf der NAS geprueft, nichts am Betrieb geaendert), Ordner-Erkennung in `sync-to-nas.sh`, `backup-from-nas.sh`, `sync-to-maco.sh`, `youtube_oauth.py`, `google_oauth_neu.py`, `scripts/ui_pruefung/daten_holen.py`. Geschichte (Changelog, alte Roadmaps) bleibt; Systemdienste/Anleitungen folgen in U3/U4.
 - **Warum:** CEO 2026-12-09: „Go fuer U2“.
