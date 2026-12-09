@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-09 10:49] — Claude Code
+- **Was:** Merge `ai/ofc-beitrag-bei-wechsel` (BF-129) und `ai/ofc-nachrichten-n0` (N0) nach main; Changelog-Konflikt aufgeloest (beide Seiten); Suite 2279 gruen; Branches geloescht; Deploy vorbereitet (`luna-os`).
+- **Warum:** CEO 2026-12-09: „Push gemacht, Go fuer Merge, Push und Deploy“.
+- **Betroffen:** main; `orchestrator/core/ofc_verzeichnis.py`, `orchestrator/governance/allinkl_mail.py`, `orchestrator/channels/web/app.py`
+
 ## [2026-12-09 10:46] — Claude Code
 - **Was:** OFC_NACHRICHTEN N0: Bestandsaufnahme als Lese-Endpunkt `GET /api/ofc/nachrichten/bestand` (nur CEO) -- `HsvInsideMail.kopf_zaehlung` zaehlt in allen Ordnern von moin@ inkl. Gesendet (ohne Papierkorb/Spam/Entwuerfe) nur ueber Kopfzeilen, wie viele Mails von/an Adressen aus dem Verzeichnis gingen; Antwort nur Zahlen. Zugriffs-Policy und Datenfluesse ergaenzt.
 - **Warum:** CEO 2026-12-09: „Go fuer N0.“ (E-N1 wie empfohlen).
