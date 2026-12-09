@@ -27,7 +27,8 @@ sys.path.insert(0, str(ROOT))
 from orchestrator.core.youtube_zahlen import SCOPES, TOKEN_SCHLUESSEL  # noqa: E402
 
 ENV = ROOT / "orchestrator" / ".env"
-NAS_ENV = "/volume1/docker/ki-unternehmen/orchestrator/.env"
+# UMBENENNUNG U2: Ordner auf der NAS selbst finden (`LUNA-OS` zuerst, sonst `ki-unternehmen`)
+NAS_ENVS = ("/volume1/docker/LUNA-OS/orchestrator/.env", "/volume1/docker/ki-unternehmen/orchestrator/.env")
 KANAL = "UCnVtM0CzbXtyh2YLzChHeMw"          # oeffentliche ID des Kanals „Hanserautisch“ (CEO 2026-12-08)
 
 
@@ -35,7 +36,7 @@ def nas_skript(schluessel: str) -> str:
     """Laeuft auf der NAS (Host-Python): ersetzt bzw. ergaenzt genau eine Zeile, Token kommt ueber stdin."""
     return f"""
 import sys, os
-p = {NAS_ENV!r}
+p = next(x for x in {NAS_ENVS!r} if os.path.exists(x))
 tok = sys.stdin.read().strip()
 z = open(p, encoding="utf-8").read().splitlines()
 n = [f"{schluessel}=" + tok if l.startswith("{schluessel}=") else l for l in z]
