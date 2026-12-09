@@ -4607,6 +4607,14 @@ async def finanzen_saeulen_stunden(request: Request):
         b.get("jahr"), b.get("monat"), b.get("person") or "", b.get("saeule") or "", b.get("stunden"), von=_von(request)))
 
 
+@app.get("/api/finanzen/saeulen/soll")
+def finanzen_saeulen_soll(gate: str = ""):
+    """S22 (CEO 2026-12-09): Soll/Ist je Saeule gegen ein Gate (Vorgabe: naechstes Gate mit Geldzielen), Ist letzter Monat
+    und Durchschnitt der letzten 3 abgeschlossenen Monate. Schutz wie alle /api/finanzen-Pfade (Modul finanzen)."""
+    from ...core.plan import Plan
+    return Plan(kunden_store.bh, kunden_store).soll_ist(str(gate or "")[:10])
+
+
 @app.get("/api/finanzen/plan")
 def finanzen_plan():
     """MONETARISIERUNG M2: Plan, Gate-Leiter mit Kontinuitaet, Ampel je Saeule, Kooperationen Soll/Ist."""

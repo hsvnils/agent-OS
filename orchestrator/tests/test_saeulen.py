@@ -151,5 +151,24 @@ class TestKlappen(unittest.TestCase):
         self.assertIn('.v2-sl-auf[aria-expanded="true"] { transform: rotate(90deg); }', ohne)
 
 
+class TestSollIstOberflaeche(unittest.TestCase):
+    """S22 (CEO 2026-12-09): „Wo stehen wir?“ + „Ziele je Saeule“ mit Gate-Auswahl, Ist letzter Monat und Ø 3, Erklaerung."""
+    def test_oberflaeche(self):
+        from pathlib import Path as _P
+        web = _P(__file__).resolve().parents[1] / "channels" / "web" / "static"
+        js = (web / "app-v2.js").read_text(encoding="utf-8")
+        f = js.split("function slSollIst(")[1].split("\nasync function finSaeulen(")[0]
+        self.assertIn('tile("Wo stehen wir?"', f)
+        self.assertIn("Ziele je Säule · ${so.gate} ${so.gate_name}", f)
+        self.assertIn("data-sl-gate", f)
+        self.assertIn('${g.geldziele ? "" : "disabled"}', f)                                   # nur Gates mit Geldzielen waehlbar
+        self.assertIn("So funktioniert der Bereich", f)
+        self.assertIn("<th>Säule</th><th style=\"text-align:right\">Ist Ø 3 Monate</th><th style=\"text-align:right\">Soll je Monat</th>", f)
+        self.assertIn("Ist ${esc(plMonat(so.letzter_monat))}", f)                              # beide Ist-Werte (S22-b)
+        self.assertIn('jget(`/api/finanzen/saeulen/soll${SL_GATE ? "?gate=" + encodeURIComponent(SL_GATE) : ""}`)', js)
+        self.assertIn("${slSollIst(so, d)}", js)
+        self.assertIn('case "sl-zum-plan": return go("meilensteine");', js)
+
+
 if __name__ == "__main__":
     unittest.main()

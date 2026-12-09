@@ -4656,11 +4656,49 @@ function slKlappen(code, el) {
   SL_AUF.has(code) ? SL_AUF.delete(code) : SL_AUF.add(code);
   const auf = SL_AUF.has(code);
   document.querySelectorAll(`#v2-app tr.v2-sl-unter[data-gruppe="${CSS.escape(code)}"]`).forEach(r => r.classList.toggle("v2-sl-zu", !auf));
-  if (el) { el.setAttribute("aria-expanded", auf ? "true" : "false"); el.title = auf ? "Unterpunkte zuklappen" : "Unterpunkte aufklappen"; }
+  document.querySelectorAll(`#v2-app [data-act="sl-auf"][data-id="${CSS.escape(code)}"]`).forEach(k => {   // beide Tabellen
+    k.setAttribute("aria-expanded", auf ? "true" : "false"); k.title = auf ? "Unterpunkte zuklappen" : "Unterpunkte aufklappen"; });
   try { localStorage.setItem("luna-sl-auf", JSON.stringify([...SL_AUF])); } catch (e) { /* ohne Speicher: nur fuer diese Sitzung */ }
 }
+/* S22 (CEO 2026-12-09): Soll/Ist je Saeule -- Gate waehlbar (Vorgabe: naechstes Gate mit Geldzielen), Ist letzter Monat
+   und Durchschnitt der letzten 3 abgeschlossenen Monate, kurze Erklaerung des Bereichs */
+let SL_GATE = "";
+function slSollIst(so, d) {
+  if (!so || !so.hat_plan) return tile("Wo stehen wir?", `<div class="v2-msg">Noch kein Plan hinterlegt – Ziele je Säule tragt ihr unter <a href="#" data-act="sl-zum-plan">🪜 Plan &amp; Meilensteine</a> ein.</div>`, "w12 v2-sl");
+  const ak = so.aktuell, s = so.summe, q3 = s.quote3;
+  const balken = (q) => q == null ? "" : `<span class="v2-sl-balken"><i style="width:${Math.min(100, q)}%" class="${q >= 95 ? "ok" : q >= 80 ? "gelb" : "rot"}"></i></span>`;
+  const pz3 = (q) => q == null ? "–" : `${q} %`;
+  const wahl = `<label class="v2-sl-gatewahl"><small>Ziele von</small><select class="v2-inp" data-sl-gate aria-label="Gate für die Ziele">${so.gates.map(g => `<option value="${esc(g.code)}" ${g.code === so.gate ? "selected" : ""} ${g.geldziele ? "" : "disabled"}>${esc(g.code + " · " + g.name)}${g.geldziele ? "" : " (keine Geldziele)"}${g.code === so.vorgabe ? " · Vorgabe" : ""}</option>`).join("")}</select></label>`;
+  const erkl = `<details class="v2-sl-erkl"><summary>So funktioniert der Bereich</summary><ul>
+      <li><b>Säulen</b> sind eure Einnahmequellen (Kooperationen, Plattformen, Fan-App, Affiliates, Merch, Auftragsproduktion). Jede Einnahme und – freiwillig – jede Ausgabe wird unten einer Säule zugeordnet.</li>
+      <li><b>Deckungsbeitrag</b> = Einnahmen einer Säule minus die Kosten, die ihr zugeordnet sind. Was übrig bleibt, trägt die Gemeinkosten und euer Einkommen.</li>
+      <li><b>Gates</b> sind die Stufen auf dem Weg in die Selbstständigkeit (Fundament → Validierung → Nebenerwerb trägt → Brückenjob → Vollzeit). Jedes Gate hat Kriterien zum Abhaken und ab „Nebenerwerb trägt“ Geldziele je Säule und Monat.</li>
+      <li><b>Soll/Ist</b>: Das Soll ist das Monatsziel des gewählten Gates, das Ist der letzte abgeschlossene Monat und der Schnitt der letzten 3 Monate. Grün ab 95 %, gelb ab 80 %.</li>
+      <li>Ziele, Kriterien und Regeln pflegt ihr unter <a href="#" data-act="sl-zum-plan">🪜 Plan &amp; Meilensteine</a>.</li></ul></details>`;
+  const kopf = `<div class="v2-sl-stand">
+      <div><small class="v2-sub">Jetzt</small><b>${ak ? esc(ak.code + " · " + ak.name) : "alle Gates erreicht"}</b>
+        <small class="v2-sub">${ak ? `${ak.kriterien - ak.kriterien_offen} von ${ak.kriterien} Kriterien erledigt${ak.regeln ? ` · ${ak.regeln_erfuellt} von ${ak.regeln} Regeln erfüllt` : ""}${ak.fruehestens ? ` · frühestens ${esc(plMonat(ak.fruehestens))}` : ""}` : ""}</small></div>
+      <div><small class="v2-sub">Geldziel</small><b>${so.gate ? esc(so.gate + " · " + so.gate_name) : "noch keine Geldziele"}</b>
+        <small class="v2-sub">${so.gate ? `Soll ${esc(cent2eur(s.soll_cent))} je Monat${so.fruehestens ? ` · frühestens ${esc(plMonat(so.fruehestens))}` : ""}` : "unter Plan & Meilensteine eintragen"}</small></div>
+      <div><small class="v2-sub">Ist Ø 3 Monate</small><b>${esc(cent2eur(s.schnitt3_cent))} ${q3 != null ? `<span class="v2-sl-quote">${q3} %</span>` : ""}</b>${balken(q3)}
+        <small class="v2-sub">letzter Monat (${esc(plMonat(so.letzter_monat))}): ${esc(cent2eur(s.letzter_cent))}</small></div></div>${wahl}${erkl}`;
+  const zeile = (code, name, unter, klapp) => { const x = so.je[code] || {};
+    return `<tr${unter ? ` class="v2-sl-unter${SL_AUF.has(unter) ? "" : " v2-sl-zu"}" data-gruppe="${esc(unter)}"` : ""}><td>${unter ? "" : (klapp
+        ? `<button class="v2-sl-auf" data-act="sl-auf" data-id="${esc(code)}" aria-expanded="${SL_AUF.has(code)}" title="Unterpunkte ${SL_AUF.has(code) ? "zuklappen" : "aufklappen"}">›</button>`
+        : `<span class="v2-sl-auf-platz"></span>`) + `<i class="v2-sl-punkt" style="background:${SL_FARBE[code] || SL_FARBE.ohne}"></i>`}${unter ? esc(name) : `<b>${esc(name)}</b>`}</td>
+      <td style="text-align:right">${esc(cent2eur(x.schnitt3_cent || 0))}</td><td style="text-align:right">${x.soll_cent ? esc(cent2eur(x.soll_cent)) : "–"}</td>
+      <td class="v2-sl-erreicht">${x.soll_cent ? `${balken(x.quote3)}<span>${pz3(x.quote3)}</span>` : `<small class="v2-sub">kein Ziel</small>`}</td>
+      <td style="text-align:right">${esc(cent2eur(x.letzter_cent || 0))}</td></tr>`; };
+  const rows = d.gruppen.map(g => { const teile = (g.teile || []).filter(tt => tt.code && !tt.name.includes("gemeinsam"));
+    return zeile(g.code, g.name, "", teile.length > 0) + teile.map(tt => zeile(tt.code, tt.name, g.code)).join(""); }).join("");
+  const tab = so.gate ? `<small class="v2-sub v2-sl-wisch">← seitlich wischen: Soll, erreicht, letzter Monat</small><div class="v2-tab-scroll"><table class="v2-table v2-sl-tab v2-sl-soll"><thead><tr><th>Säule</th><th style="text-align:right">Ist Ø 3 Monate</th><th style="text-align:right">Soll je Monat</th><th>erreicht (Ø 3)</th><th style="text-align:right">Ist ${esc(plMonat(so.letzter_monat))}</th></tr></thead>
+      <tbody>${rows}</tbody><tfoot><tr><td><b>Summe</b></td><td style="text-align:right"><b>${esc(cent2eur(s.schnitt3_cent))}</b></td><td style="text-align:right"><b>${esc(cent2eur(s.soll_cent))}</b></td><td class="v2-sl-erreicht">${balken(q3)}<span>${pz3(q3)}</span></td><td style="text-align:right"><b>${esc(cent2eur(s.letzter_cent))}</b></td></tr></tfoot></table></div>
+      <small class="v2-sub">Ist = Deckungsbeitrag der abgeschlossenen Monate (${esc(so.monate3.map(plMonat).join(", "))}); der laufende Monat zählt noch nicht.</small>` : "";
+  return tile("Wo stehen wir?", kopf, "w12 v2-sl") + (so.gate ? tile(`Ziele je Säule · ${so.gate} ${so.gate_name}`, tab, "w12 v2-sl") : "");
+}
 async function finSaeulen(jahr) {
-  const d = SL = await jget(`/api/finanzen/saeulen?jahr=${jahr}`);
+  const [d, so] = await Promise.all([jget(`/api/finanzen/saeulen?jahr=${jahr}`), jget(`/api/finanzen/saeulen/soll${SL_GATE ? "?gate=" + encodeURIComponent(SL_GATE) : ""}`)]);
+  SL = d;
   if (!d || !d.gruppen) return tile("Säulen", emptyRow("Säulen nicht erreichbar."), "w12");
   const h = (m) => m ? dauerTxt(m) : "–", eh = (x) => x.euro_je_stunde_cent == null ? "–" : cent2eur(x.euro_je_stunde_cent);
   const zeile = (x, unter, code, klapp) => `<tr${unter ? ` class="v2-sl-unter${SL_AUF.has(code) ? "" : " v2-sl-zu"}" data-gruppe="${esc(code)}"` : ""}><td>${unter ? "" : (klapp
@@ -4714,6 +4752,7 @@ async function finSaeulen(jahr) {
   return `${kpiTile("Einnahmen " + d.jahr, cent2eur(d.summe.einnahmen_cent), null, top ? `größte Säule: ${top.name} (${Math.round(top.einnahmen_cent / Math.max(1, d.summe.einnahmen_cent) * 100)} %)` : "noch keine Einnahmen")}
     ${kpiTile("Nicht zugeordnet", cent2eur(o.einnahmen_cent), null, d.offen ? `${d.offen} Einnahme(n) ohne Säule – unten zuordnen` : "alle Einnahmen haben eine Säule")}
     ${kpiTile("Stunden " + d.jahr, h(d.summe.minuten), null, "Zeiterfassung + Schätzungen")}
+    ${slSollIst(so, d)}
     ${tile("Säulen " + d.jahr, tabelle + schaetzung, "w12 v2-sl")}
     ${tile("Einnahmen je Monat und Säule", verlauf, "w12 v2-sl")}
     ${tile("Stunden ohne Auftrag", stunden, "w12 v2-sl v2-sl-std")}
@@ -4844,6 +4883,8 @@ async function slZuordnen(liste, msg) {
   if (!r || !r.ok) { const m = $("#sl-msg"); if (m) m.innerHTML = `<div class="v2-msg err">${esc((r && r.hinweis) || "Keine Verbindung zum Server.")}</div>`; return; }
   return renderFinanzen(msg || "Säule gespeichert.");
 }
+document.addEventListener("change", (e) => { const g = e.target.closest && e.target.closest("[data-sl-gate]"); if (!g) return;   // S22: Gate waehlen
+  SL_GATE = g.value; renderFinanzen(); });
 document.addEventListener("change", (e) => { const s = e.target.closest && e.target.closest("[data-sl-bezug]"); if (!s) return;
   s.disabled = true; slZuordnen([{ bezug: s.dataset.slBezug, saeule: s.value }]); });
 // Etappe 26: kalkulatorische Kosten (eigene Arbeitszeit, Fahrten) -- zuschaltbar, nie Teil der echten Zahlen/EÜR
@@ -8390,6 +8431,7 @@ async function handleAct(act, el) {
     case "ofc-auff-start": return ofcAuffAktion("start", "", false, val);
     case "ofc-auff-stopp": return ofcAuffAktion("stopp");
     case "ofc-auff-einzeln": return ofcAuffAktion("einzeln", id, val === "erneut");
+    case "sl-zum-plan": return go("meilensteine");
     case "sl-auf": return slKlappen(id, el);
     case "ofc-erin-vorschau": return ofcAuffVorschau("erinnerung");
     case "ofc-v-mm-senden": return ofcVMitgliedschaftSenden(id, val, el);

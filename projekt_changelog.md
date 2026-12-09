@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-09 12:58] — Claude Code
+- **Was:** S22 Saeulen Soll/Ist: `Plan.soll_ist` (Gate waehlbar, Vorgabe naechstes Gate mit Geldzielen; Ist letzter Monat + Ø 3 abgeschlossene Monate; Gruppen = Summe der Teil-Ziele), Endpunkt `GET /api/finanzen/saeulen/soll`, Kacheln „Wo stehen wir?“ (mit Gate-Auswahl und Erklaerung) und „Ziele je Saeule“ (app v265, style v154); Tests mit Gegenproben. S22 in der Sammelliste erledigt.
+- **Warum:** CEO 2026-12-09: „muessten bei den Saeulen nicht auch Ist/Soll-Werte stehen“; S22-a/S22-b; „Passt, bau ein“.
+- **Betroffen:** `orchestrator/core/plan.py`, `orchestrator/channels/web/app.py`, `orchestrator/channels/web/static/app-v2.js`, `style-v2.css`, `index-v2.html`, `orchestrator/tests/test_plan.py`, `orchestrator/tests/test_saeulen.py`, `MONETARISIERUNG_ROADMAP.md`, `SAMMEL_OFFEN_ROADMAP.md`, `UI.md`
+
 ## [2026-12-09 12:53] — Claude Code
 - **Was:** Deploy N2 geprueft (md5 der 2 Dateien NAS = main). Abholen viermal ausgeloest: 494 gesendete Mails an Mitglieder neu (moin 264, nils 130); Bestand jetzt 557 Mails von/an 135 Personen, 71 Anhaenge (67 gespeichert). Nur Zahlen angesehen. nils@ raus 130 statt 170 aus N0b, weil N2 nur den Ordner „Gesendet“ liest (N0b zaehlte eigene Mails in allen Ordnern).
 - **Warum:** CEO 2026-12-09: „Deploy und Neustart sind schon gemacht“.
