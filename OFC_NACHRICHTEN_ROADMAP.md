@@ -4,8 +4,8 @@
 - Stand: 2026-12-09
 - Arbeitsbranch: `ai/plan-mitglieder-nachrichten` (Plan); Umsetzung je Etappe auf eigenem Branch `ai/ofc-nachrichten-n<n>`
 - Basiscommit: `473a739`
-- Naechster Schritt: N0 gebaut (Branch `ai/ofc-nachrichten-n0`, Endpunkt `GET /api/ofc/nachrichten/bestand`, nur Zahlen) ->
-  Push, Merge, Deploy, dann Zaehlung abrufen und dem CEO zeigen (Gate N0). Danach N0b (Zugang nils@hsvinside.de).
+- Naechster Schritt: N0 live und gezeigt (2026-12-09: 13 Ordner, 1.372 Mails, 14 von Mitgliedern, 264 an Mitglieder,
+  128 Personen). Wartet auf CEO-Abnahme N0 und Go fuer N0b (Zugang nils@hsvinside.de) bzw. N1.
 - Hinweis: Diese Roadmap ist ein geplanter Ablauf und wird nur durch einen ausdruecklichen CEO-Auftrag zur aktuellen Arbeit.
   Sie aktiviert keine Umsetzung automatisch.
 
@@ -52,6 +52,7 @@ verwaltung). Der CLO-Agent liefert dazu nur einen Entwurf; die Freigabe bleibt b
 
 ### N0 Bestandsaufnahme (klein, Risiko niedrig -- nur lesend, nur Zahlen)
 - **Gebaut 2026-12-09 (CEO-Go):** `HsvInsideMail.kopf_zaehlung` (alle Ordner inkl. Gesendet, nur Kopfzeilen, readonly, Dubletten einmal, Ausgang nur von eigenen Adressen) und Endpunkt `GET /api/ofc/nachrichten/bestand` (nur CEO, nur Zahlen). Anhaenge werden in N0 nicht gezaehlt (wuerde die Mailstruktur laden). Tests `test_ofc_nachrichten.py` (Gegenproben rot).
+- **Ergebnis 2026-12-09 (moin@, alle Ordner mit Gesendet):** 13 Ordner, 1.372 Mails gesamt; **14 von Mitgliedern** (13 Personen), **264 an Mitglieder** (128 Personen; ueberwiegend LUNA-Mails wie Zahlungsaufforderung, Tickets, Portal); nach Jahr 2024: 4, 2025: 4, 2026: 270; 132 bekannte Adressen. Dauer 4 s.
 - Nach Freigabe E-N1: zaehlen, wie viele Mails in moin@ (alle Ordner inkl. Gesendet) zu Adressen aus dem Verzeichnis gehoeren,
   Zeitraum, Anhaenge -- **nur Zahlen**, nichts gespeichert, kein Inhalt geladen.
 - Gate: Zahlen dem CEO gezeigt.

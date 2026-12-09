@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-09 10:53] — Claude Code
+- **Was:** Deploy BF-129 + N0 geprueft (md5 der 3 Dateien NAS = main). N0-Zaehlung abgerufen (nur Zahlen): moin@ 13 Ordner, 1.372 Mails, 14 von Mitgliedern (13 Personen), 264 an Mitglieder (128 Personen), Jahre 2024/2025/2026 = 4/4/270. Ergebnis in der Roadmap.
+- **Warum:** CEO 2026-12-09: „Deploy gemacht“.
+- **Betroffen:** NAS `luna-os`; `OFC_NACHRICHTEN_ROADMAP.md`, `projekt_changelog.md`
+
 ## [2026-12-09 10:49] — Claude Code
 - **Was:** Merge `ai/ofc-beitrag-bei-wechsel` (BF-129) und `ai/ofc-nachrichten-n0` (N0) nach main; Changelog-Konflikt aufgeloest (beide Seiten); Suite 2279 gruen; Branches geloescht; Deploy vorbereitet (`luna-os`).
 - **Warum:** CEO 2026-12-09: „Push gemacht, Go fuer Merge, Push und Deploy“.
