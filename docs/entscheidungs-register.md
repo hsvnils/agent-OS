@@ -22,6 +22,7 @@
 
 | Quelle / Idee | Geprueft | Entscheidung | Ergebnis / wohin |
 |---|---|---|---|
+| **OFC: Mail an das Mitglied bei geaenderter Mitgliedschaft** (Vorschau direkt nach dem Speichern, Senden nur per Klick; Texte Standard bzw. Gold/Foerder mit Beitrag) | 2026-12-09 | **BESCHLOSSEN** (CEO) | `OFC_BEITRAGSLAUF_ROADMAP.md` B6 |
 | **OFC-Beitraege: Kuendigung ab 15.01. nur per Klick** (Mail, dann Archiv, unbezahlte Karten zurueck, Beitrag „erlassen“; Vormerk-Liste per Telegram; Kuendigungstext vom CEO freigegeben) | 2026-12-08 | **BESCHLOSSEN** (CEO) | `OFC_BEITRAGSLAUF_ROADMAP.md` B5 |
 | **OFC-Beitraege: Erinnerung automatisch am 08.01. ab 10 Uhr** (Trockenlauf 07.01. per Telegram, Notbremse, nachholbar bis 13.01.; Text vom CEO freigegeben) | 2026-12-08 | **BESCHLOSSEN** (CEO) | `OFC_BEITRAGSLAUF_ROADMAP.md` B4 |
 | **OFC-Beitraege: Teilzahlungen werden nicht angenommen; Zahlungsaufforderung nennt Wechsel auf Standard per Rueckmeldung, sonst Kuendigung zum 15.01.** | 2026-12-08 | **BESCHLOSSEN** (CEO) -- Ueberzahlung bezahlt + Hinweis; Kuendigung zum 15.01. setzt Satzung F3 voraus | `OFC_BEITRAGSLAUF_ROADMAP.md` E-B6, Mail 1 |

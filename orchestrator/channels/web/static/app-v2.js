@@ -7500,7 +7500,26 @@ async function ofcVSpeichern(el) {
   const r = await jpost("/api/ofc/verzeichnis", { bestaetigt: true, id: el.dataset.id, felder });
   el.disabled = false;
   if (!r || !r.ok) { const m = $("#ofc-vf-msg"); m.className = "v2-msg err"; m.textContent = (r && r.hinweis) || "Fehler."; return; }
-  closeModal(); return renderOfcVz(r.neu ? `Mitglied Nr. ${r.nummer} angelegt.` : (r.geaendert.length ? "Gespeichert: " + r.geaendert.join(", ") : "Keine Änderung."));
+  closeModal(); await renderOfcVz(r.neu ? `Mitglied Nr. ${r.nummer} angelegt.` : (r.geaendert.length ? "Gespeichert: " + r.geaendert.join(", ") : "Keine Änderung."));
+  if (!r.neu && (r.geaendert || []).includes("mitgliedschaft")) return ofcVMitgliedschaftMail(r.id);
+}
+/* OFC_BEITRAGSLAUF B6: nach Aenderung der Mitgliedschaft Vorschau der Benachrichtigung, Senden nur per Klick */
+async function ofcVMitgliedschaftMail(pid) {
+  const v = await jget(`/api/ofc/verzeichnis/${encodeURIComponent(pid)}/mitgliedschaft_mail`);
+  if (!v || !v.ok) return openModal("📧 Benachrichtigung", `<div class="v2-msg">${esc((v && v.hinweis) || "Keine Vorschau möglich.")} – es wurde keine Mail gesendet.</div>`);
+  openModal("📧 Mitgliedschaft geändert – Mail an das Mitglied?", `<div class="v2-kv"><span>An</span><b>${esc(v.an)}</b></div>
+    <div class="v2-kv"><span>Betreff</span><b class="v2-umbruch">${esc(v.betreff)}</b></div>
+    <pre class="v2-ofc-mailtext">${esc(v.text)}</pre>
+    ${v.gesendet_am ? `<div class="v2-sub">Zu dieser Änderung schon am ${esc(zeit(v.gesendet_am))} gesendet.</div>` : ""}
+    <div class="v2-card-actions"><button class="v2-btn pri" data-act="ofc-v-mm-senden" data-id="${esc(pid)}" data-val="${v.gesendet_am ? "erneut" : ""}">📧 ${v.gesendet_am ? "Erneut senden" : "Senden"}</button>
+      <button class="v2-btn" data-act="ofc-v-mm-nein">Nicht senden</button></div><div class="v2-msg" id="ofc-mm-msg"></div>`);
+}
+async function ofcVMitgliedschaftSenden(pid, erneut, el) {
+  el.disabled = true;
+  const r = await jpost(`/api/ofc/verzeichnis/${encodeURIComponent(pid)}/mitgliedschaft_mail`, { bestaetigt: true, erneut: erneut === "erneut" });
+  el.disabled = false;
+  if (!r || !r.ok) { const m = $("#ofc-mm-msg"); m.className = "v2-msg err"; m.textContent = (r && r.hinweis) || "Fehler."; return; }
+  closeModal(); return renderOfcVz(`Benachrichtigung an ${r.an} gesendet.`);
 }
 function ofcVKuendigen(pid) {
   const p = OFC_V.daten.personen.find(x => x.id === pid) || {};
@@ -8360,6 +8379,8 @@ async function handleAct(act, el) {
     case "ofc-auff-stopp": return ofcAuffAktion("stopp");
     case "ofc-auff-einzeln": return ofcAuffAktion("einzeln", id, val === "erneut");
     case "ofc-erin-vorschau": return ofcAuffVorschau("erinnerung");
+    case "ofc-v-mm-senden": return ofcVMitgliedschaftSenden(id, val, el);
+    case "ofc-v-mm-nein": return closeModal();
     case "ofc-kue-vorschau": return ofcAuffVorschau("kuendigung");
     case "ofc-kue-test": return ofcAuffAktion("test", "", false, 0, "kuendigung");
     case "ofc-kue-start": return ofcAuffAktion("start", "", false, val, "kuendigung");

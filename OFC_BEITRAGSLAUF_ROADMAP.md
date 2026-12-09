@@ -4,9 +4,9 @@
 - Stand: 2026-12-08
 - Arbeitsbranch: `ai/plan-ofc-beitragslauf` (Plan); Umsetzung je Etappe auf eigenem Branch `ai/ofc-beitrag-b<n>`
 - Basiscommit: `682271b`
-- Naechster Schritt: B1-B4 live; B5 gebaut (Branch `ai/ofc-beitrag-b5`, Beispiele und Kuendigungstext vom CEO abgenommen
-  2026-12-08) -> Push, Merge, Deploy; danach versendet der CEO die Zahlungsaufforderung. Abnahmen: 08.01.2027 Erinnerung (B4),
-  15.01.2027 Vormerk-Telegram und erste Kuendigung per Klick (B5); danach Roadmap abschliessen.
+- Naechster Schritt: B1-B5 live. B6 (Mail bei geaenderter Mitgliedschaft, CEO 2026-12-09) gebaut (Branch
+  `ai/ofc-mitgliedschaft-mail`, Beispiele und Texte abgenommen) -> Push, Merge, Deploy. Abnahmen: 08.01.2027 Erinnerung (B4),
+  15.01.2027 Vormerk-Telegram und erste Kuendigung (B5); danach Roadmap abschliessen.
 - Hinweis: Diese Roadmap ist ein geplanter Ablauf und wird nur durch einen ausdruecklichen CEO-Auftrag zur aktuellen Arbeit.
   Sie aktiviert keine Umsetzung automatisch.
 
@@ -138,6 +138,14 @@ Alter Entwurf (ueberholt):
   und/oder „Kuendigung freigeben“), mit Bestaetigung.
 - „Kuendigung freigeben“ -> Mail 3 -> Status „Gekuendigt (Archiv)“ im Verzeichnis (keine weiteren Nachrichten) -> Protokoll.
 - Gate: Tests mit Gegenprobe; erster echter Fall nur nach CEO-Klick.
+
+### B6 Mail bei geaenderter Mitgliedschaft (klein, Risiko niedrig -- Senden nur per Klick; CEO 2026-12-09)
+- **Gebaut 2026-12-09:** Nach dem Speichern im Verzeichnis (Feld Mitgliedschaft geaendert) oeffnet LUNA-OS die Vorschau der Mail an
+  das Mitglied mit „Senden“ / „Nicht senden“. `core/ofc_mitgliedschaft_mail.py`: Wechsel aus dem Verlauf (gleicher Wert erneut
+  = kein Wechsel), Text Standard (kein Beitrag mehr) bzw. Gold/Foerder (offener Beitrag des Beitragsjahres mit Zweck
+  `<Jahr>-<Nr>`; Beitragsjahr ab November = Folgejahr), nur aktive Mitglieder mit Adresse, je Aenderung einmal (`erneut`),
+  30 je Stunde gemeinsam, Protokoll `ofc_mail` art `mitgliedschaft`. Texte vom CEO freigegeben. Tests
+  `test_ofc_mitgliedschaft_mail.py` (9, Gegenproben).
 
 Reihenfolge: B1 -> B2 (Versand im Dezember) -> B3 -> B4 (vor dem 08.01.) -> B5 (vor dem 15.01., Kuendigung ab 15.01. nach Freigabe von Satzung F3).
 

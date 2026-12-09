@@ -8003,6 +8003,28 @@ async def ofc_zustellung_pruefen(request: Request):
     return await asyncio.to_thread(lauf, _ofc_store(), _ofc_postfach())
 
 
+@app.get("/api/ofc/verzeichnis/{pid}/mitgliedschaft_mail")
+def ofc_mitgliedschaft_mail_vorschau(request: Request, pid: str):
+    """OFC_BEITRAGSLAUF B6: Vorschau der Benachrichtigung zum letzten Wechsel der Mitgliedschaft -- sendet nichts."""
+    _nur_ceo(request)
+    from ...core.ofc_mitgliedschaft_mail import vorschau
+    return vorschau(_ofc_store(), pid, _ofc_mitglieder_daten())
+
+
+@app.post("/api/ofc/verzeichnis/{pid}/mitgliedschaft_mail")
+async def ofc_mitgliedschaft_mail_senden(request: Request, pid: str):
+    """B6: Benachrichtigung senden -- nur CEO, nur mit Bestaetigung, je Aenderung einmal (`erneut` bewusst)."""
+    _nur_ceo(request)
+    body = await _json(request)
+    if body.get("bestaetigt") is not True:
+        return {"ok": False, "hinweis": "Senden braucht die Bestätigung."}
+    pf = _ofc_postfach()
+    if not pf.verfuegbar():
+        return {"ok": False, "hinweis": "Postfach moin@ ist nicht eingerichtet."}
+    from ...core.ofc_mitgliedschaft_mail import senden
+    return senden(_ofc_store(), pf, pid, _ofc_mitglieder_daten(), erneut=body.get("erneut") is True, von=_von(request))
+
+
 @app.post("/api/ofc/verzeichnis")
 async def ofc_verzeichnis_speichern(request: Request):
     """MV2: Mitglied anlegen (ohne `id`) oder aendern -- nur mit Bestaetigung; Nummer eindeutig, E-Mail geprueft."""

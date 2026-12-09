@@ -17,6 +17,12 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-09 09:06] — Claude Code
+- **Was:** OFC B6: Nach geaenderter Mitgliedschaft im Verzeichnis oeffnet LUNA-OS die Vorschau einer Benachrichtigung an das Mitglied (Standard: kein Beitrag mehr; Gold/Foerder: offener Beitrag mit Verwendungszweck), Senden nur per Klick, je Aenderung einmal, 30 je Stunde gemeinsam. Neues Modul `ofc_mitgliedschaft_mail.py`, Endpunkte, Dialog; Texte vom CEO freigegeben.
+- **Warum:** CEO 2026-12-09: „Wenn ich die Mitgliedschaft eines Mitglieds aendere, soll es eine Benachrichtigungsmail … geben“; „Passt, bau B6 final ein“.
+- **Nebenbei:** BF-126 behoben -- `test_reel_aufraeumen.py::test_3_nachtlauf` griff auf das echte Clip-Archiv zu und blockierte bei haengendem Laufwerk `/mnt/nas-clips` die Suite.
+- **Betroffen:** `orchestrator/core/ofc_mitgliedschaft_mail.py` (neu), `orchestrator/tests/test_reel_aufraeumen.py`, `docs/bekannte-fehler.md`, `orchestrator/channels/web/app.py`, `orchestrator/channels/web/static/app-v2.js`, `index-v2.html` (app v263), `orchestrator/tests/test_ofc_mitgliedschaft_mail.py` (neu), `OFC_BEITRAGSLAUF_ROADMAP.md`, `ROADMAP.md`, `UI.md`, `docs/datenfluesse.md`, `docs/entscheidungs-register.md`
+
 ## [2026-12-08 18:44] — Claude Code
 - **Was:** Deploy OFC-Beitragslauf B5 geprueft (read-only): md5 der 4 Dateien NAS = main, app v262; Aufforderung 63 bereit/0 gesendet, Erinnerung Automatik an (08.01.), Kuendigung gesperrt bis 2027-01-15 (63 waeren vorgemerkt), Vorschau der Kuendigungsmail ok. To-do 15.01.2027 12:00 angelegt (Kuendigungen pruefen, B5 abnehmen). Nichts versendet.
 - **Warum:** CEO 2026-12-08: „Deploy gemacht“.
