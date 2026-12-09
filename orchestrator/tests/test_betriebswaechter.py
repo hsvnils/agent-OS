@@ -2,6 +2,7 @@
 Telegram-Zustellung und Backup -- erst nach zwei Laeufen, einmal, mit Erinnerung je 24 h und „wieder in Ordnung“."""
 import json
 import tempfile
+import time
 import unittest
 from datetime import datetime, timedelta
 from pathlib import Path
@@ -108,3 +109,48 @@ class TestApi(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestLaufwerk(unittest.TestCase):
+    """BF-127 (CEO 2026-12-09): Clip-Laufwerk eingehaengt und lesbar; haengender Zugriff wird abgebrochen, nicht abgewartet."""
+    MOUNTS = "//192.168.178.129/SocialMediaTeam /mnt/nas-clips cifs rw 0 0\nC:\\ /mnt/c 9p rw 0 0\n"
+
+    def test_1_eingehaengt(self):
+        from orchestrator.core.betriebswaechter import eingehaengt
+        self.assertTrue(eingehaengt("/mnt/nas-clips", self.MOUNTS))
+        self.assertFalse(eingehaengt("/mnt/nas-clips", "C:\\ /mnt/c 9p rw 0 0\n"))
+        self.assertFalse(eingehaengt("/mnt/nas", self.MOUNTS))                       # kein Teilstring-Treffer
+
+    def test_2_status(self):
+        import subprocess
+        import tempfile
+        from orchestrator.core.betriebswaechter import laufwerk_status
+        d = tempfile.mkdtemp()
+        (Path(d) / "HSV vs X").mkdir()
+        self.assertEqual(laufwerk_status(d, mounts=f"x {d} cifs rw 0 0\n"), {"eingehaengt": True, "lesbar": True})
+        self.assertEqual(laufwerk_status(d, mounts=""), {"eingehaengt": False, "lesbar": False})
+        leer = tempfile.mkdtemp()                                                      # eingehaengt, aber leer = nicht lesbar
+        self.assertFalse(laufwerk_status(leer, mounts=f"x {leer} cifs rw 0 0\n")["lesbar"])
+        getoetet = []
+
+        class Haengt:
+            stdout = None
+            def wait(self, timeout=None): raise subprocess.TimeoutExpired("ls", timeout)
+            def kill(self): getoetet.append(True)
+        t0 = time.time()
+        r = laufwerk_status(d, mounts=f"x {d} cifs rw 0 0\n", sekunden=0.1, popen=lambda *a, **k: Haengt())
+        self.assertEqual((r["lesbar"], r.get("haengt"), getoetet), (False, True, [True]))
+        self.assertLess(time.time() - t0, 2)                                           # nie warten, bis es antwortet
+
+    def test_3_befund_und_meldung(self):
+        gut = {"bot_alter_min": 12, "aelteste_unzugestellt_min": None}
+        self.assertEqual(befunde(gut, None, {"eingehaengt": True, "lesbar": True}), [])
+        self.assertEqual(befunde(gut, None, {"eingehaengt": True, "lesbar": False}), ["laufwerk"])
+        self.assertEqual(befunde(gut, None, {"eingehaengt": False, "lesbar": False}), ["laufwerk"])
+        self.assertEqual(befunde(gut, None, None), [])                                  # nicht geprueft -> kein Alarm
+        m, z = entscheiden(["laufwerk"], {}, JETZT)
+        m, z = entscheiden(["laufwerk"], z, JETZT + timedelta(minutes=15))
+        self.assertIn("Clip-Laufwerk /mnt/nas-clips", m[0])
+        self.assertIn("MACO470 neu starten", m[0])
+        m, z = entscheiden([], z, JETZT + timedelta(minutes=30))
+        self.assertEqual(m, ["✅ Wieder in Ordnung: Das Clip-Laufwerk /mnt/nas-clips antwortet wieder."])

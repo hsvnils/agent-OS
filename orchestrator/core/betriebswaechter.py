@@ -12,6 +12,8 @@ sie mit. Dieser Waechter prueft deshalb **von aussen** (MACO470, `deploy/luna_wa
                                (`meta_zahlen/tageslauf.json`, SOCIAL_ZAHLEN_NETZ N3).
   6. **Story-Lauf**         -- der stuendliche Story-Lauf hat sich vor weniger als 3 h gemeldet
                                (`meta_zahlen/stories_lauf.json`, SOCIAL_ZAHLEN_NETZ N4).
+  7. **Clip-Laufwerk**      -- `/mnt/nas-clips` (NAS-Clip-Archiv fuer den Nachtlauf) ist eingehaengt und antwortet in
+                               15 s (BF-127, CEO 2026-12-09); geprueft in einem eigenen Prozess, damit der Waechter nie haengt.
 
 Gemeldet wird **direkt per Telegram vom MACO470** (zweiter Weg, unabhaengig von der NAS), nur bei Aenderungen: ein Befund
 muss zwei Laeufe in Folge bestehen (kein Alarm beim Container-Neustart), dann eine Meldung; bleibt er, eine Erinnerung
@@ -39,6 +41,8 @@ TEXTE = {
     "backup": "Das nächtliche Backup auf dem MACO470 ist ausgefallen oder fehlgeschlagen.",
     "social": "Die Social-Media-Zahlen wurden seit über 26 Stunden nicht gesichert (Social-Lauf im Bot).",
     "stories": "Der stündliche Story-Lauf hat sich seit über 3 Stunden nicht gemeldet (Instagram-Stories werden nicht gesichert).",
+    "laufwerk": "Das Clip-Laufwerk /mnt/nas-clips auf dem MACO470 hängt oder fehlt – der nächtliche Reel-Schnitt ist gefährdet. "
+                "Abhilfe: MACO470 neu starten.",
 }
 OK_TEXTE = {
     "luna_os": "LUNA-OS auf der NAS ist wieder erreichbar.",
@@ -47,7 +51,10 @@ OK_TEXTE = {
     "backup": "Das Backup auf dem MACO470 ist wieder gelaufen.",
     "social": "Die Social-Media-Zahlen werden wieder gesichert.",
     "stories": "Der Story-Lauf meldet sich wieder.",
+    "laufwerk": "Das Clip-Laufwerk /mnt/nas-clips antwortet wieder.",
 }
+LAUFWERK = "/mnt/nas-clips"
+LAUFWERK_SEKUNDEN = 15
 
 
 # -- NAS-Seite: Herzschlag (Bot) und Status (LUNA-OS) ----------------------------------------------------------------
@@ -151,8 +158,9 @@ def status(herzschlag: Path, notifications_log: Path, *, jetzt: float | None = N
 
 # -- MACO470-Seite: pruefen und melden -------------------------------------------------------------------------------
 
-def befunde(nas: dict | None, backup: dict | None) -> list[str]:
-    """`nas` = Antwort von /api/betrieb/status (None = nicht erreichbar); `backup` = {ok, alter_h} (None = unbekannt)."""
+def befunde(nas: dict | None, backup: dict | None, laufwerk: dict | None = None) -> list[str]:
+    """`nas` = Antwort von /api/betrieb/status (None = nicht erreichbar); `backup` = {ok, alter_h} (None = unbekannt);
+    `laufwerk` = {eingehaengt, lesbar} (None = nicht geprueft)."""
     out = []
     if nas is None:
         out.append("luna_os")
@@ -167,7 +175,38 @@ def befunde(nas: dict | None, backup: dict | None) -> list[str]:
             out.append("stories")
     if backup is not None and (not backup.get("ok") or (backup.get("alter_h") or 0) > BACKUP_STUNDEN):
         out.append("backup")
+    if laufwerk is not None and not (laufwerk.get("eingehaengt") and laufwerk.get("lesbar")):
+        out.append("laufwerk")
     return out
+
+
+def eingehaengt(pfad: str, mounts_text: str) -> bool:
+    """Steht `pfad` in /proc/mounts? (Liest nur die Tabelle, beruehrt das Laufwerk nicht.)"""
+    return any(len(z.split()) > 1 and z.split()[1] == pfad for z in mounts_text.splitlines())
+
+
+def laufwerk_status(pfad: str = LAUFWERK, *, sekunden: float = LAUFWERK_SEKUNDEN, mounts: str | None = None, popen=None) -> dict:
+    """BF-127: ist das Laufwerk eingehaengt und antwortet `ls` innerhalb der Frist? Eigener Prozess; haengt er, wird er
+    abgebrochen und **nicht** abgewartet (ein haengender CIFS-Zugriff liesse sonst den Waechter selbst haengen)."""
+    import subprocess
+    if mounts is None:
+        try:
+            mounts = Path("/proc/mounts").read_text(encoding="utf-8")
+        except OSError:
+            mounts = ""
+    if not eingehaengt(pfad, mounts):
+        return {"eingehaengt": False, "lesbar": False}
+    p = (popen or subprocess.Popen)(["ls", pfad], stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
+    try:
+        rc = p.wait(timeout=sekunden)
+    except subprocess.TimeoutExpired:
+        try:
+            p.kill()
+        except Exception:
+            pass
+        return {"eingehaengt": True, "lesbar": False, "haengt": True}
+    inhalt = (p.stdout.read() if p.stdout else b"").strip()
+    return {"eingehaengt": True, "lesbar": rc == 0 and bool(inhalt)}
 
 
 def entscheiden(aktuell: list[str], zustand: dict, jetzt: datetime) -> tuple[list[str], dict]:

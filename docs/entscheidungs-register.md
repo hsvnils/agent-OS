@@ -22,6 +22,7 @@
 
 | Quelle / Idee | Geprueft | Entscheidung | Ergebnis / wohin |
 |---|---|---|---|
+| **Waechter prueft das Clip-Laufwerk /mnt/nas-clips** (MACO470, alle 15 Minuten, Telegram nach zwei Laeufen) | 2026-12-09 | **BESCHLOSSEN** (CEO, nach BF-127) | `BETRIEB_ROADMAP.md` Etappe 3 Nachtrag |
 | **OFC: Mail an das Mitglied bei geaenderter Mitgliedschaft** (Vorschau direkt nach dem Speichern, Senden nur per Klick; Texte Standard bzw. Gold/Foerder mit Beitrag) | 2026-12-09 | **BESCHLOSSEN** (CEO) | `OFC_BEITRAGSLAUF_ROADMAP.md` B6 |
 | **OFC-Beitraege: Kuendigung ab 15.01. nur per Klick** (Mail, dann Archiv, unbezahlte Karten zurueck, Beitrag „erlassen“; Vormerk-Liste per Telegram; Kuendigungstext vom CEO freigegeben) | 2026-12-08 | **BESCHLOSSEN** (CEO) | `OFC_BEITRAGSLAUF_ROADMAP.md` B5 |
 | **OFC-Beitraege: Erinnerung automatisch am 08.01. ab 10 Uhr** (Trockenlauf 07.01. per Telegram, Notbremse, nachholbar bis 13.01.; Text vom CEO freigegeben) | 2026-12-08 | **BESCHLOSSEN** (CEO) | `OFC_BEITRAGSLAUF_ROADMAP.md` B4 |

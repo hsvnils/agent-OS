@@ -87,6 +87,8 @@ umwandeln ... und was wir mittlerweile nicht mehr brauchen“). Befund (Antrags-
 
 ### Etappe 3: Betriebs-Monitoring Ende-zu-Ende
 
+- Nachtrag 2026-12-09 (CEO-Auftrag nach BF-127): Waechter prueft zusaetzlich das Clip-Laufwerk `/mnt/nas-clips` (eingehaengt laut `/proc/mounts`, `ls` antwortet in 15 s, eigener Prozess, haengender Zugriff wird abgebrochen); Meldung nach zwei Laeufen wie bei den anderen Befunden. Tests `test_betriebswaechter.py::TestLaufwerk`.
+
 - Status: deployt + verifiziert technisch (2026-09-29 16:06): NAS main ed9235b + Neustart, Timer auf dem MACO470 aktiv
   (`systemctl enable --now luna-waechter.timer`); simulierter Ausfall (Herzschlag 1 h zurueck) -> 2. Lauf 1 Meldung,
   nach Ruecksetzen 1 Entwarnung, Zustand leer, kein Versandfehler. Offen: CEO bestaetigt, dass beide Telegram-Meldungen ankamen.
