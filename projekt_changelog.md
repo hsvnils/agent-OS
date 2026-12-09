@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-09 10:02] — Claude Code
+- **Was:** Merge `ai/waechter-laufwerk` (Laufwerks-Pruefung) und `ai/plan-mitglieder-nachrichten` (Roadmap OFC-Nachrichtenverlauf) nach main; Konflikte in Changelog und Entscheidungsregister aufgeloest (beide Seiten behalten); Suite 2272 gruen; Branches geloescht. Waechter wirkt auf dem MACO470 ab dem naechsten Lauf (laeuft aus dem Repo), kein NAS-Deploy noetig.
+- **Warum:** CEO 2026-12-09: „Push gemacht, Go fuer Merge“.
+- **Betroffen:** main
+
 ## [2026-12-09 10:00] — Claude Code
 - **Was:** OFC-Nachrichtenverlauf: E-N1 bis E-N7 als entschieden eingetragen (wie empfohlen); neue Entscheidung E-N8 (nils@hsvinside.de einbeziehen, Art des Postfachs offen); Naechster Schritt aktualisiert.
 - **Warum:** CEO 2026-12-09: „E-N1 bis E-N7 wie empfohlen. Manchmal kommen Mails auch aus nils@hsvinside.de.“
