@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-09 09:51] — Claude Code
+- **Was:** Nach Neustart des MACO470 (CEO) geprueft (read-only): `/mnt/nas-clips` wieder lesbar, `cutter-worker` aktiv, Timer `luna-reel-nacht` 10.12. 03:00 und `luna-backup` 03:20 geplant; Nachtlauf 09.12. 03:02 war noch erfolgreich (Reel eingereicht). BF-127 eingetragen.
+- **Warum:** CEO 2026-12-09: „MACO wurde neugestartet“.
+- **Betroffen:** `docs/bekannte-fehler.md`, `projekt_changelog.md`
+
 ## [2026-12-09 09:40] — Claude Code
 - **Was:** Deploy OFC B6 geprueft (read-only): md5 der 4 Dateien NAS = main, app v263, Endpunkt `mitgliedschaft_mail` antwortet. Nebenbefund Beitragslauf: Zahlungsaufforderung vom CEO am 08.12. 18:47-21:00 versendet, 63 echte Mails „gesendet“, 0 Fehler, Lauf fertig; Gold jetzt 61 (2 auf Standard umgestellt), 3 Beitraege 2027 schon bezahlt. Laufwerk `/mnt/nas-clips` auf dem MACO470 haengt weiter.
 - **Warum:** CEO 2026-12-09: „Deploy gemacht“.
