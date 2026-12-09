@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-09 11:54] — Claude Code
+- **Was:** Merge `ai/ofc-naechste-zahlung` und `ai/ofc-nachrichten-n1` nach main; Changelog-Konflikt aufgeloest (beide Seiten); Suite 2292 gruen; Branches geloescht; Deploy vorbereitet (`luna-os`; Backup-Skript wirkt auf dem MACO470 ab dem naechsten Lauf).
+- **Warum:** CEO 2026-12-09: „Push gemacht, Go fuer Merge, Push und Deploy“.
+- **Betroffen:** main
+
 ## [2026-12-09 11:39] — Claude Code
 - **Was:** Beim Wechsel der Mitgliedschaft passt LUNA jetzt auch das Feld „naechste Zahlung“ an (Standard leer, Gold/Foerder = naechstes Beitragsjahr, ab November das Folgejahr; eigener Wert des CEO im selben Schritt bleibt). Datenkorrektur: 4 Standard-Mitglieder mit eingetragener naechster Zahlung (Nr. 1069, 3015, 3082, 3118) per LUNA-OS geleert (umkehrbar).
 - **Warum:** CEO 2026-12-09: „Auch das Feld ‚naechste Zahlung‘ musst du bitte anpassen, wenn ich eine Mitgliedschaft aendere.“
