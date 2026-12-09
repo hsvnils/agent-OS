@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-09 10:08] — Claude Code
+- **Was:** Merge `ai/waechter-backup-neustart` nach main (BF-128 + DMARC-Ablage), Suite 2274 gruen, Branch geloescht; Deploy vorbereitet (DMARC-Ablage laeuft in `luna-os`).
+- **Warum:** CEO 2026-12-09: „Push gemacht, Go fuer Merge, Push und Deploy“.
+- **Betroffen:** main; `orchestrator/core/ofc_ablage.py`, `orchestrator/governance/allinkl_mail.py`, `orchestrator/core/betriebswaechter.py`, `deploy/luna_waechter.py`
+
 ## [2026-12-09 10:06] — Claude Code
 - **Was:** (1) BF-128 behoben: Waechter wertet nach einem Neustart des MACO470 den letzten Backup-Lauf ueber den Timer (`LastTriggerUSec`) statt Fehlalarm. (2) DMARC-Sammelberichte (DNS `_dmarc.hsvinside.de` rua -> moin@) werden im 15-Minuten-Lauf der Mail-Ablage nur am Betreff erkannt, als gelesen markiert und nach `LUNA/DMARC/<Jahr>` verschoben (nie Inhalt laden, nie loeschen, `OFC_DMARC_ABLAGE` Standard an).
 - **Warum:** Fehlalarm „Backup ausgefallen“ am 09.12. 08:59; CEO 2026-12-09: „kuemmere dich um diese DMARC-Mails, dass du die wegsortierst. Die nerven mich“.
