@@ -180,6 +180,16 @@ def _pruefen(st: dict, pid: str, d: dict) -> str:
     return ""
 
 
+def beitrag_fuer(mitgliedschaft: str, foerder_betrag: str = "") -> str:
+    """CEO 2026-12-09: Beim Wechsel der Mitgliedschaft passt LUNA das Feld „Beitrag“ an (sofern der CEO es nicht selbst
+    aendert): Standard -> leer (kostenfrei), Gold -> 40,00 €, Foerder -> Foerderbetrag (sonst leer)."""
+    if mitgliedschaft == "gold":
+        return "40,00 €"
+    if mitgliedschaft == "foerder":
+        return (foerder_betrag or "").strip()
+    return ""
+
+
 def speichern(store, pid: str, daten: dict, *, von: str = "") -> dict:
     """Mitglied anlegen (pid leer) oder aendern. Gespeichert werden nur geaenderte Felder (Verlauf)."""
     st = store.stand()
@@ -191,6 +201,9 @@ def speichern(store, pid: str, daten: dict, *, von: str = "") -> dict:
         neu[k] = bool(v) if k == "vorstand" else str(v if v is not None else "").strip()[:500]
         if k == "hsv_mitglied":                                    # E9d: Auswahl Ja/Nein
             neu[k] = neu[k].lower()
+    if alt and "mitgliedschaft" in neu and neu["mitgliedschaft"] != (alt.get("mitgliedschaft") or "") \
+            and str(neu.get("beitrag", alt.get("beitrag") or "")).strip() == str(alt.get("beitrag") or "").strip():
+        neu["beitrag"] = beitrag_fuer(neu["mitgliedschaft"], str(neu.get("foerder_betrag", alt.get("foerder_betrag") or "")))
     voll = (alt or {}) | neu
     if not alt:
         voll.setdefault("status", "mitglied")

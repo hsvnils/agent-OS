@@ -127,3 +127,33 @@ class TestApi(ApiBasis):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestBeitragBeimWechsel(unittest.TestCase):
+    """CEO 2026-12-09: „Bei Aenderung der Mitgliedschaft musst du den Beitrag dementsprechend korrigieren.“"""
+    def test_1_automatisch_angepasst(self):
+        st, pid = _store()
+        vz.speichern(st, pid, {"beitrag": "40,00 €"})
+        r = vz.speichern(st, pid, {"mitgliedschaft": "standard", "beitrag": "40,00 €"})   # Dialog schickt alle Felder mit
+        self.assertEqual(r["geaendert"], ["beitrag", "mitgliedschaft"])
+        self.assertEqual(st.stand()["verzeichnis"][pid]["beitrag"], "")
+        vz.speichern(st, pid, {"mitgliedschaft": "gold", "beitrag": ""})
+        self.assertEqual(st.stand()["verzeichnis"][pid]["beitrag"], "40,00 €")
+        vz.speichern(st, pid, {"mitgliedschaft": "foerder", "foerder_betrag": "60,00 €", "beitrag": "40,00 €"})
+        self.assertEqual(st.stand()["verzeichnis"][pid]["beitrag"], "60,00 €")
+
+    def test_2_eigener_betrag_bleibt(self):
+        st, pid = _store()
+        vz.speichern(st, pid, {"beitrag": "40,00 €"})
+        vz.speichern(st, pid, {"mitgliedschaft": "standard", "beitrag": "5,00 €"})          # CEO aendert selbst mit
+        self.assertEqual(st.stand()["verzeichnis"][pid]["beitrag"], "5,00 €")
+        vz.speichern(st, pid, {"kommentar": "x", "beitrag": "5,00 €"})                      # ohne Wechsel: nichts anfassen
+        self.assertEqual(st.stand()["verzeichnis"][pid]["beitrag"], "5,00 €")
+
+    def test_3_beitragsliste_ohne_hinweis(self):
+        from orchestrator.core import ofc_beitraege as ob
+        st, pid = _store()
+        vz.speichern(st, pid, {"beitrag": "40,00 €"})
+        vz.speichern(st, pid, {"mitgliedschaft": "standard", "beitrag": "40,00 €"})
+        m = ob.beitraege(_daten(st), 2027)["mitglieder"][0]
+        self.assertEqual((m["soll_cent"], m["hinweise"]), (0, []))                          # kein „Kostenfrei, aber 40 €“
