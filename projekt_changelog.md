@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-09 12:26] — Claude Code
+- **Was:** Umbenennung U1 zurueckgestellt: GitHub-Repo bleibt vorerst `agent-OS` (Roadmap, ROADMAP.md, Entscheidungsregister). Nichts umbenannt; `gh` ist auf dem MACO470 nicht installiert.
+- **Warum:** CEO 2026-12-09: „Lass uns da den Namen agent-OS ruhig erstmal lassen.“
+- **Betroffen:** `UMBENENNUNG_LUNA_OS_ROADMAP.md`, `ROADMAP.md`, `docs/entscheidungs-register.md`
+
 ## [2026-12-09 12:22] — Claude Code
 - **Was:** Deploy Saeulen-Klappen geprueft (read-only): md5 der 3 Dateien NAS = main, LUNA-OS liefert app v264 / style v153 mit `slKlappen` aus.
 - **Warum:** CEO 2026-12-09: „Deploy gemacht“.

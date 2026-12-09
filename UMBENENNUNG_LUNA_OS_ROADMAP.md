@@ -4,7 +4,8 @@
 - Stand: 2026-12-09
 - Arbeitsbranch: `ai/plan-umbenennung` (Plan); Umsetzung je Etappe auf eigenem Branch `ai/umbenennung-u<n>`
 - Basiscommit: `d661711`
-- Naechster Schritt: E-U1 bis E-U4 entschieden (wie empfohlen). Wartet auf Go fuer U1 (GitHub-Repo umbenennen).
+- Naechster Schritt: U1 zurueckgestellt (CEO 2026-12-09: GitHub-Repo bleibt vorerst `agent-OS`). Wartet auf Go fuer U2
+  (Pfade und Namen im Repo) bzw. die Ordner-Etappen U3/U4.
 - Hinweis: Diese Roadmap ist ein geplanter Ablauf und wird nur durch einen ausdruecklichen CEO-Auftrag zur aktuellen Arbeit.
   Sie aktiviert keine Umsetzung automatisch.
 
@@ -45,6 +46,7 @@ Umbenennung.“
 ## Etappen
 
 ### U1 GitHub-Repo umbenennen (klein, Risiko niedrig)
+- **Zurueckgestellt 2026-12-09 (CEO):** „Lass uns da den Namen agent-OS ruhig erstmal lassen.“ (`gh` ist auf dem MACO470 nicht installiert; Umbenennen ginge in den GitHub-Einstellungen.)
 - `agent-OS` -> `LUNA-OS` (GitHub-Einstellungen; per `gh repo rename` nur mit ausdruecklicher CEO-Freigabe), danach lokale
   Remote-Adressen anpassen (MACO470, Mac). Alte Adresse leitet weiter.
 - Gate: `git fetch`/`git push` von MACO470 und Mac funktionieren.
