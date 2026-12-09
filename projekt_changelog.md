@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-09 10:56] — Claude Code
+- **Was:** OFC_NACHRICHTEN N0b: Zugang zum zweiten Postfach nils@hsvinside.de als eingeschraenkte Klasse `HsvInsideNilsMail` (nur Verbindungspruefung und Kopf-Zaehlung, nie senden/verschieben, eigene Schluessel, Schalter `OFC_NACHRICHTEN_NILS`); Endpunkte `pruefen`/`bestand` mit `postfach=nils`; Zugriffs-Policy um `hsvinside_nils_mail` ergaenzt (CEO-Freigabe E-N8).
+- **Warum:** CEO 2026-12-09: „Go fuer N0b“.
+- **Betroffen:** `orchestrator/governance/allinkl_mail.py`, `orchestrator/governance/dienste_register.py`, `orchestrator/channels/web/app.py`, `orchestrator/tests/test_ofc_nachrichten.py`, `governance/zugriffs-policy.md`, `docs/datenfluesse.md`, `OFC_NACHRICHTEN_ROADMAP.md`
+
 ## [2026-12-09 10:53] — Claude Code
 - **Was:** Deploy BF-129 + N0 geprueft (md5 der 3 Dateien NAS = main). N0-Zaehlung abgerufen (nur Zahlen): moin@ 13 Ordner, 1.372 Mails, 14 von Mitgliedern (13 Personen), 264 an Mitglieder (128 Personen), Jahre 2024/2025/2026 = 4/4/270. Ergebnis in der Roadmap.
 - **Warum:** CEO 2026-12-09: „Deploy gemacht“.

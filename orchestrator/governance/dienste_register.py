@@ -75,7 +75,7 @@ ANBIETER = [
      "zugehoerig": ["GOOGLE_OAUTH_CLIENT_ID", "GOOGLE_OAUTH_CLIENT_SECRET"], "tarif": "gratis", "kosten_erfasst": False,
      "konto": "https://myaccount.google.com/permissions"},
     {"id": "allinkl", "lieferant": ["all-inkl"], "name": "All-Inkl (Mail luna@, nils@hanserautisch.de, moin@hsvinside.de)", "bereich": "Kommunikation", "zweck": "Kundenmails senden und Antworten lesen (nils@ seit KONTAKTE K5: nur Antworten auf LUNA-Mails; moin@ seit OFC_TICKETVERSAND TV3/TV4: Zahlungsbitten und Ticketmails an Mitglieder/Personen)",
-     "daten": "Kundenmails mit Belegen", "schluessel": ["ALLINKL_MAIL_PASSWORT"], "zugehoerig": ["NILS_MAIL_PASSWORT", "HSVINSIDE_MAIL_PASSWORT"], "tarif": "paket",
+     "daten": "Kundenmails mit Belegen", "schluessel": ["ALLINKL_MAIL_PASSWORT"], "zugehoerig": ["NILS_MAIL_PASSWORT", "HSVINSIDE_MAIL_PASSWORT", "HSVINSIDE_NILS_MAIL_PASSWORT"], "tarif": "paket",
      "kosten_erfasst": False, "konto": "https://kas.all-inkl.com/"},
     {"id": "meta", "name": "Meta (Instagram/Facebook)", "bereich": "Kommunikation", "zweck": "Instagram-Kennzahlen, Reels auf Facebook",
      "daten": "Kennzahlen, Videos zum Posten", "schluessel": ["INSTAGRAM_ACCESS_TOKEN"],

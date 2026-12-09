@@ -72,3 +72,46 @@ class TestApi(ApiBasis):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+# -- N0b: zweites Postfach nils@hsvinside.de ---------------------------------------------------------------------------
+from orchestrator.governance.allinkl_mail import HsvInsideNilsMail  # noqa: E402
+
+NILS = {"HSVINSIDE_IMAP_HOST": "w0.kasserver.com", "HSVINSIDE_NILS_MAIL_USER": "nils@hsvinside.de", "HSVINSIDE_NILS_MAIL_PASSWORT": "x" * 12,
+        "HSVINSIDE_MAIL_USER": "moin@hsvinside.de", "HSVINSIDE_MAIL_PASSWORT": "y" * 12}
+
+
+class TestNils(unittest.TestCase):
+    def test_1_eigener_zugang_und_fehlend(self):
+        pf = HsvInsideNilsMail(NILS, imap_fabrik=lambda: Imap([]))
+        self.assertEqual((pf.user, pf.verfuegbar()), ("nils@hsvinside.de", True))
+        ohne = HsvInsideNilsMail({"HSVINSIDE_IMAP_HOST": "w0.kasserver.com", "HSVINSIDE_MAIL_USER": "moin@hsvinside.de",
+                                  "HSVINSIDE_MAIL_PASSWORT": "y" * 12})
+        self.assertEqual((ohne.verfuegbar(), ohne.fehlend()), (False, ["HSVINSIDE_NILS_MAIL_USER", "HSVINSIDE_NILS_MAIL_PASSWORT"]))   # nie moin@ benutzen
+        self.assertFalse(HsvInsideNilsMail(NILS | {"OFC_NACHRICHTEN_NILS": "0"}).verfuegbar())                   # abschaltbar
+
+    def test_2_nie_senden_nie_verschieben(self):
+        p = []
+        pf = HsvInsideNilsMail(NILS, imap_fabrik=lambda: Imap(p))
+        r = pf.mail_senden("a@example.org", "B", "T", bestaetigt=True, ofc_freigabe=True)
+        self.assertEqual((r["ok"], r["hinweis"]), (False, "Aus nils@hsvinside.de sendet LUNA nie."))
+        self.assertFalse(pf._mailversand_an)                                                 # zweite Sperre
+        self.assertFalse(pf.ablegen([{"message_id": "<a@x>", "ziel": ["LUNA", "X", "2026"]}], ofc_freigabe=True)["ok"])
+        self.assertEqual((pf.posteingang(), pf.dmarc_berichte(), pf.rueckmeldungen()), ([], [], []))
+        self.assertEqual(p, [])                                                              # nichts am Server getan
+
+    def test_3_zaehlen_geht(self):
+        z = HsvInsideNilsMail(NILS, imap_fabrik=lambda: Imap([])).kopf_zaehlung({"anna@example.org"})
+        self.assertEqual((z["ok"], z["rein"], z["raus"]), (True, 1, 1))
+
+
+class TestNilsApi(ApiBasis):
+    def test_pruefen_und_bestand(self):
+        with mock.patch.object(self.w, "_google_secrets", return_value={"HSVINSIDE_IMAP_HOST": "w0.kasserver.com"}):
+            r = self.c.get("/api/ofc/nachrichten/pruefen?postfach=nils").json()
+            self.assertEqual((r["ok"], r["fehlend"]), (False, ["HSVINSIDE_NILS_MAIL_USER", "HSVINSIDE_NILS_MAIL_PASSWORT"]))
+            b = self.c.get("/api/ofc/nachrichten/bestand?postfach=nils").json()
+            self.assertFalse(b["ok"])
+            self.assertIn("nils@hsvinside.de ist nicht eingerichtet", b["hinweis"])
+        with mock.patch.object(self.w, "_ceo_user", return_value={"role": "team", "allowed_modules": ["finanzen"]}):
+            self.assertEqual(self.c.get("/api/ofc/nachrichten/pruefen?postfach=nils").status_code, 403)
