@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Betriebs-Waechter auf dem MACO470 (BETRIEB_ROADMAP Etappe 3) -- prueft von aussen, ob NAS/LUNA-OS, Bot, Telegram-
-Zustellung und das naechtliche Backup laufen, und meldet Ausfaelle DIREKT per Telegram (unabhaengig von der NAS).
+Zustellung, das naechtliche Backup und das Clip-Laufwerk `/mnt/nas-clips` (BF-127) laufen, und meldet Ausfaelle DIREKT per Telegram (unabhaengig von der NAS).
 
 Laeuft alle 15 Minuten ueber `luna-waechter.timer`. Liest nur die `.env` (Werte werden nie ausgegeben), schreibt nur
 seinen Zustand nach `~/.local/state/luna-waechter.json`. Logik: `orchestrator/core/betriebswaechter.py`.
@@ -21,7 +21,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from orchestrator.core.betriebswaechter import backup_info, befunde, entscheiden  # noqa: E402
+from orchestrator.core.betriebswaechter import backup_info, befunde, entscheiden, laufwerk_status  # noqa: E402
 
 ENV = ROOT / "orchestrator" / ".env"
 ZUSTAND = Path.home() / ".local" / "state" / "luna-waechter.json"
@@ -72,13 +72,14 @@ def main(argv: list[str]) -> int:
     probe = "--probe" in argv
     env = _env()
     nas, backup = nas_status(env), backup_status()
-    aktuell = befunde(nas, backup)
+    laufwerk = laufwerk_status()                                   # BF-127: Clip-Archiv fuer den Nachtlauf
+    aktuell = befunde(nas, backup, laufwerk)
     try:
         zustand = json.loads(ZUSTAND.read_text(encoding="utf-8"))
     except (OSError, ValueError):
         zustand = {}
     meldungen, neu = entscheiden(aktuell, zustand, datetime.now())
-    print(f"NAS: {nas} | Backup: {backup} | Befunde: {aktuell or 'keine'} | Meldungen: {len(meldungen)}")
+    print(f"NAS: {nas} | Backup: {backup} | Laufwerk: {laufwerk} | Befunde: {aktuell or 'keine'} | Meldungen: {len(meldungen)}")
     if probe:
         for m in meldungen:
             print("  (nicht gesendet)", m)

@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-09 09:55] — Claude Code
+- **Was:** Betriebs-Waechter (MACO470) prueft jetzt auch das Clip-Laufwerk `/mnt/nas-clips`: eingehaengt und `ls` antwortet in 15 s (eigener Prozess, haengender Zugriff wird abgebrochen, nie abgewartet); Telegram nach zwei Laeufen, Erinnerung je 24 h, Entwarnung. Probelauf auf dem MACO470: eingehaengt und lesbar.
+- **Warum:** CEO 2026-12-09: „Bau die Laufwerks-Pruefung in den Waechter ein“ (nach BF-127).
+- **Betroffen:** `orchestrator/core/betriebswaechter.py`, `deploy/luna_waechter.py`, `orchestrator/tests/test_betriebswaechter.py`, `BETRIEB_ROADMAP.md`, `docs/bekannte-fehler.md`, `docs/entscheidungs-register.md`
+
 ## [2026-12-09 09:51] — Claude Code
 - **Was:** Nach Neustart des MACO470 (CEO) geprueft (read-only): `/mnt/nas-clips` wieder lesbar, `cutter-worker` aktiv, Timer `luna-reel-nacht` 10.12. 03:00 und `luna-backup` 03:20 geplant; Nachtlauf 09.12. 03:02 war noch erfolgreich (Reel eingereicht). BF-127 eingetragen.
 - **Warum:** CEO 2026-12-09: „MACO wurde neugestartet“.
