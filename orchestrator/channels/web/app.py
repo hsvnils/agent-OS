@@ -6600,18 +6600,34 @@ def ofc_postfach_pruefen(request: Request):
     return {k: v for k, v in r.items() if k in ("ok", "imap", "fehlend", "imap_fehler")}
 
 
+def _ofc_postfach_nils():
+    """OFC_NACHRICHTEN N0b: zweites Postfach nils@hsvinside.de -- nur lesen/zaehlen, nie senden oder verschieben."""
+    from ...governance.allinkl_mail import HsvInsideNilsMail
+    return HsvInsideNilsMail(_google_secrets())
+
+
+@app.get("/api/ofc/nachrichten/pruefen")
+def ofc_nachrichten_pruefen(request: Request, postfach: str = "nils"):
+    """N0b: nur Anmeldung + INBOX nur lesend oeffnen -- keine Mail wird gelesen; nennt fehlende Schluessel (ohne Werte)."""
+    _nur_ceo(request)
+    pf = _ofc_postfach_nils() if postfach == "nils" else _ofc_postfach()
+    r = pf.verbindung_pruefen()
+    return {k: v for k, v in r.items() if k in ("ok", "imap", "fehlend", "imap_fehler")} | {"postfach": postfach}
+
+
 @app.get("/api/ofc/nachrichten/bestand")
-def ofc_nachrichten_bestand(request: Request):
+def ofc_nachrichten_bestand(request: Request, postfach: str = "moin"):
     """OFC_NACHRICHTEN N0 (CEO-Go 2026-12-09): nur Zahlen -- wie viele Mails in moin@ (alle Ordner mit Gesendet) von oder an
     Adressen aus dem Verzeichnis (E-Mail + PayPal, alle Status). Nur Kopfzeilen, nichts gespeichert, keine Namen/Adressen."""
     _nur_ceo(request)
-    p = _ofc_postfach()
+    p = _ofc_postfach_nils() if postfach == "nils" else _ofc_postfach()
     if not p.verfuegbar():
-        return {"ok": False, "hinweis": "Postfach moin@ ist nicht eingerichtet."}
+        return {"ok": False, "hinweis": ("Postfach nils@hsvinside.de ist nicht eingerichtet (fehlt: " + ", ".join(p.fehlend()) + ")."
+                                         if postfach == "nils" else "Postfach moin@ ist nicht eingerichtet."), "postfach": postfach}
     st = _ofc_store().stand()
     adressen = {str(x.get(k) or "") for x in (st.get("verzeichnis") or {}).values() for k in ("email", "paypal")}
     try:
-        return p.kopf_zaehlung(adressen) | {"adressen": sum(1 for a in adressen if "@" in a)}
+        return p.kopf_zaehlung(adressen) | {"adressen": sum(1 for a in adressen if "@" in a), "postfach": postfach}
     except Exception as exc:                                  # ohne Fehlertext (koennte Zugangsdaten enthalten)
         return {"ok": False, "hinweis": f"Postfach nicht lesbar ({exc.__class__.__name__})."}
 

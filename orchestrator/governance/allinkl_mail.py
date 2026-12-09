@@ -729,3 +729,46 @@ class HsvInsideMail(AllInklMail):
             except Exception:
                 pass
         return {"ok": True, "abgelegt": out, "fehler": fehler, "move": move}
+
+
+HSVINSIDE_NILS_SCHLUESSEL = ("HSVINSIDE_IMAP_HOST", "HSVINSIDE_NILS_MAIL_USER", "HSVINSIDE_NILS_MAIL_PASSWORT")
+
+
+class HsvInsideNilsMail(HsvInsideMail):
+    """OFC_NACHRICHTEN N0b (CEO 2026-12-09, E-N8): zweites Fanclub-Postfach nils@hsvinside.de (eigenes Postfach, gleicher
+    All-Inkl-Server). Auflagen wie moin@, aber enger: **nur** Verbindungspruefung und Kopf-Zaehlung (`kopf_zaehlung`, spaeter
+    N1/N2: Kopf zuerst, Inhalt nur bei Adresse aus dem Verzeichnis). **Nie senden, nie verschieben/markieren**, keine PayPal-/
+    HSV-Auswertung. Zugang `HSVINSIDE_NILS_MAIL_USER`/`HSVINSIDE_NILS_MAIL_PASSWORT` nur in der NAS-`.env` (CEO traegt ein);
+    abschaltbar mit `OFC_NACHRICHTEN_NILS=0`."""
+
+    kanal = "hsvinside_nils"
+
+    def __init__(self, env: dict, *, imap_fabrik=None):
+        super().__init__(env, imap_fabrik=imap_fabrik)
+        g = lambda k, d="": (env.get(k) or d).strip()
+        self.user, self._pw = g("HSVINSIDE_NILS_MAIL_USER"), env.get("HSVINSIDE_NILS_MAIL_PASSWORT") or ""
+        self.adresse = self.user
+        self._an = g("OFC_NACHRICHTEN_NILS", "1").lower() not in ("0", "false", "aus", "off", "no")
+        self._mailversand_an = False
+
+    def fehlend(self) -> list[str]:
+        werte = {"HSVINSIDE_IMAP_HOST": self.imap_host, "HSVINSIDE_NILS_MAIL_USER": self.user, "HSVINSIDE_NILS_MAIL_PASSWORT": self._pw}
+        return [k for k in HSVINSIDE_NILS_SCHLUESSEL if not werte[k]]
+
+    def verfuegbar(self) -> bool:
+        return self._an and super().verfuegbar()
+
+    def mail_senden(self, *a, **k) -> dict:
+        return {"ok": False, "hinweis": "Aus nils@hsvinside.de sendet LUNA nie."}
+
+    def ablegen(self, *a, **k) -> dict:
+        return {"ok": False, "hinweis": "In nils@hsvinside.de verschiebt LUNA nichts.", "abgelegt": [], "fehler": 0}
+
+    def posteingang(self, *a, **k) -> list[dict]:
+        return []                                          # keine PayPal-/HSV-Auswertung aus diesem Postfach
+
+    def dmarc_berichte(self, *a, **k) -> list[dict]:
+        return []
+
+    def rueckmeldungen(self, *a, **k) -> list[dict]:
+        return []
