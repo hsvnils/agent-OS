@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-09 10:41] — Claude Code
+- **Was:** OFC-Nachrichtenverlauf: E-N8 entschieden (nils@hsvinside.de = eigenes Postfach, einbeziehen mit eigenem Zugang, gleiche Auflagen wie moin@); neue Etappe N0b (Zugang nils@hsvinside.de); Naechster Schritt aktualisiert.
+- **Warum:** CEO 2026-12-09: „Das ist ein eigenes Postfach“.
+- **Betroffen:** `OFC_NACHRICHTEN_ROADMAP.md`, `ROADMAP.md`, `docs/entscheidungs-register.md`
+
 ## [2026-12-09 10:21] — Claude Code
 - **Was:** Deploy DMARC-Ablage geprueft (read-only): md5 der 3 Dateien NAS = main; erster Ablage-Lauf nach dem Neustart (10:21) hat 16 DMARC-Berichte als gelesen markiert und nach `LUNA/DMARC/2026` verschoben (alle verschoben, nichts geloescht). Waechter-Probe: keine Befunde.
 - **Warum:** CEO 2026-12-09: „Deploy gemacht“.

@@ -4,8 +4,8 @@
 - Stand: 2026-12-09
 - Arbeitsbranch: `ai/plan-mitglieder-nachrichten` (Plan); Umsetzung je Etappe auf eigenem Branch `ai/ofc-nachrichten-n<n>`
 - Basiscommit: `473a739`
-- Naechster Schritt: E-N1 bis E-N7 entschieden (CEO 2026-12-09: wie empfohlen). Offen: E-N8 (nils@hsvinside.de -- eigenes
-  Postfach oder Weiterleitung?). Dann Go fuer N0 (nur Zahlen). Vorher kein Zugriff auf Mitgliedermails.
+- Naechster Schritt: E-N1 bis E-N8 entschieden (2026-12-09). Wartet auf Go fuer N0 (nur Zahlen, moin@). Zugang zu
+  nils@hsvinside.de traegt der CEO erst ein, wenn die Etappe ihn braucht (N0b).
 - Hinweis: Diese Roadmap ist ein geplanter Ablauf und wird nur durch einen ausdruecklichen CEO-Auftrag zur aktuellen Arbeit.
   Sie aktiviert keine Umsetzung automatisch.
 
@@ -43,7 +43,7 @@ Nachrichtenverlauf mit einem Mitglied sehen.“
 | E-N5 | **Entschieden (CEO 2026-12-09): wie empfohlen.** Anhaenge? | Speichern auf der NAS (`fanclub/nachrichten/`, im Backup), je Datei bis 10 MB, nur PDF/Bilder/Office; groessere nur als Name und Groesse. |
 | E-N6 | **Entschieden (CEO 2026-12-09): wie empfohlen.** Aufbewahrung? | Wie die Mitgliedsdaten: Loeschung mit MP10 (ehemalige ab Ende des Folgejahres, „auf Wunsch“ sofort). |
 | E-N7 | **Entschieden (CEO 2026-12-09): wie empfohlen.** Hinweis bei neuer Mail eines Mitglieds? | Zaehler in der Glocke von LUNA-OS (ohne Namen/Text), **kein** Telegram mit Inhalt. Antworten aus LUNA-OS heraus: spaeter, eigene Etappe. |
-| E-N8 | Mails ueber nils@hsvinside.de (CEO 2026-12-09: „Manchmal kommen Mails auch aus nils@hsvinside.de“) | **Mit einbeziehen**, gleiche Regeln wie moin@ (Eingang und „Gesendet“, nur Adressen aus dem Verzeichnis, nur lesend). Klaeren: Ist nils@hsvinside.de ein **eigenes Postfach** (dann eigener Zugang in der NAS-`.env`, vom CEO eingetragen, CISO-Auflagen wie moin@) oder eine **Weiterleitung/ein Alias** auf moin@ (dann landen die Mails schon dort, nichts weiter noetig)? Im Verlauf wird angezeigt, ueber welches Postfach eine Mail lief. |
+| E-N8 | Mails ueber nils@hsvinside.de | **Entschieden (CEO 2026-12-09): eigenes Postfach, einbeziehen.** Gleiche Regeln wie moin@ (Eingang und „Gesendet“, Kopf zuerst, Inhalt nur bei Adresse aus dem Verzeichnis, nur lesend, nie verschieben/loeschen, abschaltbar). Eigener Zugang: `HSVINSIDE_NILS_MAIL_USER` / `HSVINSIDE_NILS_MAIL_PASSWORT` in der NAS-`.env` (gleicher All-Inkl-Server), traegt der CEO selbst ein, sobald die Etappe es braucht; CISO-Auflagen wie moin@. Im Verlauf steht, ueber welches Postfach eine Mail lief. |
 
 Recht/Datenschutz: Die Datenschutzerklaerung des Fanclubs sollte die Speicherung der Korrespondenz nennen (Zweck: Vereins-
 verwaltung). Der CLO-Agent liefert dazu nur einen Entwurf; die Freigabe bleibt beim CEO (AGENTS.md 4).
@@ -54,6 +54,10 @@ verwaltung). Der CLO-Agent liefert dazu nur einen Entwurf; die Freigabe bleibt b
 - Nach Freigabe E-N1: zaehlen, wie viele Mails in moin@ (alle Ordner inkl. Gesendet) zu Adressen aus dem Verzeichnis gehoeren,
   Zeitraum, Anhaenge -- **nur Zahlen**, nichts gespeichert, kein Inhalt geladen.
 - Gate: Zahlen dem CEO gezeigt.
+
+### N0b Zugang nils@hsvinside.de (klein -- CEO traegt Zugangsdaten ein)
+- Nach Go: Lesefunktion fuer das zweite Postfach (gleiche Klasse, eigener Zugang), Verbindungspruefung ohne Mails zu laden;
+  danach dieselben Zahlen wie N0. Gate: CEO hat die Zugangsdaten eingetragen, Pruefung ok.
 
 ### N1 Eingang speichern (mittel, Risiko mittel -- neuer Zugriff)
 - `HsvInsideMail`: neue Lesefunktion nach dem nils@-Muster (Kopf zuerst, Inhalt nur bei bekannter Adresse), CISO-Auflagen als
