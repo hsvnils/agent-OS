@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-09 12:47] — Claude Code
+- **Was:** Merge `ai/ofc-nachrichten-n2` nach main, Suite 2299 gruen, Branch geloescht; Deploy vorbereitet (`luna-os`).
+- **Warum:** CEO 2026-12-09: „Go“.
+- **Betroffen:** main; `orchestrator/governance/allinkl_mail.py`, `orchestrator/core/ofc_nachrichten.py`
+
 ## [2026-12-09 12:40] — Claude Code
 - **Was:** OFC_NACHRICHTEN N2: gesendete Mails an Mitglieder aus dem Ordner „Gesendet“ von moin@ und nils@hsvinside.de werden mitgespeichert (Richtung „raus“, Kopf zuerst, Inhalt nur bei eigenem Absender und Empfaenger aus dem Verzeichnis, nur lesend, 100 je Lauf).
 - **Warum:** CEO 2026-12-09: „N2, danach S22“.
