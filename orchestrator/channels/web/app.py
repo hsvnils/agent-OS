@@ -6615,6 +6615,28 @@ def ofc_nachrichten_pruefen(request: Request, postfach: str = "nils"):
     return {k: v for k, v in r.items() if k in ("ok", "imap", "fehlend", "imap_fehler")} | {"postfach": postfach}
 
 
+@app.get("/api/ofc/nachrichten/stand")
+def ofc_nachrichten_stand(request: Request):
+    """N1: gespeicherte Nachrichten -- nur Zahlen (je Postfach/Richtung, Personen, Anhaenge)."""
+    _nur_ceo(request)
+    from ...core import ofc_nachrichten as on
+    return on.stand(on.NachrichtenStore(ROOT / "fanclub"))
+
+
+@app.post("/api/ofc/nachrichten/abholen")
+async def ofc_nachrichten_abholen(request: Request):
+    """N1: sofort einen Lauf (wie im 15-Minuten-Takt) -- nur CEO, nur mit Bestaetigung; Antwort nur Zahlen."""
+    _nur_ceo(request)
+    body = await _json(request)
+    if body.get("bestaetigt") is not True:
+        return {"ok": False, "hinweis": "Braucht die Bestätigung."}
+    try:
+        r = _ofc_nachrichten_lauf(_ofc_store(), _ofc_postfach())
+    except Exception as exc:                                  # ohne Fehlertext (koennte Zugangsdaten enthalten)
+        return {"ok": False, "hinweis": f"Nicht lesbar ({exc.__class__.__name__})."}
+    return {"ok": True, "neu": r}
+
+
 @app.get("/api/ofc/nachrichten/bestand")
 def ofc_nachrichten_bestand(request: Request, postfach: str = "moin"):
     """OFC_NACHRICHTEN N0 (CEO-Go 2026-12-09): nur Zahlen -- wie viele Mails in moin@ (alle Ordner mit Gesendet) von oder an
@@ -6748,10 +6770,16 @@ def _ofc_post_starten():
         from ...core.ofc_zahlung import lauf as zahl_lauf
         from ...core.ofc_ablage import lauf as ablage_lauf             # zuletzt: erst verarbeiten, dann ablegen
         starten(_ofc_store, _ofc_postfach, weitere=(zahl_lauf, lambda st, pf: eingang_lauf(st, pf, mitglieder=_ofc_mitglieder_daten()),
-                                                    _ofc_ticket_auto, _ofc_beitrag_lauf, _ofc_hsv_taeglich, _ofc_zustellung_lauf,
-                                                    ablage_lauf))
+                                                    _ofc_ticket_auto, _ofc_beitrag_lauf, _ofc_nachrichten_lauf, _ofc_hsv_taeglich,
+                                                    _ofc_zustellung_lauf, ablage_lauf))
     except Exception:
         pass
+
+
+def _ofc_nachrichten_lauf(st, pf):
+    """OFC_NACHRICHTEN N1: Mails von Mitgliedern aus moin@ und nils@hsvinside.de am Mitglied speichern (Schalter OFC_NACHRICHTEN)."""
+    from ...core import ofc_nachrichten as on
+    return on.lauf(on.NachrichtenStore(ROOT / "fanclub"), {"moin": pf, "nils": _ofc_postfach_nils()}, st.stand())
 
 
 def _ofc_beitrag_lauf(st, pf):

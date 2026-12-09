@@ -577,6 +577,58 @@ class HsvInsideMail(AllInklMail):
         z.update(personen_rein=len(pers_rein), personen_raus=len(pers_raus), personen=len(pers_rein | pers_raus), ok=True)
         return z
 
+    def mails_von(self, adressen: set, *, tage: int = 3650, max_neu: int = 100, bekannt: set | frozenset = frozenset()) -> list[dict]:
+        """OFC_NACHRICHTEN N1 (CEO-Go 2026-12-09, E-N1): Mails **von** Adressen aus dem Verzeichnis -- alle Ordner ohne
+        Gesendet/Papierkorb/Spam/Entwuerfe, nur lesend. Zuerst nur From/Message-ID (`BODY.PEEK[HEADER.FIELDS]`); den Inhalt
+        (`BODY.PEEK[]`) nur, wenn der Absender in `adressen` steht und die Message-ID noch nicht `bekannt` ist; alle anderen
+        Mails werden nie heruntergeladen. Hoechstens `max_neu` je Aufruf. -> [{roh, ordner, message_id}]"""
+        from datetime import date, timedelta
+        from email.utils import getaddresses
+        if not self.verfuegbar():
+            return []
+        adressen = {a.strip().lower() for a in adressen if a and "@" in a}
+        monate = ("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
+        d = date.today() - timedelta(days=tage)
+        seit = f"{d.day:02d}-{monate[d.month - 1]}-{d.year}"
+        out, gesehen = [], set(bekannt)
+        i = self._imap()
+        try:
+            i.login(self.user, self._pw)
+            for ordner in self._ordner(i):
+                if len(out) >= max_neu:
+                    break
+                typ, _ = i.select(ordner if ordner == "INBOX" else _imap_name(ordner), readonly=True)
+                if typ != "OK":
+                    continue
+                typ, daten = i.uid("SEARCH", None, "SINCE", seit)
+                uids = daten[0].split() if typ == "OK" and daten and daten[0] else []
+                for k in range(0, len(uids), 200):
+                    if len(out) >= max_neu:
+                        break
+                    typ, teile = i.uid("FETCH", b",".join(uids[k:k + 200]), "(UID BODY.PEEK[HEADER.FIELDS (FROM MESSAGE-ID)])")
+                    for t in teile or []:
+                        if len(out) >= max_neu:
+                            break
+                        if not (isinstance(t, tuple) and len(t) > 1):
+                            continue
+                        m_uid = re.search(rb"UID (\d+)", t[0] or b"")
+                        k_ = email.message_from_bytes(t[1] or b"")
+                        mid = str(k_.get("Message-ID") or "").strip()
+                        von = {a.lower() for _, a in getaddresses([str(k_.get("From") or "")]) if a}
+                        if not m_uid or not mid or mid in gesehen or not (von & adressen):
+                            continue                         # fremd oder schon gespeichert -> Inhalt nie laden
+                        typ, voll = i.uid("FETCH", m_uid.group(1), "(BODY.PEEK[])")
+                        roh = next((x[1] for x in voll or [] if isinstance(x, tuple) and len(x) > 1), None) if typ == "OK" else None
+                        if roh:
+                            gesehen.add(mid)
+                            out.append({"roh": roh, "ordner": ordner, "message_id": mid})
+        finally:
+            try:
+                i.logout()
+            except Exception:
+                pass
+        return out
+
     def dmarc_berichte(self, *, tage: int = 400, max_mails: int = 1000) -> list[dict]:
         """DMARC-Sammelberichte im **Posteingang** (CEO 2026-12-09) -- Server-Suche nach `hsvinside.de` im Betreff, dann nur die
         Kopfzeilen Subject/Message-ID/Date laden (`BODY.PEEK[HEADER.FIELDS]`) und den Betreff gegen `DMARC_BETREFF` pruefen.
