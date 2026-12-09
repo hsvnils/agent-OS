@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-09 13:11] — Claude Code
+- **Was:** Merge `ai/saeulen-soll-ist` nach main, Suite 2303 gruen, Branch geloescht; Deploy vorbereitet (`luna-os`).
+- **Warum:** CEO 2026-12-09: „Push gemacht, Go fuer Merge, Push und Deploy“.
+- **Betroffen:** main; `orchestrator/core/plan.py`, `orchestrator/channels/web/*`
+
 ## [2026-12-09 12:58] — Claude Code
 - **Was:** S22 Saeulen Soll/Ist: `Plan.soll_ist` (Gate waehlbar, Vorgabe naechstes Gate mit Geldzielen; Ist letzter Monat + Ø 3 abgeschlossene Monate; Gruppen = Summe der Teil-Ziele), Endpunkt `GET /api/finanzen/saeulen/soll`, Kacheln „Wo stehen wir?“ (mit Gate-Auswahl und Erklaerung) und „Ziele je Saeule“ (app v265, style v154); Tests mit Gegenproben. S22 in der Sammelliste erledigt.
 - **Warum:** CEO 2026-12-09: „muessten bei den Saeulen nicht auch Ist/Soll-Werte stehen“; S22-a/S22-b; „Passt, bau ein“.
