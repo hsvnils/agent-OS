@@ -72,6 +72,7 @@ FILES=(
   fanclub/satzung/logo.png       # OFC_PORTAL MP0a: Logo fuer Satzungs-PDF und Formular (kein JSONL)
   # OFC_NACHRICHTEN N1: Mails von/an Mitglieder (append-only; Loeschen nur ueber MP10/N4)
   fanclub/nachrichten/log.jsonl
+  fanclub/nachrichten/gesehen.jsonl
   # APP_KENNZAHLEN: Archiv der App-Kennzahlen (append-only, nur Tagessummen)
   app_kennzahlen/log.jsonl
   # JARVIS J7: feste Regeln des CEO fuer LUNA (append-only)

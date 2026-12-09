@@ -287,6 +287,9 @@ das einzige Design. UI-V2 ist ein **helles, glasiges, dashboard-/sektionsbasiert
   Zeilen-Knopf „✂️ kuendigen“ und rote Badges „zur Kuendigung vorgemerkt“ / „gekuendigt <Datum>“.
   B6: Nach „Speichern“ im Mitglieder-Dialog mit geaenderter Mitgliedschaft oeffnet sich sofort die Mail-Vorschau (An, Betreff,
   Text) mit „📧 Senden“ / „Nicht senden“; ohne Adresse oder im Archiv nur ein Hinweis.
+- **Verlauf wie ein Chat (OFC_NACHRICHTEN N3, CEO 2026-12-09):** ganzseitiger Dialog, `.v2-nv-liste` mit festem Hintergrund (nie halb
+  durchsichtig ueber der Seite), `.v2-nv-mail.rein` links grau, `.raus` rechts blau, `.neu` gelb umrandet, `.v2-nv-tag` Tagestrenner,
+  lange Texte `.v2-nv-text.zu` + Knopf „mehr anzeigen“, Mailtext immer per `esc()` als Text. Muster auch fuer andere Konversationen.
 - **Saeulen S22 (CEO 2026-12-09) -- Soll/Ist:** Kachel „Wo stehen wir?“ (`.v2-sl-stand`, drei Spalten, iPhone untereinander) mit
   Gate-Auswahl (`select[data-sl-gate]`, Gates ohne Geldziele `disabled`) und `<details class="v2-sl-erkl">`; Kachel „Ziele je Saeule“
   (Spalten Ist Ø 3, Soll, erreicht mit Balken `.v2-sl-balken` gruen ab 95/gelb ab 80 %, Ist letzter Monat), Wisch-Hinweis auf dem iPhone.

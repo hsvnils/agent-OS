@@ -4,8 +4,9 @@
 - Stand: 2026-12-09
 - Arbeitsbranch: `ai/plan-mitglieder-nachrichten` (Plan); Umsetzung je Etappe auf eigenem Branch `ai/ofc-nachrichten-n<n>`
 - Basiscommit: `473a739`
-- Naechster Schritt: N1 + N2 live (2026-12-09: 557 Mails, 135 Personen -- rein moin 14 / nils 149, raus moin 264 /
-  nils 130; 71 Anhaenge, 67 gespeichert). Wartet auf Go fuer N3 (Anzeige am Mitglied, Beispielbilder zuerst).
+- Naechster Schritt: N3 gebaut (Branch `ai/ofc-nachrichten-n3`, Beispiele vom CEO abgenommen) -> Push, Merge, Deploy;
+  danach N4 (Loeschen mit den Loeschfristen). Chat-Layout soll auch fuer Konversationen im Geschaeftsbereich genutzt werden
+  (CEO 2026-12-09) -- eigene Etappe ausserhalb dieser Roadmap.
 - Hinweis: Diese Roadmap ist ein geplanter Ablauf und wird nur durch einen ausdruecklichen CEO-Auftrag zur aktuellen Arbeit.
   Sie aktiviert keine Umsetzung automatisch.
 
@@ -77,6 +78,12 @@ verwaltung). Der CLO-Agent liefert dazu nur einen Entwurf; die Freigabe bleibt b
 - Gate: Tests; Zahlen-Probe.
 
 ### N3 Anzeige am Mitglied (mittel, Risiko niedrig -- Oberflaeche)
+- **Gebaut 2026-12-09 (Beispiele mit erfundenem Mitglied abgenommen):** Abschnitt „✉️ Nachrichten“ im Mitglieds-Dialog, ganzseitiger Verlauf
+  wie ein Chat (Mitglied links, ihr rechts, Tagestrenner, Suche, lange Texte aufklappbar, Anhaenge), Badge „✉️ n neu“ und Filter
+  „neue Mails“ in der Mitgliederliste, Glocke „n neue Mails von Mitgliedern“ (ohne Namen). „Neu“ = Mail eines Mitglieds der letzten
+  30 Tage, seit dem letzten Oeffnen (`fanclub/nachrichten/gesehen.jsonl`). Endpunkte `GET /api/ofc/nachrichten/person/<id>`,
+  `POST .../gesehen`, `GET /api/ofc/nachrichten/anhang/<id>/<datei>` (nur CEO, kein Pfad-Ausbruch, Office nur als Download,
+  `Content-Security-Policy: sandbox`). Tests in `test_ofc_nachrichten.py` (Gegenproben rot).
 - Im Mitglied (👥 Mitglieder -> Mitglied oeffnen) Reiter „✉️ Nachrichten“: Verlauf chronologisch wie ein Chat (rein links,
   raus rechts), Betreff, Datum, Anhaenge zum Oeffnen, Suche; Zaehler neuer Mails in der Glocke (E-N7).
 - Gate: Beispielbilder (iPhone, iPad, Rechner) vor dem Einbau, CEO-OK.

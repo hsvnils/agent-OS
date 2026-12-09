@@ -164,3 +164,82 @@ def stand(ns: NachrichtenStore) -> dict:
             "anhaenge": sum(len(n.get("anhaenge") or []) for n in alle),
             "anhaenge_gespeichert": sum(1 for n in alle for a in n.get("anhaenge") or [] if a.get("datei")),
             "juengste": max((n.get("datum") or "" for n in alle), default="")}
+
+
+# -- N3: Anzeige am Mitglied (CEO-Go 2026-12-09) ----------------------------------------------------------------------
+NEU_TAGE = 30                                       # „neu“ = Mail von einem Mitglied der letzten 30 Tage, noch nicht angesehen
+
+
+def _gesehen_pfad(ns: NachrichtenStore) -> Path:
+    return ns.dir / "gesehen.jsonl"
+
+
+def zuletzt_gesehen(ns: NachrichtenStore) -> dict[str, str]:
+    p = _gesehen_pfad(ns)
+    out: dict = {}
+    if p.exists():
+        for z in p.read_text(encoding="utf-8").splitlines():
+            if z.strip():
+                e = json.loads(z)
+                out[e["pid"]] = max(out.get(e["pid"], ""), e["ts"])
+    return out
+
+
+def gesehen(ns: NachrichtenStore, pid: str, *, jetzt: datetime | None = None) -> dict:
+    """Verlauf einer Person angesehen -> ihre Mails gelten nicht mehr als neu."""
+    ts = (jetzt or datetime.now(timezone.utc)).isoformat(timespec="seconds")
+    with _LOCK:
+        ns.dir.mkdir(parents=True, exist_ok=True)
+        with _gesehen_pfad(ns).open("a", encoding="utf-8") as f:
+            f.write(json.dumps({"pid": str(pid), "ts": ts}) + "\n")
+    return {"ok": True, "ts": ts}
+
+
+def _ist_neu(n: dict, gesehen_ts: str, grenze: str) -> bool:
+    return n.get("richtung") == "rein" and (n.get("datum") or "") >= grenze and (n.get("erfasst") or "") > gesehen_ts
+
+
+def uebersicht(ns: NachrichtenStore, *, jetzt: datetime | None = None) -> dict[str, dict]:
+    """pid -> {zahl, neu, letzte} fuer die Mitgliederliste und die Glocke (keine Inhalte)."""
+    from datetime import timedelta
+    grenze = ((jetzt or datetime.now(timezone.utc)) - timedelta(days=NEU_TAGE)).isoformat(timespec="seconds")
+    ges, out = zuletzt_gesehen(ns), {}
+    for n in ns.alle():
+        for p in n.get("personen") or []:
+            x = out.setdefault(p["pid"], {"zahl": 0, "neu": 0, "letzte": ""})
+            x["zahl"] += 1
+            x["letzte"] = max(x["letzte"], n.get("datum") or "")
+            x["neu"] += _ist_neu(n, ges.get(p["pid"], ""), grenze)
+    return out
+
+
+def person(ns: NachrichtenStore, pid: str, *, jetzt: datetime | None = None) -> dict:
+    """Verlauf einer Person, aelteste zuerst; je Mail `neu` und Anhaenge mit Abruf-Adresse (nur gespeicherte)."""
+    from datetime import timedelta
+    grenze = ((jetzt or datetime.now(timezone.utc)) - timedelta(days=NEU_TAGE)).isoformat(timespec="seconds")
+    g = zuletzt_gesehen(ns).get(str(pid), "")
+    liste = []
+    for n in ns.alle():
+        if not any(p.get("pid") == pid for p in n.get("personen") or []):
+            continue
+        liste.append({k: n.get(k) for k in ("id", "postfach", "richtung", "datum", "von", "an", "betreff", "text")}
+                     | {"neu": _ist_neu(n, g, grenze),
+                        "anhaenge": [a | {"url": f"/api/ofc/nachrichten/anhang/{n['id']}/{a['datei']}" if a.get("datei") else ""}
+                                     for a in n.get("anhaenge") or []]})
+    liste.sort(key=lambda x: x.get("datum") or "")
+    return {"ok": True, "pid": pid, "nachrichten": liste, "zahl": len(liste),
+            "rein": sum(1 for x in liste if x["richtung"] == "rein"), "raus": sum(1 for x in liste if x["richtung"] == "raus"),
+            "neu": sum(1 for x in liste if x["neu"]), "letzte": liste[-1]["datum"] if liste else ""}
+
+
+def anhang(ns: NachrichtenStore, nid: str, datei: str) -> Path | None:
+    """Gespeicherter Anhang -- nur innerhalb von `anhaenge/<id>/`, sonst None (kein Pfad-Ausbruch)."""
+    if not re.fullmatch(r"[a-f0-9]{16}", str(nid or "")):
+        return None
+    p = ns.anhang_pfad(nid, datei)
+    basis = (ns.dir / "anhaenge").resolve()
+    try:
+        r = p.resolve()
+    except OSError:
+        return None
+    return r if r.is_file() and basis in r.parents and r.name == Path(str(datei)).name else None
