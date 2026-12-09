@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-09 11:30] — Claude Code
+- **Was:** Deploy N0b geprueft: md5 der 3 Dateien NAS = main; Container kennt die neuen Schluessel (kein „fehlend“), aber die IMAP-Anmeldung bei nils@hsvinside.de wird vom Server abgelehnt (`imap_fehler: error`). Form der `.env`-Eintraege ohne Werte geprueft: Benutzer = nils@hsvinside.de, keine Anfuehrungszeichen/Leerzeichen/`$`/`#`, keine Doppelzeilen -> vermutlich Passwort falsch oder IMAP fuer das Postfach nicht freigeschaltet. Keine Mail gelesen. Wartet auf den CEO.
+- **Warum:** CEO 2026-12-09: „Deploy gemacht“.
+- **Betroffen:** NAS `luna-os`; `projekt_changelog.md`
+
 ## [2026-12-09 11:27] — Claude Code
 - **Was:** Merge `ai/ofc-nachrichten-n0b` nach main, Suite 2283 gruen, Branch geloescht; Deploy vorbereitet. CEO hat die Zugangsdaten fuer nils@hsvinside.de in die NAS-`.env` eingetragen -> `luna-os` muss neu erstellt werden (`up -d --force-recreate`).
 - **Warum:** CEO 2026-12-09: „Push gemacht, Daten sind drin, Go fuer Merge, Push und Deploy“.
