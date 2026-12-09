@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-09 12:22] — Claude Code
+- **Was:** Deploy Saeulen-Klappen geprueft (read-only): md5 der 3 Dateien NAS = main, LUNA-OS liefert app v264 / style v153 mit `slKlappen` aus.
+- **Warum:** CEO 2026-12-09: „Deploy gemacht“.
+- **Betroffen:** NAS `luna-os`; `projekt_changelog.md`
+
 ## [2026-12-09 12:12] — Claude Code
 - **Was:** Merge `ai/saeulen-klappen` und `ai/plan-umbenennung` nach main (Changelog-Konflikt aufgeloest, beide Seiten); E-U1 bis E-U4 als entschieden eingetragen (Roadmap, ROADMAP.md, Entscheidungsregister); Branches geloescht; Deploy vorbereitet (`luna-os`).
 - **Warum:** CEO 2026-12-09: „Push gemacht, Go fuer Merge, Push und Deploy, E-U wie empfohlen“.
