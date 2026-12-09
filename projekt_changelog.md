@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-09 12:08] — Claude Code
+- **Was:** Saeulen-Tabelle: Unterpunkte (Plattform-Monetarisierung, Fan-App) ein-/aufklappbar per Knopf ›, Standard zu, Zustand je Geraet gemerkt, Unterpunkte unter dem Namen eingerueckt (app v264, style v153); Test mit Gegenprobe. Neuer offener Punkt S22 (Soll/Ist und Ziele bei den Saeulen).
+- **Warum:** CEO 2026-12-09: „Lass uns diese Unterpunkte der Saeulen bitte ein- bzw. aufklappbar machen“; Sichtabnahme passt; „muessten bei den Saeulen nicht auch Ist/Soll-Werte stehen … Da muessen wir nochmal ran“.
+- **Betroffen:** `orchestrator/channels/web/static/app-v2.js`, `style-v2.css`, `index-v2.html`, `orchestrator/tests/test_saeulen.py`, `UI.md`, `SAMMEL_OFFEN_ROADMAP.md`
+
 ## [2026-12-09 12:03] — Claude Code
 - **Was:** Deploy naechste Zahlung + N1 geprueft (md5 der 4 Dateien NAS = main). Abholen dreimal per `POST /api/ofc/nachrichten/abholen` ausgeloest (100 + 49 + 0 aus nils@, 14 aus moin@): 163 Mails von 62 Personen gespeichert, 50 Anhaenge (46 gespeichert, 4 zu gross oder nicht erlaubter Typ), juengste vom 09.12.2026. Nur Zahlen angesehen. 5 Mails weniger als in N0b gezaehlt (Dubletten ueber Ordner/Postfaecher bzw. ohne Message-ID).
 - **Warum:** CEO 2026-12-09: „Deploy gemacht“.

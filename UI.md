@@ -287,6 +287,9 @@ das einzige Design. UI-V2 ist ein **helles, glasiges, dashboard-/sektionsbasiert
   Zeilen-Knopf „✂️ kuendigen“ und rote Badges „zur Kuendigung vorgemerkt“ / „gekuendigt <Datum>“.
   B6: Nach „Speichern“ im Mitglieder-Dialog mit geaenderter Mitgliedschaft oeffnet sich sofort die Mail-Vorschau (An, Betreff,
   Text) mit „📧 Senden“ / „Nicht senden“; ohne Adresse oder im Archiv nur ein Hinweis.
+- **Saeulen (CEO 2026-12-09) -- Unterpunkte klappbar:** Gruppen mit Unterpunkten bekommen einen Knopf `.v2-sl-auf` (›, gedreht = offen,
+  `aria-expanded`) in der ersten Zelle -- nie `data-act` an der Zeile, sonst wird die Rechentabelle auf dem iPhone zur Karte;
+  Standard zu (`tr.v2-sl-zu`), Zustand je Geraet in `localStorage` (`luna-sl-auf`); Unterpunkte unter dem Namen eingerueckt.
 - **UI_FEINSCHLIFF F6 (CEO 2026-12-07) -- Kartenraster:** `.v2-cards` ab 621 px automatisch als Mauerwerk (`mauerwerk`), iPad
   2 Spalten, iPhone 1 Spalte; lange Texte in Karten mit `.v2-kuerzen` + Knopf `.v2-mehr` (`data-act="mehr-zeigen"`). Fremdtexte mit
   HTML-Codes vor dem Ausliefern umwandeln (Beispiel `_ohne_html_codes` in `app.py`), die Oberflaeche maskiert selbst.
