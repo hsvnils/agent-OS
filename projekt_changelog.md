@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-09 12:03] — Claude Code
+- **Was:** Deploy naechste Zahlung + N1 geprueft (md5 der 4 Dateien NAS = main). Abholen dreimal per `POST /api/ofc/nachrichten/abholen` ausgeloest (100 + 49 + 0 aus nils@, 14 aus moin@): 163 Mails von 62 Personen gespeichert, 50 Anhaenge (46 gespeichert, 4 zu gross oder nicht erlaubter Typ), juengste vom 09.12.2026. Nur Zahlen angesehen. 5 Mails weniger als in N0b gezaehlt (Dubletten ueber Ordner/Postfaecher bzw. ohne Message-ID).
+- **Warum:** CEO 2026-12-09: „Deploy gemacht“.
+- **Betroffen:** NAS `luna-os`, `fanclub/nachrichten/`; `OFC_NACHRICHTEN_ROADMAP.md`, `projekt_changelog.md`
+
 ## [2026-12-09 11:54] — Claude Code
 - **Was:** Merge `ai/ofc-naechste-zahlung` und `ai/ofc-nachrichten-n1` nach main; Changelog-Konflikt aufgeloest (beide Seiten); Suite 2292 gruen; Branches geloescht; Deploy vorbereitet (`luna-os`; Backup-Skript wirkt auf dem MACO470 ab dem naechsten Lauf).
 - **Warum:** CEO 2026-12-09: „Push gemacht, Go fuer Merge, Push und Deploy“.
