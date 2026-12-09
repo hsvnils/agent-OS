@@ -164,8 +164,8 @@ class LeseImap:
             out = []
             for n, roh in enumerate(ms):
                 k = _e.message_from_bytes(roh)
-                out.append((f"{n + 1} (UID {n + 1} BODY[HEADER.FIELDS (FROM MESSAGE-ID)]".encode(),
-                            f"From: {k['From']}\r\nMessage-ID: {k['Message-ID']}\r\n\r\n".encode()))
+                out.append((f"{n + 1} (UID {n + 1} BODY[HEADER.FIELDS]".encode(),
+                            f"From: {k['From']}\r\nTo: {k['To']}\r\nMessage-ID: {k['Message-ID']}\r\n\r\n".encode()))
             return "OK", out
         return "OK", [(b"x", ms[int(args[0]) - 1])]
 
@@ -244,9 +244,11 @@ class TestSpeichern(unittest.TestCase):
         moin = Pf([{"roh": _mail("anna@example.org", "moin@hsvinside.de", "m1"), "message_id": "<m1>"}])
         nils = Pf([{"roh": _mail("anna@example.org", "nils@hsvinside.de", "n1"), "message_id": "<n1>"},
                    {"roh": _mail("anna@example.org", "moin@hsvinside.de, nils@hsvinside.de", "m1"), "message_id": "<m1>"}])   # CC an beide
-        self.assertEqual(on.lauf(self.ns, {"moin": moin, "nils": nils}, self.st.stand(), env={}), {"moin": 1, "nils": 1})
+        self.assertEqual(on.lauf(self.ns, {"moin": moin, "nils": nils}, self.st.stand(), env={}),
+                         {"moin": 1, "moin_raus": 0, "nils": 1, "nils_raus": 0})
         self.assertEqual(moin.kw["adressen"], {"anna@example.org", "bert@example.org", "familie@example.org"})
-        self.assertEqual(on.lauf(self.ns, {"moin": moin, "nils": nils}, self.st.stand(), env={}), {"moin": 0, "nils": 0})
+        self.assertEqual(on.lauf(self.ns, {"moin": moin, "nils": nils}, self.st.stand(), env={}),
+                         {"moin": 0, "moin_raus": 0, "nils": 0, "nils_raus": 0})
         self.assertEqual(on.lauf(self.ns, {"moin": moin}, self.st.stand(), env={"OFC_NACHRICHTEN": "0"}), {"aus": True})
         s = on.stand(self.ns)
         self.assertEqual((s["gesamt"], s["je_postfach"], s["personen"]), (2, {"moin|rein": 1, "nils|rein": 1}, 1))
@@ -262,3 +264,46 @@ class TestN1Api(ApiBasis):
     def test_lauf_haengt_am_15_minuten_takt(self):
         import inspect
         self.assertIn("_ofc_nachrichten_lauf", inspect.getsource(self.w._ofc_post_starten))
+
+
+
+# -- N2: gesendete Mails (Ordner „Gesendet“) -----------------------------------------------------------------------------
+class TestGesendet(unittest.TestCase):
+    def test_1_nur_gesendet_nur_eigene_an_mitglieder(self):
+        p = []
+        mails = {"INBOX": [_mail("anna@example.org", "nils@hsvinside.de", "a1")],
+                 "Gesendet": [_mail("Nils <nils@hsvinside.de>", "Anna <anna@example.org>", "g1"),
+                              _mail("nils@hsvinside.de", "fremd@other.org", "g2"),                    # nicht an Mitglied
+                              _mail("anna@example.org", "anna@example.org", "g3"),                     # nicht von uns
+                              _mail("nils@hsvinside.de", "bert@example.org", "g4")],                   # schon gespeichert
+                 "Vereine": [_mail("nils@hsvinside.de", "anna@example.org", "v1")]}                    # kein Gesendet-Ordner
+        pf = HsvInsideNilsMail(NILS, imap_fabrik=lambda: LeseImap(p, mails))
+        r = pf.mails_an({"anna@example.org", "bert@example.org"}, bekannt={"<g4>"})
+        self.assertEqual([x["message_id"] for x in r], ["<g1>"])
+        self.assertEqual([x[1] for x in p if x[0] == "select"], ["Gesendet"])                     # nur Gesendet
+        self.assertTrue(all(x[2] is True for x in p if x[0] == "select"))
+        self.assertEqual(len([x for x in p if x[0] == "FETCH" and x[2] == "(BODY.PEEK[])"]), 1)    # Inhalt nur fuer g1
+
+    def test_2_speichern_raus_ueber_empfaenger(self):
+        st = _verzeichnis()
+        ns = on.NachrichtenStore(Path(tempfile.mkdtemp()))
+        idx = on.adressen_index(st.stand())
+        n = on.speichern(ns, _mail("nils@hsvinside.de", "familie@example.org", "r1", betreff="Deine Karten"), "nils", "raus", idx)
+        self.assertEqual((n["richtung"], {p["nummer"] for p in n["personen"]}), ("raus", {"0012", "0013"}))
+        self.assertIsNone(on.speichern(ns, _mail("nils@hsvinside.de", "fremd@other.org", "r2"), "nils", "raus", idx))
+
+    def test_3_lauf_rein_und_raus_ohne_doppel(self):
+        st = _verzeichnis()
+        ns = on.NachrichtenStore(Path(tempfile.mkdtemp()))
+
+        class Pf:
+            def verfuegbar(self): return True
+            def mails_von(self, adressen, **kw):
+                return [{"roh": _mail("anna@example.org", "moin@hsvinside.de", "x1"), "message_id": "<x1>"}]
+            def mails_an(self, adressen, **kw):
+                self.bekannt = set(kw["bekannt"])                                            # Kopie zum Zeitpunkt des Aufrufs
+                return [{"roh": _mail("moin@hsvinside.de", "anna@example.org", "y1"), "message_id": "<y1>"}]
+        pf = Pf()
+        self.assertEqual(on.lauf(ns, {"moin": pf}, st.stand(), env={}), {"moin": 1, "moin_raus": 1})
+        self.assertIn("<x1>", pf.bekannt)                                                         # Eingang zaehlt als bekannt
+        self.assertEqual(on.stand(ns)["je_postfach"], {"moin|rein": 1, "moin|raus": 1})

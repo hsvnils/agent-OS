@@ -1,4 +1,5 @@
-"""OFC_NACHRICHTEN N1 (CEO-Go 2026-12-09, E-N1 bis E-N8): Mails von Mitgliedern am Mitglied speichern.
+"""OFC_NACHRICHTEN N1/N2 (CEO-Go 2026-12-09, E-N1 bis E-N8): Mails von und an Mitglieder am Mitglied speichern.
+N2: gesendete Mails (Ordner „Gesendet“, `HsvInsideMail.mails_an`) mit Richtung „raus“, zugeordnet ueber die Empfaenger.
 
 - Quellen: Postfaecher moin@hsvinside.de und nils@hsvinside.de (`HsvInsideMail.mails_von`: erst nur der Absender-Kopf,
   Inhalt nur bei Adresse aus dem LUNA-Verzeichnis -- E-Mail **und** PayPal-Adresse, alle Status: Mitglied, Anfrage, Archiv).
@@ -140,11 +141,14 @@ def lauf(ns: NachrichtenStore, postfaecher: dict, st: dict, *, env=None, max_neu
         if pf is None or not pf.verfuegbar():
             continue
         try:
-            mails = pf.mails_von(set(index), max_neu=max_neu, bekannt=bekannt)
+            rein = pf.mails_von(set(index), max_neu=max_neu, bekannt=bekannt)
+            raus = pf.mails_an(set(index), max_neu=max_neu, bekannt=bekannt | {x["message_id"] for x in rein}) \
+                if hasattr(pf, "mails_an") else []                        # N2: Gesendet
         except Exception:
             out[name] = -1
             continue
-        out[name] = sum(1 for x in mails if speichern(ns, x["roh"], name, "rein", index, bekannt=bekannt))
+        out[name] = sum(1 for x in rein if speichern(ns, x["roh"], name, "rein", index, bekannt=bekannt))
+        out[name + "_raus"] = sum(1 for x in raus if speichern(ns, x["roh"], name, "raus", index, bekannt=bekannt))
     return out
 
 

@@ -629,6 +629,83 @@ class HsvInsideMail(AllInklMail):
                 pass
         return out
 
+    def _gesendet_ordner(self, i) -> list[str]:
+        """Nur die Ordner fuer gesendete Mails (Merkmal \\Sent oder Name „Gesendet“/„Sent“), ohne Papierkorb/Spam/Entwuerfe."""
+        try:
+            typ, zeilen = i.list()
+        except Exception:
+            return []
+        out = []
+        for z in zeilen or []:
+            if not isinstance(z, bytes):
+                continue
+            m = re.match(rb'^\(([^)]*)\)\s+(?:"[^"]*"|NIL)\s+(.+)$', z.strip())
+            if not m:
+                continue
+            flags = m.group(1).decode("ascii", "replace").lower()
+            name = m.group(2).decode("utf-8", "replace").strip()
+            if name.startswith('"') and name.endswith('"'):
+                name = name[1:-1].replace('\\"', '"')
+            if "\\noselect" in flags or _ORDNER_AUS_OHNE_GESENDET.search(name):
+                continue
+            if "\\sent" in flags or re.search(r"(?i)(^|[/.])(gesendet|gesendete[^/.]*|sent[^/.]*)$", name):
+                out.append(name)
+        return sorted(set(out))
+
+    def mails_an(self, adressen: set, *, tage: int = 3650, max_neu: int = 100, bekannt: set | frozenset = frozenset(),
+                 eigene: tuple = ("hsvinside.de",)) -> list[dict]:
+        """OFC_NACHRICHTEN N2 (E-N3): gesendete Mails **an** Adressen aus dem Verzeichnis -- nur Ordner „Gesendet“, nur lesend.
+        Zuerst nur From/To/Cc/Message-ID; Inhalt nur, wenn der Absender eine eigene Adresse ist, ein Empfaenger (To/Cc) in
+        `adressen` steht und die Message-ID noch nicht `bekannt` ist. Hoechstens `max_neu` je Aufruf."""
+        from datetime import date, timedelta
+        from email.utils import getaddresses
+        if not self.verfuegbar():
+            return []
+        adressen = {a.strip().lower() for a in adressen if a and "@" in a}
+        monate = ("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
+        d = date.today() - timedelta(days=tage)
+        seit = f"{d.day:02d}-{monate[d.month - 1]}-{d.year}"
+        out, gesehen = [], set(bekannt)
+        i = self._imap()
+        try:
+            i.login(self.user, self._pw)
+            for ordner in self._gesendet_ordner(i):
+                if len(out) >= max_neu:
+                    break
+                typ, _ = i.select(_imap_name(ordner), readonly=True)
+                if typ != "OK":
+                    continue
+                typ, daten = i.uid("SEARCH", None, "SINCE", seit)
+                uids = daten[0].split() if typ == "OK" and daten and daten[0] else []
+                for k in range(0, len(uids), 200):
+                    if len(out) >= max_neu:
+                        break
+                    typ, teile = i.uid("FETCH", b",".join(uids[k:k + 200]), "(UID BODY.PEEK[HEADER.FIELDS (FROM TO CC MESSAGE-ID)])")
+                    for t in teile or []:
+                        if len(out) >= max_neu:
+                            break
+                        if not (isinstance(t, tuple) and len(t) > 1):
+                            continue
+                        m_uid = re.search(rb"UID (\d+)", t[0] or b"")
+                        k_ = email.message_from_bytes(t[1] or b"")
+                        mid = str(k_.get("Message-ID") or "").strip()
+                        von = {a.lower() for _, a in getaddresses([str(k_.get("From") or "")]) if a}
+                        an = {a.lower() for _, a in getaddresses([str(k_.get("To") or ""), str(k_.get("Cc") or "")]) if a}
+                        eigen = any(a.endswith("@" + e) for a in von for e in eigene)
+                        if not m_uid or not mid or mid in gesehen or not eigen or not (an & adressen):
+                            continue                         # nicht von uns, an niemanden aus dem Verzeichnis oder schon da
+                        typ, voll = i.uid("FETCH", m_uid.group(1), "(BODY.PEEK[])")
+                        roh = next((x[1] for x in voll or [] if isinstance(x, tuple) and len(x) > 1), None) if typ == "OK" else None
+                        if roh:
+                            gesehen.add(mid)
+                            out.append({"roh": roh, "ordner": ordner, "message_id": mid})
+        finally:
+            try:
+                i.logout()
+            except Exception:
+                pass
+        return out
+
     def dmarc_berichte(self, *, tage: int = 400, max_mails: int = 1000) -> list[dict]:
         """DMARC-Sammelberichte im **Posteingang** (CEO 2026-12-09) -- Server-Suche nach `hsvinside.de` im Betreff, dann nur die
         Kopfzeilen Subject/Message-ID/Date laden (`BODY.PEEK[HEADER.FIELDS]`) und den Betreff gegen `DMARC_BETREFF` pruefen.

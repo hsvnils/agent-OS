@@ -4,8 +4,8 @@
 - Stand: 2026-12-09
 - Arbeitsbranch: `ai/plan-mitglieder-nachrichten` (Plan); Umsetzung je Etappe auf eigenem Branch `ai/ofc-nachrichten-n<n>`
 - Basiscommit: `473a739`
-- Naechster Schritt: N1 live (2026-12-09: 163 Mails von 62 Personen gespeichert, davon moin 14 / nils 149; 50 Anhaenge, 46
-  gespeichert). Wartet auf CEO-Abnahme N1 und Go fuer N2 (Gesendet).
+- Naechster Schritt: N2 gebaut (Branch `ai/ofc-nachrichten-n2`) -> Push, Merge, Deploy; dann `abholen` bis keine neuen mehr
+  kommen und Zahlen zeigen (Gate N2). Danach N3 (Anzeige am Mitglied, Beispielbilder zuerst).
 - Hinweis: Diese Roadmap ist ein geplanter Ablauf und wird nur durch einen ausdruecklichen CEO-Auftrag zur aktuellen Arbeit.
   Sie aktiviert keine Umsetzung automatisch.
 
@@ -72,6 +72,7 @@ verwaltung). Der CLO-Agent liefert dazu nur einen Entwurf; die Freigabe bleibt b
 - Gate: Tests, Doku (`docs/datenfluesse.md`, `governance/zugriffs-policy.md`), Probe mit echten Daten nur als Zahlen.
 
 ### N2 Ausgang aus „Gesendet“ (klein, Risiko niedrig)
+- **Gebaut 2026-12-09:** `HsvInsideMail.mails_an` (nur Gesendet-Ordner, Kopf zuerst, Inhalt nur bei eigenem Absender und Empfaenger aus dem Verzeichnis, readonly, 100 je Lauf), Lauf speichert Richtung „raus“ (Zuordnung ueber die Empfaenger). Tests in `test_ofc_nachrichten.py` (Gegenproben rot).
 - Ordner „Gesendet“ lesen (nur Mails an Adressen aus dem Verzeichnis), gleiche Ablage mit Richtung „raus“.
 - Gate: Tests; Zahlen-Probe.
 

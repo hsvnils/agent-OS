@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-09 12:40] — Claude Code
+- **Was:** OFC_NACHRICHTEN N2: gesendete Mails an Mitglieder aus dem Ordner „Gesendet“ von moin@ und nils@hsvinside.de werden mitgespeichert (Richtung „raus“, Kopf zuerst, Inhalt nur bei eigenem Absender und Empfaenger aus dem Verzeichnis, nur lesend, 100 je Lauf).
+- **Warum:** CEO 2026-12-09: „N2, danach S22“.
+- **Betroffen:** `orchestrator/governance/allinkl_mail.py`, `orchestrator/core/ofc_nachrichten.py`, `orchestrator/tests/test_ofc_nachrichten.py`, `governance/zugriffs-policy.md`, `docs/datenfluesse.md`, `OFC_NACHRICHTEN_ROADMAP.md`
+
 ## [2026-12-09 12:37] — Claude Code
 - **Was:** Deploy Umbenennung U2 geprueft (read-only): md5 der 6 Dateien NAS = main; `docker compose config` im echten Ordner loest die relativen Pfade auf `/volume1/docker/ki-unternehmen` auf (keine Aenderung am Betrieb, Container nicht angefasst). Pruefung des Backups mit Ordner-Erkennung: morgen frueh.
 - **Warum:** CEO 2026-12-09: „Deploy gemacht“.
