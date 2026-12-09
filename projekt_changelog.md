@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-09 09:40] — Claude Code
+- **Was:** Deploy OFC B6 geprueft (read-only): md5 der 4 Dateien NAS = main, app v263, Endpunkt `mitgliedschaft_mail` antwortet. Nebenbefund Beitragslauf: Zahlungsaufforderung vom CEO am 08.12. 18:47-21:00 versendet, 63 echte Mails „gesendet“, 0 Fehler, Lauf fertig; Gold jetzt 61 (2 auf Standard umgestellt), 3 Beitraege 2027 schon bezahlt. Laufwerk `/mnt/nas-clips` auf dem MACO470 haengt weiter.
+- **Warum:** CEO 2026-12-09: „Deploy gemacht“.
+- **Betroffen:** NAS `luna-os`; `projekt_changelog.md`
+
 ## [2026-12-09 09:26] — Claude Code
 - **Was:** Merge `ai/ofc-mitgliedschaft-mail` nach main (B6 + BF-126), Suite 2269 gruen, Branch geloescht; Deploy vorbereitet.
 - **Warum:** CEO 2026-12-09: „Push gemacht, Go fuer Merge, Push und Deploy“.
