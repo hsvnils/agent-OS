@@ -4,9 +4,8 @@
 - Stand: 2026-12-09
 - Arbeitsbranch: `ai/plan-mitglieder-nachrichten` (Plan); Umsetzung je Etappe auf eigenem Branch `ai/ofc-nachrichten-n<n>`
 - Basiscommit: `473a739`
-- Naechster Schritt: N0b gebaut (Branch `ai/ofc-nachrichten-n0b`) -> Push, Merge, Deploy; dann traegt der CEO
-  `HSVINSIDE_NILS_MAIL_USER` und `HSVINSIDE_NILS_MAIL_PASSWORT` in die NAS-`.env` ein (`luna-os` neu erstellen), danach
-  Verbindungspruefung und Zaehlung fuer nils@hsvinside.de (Gate N0b). Dann Go fuer N1.
+- Naechster Schritt: N0 und N0b live und gezeigt (2026-12-09). Wartet auf CEO-Abnahme und Go fuer N1 (Eingang speichern,
+  beide Postfaecher).
 - Hinweis: Diese Roadmap ist ein geplanter Ablauf und wird nur durch einen ausdruecklichen CEO-Auftrag zur aktuellen Arbeit.
   Sie aktiviert keine Umsetzung automatisch.
 
@@ -60,6 +59,7 @@ verwaltung). Der CLO-Agent liefert dazu nur einen Entwurf; die Freigabe bleibt b
 
 ### N0b Zugang nils@hsvinside.de (klein -- CEO traegt Zugangsdaten ein)
 - **Gebaut 2026-12-09:** Klasse `HsvInsideNilsMail` (eigener Zugang, nur Pruefen und Zaehlen, nie senden/verschieben, Schalter `OFC_NACHRICHTEN_NILS`), Endpunkte `GET /api/ofc/nachrichten/pruefen?postfach=nils` und `.../bestand?postfach=nils`. Tests in `test_ofc_nachrichten.py` (Gegenproben rot).
+- **Ergebnis 2026-12-09 (nils@hsvinside.de, 5 Ordner mit Gesendet; nach Passwort-Korrektur durch den CEO):** 1.979 Mails gesamt; **154 von Mitgliedern** (58 Personen), **170 an Mitglieder** (74 Personen), 76 Personen insgesamt; nach Jahr 2020: 11, 2021: 11, 2022: 21, 2023: 167, 2024: 68, 2025: 41, 2026: 5. Dauer 7 s. Die Korrespondenz mit Mitgliedern laeuft ueberwiegend ueber dieses Postfach.
 - Nach Go: Lesefunktion fuer das zweite Postfach (gleiche Klasse, eigener Zugang), Verbindungspruefung ohne Mails zu laden;
   danach dieselben Zahlen wie N0. Gate: CEO hat die Zugangsdaten eingetragen, Pruefung ok.
 

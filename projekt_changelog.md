@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-09 11:33] — Claude Code
+- **Was:** N0b nach Passwort-Korrektur durch den CEO geprueft: Anmeldung nils@hsvinside.de ok (nur INBOX readonly, keine Mail gelesen); Zaehlung (nur Zahlen): 5 Ordner, 1.979 Mails, 154 von Mitgliedern (58 Personen), 170 an Mitglieder (74 Personen), 2020-2026. Ergebnis in der Roadmap.
+- **Warum:** CEO 2026-12-09: „Passwort korrigiert, bitte pruefen.“
+- **Betroffen:** `OFC_NACHRICHTEN_ROADMAP.md`, `projekt_changelog.md`
+
 ## [2026-12-09 11:30] — Claude Code
 - **Was:** Deploy N0b geprueft: md5 der 3 Dateien NAS = main; Container kennt die neuen Schluessel (kein „fehlend“), aber die IMAP-Anmeldung bei nils@hsvinside.de wird vom Server abgelehnt (`imap_fehler: error`). Form der `.env`-Eintraege ohne Werte geprueft: Benutzer = nils@hsvinside.de, keine Anfuehrungszeichen/Leerzeichen/`$`/`#`, keine Doppelzeilen -> vermutlich Passwort falsch oder IMAP fuer das Postfach nicht freigeschaltet. Keine Mail gelesen. Wartet auf den CEO.
 - **Warum:** CEO 2026-12-09: „Deploy gemacht“.
