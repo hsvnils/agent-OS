@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-09 11:39] — Claude Code
+- **Was:** Beim Wechsel der Mitgliedschaft passt LUNA jetzt auch das Feld „naechste Zahlung“ an (Standard leer, Gold/Foerder = naechstes Beitragsjahr, ab November das Folgejahr; eigener Wert des CEO im selben Schritt bleibt). Datenkorrektur: 4 Standard-Mitglieder mit eingetragener naechster Zahlung (Nr. 1069, 3015, 3082, 3118) per LUNA-OS geleert (umkehrbar).
+- **Warum:** CEO 2026-12-09: „Auch das Feld ‚naechste Zahlung‘ musst du bitte anpassen, wenn ich eine Mitgliedschaft aendere.“
+- **Betroffen:** `orchestrator/core/ofc_verzeichnis.py`, `orchestrator/tests/test_ofc_mitgliedschaft_mail.py`, `docs/bekannte-fehler.md` (BF-129); NAS `fanclub/log.jsonl`
+
 ## [2026-12-09 11:33] — Claude Code
 - **Was:** N0b nach Passwort-Korrektur durch den CEO geprueft: Anmeldung nils@hsvinside.de ok (nur INBOX readonly, keine Mail gelesen); Zaehlung (nur Zahlen): 5 Ordner, 1.979 Mails, 154 von Mitgliedern (58 Personen), 170 an Mitglieder (74 Personen), 2020-2026. Ergebnis in der Roadmap.
 - **Warum:** CEO 2026-12-09: „Passwort korrigiert, bitte pruefen.“

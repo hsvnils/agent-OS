@@ -157,3 +157,24 @@ class TestBeitragBeimWechsel(unittest.TestCase):
         vz.speichern(st, pid, {"mitgliedschaft": "standard", "beitrag": "40,00 €"})
         m = ob.beitraege(_daten(st), 2027)["mitglieder"][0]
         self.assertEqual((m["soll_cent"], m["hinweise"]), (0, []))                          # kein „Kostenfrei, aber 40 €“
+
+
+class TestNaechsteZahlungBeimWechsel(unittest.TestCase):
+    """CEO 2026-12-09: „Auch das Feld ‚naechste Zahlung‘ musst du bitte anpassen, wenn ich eine Mitgliedschaft aendere.“"""
+    def test_1_automatisch(self):
+        st, pid = _store()
+        vz.speichern(st, pid, {"naechste_zahlung": "2027"})
+        with mock.patch("orchestrator.core.ofc_mitgliedschaft_mail.date") as d:
+            d.today.return_value = date(2026, 12, 9)
+            vz.speichern(st, pid, {"mitgliedschaft": "standard", "naechste_zahlung": "2027"})   # Dialog schickt alles mit
+            self.assertEqual(st.stand()["verzeichnis"][pid]["naechste_zahlung"], "")
+            vz.speichern(st, pid, {"mitgliedschaft": "gold", "naechste_zahlung": ""})
+            self.assertEqual(st.stand()["verzeichnis"][pid]["naechste_zahlung"], "2027")       # ab November das Folgejahr
+        self.assertEqual(vz.naechste_zahlung_fuer("foerder", date(2026, 6, 1)), "2026")
+
+    def test_2_eigener_wert_bleibt(self):
+        st, pid = _store()
+        vz.speichern(st, pid, {"mitgliedschaft": "standard", "naechste_zahlung": "01.03.2027"})   # CEO aendert selbst mit
+        self.assertEqual(st.stand()["verzeichnis"][pid]["naechste_zahlung"], "01.03.2027")
+        vz.speichern(st, pid, {"kommentar": "x", "naechste_zahlung": "01.03.2027"})            # ohne Wechsel: nichts
+        self.assertEqual(st.stand()["verzeichnis"][pid]["naechste_zahlung"], "01.03.2027")
