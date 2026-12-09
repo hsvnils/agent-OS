@@ -1,5 +1,6 @@
 # LUNA Telegram-Bot auf der Synology (Container Manager / docker compose).
-# Pfad anpassen: lege das Repo z. B. unter /volume1/docker/ki-unternehmen ab.
+# UMBENENNUNG U2 (CEO 2026-12-09): alle Pfade relativ zu diesem Ordner (`deploy/`), `..` = Repo-Wurzel --
+# gilt fuer jeden Ordnernamen (heute /volume1/docker/ki-unternehmen, spaeter /volume1/docker/LUNA-OS).
 services:
   luna-telegram:
     build: .
@@ -10,10 +11,10 @@ services:
       - PYTHONUNBUFFERED=1     # Logs sofort sichtbar (docker logs)
     volumes:
       # Repo (Code + Daten + .git + orchestrator/.env) in den Container einhaengen.
-      - /volume1/docker/ki-unternehmen:/app
+      - ..:/app
     env_file:
       # Stellt die Keys auch in der Prozess-Umgebung bereit (die gebundelte CLI liest ANTHROPIC_API_KEY).
-      - /volume1/docker/ki-unternehmen/orchestrator/.env
+      - ../orchestrator/.env
     restart: unless-stopped
 
   # Phase 16: LUNA-OS -- Web-Arbeitsoberflaeche (gleiches Image + Volume, anderer Befehl + Port).
@@ -31,7 +32,7 @@ services:
     ports:
       - "8765:8765"
     volumes:
-      - /volume1/docker/ki-unternehmen:/app
+      - ..:/app
       # Reel-Pipeline auf der NAS: Rohvideo-Quelle read-only einhaengen (liegt via Cloud Sync schon auf der NAS).
       # Outbox/State schreibt der Job nach /app/reel_work (Repo-Mount, schon beschreibbar; gitignored/sync-excl).
       # Nightly: docker exec luna-os python -m cutter.reel_daily --source /reelsrc --outbox /app/reel_work/outbox ...
@@ -39,7 +40,7 @@ services:
       # OFC_ROADMAP O0/O2 (CEO E2, 2026-11-24): nur der Fanclub-Ordner; ab O2 schreibend (Go O2) -- LUNA benennt nur um, loescht nie.
       - "/volume1/HSVInside_Shared/Fanclub HSVInside:/fanclub_nas"
     env_file:
-      - /volume1/docker/ki-unternehmen/orchestrator/.env
+      - ../orchestrator/.env
     restart: unless-stopped
 
   # NETZ_AGENT_ROADMAP Q1: Netz-Agent in Quarantaene -- einziger Weg fuer freie Websuchen/Seitenabrufe.
@@ -54,10 +55,10 @@ services:
       - PYTHONDONTWRITEBYTECODE=1
       - NETZ_QUEUE=/app/netz_queue
     volumes:
-      - /volume1/docker/ki-unternehmen/netz_agent:/app/netz_agent:ro
-      - /volume1/docker/ki-unternehmen/netz_queue:/app/netz_queue
+      - ../netz_agent:/app/netz_agent:ro
+      - ../netz_queue:/app/netz_queue
     env_file:
-      - /volume1/docker/ki-unternehmen/netz_agent/.env
+      - ../netz_agent/.env
     read_only: true
     tmpfs:
       - /tmp
@@ -91,9 +92,9 @@ services:
     ports:
       - "127.0.0.1:8770:8770"
     volumes:
-      - /volume1/docker/ki-unternehmen/ofc_portal:/app/ofc_portal:ro
-      - /volume1/docker/ki-unternehmen/ofc_portal_daten/auszug:/daten/auszug:ro
-      - /volume1/docker/ki-unternehmen/ofc_portal_daten/queue:/daten/queue
+      - ../ofc_portal:/app/ofc_portal:ro
+      - ../ofc_portal_daten/auszug:/daten/auszug:ro
+      - ../ofc_portal_daten/queue:/daten/queue
     read_only: true
     tmpfs:
       - /tmp

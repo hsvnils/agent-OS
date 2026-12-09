@@ -14,7 +14,7 @@ HIER = pathlib.Path(__file__).resolve().parent
 ORDNER = pathlib.Path(os.environ.get("UI_PRUEFUNG_DATEN", pathlib.Path.home() / ".cache" / "luna-ui-pruefung"))
 FERN = r'''
 import json, base64, urllib.request, sys
-B = "/volume1/docker/ki-unternehmen"
+B = next(d for d in ("/volume1/docker/LUNA-OS", "/volume1/docker/ki-unternehmen") if __import__("os").path.isdir(d + "/orchestrator"))   # UMBENENNUNG U2
 env = {}
 for z in open(B + "/orchestrator/.env", encoding="utf-8").read().splitlines():
     if "=" in z and not z.lstrip().startswith("#"):

@@ -22,13 +22,14 @@ sys.path.insert(0, str(ROOT))
 from orchestrator.governance.google_workspace import SCOPES  # noqa: E402
 
 ENV = ROOT / "orchestrator" / ".env"
-NAS_ENV = "/volume1/docker/ki-unternehmen/orchestrator/.env"
+# UMBENENNUNG U2: Ordner auf der NAS selbst finden (`LUNA-OS` zuerst, sonst `ki-unternehmen`)
+NAS_ENVS = ("/volume1/docker/LUNA-OS/orchestrator/.env", "/volume1/docker/ki-unternehmen/orchestrator/.env")
 SCHLUESSEL = "GOOGLE_OAUTH_REFRESH_TOKEN"
 
 # Laeuft auf der NAS (Host-Python): ersetzt genau eine Zeile, Token kommt ueber stdin.
 _NAS_SKRIPT = f"""
 import sys, os
-p = {NAS_ENV!r}
+p = next(x for x in {NAS_ENVS!r} if os.path.exists(x))
 tok = sys.stdin.read().strip()
 z = open(p, encoding="utf-8").read().splitlines()
 n = [f"{SCHLUESSEL}=" + tok if l.startswith("{SCHLUESSEL}=") else l for l in z]

@@ -33,7 +33,14 @@ set -euo pipefail
 
 # --- Konfiguration --------------------------------------------------------
 NAS_SSH="luna-nas"                              # Alias aus ~/.ssh/config (Key + User + Host)
-NAS_PATH="/volume1/docker/ki-unternehmen"
+# UMBENENNUNG U2 (CEO 2026-12-09): Ordner auf der NAS selbst finden -- `LUNA-OS` zuerst, sonst `ki-unternehmen`
+# (gilt vor und nach dem Umzug; ueberschreibbar mit NAS_PATH=...).
+nas_ordner() {
+  ssh -n -o BatchMode=yes -o ConnectTimeout=10 "$NAS_SSH" \
+    'for d in /volume1/docker/LUNA-OS /volume1/docker/ki-unternehmen; do if [ -d "$d/orchestrator" ] || [ -f "$d/antraege/log.jsonl" ]; then echo "$d"; break; fi; done' 2>/dev/null | head -1
+}
+NAS_PATH="${NAS_PATH:-$(nas_ordner)}"
+NAS_PATH="${NAS_PATH:-/volume1/docker/ki-unternehmen}"
 DOCKER="/usr/local/bin/docker"
 
 # Repo-Root = Eltern-Ordner dieses Skripts (deploy/..).

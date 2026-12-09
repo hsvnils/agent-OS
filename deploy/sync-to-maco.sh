@@ -13,7 +13,7 @@ set -euo pipefail
 
 SSH_HOST="${MACO_SSH_HOST:-maco470}"          # ~/.ssh/config-Alias
 WSL_DISTRO="${MACO_WSL_DISTRO:-Ubuntu-24.04}"
-REPO_PFAD="${MACO_REPO:-~/ki-unternehmen}"
+REPO_PFAD="${MACO_REPO:-}"                    # leer = selbst finden (UMBENENNUNG U2, nach wsl_run)
 SERVICE="${MACO_SERVICE:-cutter-worker}"
 
 RESTART=1
@@ -29,6 +29,10 @@ done
 wsl_run() {  # Befehl im WSL-Ubuntu des MACO470 ausfuehren
   ssh "$SSH_HOST" "wsl -d $WSL_DISTRO -- bash -lc \"$1\"" 2>/dev/null | tr -d '\0\r'
 }
+if [ -z "$REPO_PFAD" ]; then                    # UMBENENNUNG U2: `~/LUNA-OS` zuerst, sonst `~/ki-unternehmen`
+  REPO_PFAD="$(wsl_run 'for d in ~/LUNA-OS ~/ki-unternehmen; do if [ -d $d/orchestrator ]; then echo $d; break; fi; done' | head -1)"
+  REPO_PFAD="${REPO_PFAD:-~/ki-unternehmen}"
+fi
 
 if [ "$PUSH" -eq 1 ]; then
   echo ">> push nach origin/main ..."

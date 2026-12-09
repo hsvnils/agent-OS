@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-09 12:30] — Claude Code
+- **Was:** Umbenennung U2: wirksame Pfade namensunabhaengig gemacht (`ki-unternehmen` oder `LUNA-OS`) -- `deploy/docker-compose.yml` relativ zum Repo (mit `docker compose config` in Wegwerf-Kopie auf der NAS geprueft, nichts am Betrieb geaendert), Ordner-Erkennung in `sync-to-nas.sh`, `backup-from-nas.sh`, `sync-to-maco.sh`, `youtube_oauth.py`, `google_oauth_neu.py`, `scripts/ui_pruefung/daten_holen.py`. Geschichte (Changelog, alte Roadmaps) bleibt; Systemdienste/Anleitungen folgen in U3/U4.
+- **Warum:** CEO 2026-12-09: „Go fuer U2“.
+- **Betroffen:** `deploy/docker-compose.yml`, `deploy/sync-to-nas.sh`, `deploy/backup-from-nas.sh`, `deploy/sync-to-maco.sh`, `deploy/youtube_oauth.py`, `deploy/google_oauth_neu.py`, `scripts/ui_pruefung/daten_holen.py`, `orchestrator/tests/test_umbenennung.py` (neu), `UMBENENNUNG_LUNA_OS_ROADMAP.md`, `ROADMAP.md`
+
 ## [2026-12-09 12:26] — Claude Code
 - **Was:** Umbenennung U1 zurueckgestellt: GitHub-Repo bleibt vorerst `agent-OS` (Roadmap, ROADMAP.md, Entscheidungsregister). Nichts umbenannt; `gh` ist auf dem MACO470 nicht installiert.
 - **Warum:** CEO 2026-12-09: „Lass uns da den Namen agent-OS ruhig erstmal lassen.“

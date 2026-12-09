@@ -1,11 +1,11 @@
 # Roadmap: Umbenennung „ki-unternehmen“ -> „LUNA-OS“ (Repo, Ordner auf MACO470 und NAS)
 
-- Status: geplant
+- Status: in Umsetzung
 - Stand: 2026-12-09
 - Arbeitsbranch: `ai/plan-umbenennung` (Plan); Umsetzung je Etappe auf eigenem Branch `ai/umbenennung-u<n>`
 - Basiscommit: `d661711`
-- Naechster Schritt: U1 zurueckgestellt (CEO 2026-12-09: GitHub-Repo bleibt vorerst `agent-OS`). Wartet auf Go fuer U2
-  (Pfade und Namen im Repo) bzw. die Ordner-Etappen U3/U4.
+- Naechster Schritt: U2 gebaut (Branch `ai/umbenennung-u2`): wirksame Pfade namensunabhaengig -> Push, Merge, Deploy
+  (Code-Sync, kein Neustart noetig). Dann Go fuer U3 (MACO470) an einem Tag nach erfolgreichem Nachtlauf.
 - Hinweis: Diese Roadmap ist ein geplanter Ablauf und wird nur durch einen ausdruecklichen CEO-Auftrag zur aktuellen Arbeit.
   Sie aktiviert keine Umsetzung automatisch.
 
@@ -52,6 +52,14 @@ Umbenennung.“
 - Gate: `git fetch`/`git push` von MACO470 und Mac funktionieren.
 
 ### U2 Pfade und Namen im Repo (mittel, Risiko niedrig -- nur Text, noch keine Wirkung)
+- **Umgesetzt 2026-12-09, angepasst nach Pruefung:** Fast alle Fundstellen sind wirksame Pfade (wuerden vor dem Umzug ins Leere zeigen) oder
+  Geschichte (Changelog, alte Roadmaps, Register -- bleibt unveraendert). Deshalb macht U2 die wirksamen Pfade **namensunabhaengig**:
+  `deploy/docker-compose.yml` relativ zum Repo (`..`, mit `docker compose config` in einer Wegwerf-Kopie auf der NAS geprueft);
+  `sync-to-nas.sh`/`backup-from-nas.sh` fragen die NAS nach dem Ordner (`LUNA-OS` zuerst, nur mit Inhalt, sonst `ki-unternehmen`);
+  `sync-to-maco.sh` ebenso auf dem MACO470; `youtube_oauth.py`, `google_oauth_neu.py`, `scripts/ui_pruefung/daten_holen.py` finden
+  die NAS-`.env` selbst. Systemdienste (`deploy/*.service`) und Anleitungen in der Doku folgen in U3/U4 (dort wird der Pfad
+  tatsaechlich neu); Mac-Dateien (`.claude/launch.json`, `cutter/*.plist`) sind Nicht-Scope. Tests `test_umbenennung.py`
+  (3 Gegenproben rot), Backup-Test `cutter/tests/test_nachtlauf_n3.py` weiter gruen. Folge: U3/U4 sind reine Ordner-Umzuege.
 - Alle 56 Stellen auf `LUNA-OS` umstellen; Pfade, die auf der NAS/dem MACO470 wirken (`docker-compose.yml`, `deploy/*.service`,
   `sync-to-*.sh`, `backup-from-nas.sh`), bleiben bis U3/U4 ueber die Verknuepfung gueltig; README/AGENTS.md: Name „LUNA-OS“.
 - Gate: volle Suite, Doku-Check; noch kein Deploy der geaenderten Dienstdateien.
@@ -67,7 +75,7 @@ Umbenennung.“
 ### U4 NAS umziehen (mittel, Risiko mittel -- Container kurz aus; sudo = CEO)
 1. `docker compose down` im Ordner `deploy`.
 2. `mv /volume1/docker/ki-unternehmen /volume1/docker/LUNA-OS`, Verknuepfung alter Name -> neuer Ordner.
-3. `docker compose up -d` mit der neuen `docker-compose.yml`; DSM-Aufgabenplaner-Eintraege auf den neuen Pfad (CEO).
+3. `docker compose up -d --force-recreate` (Pfade sind seit U2 relativ, keine Aenderung an der Datei noetig); DSM-Aufgabenplaner-Eintraege auf den neuen Pfad (CEO).
 4. `sync-to-nas.sh`/`backup-from-nas.sh` zeigen auf den neuen Pfad (aus U2).
 - Gate: LUNA-OS, Telegram-Bot und Netz-Agent laufen, Deploy mit Readback, Backup in der Nacht erfolgreich.
 
