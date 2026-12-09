@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-09 13:12] — Claude Code
+- **Was:** Deploy S22 geprueft (read-only): md5 der 5 Dateien NAS = main, app v265 / style v154; `GET /api/finanzen/saeulen/soll` liefert live Vorgabe G2 (Soll 1.430 EUR/Monat, Ist Ø 3 = 495,43 EUR = 35 %, letzter Monat Nov 2026 = 0), aktuelles Gate G0; Auswahl `?gate=G3` liefert Soll 3.000 EUR/Monat. Hinweis: das Feld `ampel` (Plan-Regel letzter Monat) wird in der Ansicht nicht genutzt; die Farbe richtet sich nach Ø 3.
+- **Warum:** CEO 2026-12-09: „Deploy gemacht“.
+- **Betroffen:** NAS `luna-os`; `projekt_changelog.md`
+
 ## [2026-12-09 13:11] — Claude Code
 - **Was:** Merge `ai/saeulen-soll-ist` nach main, Suite 2303 gruen, Branch geloescht; Deploy vorbereitet (`luna-os`).
 - **Warum:** CEO 2026-12-09: „Push gemacht, Go fuer Merge, Push und Deploy“.
