@@ -1,11 +1,11 @@
 # Roadmap: OFC-Nachrichtenverlauf -- alle Mails mit einem Mitglied am Mitglied in LUNA-OS
 
-- Status: geplant
+- Status: in Umsetzung
 - Stand: 2026-12-09
 - Arbeitsbranch: `ai/plan-mitglieder-nachrichten` (Plan); Umsetzung je Etappe auf eigenem Branch `ai/ofc-nachrichten-n<n>`
 - Basiscommit: `473a739`
-- Naechster Schritt: E-N1 bis E-N8 entschieden (2026-12-09). Wartet auf Go fuer N0 (nur Zahlen, moin@). Zugang zu
-  nils@hsvinside.de traegt der CEO erst ein, wenn die Etappe ihn braucht (N0b).
+- Naechster Schritt: N0 gebaut (Branch `ai/ofc-nachrichten-n0`, Endpunkt `GET /api/ofc/nachrichten/bestand`, nur Zahlen) ->
+  Push, Merge, Deploy, dann Zaehlung abrufen und dem CEO zeigen (Gate N0). Danach N0b (Zugang nils@hsvinside.de).
 - Hinweis: Diese Roadmap ist ein geplanter Ablauf und wird nur durch einen ausdruecklichen CEO-Auftrag zur aktuellen Arbeit.
   Sie aktiviert keine Umsetzung automatisch.
 
@@ -51,6 +51,7 @@ verwaltung). Der CLO-Agent liefert dazu nur einen Entwurf; die Freigabe bleibt b
 ## Etappen
 
 ### N0 Bestandsaufnahme (klein, Risiko niedrig -- nur lesend, nur Zahlen)
+- **Gebaut 2026-12-09 (CEO-Go):** `HsvInsideMail.kopf_zaehlung` (alle Ordner inkl. Gesendet, nur Kopfzeilen, readonly, Dubletten einmal, Ausgang nur von eigenen Adressen) und Endpunkt `GET /api/ofc/nachrichten/bestand` (nur CEO, nur Zahlen). Anhaenge werden in N0 nicht gezaehlt (wuerde die Mailstruktur laden). Tests `test_ofc_nachrichten.py` (Gegenproben rot).
 - Nach Freigabe E-N1: zaehlen, wie viele Mails in moin@ (alle Ordner inkl. Gesendet) zu Adressen aus dem Verzeichnis gehoeren,
   Zeitraum, Anhaenge -- **nur Zahlen**, nichts gespeichert, kein Inhalt geladen.
 - Gate: Zahlen dem CEO gezeigt.

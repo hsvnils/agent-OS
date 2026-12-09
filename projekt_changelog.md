@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-09 10:46] — Claude Code
+- **Was:** OFC_NACHRICHTEN N0: Bestandsaufnahme als Lese-Endpunkt `GET /api/ofc/nachrichten/bestand` (nur CEO) -- `HsvInsideMail.kopf_zaehlung` zaehlt in allen Ordnern von moin@ inkl. Gesendet (ohne Papierkorb/Spam/Entwuerfe) nur ueber Kopfzeilen, wie viele Mails von/an Adressen aus dem Verzeichnis gingen; Antwort nur Zahlen. Zugriffs-Policy und Datenfluesse ergaenzt.
+- **Warum:** CEO 2026-12-09: „Go fuer N0.“ (E-N1 wie empfohlen).
+- **Betroffen:** `orchestrator/governance/allinkl_mail.py`, `orchestrator/channels/web/app.py`, `orchestrator/tests/test_ofc_nachrichten.py` (neu), `OFC_NACHRICHTEN_ROADMAP.md`, `ROADMAP.md`, `governance/zugriffs-policy.md`, `docs/datenfluesse.md`
+
 ## [2026-12-09 10:41] — Claude Code
 - **Was:** OFC-Nachrichtenverlauf: E-N8 entschieden (nils@hsvinside.de = eigenes Postfach, einbeziehen mit eigenem Zugang, gleiche Auflagen wie moin@); neue Etappe N0b (Zugang nils@hsvinside.de); Naechster Schritt aktualisiert.
 - **Warum:** CEO 2026-12-09: „Das ist ein eigenes Postfach“.

@@ -6600,6 +6600,22 @@ def ofc_postfach_pruefen(request: Request):
     return {k: v for k, v in r.items() if k in ("ok", "imap", "fehlend", "imap_fehler")}
 
 
+@app.get("/api/ofc/nachrichten/bestand")
+def ofc_nachrichten_bestand(request: Request):
+    """OFC_NACHRICHTEN N0 (CEO-Go 2026-12-09): nur Zahlen -- wie viele Mails in moin@ (alle Ordner mit Gesendet) von oder an
+    Adressen aus dem Verzeichnis (E-Mail + PayPal, alle Status). Nur Kopfzeilen, nichts gespeichert, keine Namen/Adressen."""
+    _nur_ceo(request)
+    p = _ofc_postfach()
+    if not p.verfuegbar():
+        return {"ok": False, "hinweis": "Postfach moin@ ist nicht eingerichtet."}
+    st = _ofc_store().stand()
+    adressen = {str(x.get(k) or "") for x in (st.get("verzeichnis") or {}).values() for k in ("email", "paypal")}
+    try:
+        return p.kopf_zaehlung(adressen) | {"adressen": sum(1 for a in adressen if "@" in a)}
+    except Exception as exc:                                  # ohne Fehlertext (koennte Zugangsdaten enthalten)
+        return {"ok": False, "hinweis": f"Postfach nicht lesbar ({exc.__class__.__name__})."}
+
+
 @app.get("/api/ofc/analyse/postfach")
 def ofc_analyse_postfach(request: Request, tage: int = 90):
     """O0 Dry-Run: Mails von PayPal/Eventim/HSV nach Typ, gefundene Felder, maskierte Muster -- nichts gespeichert."""
