@@ -17,6 +17,16 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-09 10:00] — Claude Code
+- **Was:** OFC-Nachrichtenverlauf: E-N1 bis E-N7 als entschieden eingetragen (wie empfohlen); neue Entscheidung E-N8 (nils@hsvinside.de einbeziehen, Art des Postfachs offen); Naechster Schritt aktualisiert.
+- **Warum:** CEO 2026-12-09: „E-N1 bis E-N7 wie empfohlen. Manchmal kommen Mails auch aus nils@hsvinside.de.“
+- **Betroffen:** `OFC_NACHRICHTEN_ROADMAP.md`, `ROADMAP.md`, `docs/entscheidungs-register.md`
+
+## [2026-12-09 09:57] — Claude Code
+- **Was:** Roadmap `OFC_NACHRICHTEN_ROADMAP.md` angelegt (Plan, Status geplant): Nachrichtenverlauf je Mitglied aus moin@, Analyse (heutige Absender-Grenze PayPal/Eventim/HSV, Vorbild nils@ K6), Entscheidungen E-N1 bis E-N7, Etappen N0-N4; im Roadmap-Verzeichnis eingetragen. Nichts umgesetzt, kein Zugriff auf Mitgliedermails.
+- **Warum:** CEO 2026-12-09: „Mails von Mitgliedern an den Mitgliedern im System abspeichern … gesamten Nachrichtenverlauf … sehen“.
+- **Betroffen:** `OFC_NACHRICHTEN_ROADMAP.md` (neu), `ROADMAP.md`
+
 ## [2026-12-09 09:55] — Claude Code
 - **Was:** Betriebs-Waechter (MACO470) prueft jetzt auch das Clip-Laufwerk `/mnt/nas-clips`: eingehaengt und `ls` antwortet in 15 s (eigener Prozess, haengender Zugriff wird abgebrochen, nie abgewartet); Telegram nach zwei Laeufen, Erinnerung je 24 h, Entwarnung. Probelauf auf dem MACO470: eingehaengt und lesbar.
 - **Warum:** CEO 2026-12-09: „Bau die Laufwerks-Pruefung in den Waechter ein“ (nach BF-127).

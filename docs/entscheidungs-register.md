@@ -22,6 +22,7 @@
 
 | Quelle / Idee | Geprueft | Entscheidung | Ergebnis / wohin |
 |---|---|---|---|
+| **OFC-Nachrichtenverlauf: E-N1 bis E-N7 wie empfohlen** (Lesen von Mitgliedermails aus moin@ nach dem nils@-Muster, inkl. Gesendet, rueckwirkend, Anhaenge bis 10 MB, Loeschung mit MP10, Glocke ohne Inhalt); nils@hsvinside.de einbeziehen (E-N8, Art des Postfachs offen) | 2026-12-09 | **BESCHLOSSEN** (CEO); Umsetzung erst nach Go je Etappe | `OFC_NACHRICHTEN_ROADMAP.md` |
 | **Waechter prueft das Clip-Laufwerk /mnt/nas-clips** (MACO470, alle 15 Minuten, Telegram nach zwei Laeufen) | 2026-12-09 | **BESCHLOSSEN** (CEO, nach BF-127) | `BETRIEB_ROADMAP.md` Etappe 3 Nachtrag |
 | **OFC: Mail an das Mitglied bei geaenderter Mitgliedschaft** (Vorschau direkt nach dem Speichern, Senden nur per Klick; Texte Standard bzw. Gold/Foerder mit Beitrag) | 2026-12-09 | **BESCHLOSSEN** (CEO) | `OFC_BEITRAGSLAUF_ROADMAP.md` B6 |
 | **OFC-Beitraege: Kuendigung ab 15.01. nur per Klick** (Mail, dann Archiv, unbezahlte Karten zurueck, Beitrag „erlassen“; Vormerk-Liste per Telegram; Kuendigungstext vom CEO freigegeben) | 2026-12-08 | **BESCHLOSSEN** (CEO) | `OFC_BEITRAGSLAUF_ROADMAP.md` B5 |
