@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-09 12:12] — Claude Code
+- **Was:** Merge `ai/saeulen-klappen` und `ai/plan-umbenennung` nach main (Changelog-Konflikt aufgeloest, beide Seiten); E-U1 bis E-U4 als entschieden eingetragen (Roadmap, ROADMAP.md, Entscheidungsregister); Branches geloescht; Deploy vorbereitet (`luna-os`).
+- **Warum:** CEO 2026-12-09: „Push gemacht, Go fuer Merge, Push und Deploy, E-U wie empfohlen“.
+- **Betroffen:** main; `UMBENENNUNG_LUNA_OS_ROADMAP.md`, `ROADMAP.md`, `docs/entscheidungs-register.md`, Saeulen-Oberflaeche
+
 ## [2026-12-09 12:10] — Claude Code
 - **Was:** Roadmap `UMBENENNUNG_LUNA_OS_ROADMAP.md` angelegt (Plan, Status geplant): Bestandsaufnahme read-only (56 Stellen in 29 Repo-Dateien, 6 Systemdienste und `.venv` auf dem MACO470, 7 Pfade in `docker-compose.yml` auf der NAS, Claude-Gedaechtnis am Ordnerpfad), Entscheidungen E-U1 bis E-U4, Etappen U1-U5; im Roadmap-Verzeichnis eingetragen. Nichts umbenannt.
 - **Warum:** CEO 2026-12-09: „Koennen wir ‚KI-Unternehmen‘ umbenennen? … ‚LUNA-OS‘ … auch der Ordner“; „Weiter mit Umbenennung“.

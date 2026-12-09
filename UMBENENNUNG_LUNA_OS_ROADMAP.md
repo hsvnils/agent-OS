@@ -4,7 +4,7 @@
 - Stand: 2026-12-09
 - Arbeitsbranch: `ai/plan-umbenennung` (Plan); Umsetzung je Etappe auf eigenem Branch `ai/umbenennung-u<n>`
 - Basiscommit: `d661711`
-- Naechster Schritt: CEO beantwortet E-U1 bis E-U4 und gibt Go je Etappe. Vorher nichts umbenennen.
+- Naechster Schritt: E-U1 bis E-U4 entschieden (wie empfohlen). Wartet auf Go fuer U1 (GitHub-Repo umbenennen).
 - Hinweis: Diese Roadmap ist ein geplanter Ablauf und wird nur durch einen ausdruecklichen CEO-Auftrag zur aktuellen Arbeit.
   Sie aktiviert keine Umsetzung automatisch.
 
@@ -37,10 +37,10 @@ Umbenennung.“
 
 | Nr. | Frage | Empfehlung |
 |---|---|---|
-| E-U1 | Genauer Name? | Ordner und Repo **`LUNA-OS`** (wie gewuenscht). Containernamen (`luna-os`, `luna-telegram`, `luna-netz`) bleiben. |
-| E-U2 | Uebergang? | **Verknuepfung** alter Name -> neuer Ordner (`ki-unternehmen -> LUNA-OS`) fuer zwei Wochen, damit Vergessenes weiterlaeuft; danach entfernen (U5). |
-| E-U3 | Reihenfolge? | U1 Repo/GitHub -> U2 Texte und Pfade im Repo -> U3 MACO470 -> U4 NAS -> U5 Aufraeumen. MACO470 und NAS an verschiedenen Tagen. |
-| E-U4 | Wann? | Wartungsfenster tagsueber (nicht 02:30-04:00: Nachtlauf 03:00, Backup 03:20), nach einem erfolgreichen Nachtlauf. |
+| E-U1 | **Entschieden (CEO 2026-12-09): wie empfohlen.** Genauer Name? | Ordner und Repo **`LUNA-OS`** (wie gewuenscht). Containernamen (`luna-os`, `luna-telegram`, `luna-netz`) bleiben. |
+| E-U2 | **Entschieden (CEO 2026-12-09): wie empfohlen.** Uebergang? | **Verknuepfung** alter Name -> neuer Ordner (`ki-unternehmen -> LUNA-OS`) fuer zwei Wochen, damit Vergessenes weiterlaeuft; danach entfernen (U5). |
+| E-U3 | **Entschieden (CEO 2026-12-09): wie empfohlen.** Reihenfolge? | U1 Repo/GitHub -> U2 Texte und Pfade im Repo -> U3 MACO470 -> U4 NAS -> U5 Aufraeumen. MACO470 und NAS an verschiedenen Tagen. |
+| E-U4 | **Entschieden (CEO 2026-12-09): wie empfohlen.** Wann? | Wartungsfenster tagsueber (nicht 02:30-04:00: Nachtlauf 03:00, Backup 03:20), nach einem erfolgreichen Nachtlauf. |
 
 ## Etappen
 

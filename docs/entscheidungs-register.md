@@ -22,6 +22,7 @@
 
 | Quelle / Idee | Geprueft | Entscheidung | Ergebnis / wohin |
 |---|---|---|---|
+| **Umbenennung „ki-unternehmen“ -> „LUNA-OS“** (Repo und Ordner auf MACO470/NAS; Containernamen bleiben; Uebergangs-Verknuepfung 2 Wochen; Reihenfolge U1-U5; Wartungsfenster tagsueber nach erfolgreichem Nachtlauf) | 2026-12-09 | **BESCHLOSSEN** (CEO, E-U1 bis E-U4 wie empfohlen); Umsetzung nach Go je Etappe | `UMBENENNUNG_LUNA_OS_ROADMAP.md` |
 | **OFC-Nachrichtenverlauf E-N8: nils@hsvinside.de ist ein eigenes Postfach** -- einbeziehen mit eigenem Zugang (CEO traegt ein), gleiche CISO-Auflagen wie moin@ | 2026-12-09 | **BESCHLOSSEN** (CEO) | `OFC_NACHRICHTEN_ROADMAP.md` E-N8, N0b |
 | **DMARC-Berichte in moin@ automatisch wegsortieren** (nach `LUNA/DMARC/<Jahr>`, nur am Betreff erkannt, nie Inhalt laden, nie loeschen) | 2026-12-09 | **BESCHLOSSEN** (CEO: „kuemmere dich um diese DMARC-Mails, dass du die wegsortierst“) | `governance/zugriffs-policy.md` (moin@), `core/ofc_ablage.py` |
 | **OFC-Nachrichtenverlauf: E-N1 bis E-N7 wie empfohlen** (Lesen von Mitgliedermails aus moin@ nach dem nils@-Muster, inkl. Gesendet, rueckwirkend, Anhaenge bis 10 MB, Loeschung mit MP10, Glocke ohne Inhalt); nils@hsvinside.de einbeziehen (E-N8, Art des Postfachs offen) | 2026-12-09 | **BESCHLOSSEN** (CEO); Umsetzung erst nach Go je Etappe | `OFC_NACHRICHTEN_ROADMAP.md` |
