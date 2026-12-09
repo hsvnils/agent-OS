@@ -51,6 +51,8 @@ def backup_status() -> dict | None:
     try:
         aus = subprocess.run(["systemctl", "show", "luna-backup.service", "-p", "Result", "-p", "ExecMainExitTimestamp"],
                              capture_output=True, text=True, timeout=15).stdout
+        aus += "\n" + subprocess.run(["systemctl", "show", "luna-backup.timer", "-p", "LastTriggerUSec"],    # BF-128
+                                     capture_output=True, text=True, timeout=15).stdout
     except Exception:
         return None
     return backup_info(aus, datetime.now())

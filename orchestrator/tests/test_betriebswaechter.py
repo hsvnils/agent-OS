@@ -73,6 +73,12 @@ class TestStatus(unittest.TestCase):
                          False)
         self.assertEqual(backup_info("Result=success\nExecMainExitTimestamp=n/a", JETZT), {"ok": False, "alter_h": None})
         self.assertIsNone(backup_info("", JETZT))
+        # BF-128: nach Neustart leerer Zeitstempel -> letzter Lauf des Zeitplans zaehlt (kein Fehlalarm)
+        nach_neustart = "Result=success\nExecMainExitTimestamp=\n\nLastTriggerUSec=Wed 2026-09-30 03:20:51 CEST\n"
+        self.assertEqual(backup_info(nach_neustart, JETZT), {"ok": True, "alter_h": 8.7})
+        self.assertEqual(backup_info("Result=success\nExecMainExitTimestamp=\n", JETZT), {"ok": False, "alter_h": None})
+        self.assertEqual(backup_info("Result=success\nExecMainExitTimestamp=\nLastTriggerUSec=Mon 2026-09-28 03:20:51 CEST", JETZT)["alter_h"],
+                         56.7)                                                         # alter Zeitplan-Lauf -> zu alt
 
 
 class TestMelden(unittest.TestCase):

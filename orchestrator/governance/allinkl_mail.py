@@ -349,6 +349,9 @@ class NilsMail(AllInklMail):
 # -- OFC_ROADMAP O0: Postfach moin@hsvinside.de (Fanclub), nur lesend, nur PayPal/Eventim/HSV ------------------------
 HSVINSIDE_SCHLUESSEL = ("HSVINSIDE_IMAP_HOST", "HSVINSIDE_MAIL_USER", "HSVINSIDE_MAIL_PASSWORT")
 HSVINSIDE_ABSENDER_STANDARD = ("paypal.de", "paypal.com", "eventim.de", "eventim.com", "hsv.de")
+# DMARC-Sammelberichte (CEO 2026-12-09: „wegsortieren“): DNS `_dmarc.hsvinside.de` rua=mailto:moin@hsvinside.de. Erkannt NUR am
+# Betreff (Standard „Report Domain: hsvinside.de Submitter: … Report-ID: …“); Inhalt und Anhang werden nie geladen.
+DMARC_BETREFF = re.compile(r"report\s+domain:\s*hsvinside\.de\b|dmarc[^\n]{0,60}hsvinside\.de|hsvinside\.de[^\n]{0,60}dmarc", re.I)
 
 
 _ORDNER_AUS = re.compile(r"(?i)(papierkorb|trash|gel[oö]scht|deleted|spam|junk|gesendet|sent|entw[uü]rf|draft|archiv-spam)")
@@ -503,6 +506,46 @@ class HsvInsideMail(AllInklMail):
                         gesehen.add(mid)
                         u = uid.decode() if isinstance(uid, bytes) else str(uid)
                         out.append({"uid": u if ordner == "INBOX" else f"{ordner}:{u}", "roh": roh, "ordner": ordner})
+        finally:
+            try:
+                i.logout()
+            except Exception:
+                pass
+        return out
+
+    def dmarc_berichte(self, *, tage: int = 400, max_mails: int = 1000) -> list[dict]:
+        """DMARC-Sammelberichte im **Posteingang** (CEO 2026-12-09) -- Server-Suche nach `hsvinside.de` im Betreff, dann nur die
+        Kopfzeilen Subject/Message-ID/Date laden (`BODY.PEEK[HEADER.FIELDS]`) und den Betreff gegen `DMARC_BETREFF` pruefen.
+        Inhalt/Anhang werden nie geladen; nur lesend. -> [{message_id, jahr}] fuer die Ablage (`core/ofc_ablage.py`)."""
+        from datetime import date, timedelta
+        from email import policy
+        from email.utils import parsedate_to_datetime
+        if not self.verfuegbar():
+            return []
+        monate = ("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
+        d = date.today() - timedelta(days=tage)
+        seit = f"{d.day:02d}-{monate[d.month - 1]}-{d.year}"
+        out = []
+        i = self._imap()
+        try:
+            i.login(self.user, self._pw)
+            typ, _ = i.select("INBOX", readonly=True)
+            if typ != "OK":
+                return []
+            typ, daten = i.uid("SEARCH", None, "SINCE", seit, "SUBJECT", "hsvinside.de")
+            for uid in (daten[0].split() if typ == "OK" and daten and daten[0] else [])[-max_mails:]:
+                typ, teile = i.uid("FETCH", uid, "(BODY.PEEK[HEADER.FIELDS (SUBJECT MESSAGE-ID DATE)])")
+                kopf = next((t[1] for t in teile or [] if isinstance(t, tuple) and len(t) > 1), b"") if typ == "OK" else b""
+                k = email.message_from_bytes(kopf or b"", policy=policy.default)
+                if not DMARC_BETREFF.search(str(k.get("Subject") or "")):
+                    continue
+                mid = str(k.get("Message-ID") or "").strip()
+                try:
+                    jahr = str(parsedate_to_datetime(str(k.get("Date") or "")).year)
+                except Exception:
+                    jahr = str(date.today().year)
+                if mid:
+                    out.append({"message_id": mid, "jahr": jahr})
         finally:
             try:
                 i.logout()

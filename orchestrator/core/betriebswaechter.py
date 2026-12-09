@@ -231,9 +231,13 @@ def entscheiden(aktuell: list[str], zustand: dict, jetzt: datetime) -> tuple[lis
 
 
 def backup_info(systemctl_ausgabe: str, jetzt: datetime) -> dict | None:
-    """Aus `systemctl show luna-backup.service -p Result -p ExecMainExitTimestamp`: {ok, alter_h} oder None."""
+    """Aus `systemctl show luna-backup.service -p Result -p ExecMainExitTimestamp` (+ `luna-backup.timer -p LastTriggerUSec`):
+    {ok, alter_h} oder None. BF-128: Nach einem Neustart des MACO470 ist ExecMainExitTimestamp leer -- dann zaehlt der
+    letzte Lauf des Zeitplans (bleibt ueber Neustarts erhalten, `Persistent=yes`), sonst Fehlalarm „Backup ausgefallen“."""
     felder = dict(z.split("=", 1) for z in systemctl_ausgabe.splitlines() if "=" in z)
     ergebnis, ende = felder.get("Result", ""), felder.get("ExecMainExitTimestamp", "").strip()
+    if (not ende or ende == "n/a") and ergebnis == "success":
+        ende = felder.get("LastTriggerUSec", "").strip()
     if not ergebnis:
         return None
     if not ende or ende == "n/a":

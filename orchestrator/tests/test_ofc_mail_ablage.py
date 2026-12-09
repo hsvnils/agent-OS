@@ -256,3 +256,55 @@ class TestLauf(_Basis):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+# -- DMARC-Sammelberichte wegsortieren (CEO 2026-12-09) ---------------------------------------------------------------
+class DmarcImap:
+    KOEPFE = {
+        b"1": b"Subject: Report Domain: hsvinside.de Submitter: google.com Report-ID: 123\r\nMessage-ID: <d1@google.com>\r\nDate: Mon, 7 Dec 2026 01:00:00 +0000\r\n\r\n",
+        b"2": b"Subject: =?utf-8?q?Report_domain=3A_hsvinside=2Ede_Submitter=3A_web=2Ede?=\r\nMessage-ID: <d2@web.de>\r\nDate: Tue, 8 Dec 2026 01:00:00 +0000\r\n\r\n",
+        b"3": b"Subject: Frage zu hsvinside.de Mitgliedschaft\r\nMessage-ID: <m3@example.org>\r\nDate: Tue, 8 Dec 2026 09:00:00 +0000\r\n\r\n",
+    }
+
+    def __init__(self, p):
+        self.p = p
+
+    def login(self, *a):
+        pass
+
+    def select(self, ordner, readonly=False):
+        self.p.append(("select", ordner, readonly))
+        return "OK", [b"3"]
+
+    def uid(self, befehl, *args):
+        self.p.append((befehl,) + args)
+        if befehl == "SEARCH":
+            return "OK", [b"1 2 3"]
+        return "OK", [(b"x", self.KOEPFE[args[0]])]
+
+    def logout(self):
+        pass
+
+
+class TestDmarc(_Basis):
+    def test_1_nur_betreff_nie_inhalt(self):
+        p = []
+        pf = HsvInsideMail(ENV, imap_fabrik=lambda: DmarcImap(p))
+        self.assertEqual(pf.dmarc_berichte(), [{"message_id": "<d1@google.com>", "jahr": "2026"},
+                                               {"message_id": "<d2@web.de>", "jahr": "2026"}])   # Mitgliedermail bleibt
+        self.assertIn(("select", "INBOX", True), p)                                       # nur lesend
+        abrufe = [x for x in p if x[0] == "FETCH"]
+        self.assertTrue(abrufe and all("HEADER.FIELDS (SUBJECT MESSAGE-ID DATE)" in x[2] for x in abrufe))   # nie der Inhalt
+        self.assertIn("SUBJECT", [a for x in p if x[0] == "SEARCH" for a in x])
+
+    def test_2_lauf_sortiert_weg_auch_ohne_hauptablage(self):
+        class Pf(FakePf):
+            def dmarc_berichte(self):
+                return [{"message_id": "<d1@google.com>", "jahr": "2026"}]
+        pf = Pf([])
+        r = ofc_ablage.lauf(self.st, pf, env={})                                            # OFC_MAIL_ABLAGE aus
+        self.assertEqual((r["abgelegt"], pf.abgelegt), (1, [{"message_id": "<d1@google.com>", "ziel": ["LUNA", "DMARC", "2026"]}]))
+        self.assertEqual(self.st.stand()["abgelegt"]["<d1@google.com>"]["art"], "dmarc")
+        pf2 = Pf([])
+        self.assertTrue(ofc_ablage.lauf(self.st, pf2, env={"OFC_DMARC_ABLAGE": "0"})["aus"])   # abschaltbar
+        self.assertEqual(pf2.abgelegt, [])
