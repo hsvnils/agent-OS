@@ -132,5 +132,24 @@ class TestApi(ApiBasis):
         self.assertIn('data-act="sl-uebernehmen"', js)
 
 
+
+class TestKlappen(unittest.TestCase):
+    """CEO 2026-12-09: Unterpunkte der Saeulen ein-/aufklappbar, Standard zu, Zustand je Geraet gemerkt; Tabelle bleibt wischbar."""
+    def test_klappbar(self):
+        import re
+        from pathlib import Path as _P
+        web = _P(__file__).resolve().parents[1] / "channels" / "web" / "static"
+        js, css = (web / "app-v2.js").read_text(encoding="utf-8"), (web / "style-v2.css").read_text(encoding="utf-8")
+        sl = js.split("async function finSaeulen(")[1].split("\nasync function ")[0]
+        self.assertIn('class="v2-sl-unter${SL_AUF.has(code) ? "" : " v2-sl-zu"}"', sl)            # Standard: zu
+        self.assertIn('data-act="sl-auf"', sl)
+        self.assertNotRegex(sl, r"<tr[^>]*data-act")                                            # Knopf in der Zelle, Zeile nicht klickbar
+        self.assertIn('case "sl-auf": return slKlappen(id, el);', js)
+        self.assertIn('localStorage.setItem("luna-sl-auf"', js)
+        ohne = re.sub(r"/\*.*?\*/", "", css, flags=re.S)
+        self.assertIn(".v2-sl-tab tr.v2-sl-zu { display: none; }", ohne)
+        self.assertIn('.v2-sl-auf[aria-expanded="true"] { transform: rotate(90deg); }', ohne)
+
+
 if __name__ == "__main__":
     unittest.main()

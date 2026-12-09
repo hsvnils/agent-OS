@@ -4650,18 +4650,30 @@ async function finUebersicht(u) {
 /* ---- Erlös-Säulen (MONETARISIERUNG M1): Einnahmen, Kosten und Stunden je Säule; EÜR bleibt unverändert ---- */
 const SL_FARBE = { S1: "#2f7dd1", S2: "#7b5cd6", S3: "#1f9d6b", S4: "#e08a00", S5: "#d0417a", S6: "#6b7a8c", ohne: "#b9c0c9" };
 let SL = null;
+/* CEO 2026-12-09: Unterpunkte der Saeulen ein-/aufklappbar (Standard zu, Zustand je Geraet gemerkt) */
+const SL_AUF = new Set((() => { try { return JSON.parse(localStorage.getItem("luna-sl-auf") || "[]"); } catch (e) { return []; } })());
+function slKlappen(code, el) {
+  SL_AUF.has(code) ? SL_AUF.delete(code) : SL_AUF.add(code);
+  const auf = SL_AUF.has(code);
+  document.querySelectorAll(`#v2-app tr.v2-sl-unter[data-gruppe="${CSS.escape(code)}"]`).forEach(r => r.classList.toggle("v2-sl-zu", !auf));
+  if (el) { el.setAttribute("aria-expanded", auf ? "true" : "false"); el.title = auf ? "Unterpunkte zuklappen" : "Unterpunkte aufklappen"; }
+  try { localStorage.setItem("luna-sl-auf", JSON.stringify([...SL_AUF])); } catch (e) { /* ohne Speicher: nur fuer diese Sitzung */ }
+}
 async function finSaeulen(jahr) {
   const d = SL = await jget(`/api/finanzen/saeulen?jahr=${jahr}`);
   if (!d || !d.gruppen) return tile("Säulen", emptyRow("Säulen nicht erreichbar."), "w12");
   const h = (m) => m ? dauerTxt(m) : "–", eh = (x) => x.euro_je_stunde_cent == null ? "–" : cent2eur(x.euro_je_stunde_cent);
-  const zeile = (x, unter) => `<tr${unter ? ' class="v2-sl-unter"' : ""}><td>${unter ? "" : `<i class="v2-sl-punkt" style="background:${SL_FARBE[x.gruppe] || SL_FARBE.ohne}"></i>`}${unter ? esc(x.name) : `<b>${esc(x.name)}</b>`}</td>
+  const zeile = (x, unter, code, klapp) => `<tr${unter ? ` class="v2-sl-unter${SL_AUF.has(code) ? "" : " v2-sl-zu"}" data-gruppe="${esc(code)}"` : ""}><td>${unter ? "" : (klapp
+      ? `<button class="v2-sl-auf" data-act="sl-auf" data-id="${esc(code)}" aria-expanded="${SL_AUF.has(code)}" title="Unterpunkte ${SL_AUF.has(code) ? "zuklappen" : "aufklappen"}">›</button>`
+      : `<span class="v2-sl-auf-platz"></span>`) + `<i class="v2-sl-punkt" style="background:${SL_FARBE[x.gruppe] || SL_FARBE.ohne}"></i>`}${unter ? esc(x.name) : `<b>${esc(x.name)}</b>`}</td>
     <td style="text-align:right">${esc(cent2eur(x.einnahmen_cent))}</td><td style="text-align:right">${x.ausgaben_cent ? "−" + esc(cent2eur(x.ausgaben_cent)) : "–"}</td>
     <td style="text-align:right">${unter ? esc(cent2eur(x.db_cent)) : `<b>${esc(cent2eur(x.db_cent))}</b>`}</td><td style="text-align:right" title="erfasst ${esc(h(x.minuten_erfasst))} · geschätzt ${esc(h(x.minuten_geschaetzt))}">${esc(h(x.minuten))}</td><td style="text-align:right">${esc(eh(x))}</td></tr>`;
   const leer = (x) => !x.einnahmen_cent && !x.ausgaben_cent && !x.minuten;
-  const rows = d.gruppen.map(g => zeile(g, false) + (g.teile || []).filter(t => !leer(t) || !t.name.includes("gemeinsam")).map(t => zeile(t, true)).join("")).join("");
+  const rows = d.gruppen.map(g => { const teile = (g.teile || []).filter(t => !leer(t) || !t.name.includes("gemeinsam"));
+    return zeile(g, false, g.code, teile.length > 0) + teile.map(t => zeile(t, true, g.code)).join(""); }).join("");
   const o = d.ohne, gem = o.ausgaben_cent;
   const tabelle = `<small class="v2-sub v2-sl-wisch">← seitlich wischen: Kosten, Deckungsbeitrag, Stunden, € je Stunde</small><div class="v2-tab-scroll"><table class="v2-table v2-sl-tab"><thead><tr><th>Säule</th><th style="text-align:right">Einnahmen</th><th style="text-align:right">Direkte Kosten</th><th style="text-align:right">Deckungsbeitrag</th><th style="text-align:right">Stunden</th><th style="text-align:right">€ je Stunde</th></tr></thead>
-    <tbody>${rows}<tr class="v2-sl-ohne"><td><i class="v2-sl-punkt" style="background:${SL_FARBE.ohne}"></i>Nicht zugeordnet</td><td style="text-align:right">${esc(cent2eur(o.einnahmen_cent))}</td><td></td><td></td><td style="text-align:right">${esc(h(o.minuten))}</td><td></td></tr>
+    <tbody>${rows}<tr class="v2-sl-ohne"><td><span class="v2-sl-auf-platz"></span><i class="v2-sl-punkt" style="background:${SL_FARBE.ohne}"></i>Nicht zugeordnet</td><td style="text-align:right">${esc(cent2eur(o.einnahmen_cent))}</td><td></td><td></td><td style="text-align:right">${esc(h(o.minuten))}</td><td></td></tr>
     <tr class="v2-sl-ohne"><td>Gemeinkosten (Ausgaben ohne Säule)</td><td></td><td style="text-align:right">${gem ? "−" + esc(cent2eur(gem)) : "–"}</td><td></td><td></td><td></td></tr></tbody>
     <tfoot><tr><td><b>Summe</b></td><td style="text-align:right"><b>${esc(cent2eur(d.summe.einnahmen_cent))}</b></td><td style="text-align:right"><b>−${esc(cent2eur(d.summe.ausgaben_cent))}</b></td><td style="text-align:right"><b>${esc(cent2eur(d.summe.gewinn_cent))}</b></td><td style="text-align:right"><b>${esc(h(d.summe.minuten))}</b></td><td></td></tr></tfoot></table></div>
     <small class="v2-sub">${d.stimmig ? "✓ Summe der Säulen = Einnahmen laut Finanzen." : "⚠️ Summe der Säulen weicht von den Einnahmen ab – bitte melden."} Deckungsbeitrag = Einnahmen minus Kosten, die der Säule zugeordnet sind. Gewinn = Summe der Deckungsbeiträge minus Gemeinkosten. ${esc(d.hinweis)}</small>`;
@@ -8378,6 +8390,7 @@ async function handleAct(act, el) {
     case "ofc-auff-start": return ofcAuffAktion("start", "", false, val);
     case "ofc-auff-stopp": return ofcAuffAktion("stopp");
     case "ofc-auff-einzeln": return ofcAuffAktion("einzeln", id, val === "erneut");
+    case "sl-auf": return slKlappen(id, el);
     case "ofc-erin-vorschau": return ofcAuffVorschau("erinnerung");
     case "ofc-v-mm-senden": return ofcVMitgliedschaftSenden(id, val, el);
     case "ofc-v-mm-nein": return closeModal();

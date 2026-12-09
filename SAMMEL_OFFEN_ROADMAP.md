@@ -56,6 +56,7 @@ Wer: **CEO** = Schritt bei dir, **Claude** = Schritt bei mir, **beide** = erst d
 | S19 | Twitch: Bestandsaufnahme wie bei Meta (welche Zahlen, welcher Zugang, Kosten), dann Plan (neu, CEO 2026-12-08) | Claude | `SOCIAL_ZAHLEN_NETZ_ROADMAP.md` | - | ⏳ |
 | S20 | Mitglieder des Instagram-Broadcast-Kanals: keine Schnittstelle -- Eintragsfeld + woechentliches To-do bauen? (Entscheidung) | CEO | `POSTINGS_ROADMAP.md` (abgeschlossen) | - | ⏳ wartet auf Entscheidung |
 | S21 | Postings: naechtliches Nachholen alter Beitraege und Speicherbedarf pruefen (To-do A-19ea469a, 12.12.) | Claude | `POSTINGS_ROADMAP.md` (abgeschlossen) | - | ⏳ Beobachtung |
+| S22 | Saeulen: Soll/Ist je Saeule (Ziele aus „Plan & Meilensteine“ in der Saeulen-Tabelle), Erklaerung wie der Bereich funktioniert und was die naechsten Ziele sind (neu, CEO 2026-12-09: „aktuell fuer mich noch nicht klar“) | Claude | `MONETARISIERUNG_ROADMAP.md` | - | ⏳ |
 
 ## Nicht-Scope
 
