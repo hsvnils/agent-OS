@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-09 09:57] — Claude Code
+- **Was:** Roadmap `OFC_NACHRICHTEN_ROADMAP.md` angelegt (Plan, Status geplant): Nachrichtenverlauf je Mitglied aus moin@, Analyse (heutige Absender-Grenze PayPal/Eventim/HSV, Vorbild nils@ K6), Entscheidungen E-N1 bis E-N7, Etappen N0-N4; im Roadmap-Verzeichnis eingetragen. Nichts umgesetzt, kein Zugriff auf Mitgliedermails.
+- **Warum:** CEO 2026-12-09: „Mails von Mitgliedern an den Mitgliedern im System abspeichern … gesamten Nachrichtenverlauf … sehen“.
+- **Betroffen:** `OFC_NACHRICHTEN_ROADMAP.md` (neu), `ROADMAP.md`
+
 ## [2026-12-09 09:51] — Claude Code
 - **Was:** Nach Neustart des MACO470 (CEO) geprueft (read-only): `/mnt/nas-clips` wieder lesbar, `cutter-worker` aktiv, Timer `luna-reel-nacht` 10.12. 03:00 und `luna-backup` 03:20 geplant; Nachtlauf 09.12. 03:02 war noch erfolgreich (Reel eingereicht). BF-127 eingetragen.
 - **Warum:** CEO 2026-12-09: „MACO wurde neugestartet“.

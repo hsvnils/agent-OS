@@ -1,0 +1,102 @@
+# Roadmap: OFC-Nachrichtenverlauf -- alle Mails mit einem Mitglied am Mitglied in LUNA-OS
+
+- Status: geplant
+- Stand: 2026-12-09
+- Arbeitsbranch: `ai/plan-mitglieder-nachrichten` (Plan); Umsetzung je Etappe auf eigenem Branch `ai/ofc-nachrichten-n<n>`
+- Basiscommit: `473a739`
+- Naechster Schritt: CEO beantwortet E-N1 bis E-N7 (vor allem E-N1 Zugriff, E-N3 Gesendet-Ordner) und gibt Go je Etappe.
+  Vorher nichts umsetzen; kein Zugriff auf Mitgliedermails.
+- Hinweis: Diese Roadmap ist ein geplanter Ablauf und wird nur durch einen ausdruecklichen CEO-Auftrag zur aktuellen Arbeit.
+  Sie aktiviert keine Umsetzung automatisch.
+
+## Auftrag (CEO, 2026-12-09)
+
+„Ich wuerde gern die Mails von Mitgliedern an den Mitgliedern im System abspeichern. Dann kann ich im System den gesamten
+Nachrichtenverlauf mit einem Mitglied sehen.“
+
+## Analyse (read-only, 2026-12-09)
+
+- **Heute liest LUNA aus moin@ bewusst nur Mails von PayPal, Eventim und HSV** (`governance/allinkl_mail.py`
+  `HsvInsideMail.posteingang`, Absender-Domains `HSVINSIDE_ABSENDER_STANDARD`, Zeile 351; Server-Suche nach `FROM`, Kopf wird
+  nachgeprueft, erst dann der Inhalt geladen). Ordner Gesendet/Entwuerfe/Papierkorb/Spam werden nie gelesen. Das ist eine
+  CISO-Auflage (`governance/zugriffs-policy.md`, Zeile 35) -- Mitgliedermails sind damit **ein neuer Zugriff** (CEO-Tor).
+- **Vorbild gibt es schon:** Postfach nils@ (KONTAKTE K6, `NilsMail`, CISO-Pruefung 2026-11-19 / Erweiterung 2026-12-02):
+  zuerst nur die Kopfzeilen From bzw. To/Cc lesen, den Inhalt **nur** laden, wenn die Adresse zu einem Kontakt in LUNA gehoert;
+  private Mails werden nie heruntergeladen; readonly; abschaltbar; Tests mit Gegenproben. Dasselbe Muster passt hier.
+- **Ausgehende Mails:** LUNA protokolliert eigene Mails an Mitglieder (`ofc_mail`, `ofc_mitglied_mail`) **ohne Mailtext**
+  (bisherige Regel). Kopien aller gesendeten Mails liegen aber im Ordner „Gesendet“ von moin@ -- auch die, die der CEO von Hand
+  (z. B. im Mailprogramm) schreibt. Fuer einen vollstaendigen Verlauf ist „Gesendet“ die beste Quelle.
+- **Zuordnung:** E-Mail-Adresse im LUNA-Verzeichnis (Feld `email`, zusaetzlich `paypal`) -> Mitglied. Gilt auch fuer Anfragen
+  und Archiv (ehemalige Mitglieder).
+- **Loeschfristen:** MP10 (`core/ofc_loeschung.py`) macht persoenliche Felder unkenntlich; gespeicherte Nachrichten muessen dort
+  mit geloescht werden (E29: ehemalige Mitglieder bis Ende des Folgejahres).
+- **Keine KI:** Nachrichten gehen an kein Modell und nicht per Telegram (nur ein Hinweis „neue Mail von Nr. X“, falls gewuenscht).
+
+## Entscheidungen fuer den CEO
+
+| Nr. | Frage | Empfehlung |
+|---|---|---|
+| E-N1 | Zugriff: Darf LUNA Mails von Mitgliedern aus moin@ lesen? (neuer Zugriff, CISO-Auflagen) | **Ja, nach dem nils@-Muster:** erst nur Absender-Kopf, Inhalt nur bei Adresse aus dem Verzeichnis; alles andere wird nie geladen; readonly, nichts verschieben/markieren; Schalter `OFC_NACHRICHTEN=0`. |
+| E-N2 | Wessen Mails? | Aktive Mitglieder, offene Anfragen **und** Archiv (ehemalige) -- jeweils ueber `email` und `paypal`. |
+| E-N3 | Ausgang: woher? | **Ordner „Gesendet“ von moin@** lesen (nur Mails an Adressen aus dem Verzeichnis) -- zeigt alles, auch von Hand geschriebene Mails. Die bisherige Regel „Protokoll ohne Mailtext“ bleibt fuer `ofc_mail`; der Text kommt aus „Gesendet“. |
+| E-N4 | Rueckwirkend? | **Alle vorhandenen Mails** in moin@ einmalig einlesen, danach laufend im 15-Minuten-Takt. |
+| E-N5 | Anhaenge? | Speichern auf der NAS (`fanclub/nachrichten/`, im Backup), je Datei bis 10 MB, nur PDF/Bilder/Office; groessere nur als Name und Groesse. |
+| E-N6 | Aufbewahrung? | Wie die Mitgliedsdaten: Loeschung mit MP10 (ehemalige ab Ende des Folgejahres, „auf Wunsch“ sofort). |
+| E-N7 | Hinweis bei neuer Mail eines Mitglieds? | Zaehler in der Glocke von LUNA-OS (ohne Namen/Text), **kein** Telegram mit Inhalt. Antworten aus LUNA-OS heraus: spaeter, eigene Etappe. |
+
+Recht/Datenschutz: Die Datenschutzerklaerung des Fanclubs sollte die Speicherung der Korrespondenz nennen (Zweck: Vereins-
+verwaltung). Der CLO-Agent liefert dazu nur einen Entwurf; die Freigabe bleibt beim CEO (AGENTS.md 4).
+
+## Etappen
+
+### N0 Bestandsaufnahme (klein, Risiko niedrig -- nur lesend, nur Zahlen)
+- Nach Freigabe E-N1: zaehlen, wie viele Mails in moin@ (alle Ordner inkl. Gesendet) zu Adressen aus dem Verzeichnis gehoeren,
+  Zeitraum, Anhaenge -- **nur Zahlen**, nichts gespeichert, kein Inhalt geladen.
+- Gate: Zahlen dem CEO gezeigt.
+
+### N1 Eingang speichern (mittel, Risiko mittel -- neuer Zugriff)
+- `HsvInsideMail`: neue Lesefunktion nach dem nils@-Muster (Kopf zuerst, Inhalt nur bei bekannter Adresse), CISO-Auflagen als
+  Tests mit Gegenproben. Speicher `fanclub/nachrichten/` (NAS, Backup): je Mail Datum, Richtung, Adresse, Betreff, Text (aus
+  HTML bereinigt), Anhaenge laut E-N5, Zuordnung zum Mitglied; Ereignis im Fanclub-Speicher; nie doppelt (Message-ID).
+- Laufend im 15-Minuten-Lauf von `luna-os`; einmaliger Rueckblick laut E-N4.
+- Gate: Tests, Doku (`docs/datenfluesse.md`, `governance/zugriffs-policy.md`), Probe mit echten Daten nur als Zahlen.
+
+### N2 Ausgang aus „Gesendet“ (klein, Risiko niedrig)
+- Ordner „Gesendet“ lesen (nur Mails an Adressen aus dem Verzeichnis), gleiche Ablage mit Richtung „raus“.
+- Gate: Tests; Zahlen-Probe.
+
+### N3 Anzeige am Mitglied (mittel, Risiko niedrig -- Oberflaeche)
+- Im Mitglied (👥 Mitglieder -> Mitglied oeffnen) Reiter „✉️ Nachrichten“: Verlauf chronologisch wie ein Chat (rein links,
+  raus rechts), Betreff, Datum, Anhaenge zum Oeffnen, Suche; Zaehler neuer Mails in der Glocke (E-N7).
+- Gate: Beispielbilder (iPhone, iPad, Rechner) vor dem Einbau, CEO-OK.
+
+### N4 Loeschen und Aufraeumen (klein, Risiko mittel -- Loeschen = CEO-Tor)
+- MP10 erweitert: Nachrichten und Anhaenge der Person werden mit geloescht (nur nach CEO-Bestaetigung wie bisher).
+- Gate: Tests mit Gegenprobe.
+
+Reihenfolge: N0 -> N1 -> N2 -> N3 -> N4.
+
+## Scope / Nicht-Scope
+
+- Scope: Postfach moin@hsvinside.de, Mails mit Adressen aus dem LUNA-Verzeichnis, Anzeige nur fuer den CEO.
+- Nicht-Scope: andere Postfaecher, Antworten aus LUNA-OS (spaeter), KI-Auswertung der Inhalte, Weitergabe per Telegram,
+  Verschieben/Loeschen von Mails im Postfach, WhatsApp-Nachrichten.
+
+## Risiko und Umkehrbarkeit
+
+Neuer Lesezugriff auf persoenliche Korrespondenz -> CISO-Auflagen, Schalter zum Abschalten, nur CEO sieht die Daten.
+Gespeicherte Nachrichten sind loeschbar (N4); im Postfach selbst wird nichts veraendert.
+
+## Gate je Etappe
+
+Tests mit Gegenprobe, volle Suite gruen, Doku-Check gruen, Deploy mit Readback; Oberflaeche zuerst als Beispielbilder.
+
+## Dokumentationspflicht
+
+`projekt_changelog.md`, `docs/datenfluesse.md` (neuer Lesezugriff), `governance/zugriffs-policy.md` (Auflagen),
+`docs/entscheidungs-register.md` (E-N1 bis E-N7), `UI.md`, `OFC_PORTAL_ROADMAP.md` (Verweis MP10).
+
+## Definition of Done
+
+Am Mitglied ist der vollstaendige Mailverlauf (rein und raus, mit Anhaengen) sichtbar, neue Mails erscheinen binnen 15 Minuten,
+Loeschung mit MP10 funktioniert, CEO-Abnahme.
