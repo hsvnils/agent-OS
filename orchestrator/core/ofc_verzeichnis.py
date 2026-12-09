@@ -190,6 +190,15 @@ def beitrag_fuer(mitgliedschaft: str, foerder_betrag: str = "") -> str:
     return ""
 
 
+def naechste_zahlung_fuer(mitgliedschaft: str, heute=None) -> str:
+    """CEO 2026-12-09: Standard -> leer (kein Beitrag); Gold/Foerder -> naechstes Beitragsjahr (ab November das Folgejahr),
+    im Format der bisherigen Eintraege („2027“)."""
+    if mitgliedschaft not in ("gold", "foerder"):
+        return ""
+    from .ofc_mitgliedschaft_mail import beitragsjahr
+    return str(beitragsjahr(heute))
+
+
 def speichern(store, pid: str, daten: dict, *, von: str = "") -> dict:
     """Mitglied anlegen (pid leer) oder aendern. Gespeichert werden nur geaenderte Felder (Verlauf)."""
     st = store.stand()
@@ -201,9 +210,12 @@ def speichern(store, pid: str, daten: dict, *, von: str = "") -> dict:
         neu[k] = bool(v) if k == "vorstand" else str(v if v is not None else "").strip()[:500]
         if k == "hsv_mitglied":                                    # E9d: Auswahl Ja/Nein
             neu[k] = neu[k].lower()
-    if alt and "mitgliedschaft" in neu and neu["mitgliedschaft"] != (alt.get("mitgliedschaft") or "") \
-            and str(neu.get("beitrag", alt.get("beitrag") or "")).strip() == str(alt.get("beitrag") or "").strip():
+    wechsel = alt and "mitgliedschaft" in neu and neu["mitgliedschaft"] != (alt.get("mitgliedschaft") or "")
+    unveraendert = lambda k: str(neu.get(k, alt.get(k) or "")).strip() == str(alt.get(k) or "").strip()
+    if wechsel and unveraendert("beitrag"):
         neu["beitrag"] = beitrag_fuer(neu["mitgliedschaft"], str(neu.get("foerder_betrag", alt.get("foerder_betrag") or "")))
+    if wechsel and unveraendert("naechste_zahlung"):          # CEO 2026-12-09: auch „naechste Zahlung“ anpassen
+        neu["naechste_zahlung"] = naechste_zahlung_fuer(neu["mitgliedschaft"])
     voll = (alt or {}) | neu
     if not alt:
         voll.setdefault("status", "mitglied")
