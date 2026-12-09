@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-09 09:26] — Claude Code
+- **Was:** Merge `ai/ofc-mitgliedschaft-mail` nach main (B6 + BF-126), Suite 2269 gruen, Branch geloescht; Deploy vorbereitet.
+- **Warum:** CEO 2026-12-09: „Push gemacht, Go fuer Merge, Push und Deploy“.
+- **Betroffen:** main; `orchestrator/core/ofc_mitgliedschaft_mail.py`, `orchestrator/channels/web/*`, `orchestrator/tests/test_reel_aufraeumen.py`
+
 ## [2026-12-09 09:06] — Claude Code
 - **Was:** OFC B6: Nach geaenderter Mitgliedschaft im Verzeichnis oeffnet LUNA-OS die Vorschau einer Benachrichtigung an das Mitglied (Standard: kein Beitrag mehr; Gold/Foerder: offener Beitrag mit Verwendungszweck), Senden nur per Klick, je Aenderung einmal, 30 je Stunde gemeinsam. Neues Modul `ofc_mitgliedschaft_mail.py`, Endpunkte, Dialog; Texte vom CEO freigegeben.
 - **Warum:** CEO 2026-12-09: „Wenn ich die Mitgliedschaft eines Mitglieds aendere, soll es eine Benachrichtigungsmail … geben“; „Passt, bau B6 final ein“.
