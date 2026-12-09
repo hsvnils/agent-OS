@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-09 12:37] — Claude Code
+- **Was:** Deploy Umbenennung U2 geprueft (read-only): md5 der 6 Dateien NAS = main; `docker compose config` im echten Ordner loest die relativen Pfade auf `/volume1/docker/ki-unternehmen` auf (keine Aenderung am Betrieb, Container nicht angefasst). Pruefung des Backups mit Ordner-Erkennung: morgen frueh.
+- **Warum:** CEO 2026-12-09: „Deploy gemacht“.
+- **Betroffen:** NAS (nur Code); `projekt_changelog.md`
+
 ## [2026-12-09 12:34] — Claude Code
 - **Was:** Merge `ai/umbenennung-u2` nach main, Suite 2303 gruen, Branch geloescht; Deploy vorbereitet (nur Code-Sync, kein Neustart). Backup-Skript auf dem MACO470 nutzt ab heute Nacht die Ordner-Erkennung.
 - **Warum:** CEO 2026-12-09: „Go“ (Merge, Push und Deploy).
