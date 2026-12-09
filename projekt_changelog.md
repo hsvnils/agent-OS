@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-09 10:21] — Claude Code
+- **Was:** Deploy DMARC-Ablage geprueft (read-only): md5 der 3 Dateien NAS = main; erster Ablage-Lauf nach dem Neustart (10:21) hat 16 DMARC-Berichte als gelesen markiert und nach `LUNA/DMARC/2026` verschoben (alle verschoben, nichts geloescht). Waechter-Probe: keine Befunde.
+- **Warum:** CEO 2026-12-09: „Deploy gemacht“.
+- **Betroffen:** NAS `luna-os`, Postfach moin@ (Ordner `LUNA/DMARC/2026`); `projekt_changelog.md`
+
 ## [2026-12-09 10:08] — Claude Code
 - **Was:** Merge `ai/waechter-backup-neustart` nach main (BF-128 + DMARC-Ablage), Suite 2274 gruen, Branch geloescht; Deploy vorbereitet (DMARC-Ablage laeuft in `luna-os`).
 - **Warum:** CEO 2026-12-09: „Push gemacht, Go fuer Merge, Push und Deploy“.
