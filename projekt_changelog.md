@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-09 10:06] — Claude Code
+- **Was:** (1) BF-128 behoben: Waechter wertet nach einem Neustart des MACO470 den letzten Backup-Lauf ueber den Timer (`LastTriggerUSec`) statt Fehlalarm. (2) DMARC-Sammelberichte (DNS `_dmarc.hsvinside.de` rua -> moin@) werden im 15-Minuten-Lauf der Mail-Ablage nur am Betreff erkannt, als gelesen markiert und nach `LUNA/DMARC/<Jahr>` verschoben (nie Inhalt laden, nie loeschen, `OFC_DMARC_ABLAGE` Standard an).
+- **Warum:** Fehlalarm „Backup ausgefallen“ am 09.12. 08:59; CEO 2026-12-09: „kuemmere dich um diese DMARC-Mails, dass du die wegsortierst. Die nerven mich“.
+- **Betroffen:** `orchestrator/core/betriebswaechter.py`, `deploy/luna_waechter.py`, `orchestrator/governance/allinkl_mail.py`, `orchestrator/core/ofc_ablage.py`, `orchestrator/tests/test_betriebswaechter.py`, `orchestrator/tests/test_ofc_mail_ablage.py`, `governance/zugriffs-policy.md`, `docs/datenfluesse.md`, `docs/bekannte-fehler.md`, `docs/entscheidungs-register.md`
+
 ## [2026-12-09 10:02] — Claude Code
 - **Was:** Merge `ai/waechter-laufwerk` (Laufwerks-Pruefung) und `ai/plan-mitglieder-nachrichten` (Roadmap OFC-Nachrichtenverlauf) nach main; Konflikte in Changelog und Entscheidungsregister aufgeloest (beide Seiten behalten); Suite 2272 gruen; Branches geloescht. Waechter wirkt auf dem MACO470 ab dem naechsten Lauf (laeuft aus dem Repo), kein NAS-Deploy noetig.
 - **Warum:** CEO 2026-12-09: „Push gemacht, Go fuer Merge“.

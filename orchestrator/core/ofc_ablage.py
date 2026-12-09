@@ -20,12 +20,17 @@ from . import ofc
 TAGE = 120
 FERTIG_EINGANG = ("auto", "manuell", "ignoriert", "info")
 FERTIG_ZAHLUNG = ("auto", "manuell", "ignoriert", "info")
-ART_ORDNER = {"paypal": "PayPal", "hsv": "HSV-Tickets"}
+ART_ORDNER = {"paypal": "PayPal", "hsv": "HSV-Tickets", "dmarc": "DMARC"}
 
 
 def an(env=None) -> bool:
     """Schalter `OFC_MAIL_ABLAGE` (Standard aus; an nach der Vorab-Zaehlung durch den CEO)."""
     return ((env if env is not None else os.environ).get("OFC_MAIL_ABLAGE") or "0").strip().lower() in ("1", "ja", "an", "true")
+
+
+def dmarc_an(env=None) -> bool:
+    """CEO 2026-12-09: DMARC-Sammelberichte immer wegsortieren (`LUNA/DMARC/<Jahr>`); abschaltbar mit `OFC_DMARC_ABLAGE=0`."""
+    return ((env if env is not None else os.environ).get("OFC_DMARC_ABLAGE") or "1").strip().lower() not in ("0", "nein", "aus", "false")
 
 
 def _jahr(roh: bytes) -> str:
@@ -138,16 +143,23 @@ def vorschau(store, postfach) -> dict:
 
 
 def lauf(store, postfach, *, env=None, von: str = "auto") -> dict:
-    """Im 15-Minuten-Lauf (nach Import und Zuordnung): erledigte Mails ablegen. Nur mit `OFC_MAIL_ABLAGE=1`."""
-    if not an(env):
+    """Im 15-Minuten-Lauf (nach Import und Zuordnung): erledigte Mails ablegen (nur mit `OFC_MAIL_ABLAGE=1`) und DMARC-
+    Sammelberichte wegsortieren (CEO 2026-12-09, Standard an, `OFC_DMARC_ABLAGE=0` schaltet ab)."""
+    haupt, dmarc = an(env), dmarc_an(env)
+    if not haupt and not dmarc:
         return {"ok": True, "aus": True, "abgelegt": 0}
     if not postfach.verfuegbar():
         return {"ok": False, "hinweis": "Postfach moin@ ist nicht eingerichtet."}
-    p = plan(store, postfach.posteingang(tage=TAGE, nur_ordner=("INBOX",)))
-    if not p["ablegen"]:
-        return {"ok": True, "abgelegt": 0, "fehler": 0}
-    art = {x["message_id"]: x["art"] for x in p["ablegen"]}
-    r = postfach.ablegen([{"message_id": x["message_id"], "ziel": x["ziel"]} for x in p["ablegen"]], ofc_freigabe=True)
+    ablegen = plan(store, postfach.posteingang(tage=TAGE, nur_ordner=("INBOX",)))["ablegen"] if haupt else []
+    if dmarc and hasattr(postfach, "dmarc_berichte"):
+        schon = {x["message_id"] for x in ablegen}
+        ablegen += [{"message_id": b["message_id"], "ziel": ["LUNA", ART_ORDNER["dmarc"], b["jahr"]], "art": "dmarc"}
+                    for b in postfach.dmarc_berichte() if b["message_id"] not in schon]
+    aus = {} if haupt else {"aus": True}
+    if not ablegen:
+        return {"ok": True, "abgelegt": 0, "fehler": 0} | aus
+    art = {x["message_id"]: x["art"] for x in ablegen}
+    r = postfach.ablegen([{"message_id": x["message_id"], "ziel": x["ziel"]} for x in ablegen], ofc_freigabe=True)
     frueher = store.stand().get("abgelegt") or {}
     for a in r.get("abgelegt") or []:
         alt = frueher.get(a["message_id"][:200]) or {}
@@ -155,4 +167,4 @@ def lauf(store, postfach, *, env=None, von: str = "auto") -> dict:
             continue                                        # nur gelesen wie beim letzten Lauf -> nicht erneut protokollieren
         store.erfassen("ofc_mail_abgelegt", {"message_id": a["message_id"][:200], "art": art.get(a["message_id"], ""),
                                               "ordner": a.get("ordner", ""), "verschoben": bool(a.get("verschoben"))}, von=von)
-    return {"ok": bool(r.get("ok")), "abgelegt": len(r.get("abgelegt") or []), "fehler": r.get("fehler", 0)}
+    return {"ok": bool(r.get("ok")), "abgelegt": len(r.get("abgelegt") or []), "fehler": r.get("fehler", 0)} | aus
