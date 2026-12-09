@@ -285,6 +285,8 @@ das einzige Design. UI-V2 ist ein **helles, glasiges, dashboard-/sektionsbasiert
   B4: Abschnitt „🔔 Erinnerung“ in derselben Kachel (`.v2-ofc-erin`, Trennlinie oben): Stand, „Erinnerung ansehen“, „Automatik aus/an“, „Anhalten“; Zeilen-Badge „🔔 erinnert <Datum>“.
   B5: Abschnitt „✂️ Kuendigung“ (vor dem 15.01. nur Hinweis und Vorschau, danach „Alle N kuendigen“), Reiter „Vorgemerkt“,
   Zeilen-Knopf „✂️ kuendigen“ und rote Badges „zur Kuendigung vorgemerkt“ / „gekuendigt <Datum>“.
+  B6: Nach „Speichern“ im Mitglieder-Dialog mit geaenderter Mitgliedschaft oeffnet sich sofort die Mail-Vorschau (An, Betreff,
+  Text) mit „📧 Senden“ / „Nicht senden“; ohne Adresse oder im Archiv nur ein Hinweis.
 - **UI_FEINSCHLIFF F6 (CEO 2026-12-07) -- Kartenraster:** `.v2-cards` ab 621 px automatisch als Mauerwerk (`mauerwerk`), iPad
   2 Spalten, iPhone 1 Spalte; lange Texte in Karten mit `.v2-kuerzen` + Knopf `.v2-mehr` (`data-act="mehr-zeigen"`). Fremdtexte mit
   HTML-Codes vor dem Ausliefern umwandeln (Beispiel `_ohne_html_codes` in `app.py`), die Oberflaeche maskiert selbst.

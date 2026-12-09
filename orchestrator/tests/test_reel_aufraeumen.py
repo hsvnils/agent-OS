@@ -95,6 +95,9 @@ class TestBremse(unittest.TestCase):
         self.assertIsNone(reel_daily.gebremst(aus))
         self.assertEqual(aus.gemeldet, [])
         self.assertIsNone(reel_daily.gebremst(Br(None)))                                        # LUNA-OS weg: schneiden
+        nie_archiv = mock.patch.object(reel_daily, "clip_texte_nachts", return_value=[])   # BF-126: nie das echte Clip-Archiv
+        nie_archiv.start()
+        self.addCleanup(nie_archiv.stop)
         with mock.patch.object(reel_daily, "gebremst", return_value={"wartet": 11}), \
                 mock.patch.object(reel_daily, "lauf", side_effect=AssertionError("darf nicht schneiden")):
             self.assertEqual(reel_daily.main(["--einreichen"]), 0)
