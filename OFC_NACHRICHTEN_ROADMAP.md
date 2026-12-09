@@ -4,8 +4,8 @@
 - Stand: 2026-12-09
 - Arbeitsbranch: `ai/plan-mitglieder-nachrichten` (Plan); Umsetzung je Etappe auf eigenem Branch `ai/ofc-nachrichten-n<n>`
 - Basiscommit: `473a739`
-- Naechster Schritt: CEO beantwortet E-N1 bis E-N7 (vor allem E-N1 Zugriff, E-N3 Gesendet-Ordner) und gibt Go je Etappe.
-  Vorher nichts umsetzen; kein Zugriff auf Mitgliedermails.
+- Naechster Schritt: E-N1 bis E-N7 entschieden (CEO 2026-12-09: wie empfohlen). Offen: E-N8 (nils@hsvinside.de -- eigenes
+  Postfach oder Weiterleitung?). Dann Go fuer N0 (nur Zahlen). Vorher kein Zugriff auf Mitgliedermails.
 - Hinweis: Diese Roadmap ist ein geplanter Ablauf und wird nur durch einen ausdruecklichen CEO-Auftrag zur aktuellen Arbeit.
   Sie aktiviert keine Umsetzung automatisch.
 
@@ -36,13 +36,14 @@ Nachrichtenverlauf mit einem Mitglied sehen.“
 
 | Nr. | Frage | Empfehlung |
 |---|---|---|
-| E-N1 | Zugriff: Darf LUNA Mails von Mitgliedern aus moin@ lesen? (neuer Zugriff, CISO-Auflagen) | **Ja, nach dem nils@-Muster:** erst nur Absender-Kopf, Inhalt nur bei Adresse aus dem Verzeichnis; alles andere wird nie geladen; readonly, nichts verschieben/markieren; Schalter `OFC_NACHRICHTEN=0`. |
-| E-N2 | Wessen Mails? | Aktive Mitglieder, offene Anfragen **und** Archiv (ehemalige) -- jeweils ueber `email` und `paypal`. |
-| E-N3 | Ausgang: woher? | **Ordner „Gesendet“ von moin@** lesen (nur Mails an Adressen aus dem Verzeichnis) -- zeigt alles, auch von Hand geschriebene Mails. Die bisherige Regel „Protokoll ohne Mailtext“ bleibt fuer `ofc_mail`; der Text kommt aus „Gesendet“. |
-| E-N4 | Rueckwirkend? | **Alle vorhandenen Mails** in moin@ einmalig einlesen, danach laufend im 15-Minuten-Takt. |
-| E-N5 | Anhaenge? | Speichern auf der NAS (`fanclub/nachrichten/`, im Backup), je Datei bis 10 MB, nur PDF/Bilder/Office; groessere nur als Name und Groesse. |
-| E-N6 | Aufbewahrung? | Wie die Mitgliedsdaten: Loeschung mit MP10 (ehemalige ab Ende des Folgejahres, „auf Wunsch“ sofort). |
-| E-N7 | Hinweis bei neuer Mail eines Mitglieds? | Zaehler in der Glocke von LUNA-OS (ohne Namen/Text), **kein** Telegram mit Inhalt. Antworten aus LUNA-OS heraus: spaeter, eigene Etappe. |
+| E-N1 | **Entschieden (CEO 2026-12-09): wie empfohlen.** Zugriff: Darf LUNA Mails von Mitgliedern aus moin@ lesen? (neuer Zugriff, CISO-Auflagen) | **Ja, nach dem nils@-Muster:** erst nur Absender-Kopf, Inhalt nur bei Adresse aus dem Verzeichnis; alles andere wird nie geladen; readonly, nichts verschieben/markieren; Schalter `OFC_NACHRICHTEN=0`. |
+| E-N2 | **Entschieden (CEO 2026-12-09): wie empfohlen.** Wessen Mails? | Aktive Mitglieder, offene Anfragen **und** Archiv (ehemalige) -- jeweils ueber `email` und `paypal`. |
+| E-N3 | **Entschieden (CEO 2026-12-09): wie empfohlen.** Ausgang: woher? | **Ordner „Gesendet“ von moin@** lesen (nur Mails an Adressen aus dem Verzeichnis) -- zeigt alles, auch von Hand geschriebene Mails. Die bisherige Regel „Protokoll ohne Mailtext“ bleibt fuer `ofc_mail`; der Text kommt aus „Gesendet“. |
+| E-N4 | **Entschieden (CEO 2026-12-09): wie empfohlen.** Rueckwirkend? | **Alle vorhandenen Mails** in moin@ einmalig einlesen, danach laufend im 15-Minuten-Takt. |
+| E-N5 | **Entschieden (CEO 2026-12-09): wie empfohlen.** Anhaenge? | Speichern auf der NAS (`fanclub/nachrichten/`, im Backup), je Datei bis 10 MB, nur PDF/Bilder/Office; groessere nur als Name und Groesse. |
+| E-N6 | **Entschieden (CEO 2026-12-09): wie empfohlen.** Aufbewahrung? | Wie die Mitgliedsdaten: Loeschung mit MP10 (ehemalige ab Ende des Folgejahres, „auf Wunsch“ sofort). |
+| E-N7 | **Entschieden (CEO 2026-12-09): wie empfohlen.** Hinweis bei neuer Mail eines Mitglieds? | Zaehler in der Glocke von LUNA-OS (ohne Namen/Text), **kein** Telegram mit Inhalt. Antworten aus LUNA-OS heraus: spaeter, eigene Etappe. |
+| E-N8 | Mails ueber nils@hsvinside.de (CEO 2026-12-09: „Manchmal kommen Mails auch aus nils@hsvinside.de“) | **Mit einbeziehen**, gleiche Regeln wie moin@ (Eingang und „Gesendet“, nur Adressen aus dem Verzeichnis, nur lesend). Klaeren: Ist nils@hsvinside.de ein **eigenes Postfach** (dann eigener Zugang in der NAS-`.env`, vom CEO eingetragen, CISO-Auflagen wie moin@) oder eine **Weiterleitung/ein Alias** auf moin@ (dann landen die Mails schon dort, nichts weiter noetig)? Im Verlauf wird angezeigt, ueber welches Postfach eine Mail lief. |
 
 Recht/Datenschutz: Die Datenschutzerklaerung des Fanclubs sollte die Speicherung der Korrespondenz nennen (Zweck: Vereins-
 verwaltung). Der CLO-Agent liefert dazu nur einen Entwurf; die Freigabe bleibt beim CEO (AGENTS.md 4).
