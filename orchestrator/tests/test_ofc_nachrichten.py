@@ -115,3 +115,150 @@ class TestNilsApi(ApiBasis):
             self.assertIn("nils@hsvinside.de ist nicht eingerichtet", b["hinweis"])
         with mock.patch.object(self.w, "_ceo_user", return_value={"role": "team", "allowed_modules": ["finanzen"]}):
             self.assertEqual(self.c.get("/api/ofc/nachrichten/pruefen?postfach=nils").status_code, 403)
+
+
+# -- N1: Mails von Mitgliedern speichern --------------------------------------------------------------------------------
+import tempfile  # noqa: E402
+from email.message import EmailMessage  # noqa: E402
+from pathlib import Path  # noqa: E402
+
+from orchestrator.core import ofc_nachrichten as on  # noqa: E402
+from orchestrator.core.ofc_store import OfcStore  # noqa: E402
+
+
+def _mail(von, an, mid, betreff="Frage", text="Moin, kurze Frage zum Beitrag.", html=None, anh=()):
+    m = EmailMessage()
+    m["From"], m["To"], m["Message-ID"], m["Subject"], m["Date"] = von, an, f"<{mid}>", betreff, "Tue, 8 Dec 2026 09:00:00 +0000"
+    m.set_content(text)
+    if html:
+        m.add_alternative(html, subtype="html")
+    for name, daten, typ in anh:
+        haupt, unter = typ.split("/")
+        m.add_attachment(daten, maintype=haupt, subtype=unter, filename=name)
+    return m.as_bytes()
+
+
+class LeseImap:
+    """Zwei Ordner; Mails werden erst nach dem Kopf-Abruf (mit UID) einzeln geladen."""
+    def __init__(self, p, mails):
+        self.p, self.mails = p, mails                     # {ordner: [roh, ...]}
+
+    def login(self, *a):
+        pass
+
+    def list(self):
+        return "OK", [b'(\\HasNoChildren) "/" INBOX', b'(\\HasNoChildren \\Sent) "/" Gesendet', b'(\\HasNoChildren) "/" Vereine']
+
+    def select(self, ordner, readonly=False):
+        self.p.append(("select", ordner, readonly))
+        self.akt = "Vereine" if "Vereine" in ordner else ("Gesendet" if "Gesendet" in ordner else "INBOX")
+        return "OK", [b"1"]
+
+    def uid(self, befehl, *args):
+        self.p.append((befehl,) + args)
+        ms = self.mails.get(self.akt, [])
+        if befehl == "SEARCH":
+            return "OK", [b" ".join(str(n + 1).encode() for n in range(len(ms)))]
+        if "HEADER.FIELDS" in args[1]:
+            import email as _e
+            out = []
+            for n, roh in enumerate(ms):
+                k = _e.message_from_bytes(roh)
+                out.append((f"{n + 1} (UID {n + 1} BODY[HEADER.FIELDS (FROM MESSAGE-ID)]".encode(),
+                            f"From: {k['From']}\r\nMessage-ID: {k['Message-ID']}\r\n\r\n".encode()))
+            return "OK", out
+        return "OK", [(b"x", ms[int(args[0]) - 1])]
+
+    def logout(self):
+        pass
+
+
+def _verzeichnis():
+    st = OfcStore(Path(tempfile.mkdtemp()) / "fanclub")
+    st.erfassen("ofc_verzeichnis", {"id": "P-a", "nummer": "0011", "email": "anna@example.org", "status": "mitglied"})
+    st.erfassen("ofc_verzeichnis", {"id": "P-b", "nummer": "0012", "email": "bert@example.org", "paypal": "familie@example.org", "status": "archiv"})
+    st.erfassen("ofc_verzeichnis", {"id": "P-c", "nummer": "0013", "email": "familie@example.org", "status": "mitglied"})
+    return st
+
+
+class TestLesen(unittest.TestCase):
+    def test_1_inhalt_nur_von_mitgliedern_nie_doppelt(self):
+        p = []
+        mails = {"INBOX": [_mail("Anna <anna@example.org>", "nils@hsvinside.de", "a1"), _mail("x@werbung.de", "nils@hsvinside.de", "w1"),
+                           _mail("bert@example.org", "nils@hsvinside.de", "b1")],
+                 "Gesendet": [_mail("nils@hsvinside.de", "anna@example.org", "g1")],
+                 "Vereine": [_mail("anna@example.org", "nils@hsvinside.de", "a2")]}
+        pf = HsvInsideNilsMail(NILS, imap_fabrik=lambda: LeseImap(p, mails))
+        r = pf.mails_von({"anna@example.org", "bert@example.org"}, bekannt={"<b1>"})
+        self.assertEqual(sorted(x["message_id"] for x in r), ["<a1>", "<a2>"])               # b1 schon da, Werbung nie, Gesendet nicht
+        voll = [x for x in p if x[0] == "FETCH" and x[2] == "(BODY.PEEK[])"]
+        self.assertEqual(len(voll), 2)                                                     # Inhalt nur fuer a1 und a2
+        self.assertTrue(all(x[2] is True for x in p if x[0] == "select"))
+        self.assertNotIn("Gesendet", " ".join(str(x[1]) for x in p if x[0] == "select"))
+        self.assertEqual(len(pf.mails_von({"anna@example.org"}, max_neu=1)), 1)              # Grenze je Aufruf
+
+
+class TestSpeichern(unittest.TestCase):
+    def setUp(self):
+        self.st = _verzeichnis()
+        self.ns = on.NachrichtenStore(Path(tempfile.mkdtemp()))
+        self.idx = on.adressen_index(self.st.stand())
+
+    def test_1_zuordnung_inkl_paypal_und_familie(self):
+        self.assertEqual(self.idx["familie@example.org"], [{"pid": "P-b", "nummer": "0012"}, {"pid": "P-c", "nummer": "0013"}])
+        n = on.speichern(self.ns, _mail("familie@example.org", "nils@hsvinside.de", "f1"), "nils", "rein", self.idx)
+        self.assertEqual({p["nummer"] for p in n["personen"]}, {"0012", "0013"})            # Archiv zaehlt mit (E-N2)
+        self.assertIsNone(on.speichern(self.ns, _mail("x@werbung.de", "nils@hsvinside.de", "w1"), "nils", "rein", self.idx))
+        self.assertIsNone(on.speichern(self.ns, _mail("familie@example.org", "moin@hsvinside.de", "f1"), "moin", "rein", self.idx))  # nie doppelt
+        self.assertEqual(len(self.ns.alle()), 1)
+
+    def test_2_text_betreff_html(self):
+        n = on.speichern(self.ns, _mail("anna@example.org", "moin@hsvinside.de", "h1", betreff="Kündigung?", text="siehe HTML",
+                                        html="<p>Moin,<br>ich möchte <b>Standard</b> werden.</p><style>x{}</style>"), "moin", "rein", self.idx)
+        self.assertEqual(n["betreff"], "Kündigung?")
+        self.assertIn("ich möchte Standard werden.", n["text"])
+        self.assertNotIn("<b>", n["text"])
+        self.assertEqual((n["postfach"], n["richtung"], n["datum"]), ("moin", "rein", "2026-12-08T09:00:00+00:00"))
+
+    def test_3_anhaenge(self):
+        gross = b"x" * (on.MAX_ANHANG + 1)
+        n = on.speichern(self.ns, _mail("anna@example.org", "nils@hsvinside.de", "z1", anh=[
+            ("Ticket.pdf", b"%PDF-1.4 inhalt", "application/pdf"), ("../../boese.pdf", b"%PDF", "application/pdf"),
+            ("riesig.pdf", gross, "application/pdf"), ("programm.exe", b"MZ", "application/octet-stream")]), "nils", "rein", self.idx)
+        a = {x["name"]: x for x in n["anhaenge"]}
+        self.assertEqual(a["Ticket.pdf"]["datei"], "Ticket.pdf")
+        self.assertEqual((self.ns.dir / "anhaenge" / n["id"] / "Ticket.pdf").read_bytes(), b"%PDF-1.4 inhalt")
+        self.assertEqual(a["riesig.pdf"]["datei"], "")                                      # zu gross: nur Name/Groesse
+        self.assertEqual(a["programm.exe"]["datei"], "")                                    # Typ nicht erlaubt
+        boese = self.ns.anhang_pfad(n["id"], "../../boese.pdf")
+        self.assertEqual(boese.parent, self.ns.dir / "anhaenge" / n["id"])                  # kein Pfad-Ausbruch
+        self.assertEqual(on.stand(self.ns)["anhaenge_gespeichert"], 2)
+
+    def test_4_lauf_beide_postfaecher_und_schalter(self):
+        class Pf:
+            def __init__(self, mails): self.mails, self.kw = mails, None
+            def verfuegbar(self): return True
+            def mails_von(self, adressen, **kw):
+                self.kw = kw | {"adressen": adressen}
+                return [m for m in self.mails if m["message_id"] not in kw["bekannt"]]
+        moin = Pf([{"roh": _mail("anna@example.org", "moin@hsvinside.de", "m1"), "message_id": "<m1>"}])
+        nils = Pf([{"roh": _mail("anna@example.org", "nils@hsvinside.de", "n1"), "message_id": "<n1>"},
+                   {"roh": _mail("anna@example.org", "moin@hsvinside.de, nils@hsvinside.de", "m1"), "message_id": "<m1>"}])   # CC an beide
+        self.assertEqual(on.lauf(self.ns, {"moin": moin, "nils": nils}, self.st.stand(), env={}), {"moin": 1, "nils": 1})
+        self.assertEqual(moin.kw["adressen"], {"anna@example.org", "bert@example.org", "familie@example.org"})
+        self.assertEqual(on.lauf(self.ns, {"moin": moin, "nils": nils}, self.st.stand(), env={}), {"moin": 0, "nils": 0})
+        self.assertEqual(on.lauf(self.ns, {"moin": moin}, self.st.stand(), env={"OFC_NACHRICHTEN": "0"}), {"aus": True})
+        s = on.stand(self.ns)
+        self.assertEqual((s["gesamt"], s["je_postfach"], s["personen"]), (2, {"moin|rein": 1, "nils|rein": 1}, 1))
+
+
+class TestN1Api(ApiBasis):
+    def test_stand_und_abholen_nur_ceo(self):
+        self.assertFalse(self.c.post("/api/ofc/nachrichten/abholen", json={}).json()["ok"])
+        with mock.patch.object(self.w, "_ceo_user", return_value={"role": "team", "allowed_modules": ["finanzen"]}):
+            self.assertEqual(self.c.get("/api/ofc/nachrichten/stand").status_code, 403)
+            self.assertEqual(self.c.post("/api/ofc/nachrichten/abholen", json={"bestaetigt": True}).status_code, 403)
+
+    def test_lauf_haengt_am_15_minuten_takt(self):
+        import inspect
+        self.assertIn("_ofc_nachrichten_lauf", inspect.getsource(self.w._ofc_post_starten))

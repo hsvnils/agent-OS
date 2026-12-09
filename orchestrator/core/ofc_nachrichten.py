@@ -1,0 +1,162 @@
+"""OFC_NACHRICHTEN N1 (CEO-Go 2026-12-09, E-N1 bis E-N8): Mails von Mitgliedern am Mitglied speichern.
+
+- Quellen: Postfaecher moin@hsvinside.de und nils@hsvinside.de (`HsvInsideMail.mails_von`: erst nur der Absender-Kopf,
+  Inhalt nur bei Adresse aus dem LUNA-Verzeichnis -- E-Mail **und** PayPal-Adresse, alle Status: Mitglied, Anfrage, Archiv).
+- Speicher `fanclub/nachrichten/log.jsonl` (NAS, nicht im Git, im Backup), je Mail: Postfach, Richtung, Datum, Absender,
+  Empfaenger, Betreff, lesbarer Text, Anhaenge, Zuordnung (ein Absender kann zu mehreren Personen gehoeren, z. B. Familie).
+- Anhaenge (E-N5): erlaubte Typen bis 10 MB nach `fanclub/nachrichten/anhaenge/<id>/`, sonst nur Name und Groesse.
+- Nie doppelt (Message-ID, auch ueber beide Postfaecher). Keine KI, kein Telegram mit Inhalt; nur der CEO sieht die Daten.
+- Loeschen mit den Loeschfristen (MP10) folgt in N4.
+"""
+from __future__ import annotations
+
+import email
+import hashlib
+import json
+import os
+import re
+import threading
+from datetime import datetime, timezone
+from email import policy
+from email.utils import getaddresses, parsedate_to_datetime
+from pathlib import Path
+
+MAX_ANHANG = 10 * 1024 * 1024
+ENDUNGEN = {".pdf", ".jpg", ".jpeg", ".png", ".gif", ".webp", ".heic", ".doc", ".docx", ".xls", ".xlsx", ".odt", ".ods", ".txt"}
+MAX_NEU = 100                                      # je Lauf und Postfach (der Rueckblick verteilt sich auf mehrere Laeufe)
+_LOCK = threading.Lock()
+
+
+def an(env=None) -> bool:
+    """Schalter `OFC_NACHRICHTEN` (Standard an, E-N1); `0` haelt das Einlesen an."""
+    return ((env if env is not None else os.environ).get("OFC_NACHRICHTEN") or "1").strip().lower() not in ("0", "nein", "aus", "false")
+
+
+class NachrichtenStore:
+    def __init__(self, fanclub: Path):
+        self.dir = Path(fanclub) / "nachrichten"
+        self.pfad = self.dir / "log.jsonl"
+
+    def alle(self) -> list[dict]:
+        if not self.pfad.exists():
+            return []
+        return [json.loads(z) for z in self.pfad.read_text(encoding="utf-8").splitlines() if z.strip()]
+
+    def bekannt(self) -> set[str]:
+        return {n["message_id"] for n in self.alle() if n.get("message_id")}
+
+    def erfassen(self, n: dict) -> None:
+        with _LOCK:
+            self.dir.mkdir(parents=True, exist_ok=True)
+            with self.pfad.open("a", encoding="utf-8") as f:
+                f.write(json.dumps(n, ensure_ascii=False) + "\n")
+
+    def anhang_pfad(self, nid: str, name: str) -> Path:
+        sauber = re.sub(r"[^A-Za-z0-9._ -]", "_", Path(str(name or "anhang")).name).strip(" .")[:120] or "anhang"
+        return self.dir / "anhaenge" / re.sub(r"[^a-f0-9]", "", nid)[:16] / sauber
+
+
+def adressen_index(st: dict) -> dict[str, list[dict]]:
+    """Adresse (klein) -> [{pid, nummer}] aus dem Verzeichnis (E-Mail und PayPal, alle Status)."""
+    out: dict = {}
+    for pid, p in (st.get("verzeichnis") or {}).items():
+        for k in ("email", "paypal"):
+            a = str(p.get(k) or "").strip().lower()
+            if "@" in a:
+                eintrag = {"pid": pid, "nummer": str(p.get("nummer") or "")}
+                if eintrag not in out.setdefault(a, []):
+                    out[a].append(eintrag)
+    return out
+
+
+def _text(m) -> str:
+    from .eingangsbelege import mail_text
+    try:
+        return mail_text(m.as_bytes())
+    except Exception:
+        return ""
+
+
+def zerlegen(roh: bytes) -> dict:
+    """Rohmail -> {message_id, datum, von, an, betreff, text, anhaenge: [(name, daten, groesse)]}."""
+    m = email.message_from_bytes(roh, policy=policy.default)
+    try:
+        datum = parsedate_to_datetime(str(m.get("Date") or "")).astimezone(timezone.utc).isoformat(timespec="seconds")
+    except Exception:
+        datum = ""
+    anh = []
+    for teil in m.iter_attachments():
+        try:
+            daten = teil.get_payload(decode=True) or b""
+        except Exception:
+            daten = b""
+        anh.append((teil.get_filename() or "anhang", daten, len(daten)))
+    return {"message_id": str(m.get("Message-ID") or "").strip(), "datum": datum,
+            "von": [a.lower() for _, a in getaddresses([str(m.get("From") or "")]) if a],
+            "an": [a.lower() for _, a in getaddresses([str(m.get("To") or ""), str(m.get("Cc") or "")]) if a],
+            "betreff": str(m.get("Subject") or "").strip()[:300], "text": _text(m), "anhaenge": anh}
+
+
+def speichern(ns: NachrichtenStore, roh: bytes, postfach: str, richtung: str, index: dict, *, bekannt: set | None = None) -> dict | None:
+    """Eine Mail ablegen. -> gespeicherter Eintrag oder None (ohne Message-ID, schon da oder keiner Person zuzuordnen)."""
+    z = zerlegen(roh)
+    mid = z["message_id"]
+    bekannt = ns.bekannt() if bekannt is None else bekannt
+    if not mid or mid in bekannt:
+        return None
+    seite = z["von"] if richtung == "rein" else z["an"]
+    personen = [p for a in seite for p in index.get(a, [])]
+    if not personen:
+        return None
+    nid = hashlib.sha1(mid.encode("utf-8", "replace")).hexdigest()[:16]
+    anhaenge = []
+    for name, daten, groesse in z["anhaenge"]:
+        endung = Path(str(name)).suffix.lower()
+        gespeichert = ""
+        if daten and groesse <= MAX_ANHANG and endung in ENDUNGEN:
+            ziel = ns.anhang_pfad(nid, name)
+            if not ziel.exists():
+                ziel.parent.mkdir(parents=True, exist_ok=True)
+                ziel.write_bytes(daten)
+            gespeichert = ziel.name
+        anhaenge.append({"name": str(name)[:200], "groesse": groesse, "datei": gespeichert})
+    n = {"id": nid, "message_id": mid, "postfach": postfach, "richtung": richtung, "datum": z["datum"],
+         "von": z["von"], "an": z["an"], "betreff": z["betreff"], "text": z["text"], "anhaenge": anhaenge,
+         "personen": personen, "erfasst": datetime.now(timezone.utc).isoformat(timespec="seconds")}
+    ns.erfassen(n)
+    bekannt.add(mid)
+    return n
+
+
+def lauf(ns: NachrichtenStore, postfaecher: dict, st: dict, *, env=None, max_neu: int = MAX_NEU) -> dict:
+    """Im 15-Minuten-Lauf: je Postfach neue Mails von Mitgliedern holen und ablegen. -> {postfach: anzahl}."""
+    if not an(env):
+        return {"aus": True}
+    index = adressen_index(st)
+    if not index:
+        return {}
+    bekannt, out = ns.bekannt(), {}
+    for name, pf in postfaecher.items():
+        if pf is None or not pf.verfuegbar():
+            continue
+        try:
+            mails = pf.mails_von(set(index), max_neu=max_neu, bekannt=bekannt)
+        except Exception:
+            out[name] = -1
+            continue
+        out[name] = sum(1 for x in mails if speichern(ns, x["roh"], name, "rein", index, bekannt=bekannt))
+    return out
+
+
+def stand(ns: NachrichtenStore) -> dict:
+    """Nur Zahlen (fuer die Pruefung): je Postfach und Richtung, Personen, Anhaenge, juengste Mail."""
+    alle = ns.alle()
+    je: dict = {}
+    for n in alle:
+        k = f"{n.get('postfach')}|{n.get('richtung')}"
+        je[k] = je.get(k, 0) + 1
+    return {"ok": True, "gesamt": len(alle), "je_postfach": je,
+            "personen": len({p["pid"] for n in alle for p in n.get("personen") or []}),
+            "anhaenge": sum(len(n.get("anhaenge") or []) for n in alle),
+            "anhaenge_gespeichert": sum(1 for n in alle for a in n.get("anhaenge") or [] if a.get("datei")),
+            "juengste": max((n.get("datum") or "" for n in alle), default="")}

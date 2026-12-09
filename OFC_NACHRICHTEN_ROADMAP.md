@@ -4,8 +4,8 @@
 - Stand: 2026-12-09
 - Arbeitsbranch: `ai/plan-mitglieder-nachrichten` (Plan); Umsetzung je Etappe auf eigenem Branch `ai/ofc-nachrichten-n<n>`
 - Basiscommit: `473a739`
-- Naechster Schritt: N0 und N0b live und gezeigt (2026-12-09). Wartet auf CEO-Abnahme und Go fuer N1 (Eingang speichern,
-  beide Postfaecher).
+- Naechster Schritt: N1 gebaut (Branch `ai/ofc-nachrichten-n1`) -> Push, Merge, Deploy; danach `abholen` ausloesen und
+  Zahlen pruefen (Gate N1: Zahlen passen zu N0/N0b). Dann Go fuer N2 (Gesendet).
 - Hinweis: Diese Roadmap ist ein geplanter Ablauf und wird nur durch einen ausdruecklichen CEO-Auftrag zur aktuellen Arbeit.
   Sie aktiviert keine Umsetzung automatisch.
 
@@ -64,6 +64,7 @@ verwaltung). Der CLO-Agent liefert dazu nur einen Entwurf; die Freigabe bleibt b
   danach dieselben Zahlen wie N0. Gate: CEO hat die Zugangsdaten eingetragen, Pruefung ok.
 
 ### N1 Eingang speichern (mittel, Risiko mittel -- neuer Zugriff)
+- **Gebaut 2026-12-09:** `HsvInsideMail.mails_von` (auch fuer nils@, ohne Gesendet), `core/ofc_nachrichten.py` (Speicher, Zerlegen mit dem Mailtext-Helfer der Buchhaltung, Zuordnung ueber E-Mail und PayPal-Adresse, Familie = mehrere Personen, Anhaenge nach E-N5 ohne Pfad-Ausbruch, nie doppelt ueber beide Postfaecher), Lauf im 15-Minuten-Takt (100 je Postfach und Lauf), Endpunkte `stand` (nur Zahlen) und `abholen`; Backup um `fanclub/nachrichten/` erweitert. Tests `test_ofc_nachrichten.py` (9 Gegenproben rot).
 - `HsvInsideMail`: neue Lesefunktion nach dem nils@-Muster (Kopf zuerst, Inhalt nur bei bekannter Adresse), CISO-Auflagen als
   Tests mit Gegenproben. Speicher `fanclub/nachrichten/` (NAS, Backup): je Mail Datum, Richtung, Adresse, Betreff, Text (aus
   HTML bereinigt), Anhaenge laut E-N5, Zuordnung zum Mitglied; Ereignis im Fanclub-Speicher; nie doppelt (Message-ID).

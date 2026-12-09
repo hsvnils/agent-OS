@@ -63,6 +63,8 @@ FILES=(
   # OFC_ROADMAP O1: Fanclub HSVInside -- Spiele/Tickets/Zahlungen (append-only, getrennt von der Buchhaltung)
   fanclub/log.jsonl
   fanclub/satzung/logo.png       # OFC_PORTAL MP0a: Logo fuer Satzungs-PDF und Formular (kein JSONL)
+  # OFC_NACHRICHTEN N1: Mails von/an Mitglieder (append-only; Loeschen nur ueber MP10/N4)
+  fanclub/nachrichten/log.jsonl
   # APP_KENNZAHLEN: Archiv der App-Kennzahlen (append-only, nur Tagessummen)
   app_kennzahlen/log.jsonl
   # JARVIS J7: feste Regeln des CEO fuer LUNA (append-only)
@@ -105,6 +107,9 @@ ssh -n -o BatchMode=yes "$NAS_SSH" "cd ${NAS_PATH} && [ -d buchhaltung/belege ] 
 BELEGE=$(find "$DEST/buchhaltung/belege" -type f 2>/dev/null | wc -l | tr -d ' ')
 # Einwilligungen in Aufnahmen (EINWILLIGUNG_AUFNAHMEN E2): unterschriebene PDFs je Person -- nie geloescht, nur NAS + Backup
 ssh -n -o BatchMode=yes "$NAS_SSH" "cd ${NAS_PATH} && [ -d einwilligungen/pdf ] && tar czf - einwilligungen/pdf 2>/dev/null" \
+  | tar xzf - -C "$DEST" 2>/dev/null || true
+# OFC_NACHRICHTEN N1: Anhaenge der Mitgliedermails (je Nachricht ein Ordner)
+ssh -n -o BatchMode=yes "$NAS_SSH" "cd ${NAS_PATH} && [ -d fanclub/nachrichten/anhaenge ] && tar czf - fanclub/nachrichten/anhaenge 2>/dev/null" \
   | tar xzf - -C "$DEST" 2>/dev/null || true
 # META_ZAHLEN MZ11: Staende je Beitrag/Story in Monatsdateien (append-only, nie geloescht -- Historie je Posting)
 ssh -n -o BatchMode=yes "$NAS_SSH" "cd ${NAS_PATH} && [ -d meta_zahlen/beitraege ] && tar czf - meta_zahlen/beitraege 2>/dev/null" \

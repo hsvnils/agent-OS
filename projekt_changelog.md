@@ -22,6 +22,11 @@ Eintragsformat:
 - **Warum:** CEO 2026-12-09: „Auch das Feld ‚naechste Zahlung‘ musst du bitte anpassen, wenn ich eine Mitgliedschaft aendere.“
 - **Betroffen:** `orchestrator/core/ofc_verzeichnis.py`, `orchestrator/tests/test_ofc_mitgliedschaft_mail.py`, `docs/bekannte-fehler.md` (BF-129); NAS `fanclub/log.jsonl`
 
+## [2026-12-09 11:37] — Claude Code
+- **Was:** OFC_NACHRICHTEN N1: Mails von Mitgliedern aus moin@ und nils@hsvinside.de werden am Mitglied gespeichert (Kopf zuerst, Inhalt nur bei Absender aus dem Verzeichnis; Text, Betreff, Datum, Zuordnung inkl. PayPal-Adresse und Familien; Anhaenge erlaubter Typen bis 10 MB; nie doppelt; 100 je Postfach und Lauf; Schalter `OFC_NACHRICHTEN`); Endpunkte `GET /api/ofc/nachrichten/stand` (nur Zahlen) und `POST /api/ofc/nachrichten/abholen`; Backup um `fanclub/nachrichten/` erweitert.
+- **Warum:** CEO 2026-12-09: „Go fuer N1“.
+- **Betroffen:** `orchestrator/governance/allinkl_mail.py`, `orchestrator/core/ofc_nachrichten.py` (neu), `orchestrator/channels/web/app.py`, `deploy/backup-from-nas.sh`, `orchestrator/tests/test_ofc_nachrichten.py`, `governance/zugriffs-policy.md`, `docs/datenfluesse.md`, `OFC_NACHRICHTEN_ROADMAP.md`
+
 ## [2026-12-09 11:33] — Claude Code
 - **Was:** N0b nach Passwort-Korrektur durch den CEO geprueft: Anmeldung nils@hsvinside.de ok (nur INBOX readonly, keine Mail gelesen); Zaehlung (nur Zahlen): 5 Ordner, 1.979 Mails, 154 von Mitgliedern (58 Personen), 170 an Mitglieder (74 Personen), 2020-2026. Ergebnis in der Roadmap.
 - **Warum:** CEO 2026-12-09: „Passwort korrigiert, bitte pruefen.“
