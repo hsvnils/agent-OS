@@ -264,3 +264,48 @@ class Plan:
                             "saeulen": {c: n for c, (n, _) in SAEULEN.items()}, "personen": PERSONEN},
                 "hinweis": "Gezählt werden abgeschlossene Monate; Gewinn wie in den Finanzen (inkl. Gemeinkosten). "
                            "Ein Gate gilt als erreicht, wenn alle Regeln und alle Kriterien erfüllt sind."}
+
+    def soll_ist(self, gate: str = "") -> dict:
+        """S22 (CEO 2026-12-09): Soll/Ist je Saeule fuer die Saeulen-Ansicht. Gate waehlbar (`gate`), voreingestellt das
+        naechste noch nicht erreichte Gate **mit Geldzielen** (S22-a). Ist = letzter abgeschlossener Monat **und**
+        Durchschnitt der letzten 3 abgeschlossenen Monate (S22-b). Gruppen (S2, S3) = Summe ihrer Teil-Ziele."""
+        from .saeulen import GRUPPEN
+        a = self.auswertung()
+        reihe = self._reihe(jetzt().date())[-12:]
+        gates = a["gates"]
+        mit_geld = [g for g in gates if g["ziele"]]
+        vorgabe = next((g for g in mit_geld if not g["erreicht"]), mit_geld[-1] if mit_geld else None)
+        g = next((x for x in gates if x["code"] == gate), None) or vorgabe
+        ziele = dict((g or {}).get("ziele") or {})
+        for grp in GRUPPEN:
+            teile = [c for c, (_, gr) in SAEULEN.items() if gr == grp and c != grp]
+            if teile and grp not in ziele and any(c in ziele for c in teile):
+                ziele[grp] = sum(ziele.get(c, 0) for c in teile)
+
+        def werte(code):
+            return [m["db"].get(code, 0) for m in reihe]
+
+        def zeile(code):
+            w, soll = werte(code), ziele.get(code, 0)
+            letzter = w[-1] if w else 0
+            schnitt3 = round(sum(w[-3:]) / 3) if w else 0
+            return {"soll_cent": soll, "letzter_cent": letzter, "schnitt3_cent": schnitt3,
+                    "quote_letzter": round(letzter / soll * 100) if soll else None,
+                    "quote3": round(schnitt3 / soll * 100) if soll else None,
+                    "ampel": ampel(soll, w[-3:]) if soll and w else ""}
+        je = {c: zeile(c) for c in list(GRUPPEN) + [c for c in SAEULEN if c not in GRUPPEN]}
+        summe = {k: sum(je[c][k] for c in GRUPPEN) for k in ("soll_cent", "letzter_cent", "schnitt3_cent")}
+        summe["quote3"] = round(summe["schnitt3_cent"] / summe["soll_cent"] * 100) if summe["soll_cent"] else None
+        jetzt_gate = next((x for x in gates if not x["erreicht"]), None)
+        return {"gates": [{"code": x["code"], "name": x["name"], "fruehestens": x.get("fruehestens", ""), "geldziele": bool(x["ziele"]),
+                           "erreicht": x["erreicht"]} for x in gates],
+                "gate": (g or {}).get("code", ""), "gate_name": (g or {}).get("name", ""),
+                "fruehestens": (g or {}).get("fruehestens", ""), "vorgabe": (vorgabe or {}).get("code", ""),
+                "letzter_monat": reihe[-1]["monat"] if reihe else "", "monate3": [m["monat"] for m in reihe[-3:]],
+                "je": je, "summe": summe,
+                "aktuell": {"code": jetzt_gate["code"], "name": jetzt_gate["name"], "fruehestens": jetzt_gate.get("fruehestens", ""),
+                            "kriterien": len(jetzt_gate["kriterien"]), "kriterien_offen": jetzt_gate["kriterien_offen"],
+                            "regeln": len(jetzt_gate["regeln_stand"]),
+                            "regeln_erfuellt": sum(1 for r in jetzt_gate["regeln_stand"] if r["erfuellt"])} if jetzt_gate else None,
+                "hat_plan": a["hat_plan"]}
+

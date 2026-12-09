@@ -126,6 +126,34 @@ class TestAuswertung(unittest.TestCase):
         self.p.speichern(neu, notiz="L gesenkt")
         self.assertEqual(self._aus()["gates"][1]["erreicht"], True)
 
+    def test_4_soll_ist_fuer_saeulen(self):
+        """S22 (CEO 2026-12-09): Vorgabe = naechstes Gate MIT Geldzielen (hier G2, obwohl G1 offen ist); Gate waehlbar;
+        Ist letzter Monat und Durchschnitt der letzten 3; Gruppe S2 = Summe der Teil-Ziele."""
+        self.p.speichern(_plan(), von="test")
+        with mock.patch("orchestrator.core.plan.jetzt", return_value=HEUTE):
+            s = self.p.soll_ist()
+            self.assertEqual((s["gate"], s["vorgabe"], s["fruehestens"]), ("G2", "G2", f"{J + 1}-06"))
+            self.assertEqual((s["aktuell"]["code"], s["aktuell"]["kriterien_offen"]), ("G1", 1))   # aktuelles Gate bleibt G1
+            s1 = s["je"]["S1"]
+            self.assertEqual((s1["soll_cent"], s1["letzter_cent"], s1["schnitt3_cent"], s1["quote3"]), (240000, 120000, 120000, 50))
+            self.assertEqual((s["je"]["S2"]["soll_cent"], s["je"]["S2a"]["soll_cent"]), (15000, 15000))
+            self.assertEqual(s["je"]["S4"]["soll_cent"], 0)
+            self.assertEqual((s["summe"]["soll_cent"], s["summe"]["schnitt3_cent"]), (255000, 120000))
+            self.assertEqual((s["letzter_monat"], s["monate3"]), (f"{J}-06", [f"{J}-04", f"{J}-05", f"{J}-06"]))
+            self.assertEqual([g["geldziele"] for g in s["gates"]], [False, True])
+            g1 = self.p.soll_ist("G1")                                                     # selbst gewaehlt
+            self.assertEqual((g1["gate"], g1["je"]["S1"]["soll_cent"], g1["summe"]["soll_cent"]), ("G1", 0, 0))
+            self.assertEqual(self.p.soll_ist("Quatsch")["gate"], "G2")                    # unbekannt -> Vorgabe
+
+    def test_5_schnitt_aus_drei_monaten(self):
+        eig = EigenbelegStore(self.bh)
+        nr = eig.anlegen({"art": "einnahme", "datum": f"{J}-06-20", "betrag": "600", "text": "Kooperation", "gegenpartei": "Marke"})["nummer"]
+        Saeulen(self.bh, self.ks).zuordnen([{"bezug": nr, "saeule": "S1"}])
+        self.p.speichern(_plan(), von="test")
+        with mock.patch("orchestrator.core.plan.jetzt", return_value=HEUTE):
+            s1 = self.p.soll_ist()["je"]["S1"]
+        self.assertEqual((s1["letzter_cent"], s1["schnitt3_cent"], s1["quote_letzter"], s1["quote3"]), (180000, 140000, 75, 58))
+
     def test_3_falscher_plan_schreibt_nichts(self):
         n = len(self.bh.eintraege())
         with self.assertRaises(ValueError):
@@ -137,6 +165,14 @@ class TestAuswertung(unittest.TestCase):
 
 
 class TestApi(ApiBasis):
+    def test_0_soll_ist_api(self):
+        r = self.c.get("/api/finanzen/saeulen/soll")
+        self.assertEqual(r.status_code, 200)
+        self.assertEqual((r.json()["gate"], r.json()["hat_plan"]), ("", False))                # ohne Plan: leer, kein Fehler
+        from orchestrator.core.team_auth import hat_modul, modul_fuer_pfad
+        self.assertEqual(modul_fuer_pfad("GET", "/api/finanzen/saeulen/soll"), "finanzen")    # Schutz ueber den Pfad
+        self.assertFalse(hat_modul({"role": "team", "allowed_modules": ["kunden"]}, "finanzen"))
+
     def test_1_plan_api(self):
         d = self.c.get("/api/finanzen/plan").json()
         self.assertFalse(d["hat_plan"])

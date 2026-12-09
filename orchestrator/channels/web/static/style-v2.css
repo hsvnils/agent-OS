@@ -1415,6 +1415,21 @@ button.v2-chip.on { color: var(--v2-fg); font-weight: 700; background: var(--v2-
 .v2-sl-tab tr.v2-sl-unter td { color: var(--v2-muted); font-size: 12.5px; } .v2-sl-tab tr.v2-sl-unter td:first-child { padding-left: 52px; }
 .v2-sl-tab tr.v2-sl-ohne td { color: var(--v2-muted); }
 .v2-sl-tab tr.v2-sl-zu { display: none; }   /* CEO 2026-12-09: Unterpunkte zugeklappt */
+/* S22 (CEO 2026-12-09): Wo stehen wir? / Ziele je Saeule */
+.v2-sl-stand { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.v2-sl-stand > div { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.v2-sl-stand b { font-size: 16px; }
+.v2-sl-quote { font-size: 13px; color: var(--v2-muted); font-weight: 600; margin-left: 4px; }
+.v2-sl-balken { display: block; height: 6px; border-radius: 3px; background: var(--v2-line-soft); overflow: hidden; margin: 4px 0 2px; min-width: 60px; }
+.v2-sl-balken i { display: block; height: 100%; border-radius: 3px; background: var(--v2-red); }
+.v2-sl-balken i.gelb { background: var(--v2-amber); } .v2-sl-balken i.ok { background: var(--v2-green, #1f9d6b); }
+.v2-sl-erreicht { min-width: 120px; } .v2-sl-erreicht { display: table-cell; }
+.v2-sl-erreicht .v2-sl-balken { display: inline-block; width: 70%; vertical-align: middle; margin: 0 6px 0 0; }
+.v2-sl-erreicht span { font-size: 12.5px; color: var(--v2-muted); }
+.v2-sl-gatewahl { display: flex; align-items: center; gap: 8px; margin-top: 12px; } .v2-sl-gatewahl select { max-width: 340px; }
+.v2-sl-erkl { margin-top: 10px; } .v2-sl-erkl summary { cursor: pointer; color: var(--v2-muted); font-size: 13px; }
+.v2-sl-erkl ul { margin: 8px 0 0; padding-left: 18px; font-size: 13px; line-height: 1.5; } .v2-sl-erkl li { margin-bottom: 4px; }
+@media (max-width: 620px) { .v2-sl-stand { grid-template-columns: 1fr; gap: 10px; } .v2-sl-gatewahl { flex-wrap: wrap; } .v2-sl-gatewahl select { max-width: 100%; flex: 1 1 100%; } }
 .v2-sl-auf { display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 18px; margin: -2px 4px -2px -4px; padding: 0;
   border: 0; border-radius: 5px; background: transparent; color: inherit; font-size: 18px; font-weight: 700; line-height: 1; cursor: pointer; vertical-align: middle;
   transition: transform .15s ease, background .15s ease; }

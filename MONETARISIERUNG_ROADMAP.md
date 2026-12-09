@@ -13,6 +13,14 @@
 > **Ort in LUNA-OS (2026-12-07, CEO):** Saeulen, Plan & Meilensteine und Kneipen stehen nicht mehr als Reiter in den Finanzen,
 > sondern im eigenen Hauptpunkt „🏛 Selbststaendigkeit“ (`LUNA_OS_UI_ROADMAP.md`, Etappe MENUE M1). Inhalt und Daten unveraendert.
 
+## Nachtrag S22 (2026-12-09, CEO)
+
+Saeulen-Ansicht um Soll/Ist ergaenzt: Kachel „Wo stehen wir?“ (aktuelles Gate mit Kriterien, Geldziel-Gate mit Soll je Monat,
+Ist Ø 3 Monate mit Fortschritt, letzter Monat), Gate-Auswahl (Vorgabe: naechstes Gate mit Geldzielen, Gates ohne Geldziele nicht
+waehlbar), aufklappbare Erklaerung, Kachel „Ziele je Saeule“ (Ist Ø 3, Soll, erreicht, Ist letzter Monat; Unterpunkte klappbar).
+Rechnung `Plan.soll_ist` (Gruppen = Summe der Teil-Ziele), Endpunkt `GET /api/finanzen/saeulen/soll?gate=`. Tests in
+`test_plan.py` (4 Gegenproben rot) und `test_saeulen.py`.
+
 ## Ziel (CEO, 2026-11-14)
 
 „Am Ende will ich das alles im LUNA-OS sehen und damit arbeiten koennen. LUNA soll unser zentrales Tool sein." Dazu gehoeren

@@ -287,6 +287,9 @@ das einzige Design. UI-V2 ist ein **helles, glasiges, dashboard-/sektionsbasiert
   Zeilen-Knopf „✂️ kuendigen“ und rote Badges „zur Kuendigung vorgemerkt“ / „gekuendigt <Datum>“.
   B6: Nach „Speichern“ im Mitglieder-Dialog mit geaenderter Mitgliedschaft oeffnet sich sofort die Mail-Vorschau (An, Betreff,
   Text) mit „📧 Senden“ / „Nicht senden“; ohne Adresse oder im Archiv nur ein Hinweis.
+- **Saeulen S22 (CEO 2026-12-09) -- Soll/Ist:** Kachel „Wo stehen wir?“ (`.v2-sl-stand`, drei Spalten, iPhone untereinander) mit
+  Gate-Auswahl (`select[data-sl-gate]`, Gates ohne Geldziele `disabled`) und `<details class="v2-sl-erkl">`; Kachel „Ziele je Saeule“
+  (Spalten Ist Ø 3, Soll, erreicht mit Balken `.v2-sl-balken` gruen ab 95/gelb ab 80 %, Ist letzter Monat), Wisch-Hinweis auf dem iPhone.
 - **Saeulen (CEO 2026-12-09) -- Unterpunkte klappbar:** Gruppen mit Unterpunkten bekommen einen Knopf `.v2-sl-auf` (›, gedreht = offen,
   `aria-expanded`) in der ersten Zelle -- nie `data-act` an der Zeile, sonst wird die Rechentabelle auf dem iPhone zur Karte;
   Standard zu (`tr.v2-sl-zu`), Zustand je Geraet in `localStorage` (`luna-sl-auf`); Unterpunkte unter dem Namen eingerueckt.
