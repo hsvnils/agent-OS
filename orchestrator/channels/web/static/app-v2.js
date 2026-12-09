@@ -1551,11 +1551,16 @@ async function kmSenden(el) {
   if (!r || r.ok === false) { m.className = "v2-msg err"; m.textContent = (r && r.hinweis) || "Keine Verbindung."; return; }
   return kundeDetail(r.firma, `✉️ Mail an ${r.an} gesendet${r.anhaenge.length ? ` (${r.anhaenge.length} Anhang/Anhänge)` : ""} – Kopie in der Akte. Antworten meldet LUNA per Telegram.`);
 }
-async function kmVerlauf(firma, ap, name) {
-  const r = await jget(`/api/crm/kontakt/verlauf?firma=${encodeURIComponent(firma)}&ap=${encodeURIComponent(ap)}`);
-  const l = (r && r.verlauf) || [];
-  openModal(`✉️ Verlauf · ${name || ap}`, `${l.map(x => `<div class="v2-list-row klick" data-act="km-datei" data-id="${esc(x.id)}"><span>${x.quelle === "mail" ? "✉️" : "📄"}</span><div class="grow"><b class="v2-umbruch">${esc(x.titel)}</b><small>${esc(datumDe(x.datum))}${x.mail_von ? " · von " + esc(x.mail_von) : ""}</small></div><span>›</span></div>`).join("") || emptyRow("Noch keine Mails mit diesem Ansprechpartner.")}
-    <div class="v2-card-actions"><button class="v2-btn" data-act="kunde-detail-zurueck" data-id="${esc(firma)}">← Zur Firma</button><button class="v2-btn pri" data-act="km-neu" data-id="${esc(firma)}" data-val="${esc(ap)}">✉️ Mail schreiben</button></div>`);
+async function kmVerlauf(firma, ap, name) {   // CEO 2026-12-09: Verlauf am Ansprechpartner im Chat-Layout (wie OFC N3)
+  const r = NV.daten = await jget(`/api/crm/kunden/${encodeURIComponent(firma)}/mails/verlauf?ap=${encodeURIComponent(ap)}`); NV.suche = "";
+  if (!r || !r.ok) return alert("Verlauf nicht erreichbar.");
+  openModal(`💬 ${name || ap}`, `<div class="v2-nv-kopf"><small class="v2-sub">${r.zahl} Mail${r.zahl === 1 ? "" : "s"} · ${r.rein} von ${esc(name || "Ansprechpartner")}, ${r.raus} von dir · aus der Firmenakte</small>
+      <input id="nv-suche" class="v2-inp" type="search" autocomplete="off" placeholder="Im Verlauf suchen (Betreff, Text)"></div>
+    <div id="nv-liste" class="v2-nv-liste"></div>
+    <div class="v2-card-actions"><button class="v2-btn" data-act="kunde-detail-zurueck" data-id="${esc(firma)}">← Zur Firma</button><button class="v2-btn pri" data-act="km-neu" data-id="${esc(firma)}" data-val="${esc(ap)}">✉️ Mail schreiben</button></div>`, true);
+  $("#nv-suche").addEventListener("input", (e) => { NV.suche = e.target.value; nvListe(); });
+  nvListe(); if (!r.zahl) $("#nv-liste").innerHTML = emptyRow("Noch keine Mails mit diesem Ansprechpartner.");
+  const l = $("#nv-liste"); if (l) l.scrollTop = l.scrollHeight;
 }
 /* PARTNERLISTE P1-P3: Merkzettel fuer Firmen, die wir als Kunde oder Partner ansprechen koennten (nicht in der Kette) */
 let IDEEN = { ideen: [], arten: {}, status: {} };
@@ -1927,13 +1932,23 @@ function ulZeigen() {
     + ((d.ausgeblendet || []).length ? `<details class="v2-ul-aus"><summary><small>${d.ausgeblendet.length} ausgeblendet</small></summary>${d.ausgeblendet.map(x => `<div class="v2-list-row"><div class="grow"><b class="v2-ul-name">${esc(x.name)}</b><small>${esc(datumDe(x.datum))} · ${esc(arten[x.art] || x.art)}</small></div><button class="v2-btn sm" data-act="ul-einblenden" data-id="${esc(x.id)}" data-val="${x.i}">Einblenden</button></div>`).join("")}</details>` : "");
 }
 // Etappe 24: Firmenakte -- Dokumente hochladen, Mails (weitergeleitet / LUNA in CC) chronologisch
+async function fkMailsChat(nr, box) {
+  box.innerHTML = `<div class="v2-nv-kopf"><input id="fk-nv-suche" class="v2-inp" type="search" autocomplete="off" placeholder="In den Mails suchen (Betreff, Text)"></div><div id="fk-nv" class="v2-nv-liste v2-nv-inline"><div class="v2-empty">Lade …</div></div>`;
+  const r = await jget(`/api/crm/kunden/${encodeURIComponent(nr)}/mails/verlauf`);
+  const ziel = $("#fk-nv"); if (!ziel) return;
+  if (!r || !r.ok) { ziel.innerHTML = emptyRow("Mails nicht lesbar."); return; }
+  nvListe(ziel, r, "");
+  ziel.scrollTop = ziel.scrollHeight;
+  $("#fk-nv-suche").addEventListener("input", (e) => nvListe(ziel, r, e.target.value));
+}
 async function akteLaden(nr) {   // FIRMENSEITE F3: Mails im Reiter „Mails“, Lieferungen/Kampagnen bei den Projekten, Hochladen bei den Dokumenten
   const box = $("#akte-box"); if (!box) return;
   const d = await jget(`/api/crm/kunden/${encodeURIComponent(nr)}/akte`);
   const docs = (d && d.dokumente) || [], arten = (d && d.arten) || {}, lief = (d && d.lieferungen) || [];
   const mails = docs.filter(x => x.art === "mail");
   fkAnzahl("mails", mails.length || "");
-  box.innerHTML = mails.length ? `<div class="v2-spalten v2-spalten-breit">` + mails.map(x => {
+  if (mails.length) fkMailsChat(nr, box);   // CEO 2026-12-09: Reiter „Mails“ im Chat-Layout (Rest der Seite laedt weiter)
+  else box.innerHTML = mails.length ? `<div class="v2-spalten v2-spalten-breit">` + mails.map(x => {
       const anh = Math.max(0, (x.dateien || []).length - 2);
       return `<div class="v2-list-row"><span>✉️</span><div class="grow"><b class="v2-umbruch"><a href="/api/crm/akte/${encodeURIComponent(x.id)}/datei" target="_blank" rel="noopener">${esc(x.titel)}</a></b>
       <small>${esc(datumDe(x.datum))}${x.mail_von ? " · von " + esc(x.mail_von) : ""}${x.bezug ? " · zu " + esc(x.bezug) : ""}${x.notiz ? " · " + esc(x.notiz) : ""}${anh ? ` · <button class="v2-link inline" data-act="fk-reiter" data-val="dokumente">📎 ${anh} ${anh === 1 ? "Anhang" : "Anhänge"}</button>` : ""}${(x.dateien || []).length > 1 ? ` · <a href="/api/crm/akte/${encodeURIComponent(x.id)}/datei?i=${(x.dateien || []).length - 1}">Original (.eml)</a>` : ""}</small></div></div>`; }).join("") + `</div>`
@@ -5856,7 +5871,8 @@ async function akAbgleichLos() {
 RENDER.ofc = renderOfc;
 const OFC_STATUS = { offen: ["wartet", "kommt"], vorbei: ["neutral", "vorbei"], abschliessbar: ["ok", "abschließbar"], abgeschlossen: ["ok", "abgeschlossen"] };
 async function renderOfc(meldung, fehler) {
-  if (SUBTAB.ofc === "anfragen") { SUBTAB.ofc = ""; OFC_V.ansicht = "anfrage"; return renderOfcVz(); }   // MP3: aus der Glocke
+  if (SUBTAB.ofc === "anfragen") { SUBTAB.ofc = ""; OFC_V.ansicht = "anfrage"; return renderOfcVz(); }
+  if (SUBTAB.ofc === "nachrichten") { SUBTAB.ofc = ""; OFC_V.ansicht = "mitglied"; OFC_V.filter = "neu_mail"; return renderOfcVz(); }   // N3: aus der Glocke   // MP3: aus der Glocke
   if (SUBTAB.ofc === "bereich") { SUBTAB.ofc = ""; return renderOfcBereich(); }   // MP5: Kuendigungsanfragen aus der Glocke
   if (SUBTAB.ofc === "hsv") { SUBTAB.ofc = ""; return renderOfcHsv(); }
   if (SUBTAB.ofc === "loeschung") { SUBTAB.ofc = ""; OFC_V.ansicht = "archiv"; await renderOfcVz(); return ofcLoe(); }           // MP9: offene HSV-Bewerbungen aus der Glocke
@@ -7176,7 +7192,7 @@ async function renderOfcVz(meldung, fehler) {
       ${tile("Standard / Förder", `<div class="v2-kpi">${d.je_art.Standard || 0} / ${d.je_art["Förder"] || 0}</div><div class="v2-sub">${d.je_art.unklar ? d.je_art.unklar + " ohne Mitgliedschaft" : "kostenfrei / freier Betrag"}</div>`, "w3 v2-ofc-kpi")}
       ${tile("Vorstand", `<div class="v2-kpi">${d.vorstand}</div><div class="v2-sub">${d.archiv} im Archiv</div>`, "w3 v2-ofc-kpi")}
       <div class="v2-tile w12"><div class="v2-card-actions" style="margin:0 0 8px">${tab("mitglied", "Mitglieder", d.mitglieder)} ${tab("anfrage", "Anfragen", d.anfragen)} ${tab("archiv", "🗄 Archiv", d.archiv + (d.abgelehnt || 0))}</div>
-        <div class="v2-card-actions" style="margin:0 0 8px">${chip("", "Alle")} ${OFC_V.ansicht === "mitglied" ? `${chip("gold", "Gold")} ${chip("standard", "Standard")} ${chip("foerder", "Förder")} ${chip("vorstand", "Vorstand")} ${chip("unklar", "ohne Mitgliedschaft")} ` : ""}${chip("unzustellbar", `✉️ nicht zustellbar (${d.personen.filter(p => p.zustellung && (p.status === OFC_V.ansicht || (OFC_V.ansicht === "archiv" && p.status === "abgelehnt"))).length})`)}</div>
+        <div class="v2-card-actions" style="margin:0 0 8px">${chip("", "Alle")} ${OFC_V.ansicht === "mitglied" ? `${chip("gold", "Gold")} ${chip("standard", "Standard")} ${chip("foerder", "Förder")} ${chip("vorstand", "Vorstand")} ${chip("unklar", "ohne Mitgliedschaft")} ` : ""}${Object.values(d.nachrichten || {}).some(x => x.neu) ? chip("neu_mail", `✉️ neue Mails (${Object.values(d.nachrichten).filter(x => x.neu).length})`) + " " : ""}${chip("unzustellbar", `✉️ nicht zustellbar (${d.personen.filter(p => p.zustellung && (p.status === OFC_V.ansicht || (OFC_V.ansicht === "archiv" && p.status === "abgelehnt"))).length})`)}</div>
         <input id="ofc-v-suche" class="v2-inp" style="width:100%;box-sizing:border-box" type="search" autocomplete="off" placeholder="Name, Nummer oder E-Mail suchen" value="${esc(OFC_V.suche)}">
         <div id="ofc-v-liste" style="margin-top:8px"></div></div>
     </div><div class="v2-sub" style="margin-top:8px">Quelle: LUNA-Verzeichnis (Fanclub-Speicher auf der NAS, nur für dich, keine KI). Gekündigte stehen im Archiv und bekommen keine Nachrichten mehr.</div>`;
@@ -7498,7 +7514,7 @@ function ofcVListe() {
   const d = OFC_V.daten, q = OFC_V.suche.trim().toLowerCase(), el = $("#ofc-v-liste"); if (!d || !el) return;
   const f = OFC_V.filter;
   const liste = d.personen.filter(p => p.status === OFC_V.ansicht || (OFC_V.ansicht === "archiv" && p.status === "abgelehnt"))
-    .filter(p => !f || (f === "unzustellbar" ? p.zustellung : OFC_V.ansicht !== "mitglied" || (f === "vorstand" ? p.vorstand : f === "unklar" ? !p.mitgliedschaft : p.mitgliedschaft === f)))
+    .filter(p => !f || (f === "unzustellbar" ? p.zustellung : f === "neu_mail" ? ((d.nachrichten || {})[p.id] || {}).neu : OFC_V.ansicht !== "mitglied" || (f === "vorstand" ? p.vorstand : f === "unklar" ? !p.mitgliedschaft : p.mitgliedschaft === f)))
     .filter(p => !q || [ofcVName(p), p.nummer, p.email].some(x => String(x || "").toLowerCase().includes(q)));
   el.innerHTML = liste.map(p => `<div class="v2-list-row klick" data-act="ofc-v-person" data-id="${esc(p.id)}">
       <span class="v2-badge ${p.status === "anfrage" ? "wartet" : "neutral"}">${esc(p.nummer || (p.status === "abgelehnt" ? "abgelehnt" : "Anfrage"))}</span>
@@ -7506,7 +7522,7 @@ function ofcVListe() {
         <small>${[OFC_V_ART[p.mitgliedschaft] || (p.status === "mitglied" ? "ohne Mitgliedschaft" : ""), p.vorstand ? "Vorstand" : "", p.seit ? "seit " + p.seit : "",
           p.status === "anfrage" && p.anfrage_am ? "angefragt " + datumDe(p.anfrage_am) : "", p.quelle === "formular" ? "📝 Formular" : "", p.antrag_hinweis ? "⚠ " + p.antrag_hinweis : "",
           p.status === "abgelehnt" && p.abgelehnt_am ? "abgelehnt " + datumDe(p.abgelehnt_am) : "", p.status === "archiv" && p.gekuendigt_am ? "gekündigt " + datumDe(p.gekuendigt_am) : "",
-          p.zustellung ? "✉️ nicht zustellbar: " + p.zustellung.grund : ""].filter(Boolean).map(esc).join(" · ")}</small></div>${ofcVZeilenKnopf(p)}</div>`).join("")
+          p.zustellung ? "✉️ nicht zustellbar: " + p.zustellung.grund : ""].filter(Boolean).map(esc).join(" · ")}</small></div>${((d.nachrichten || {})[p.id] || {}).neu ? `<span class="v2-badge wartet">✉️ ${d.nachrichten[p.id].neu} neu</span>` : ""}${ofcVZeilenKnopf(p)}</div>`).join("")
     || emptyRow(q || f ? "Kein Treffer." : "Keine Einträge.");
 }
 async function ofcVPerson(pid) {
@@ -7522,9 +7538,47 @@ async function ofcVPerson(pid) {
     ${p.zustellung ? `<div class="v2-msg err">✉️ Mail an ${esc(p.email || "")} nicht zustellbar: ${esc(p.zustellung.grund)}${p.zustellung.code ? " (" + esc(p.zustellung.code) + ")" : ""}${p.zustellung.datum ? " · " + esc(datumDe(p.zustellung.datum)) : ""}. Neue Adresse unter „Bearbeiten“ eintragen – dann verschwindet der Hinweis. <button class="v2-btn sm" data-act="ofc-v-zok" data-id="${esc(pid)}">Wieder zustellbar</button></div>` : ""}
     <div class="v2-card-actions"><button class="v2-btn pri" data-act="ofc-v-form" data-id="${esc(pid)}">✏️ Bearbeiten</button> ${knoepfe}${wunsch}</div>
     <div>${OFC_V_FELDER.filter(([k]) => wert(k)).map(([k, l]) => `<div class="v2-kv v2-ofc-feld"><span>${esc(l)}</span><b class="v2-umbruch">${esc(wert(k))}</b></div>`).join("")}</div>
+    <h3>✉️ Nachrichten</h3><div id="ofc-person-nv"><div class="v2-empty">Lade…</div></div>
     <h3>🎟 Tickets</h3><div id="ofc-person-tk">${p.nummer ? `<div class="v2-empty">Lade…</div>` : emptyRow("Noch keine Mitgliedsnummer.")}</div>
     <h3>🕘 Verlauf</h3>${r.verlauf.slice().reverse().map(v => `<div class="v2-kv v2-ofc-feld"><span>${esc(zeit(v.ts))}${v.von ? " · " + esc(v.von) : ""}</span><b class="v2-umbruch">${esc(v.felder.join(", "))}</b></div>`).join("") || emptyRow("–")}`);
   if (p.nummer) ofcPersonTickets(p.nummer);
+  ofcPersonNachrichten(pid);
+}
+/* OFC_NACHRICHTEN N3 (CEO-Go 2026-12-09): Mailverlauf am Mitglied -- Kurzinfo im Dialog, ganzseitiger Verlauf wie ein Chat */
+async function ofcPersonNachrichten(pid) {
+  const el = $("#ofc-person-nv"); if (!el) return;
+  const r = await jget(`/api/ofc/nachrichten/person/${encodeURIComponent(pid)}`);
+  if (!r || !r.ok || !r.zahl) { el.innerHTML = emptyRow("Noch keine Mails mit dieser Person gespeichert."); return; }
+  el.innerHTML = `<div class="v2-kv v2-ofc-feld"><span>${r.zahl} Mail${r.zahl > 1 ? "s" : ""} · ${r.rein} von, ${r.raus} an</span><b>zuletzt ${esc(datumDe(r.letzte.slice(0, 10)))}${r.neu ? ` <span class="v2-badge wartet">${r.neu} neu</span>` : ""}</b></div>
+    <div class="v2-card-actions"><button class="v2-btn pri" data-act="ofc-nv" data-id="${esc(pid)}">💬 Verlauf öffnen</button></div>`;
+}
+const NV = { pid: "", daten: null, suche: "" };
+const NV_PF = { moin: "moin@", nils: "nils@" };
+async function ofcVerlauf(pid) {
+  const r = NV.daten = await jget(`/api/ofc/nachrichten/person/${encodeURIComponent(pid)}`); NV.pid = pid; NV.suche = "";
+  if (!r || !r.ok) return alert("Verlauf nicht erreichbar.");
+  const p = (OFC_V.daten && OFC_V.daten.personen.find(x => x.id === pid)) || {};
+  openModal(`💬 ${ofcVName(p) || "Verlauf"}`, `<div class="v2-nv-kopf"><small class="v2-sub">${r.zahl} Mails · ${r.rein} von ${esc(ofcVName(p) || "der Person")}, ${r.raus} von euch · Postfächer moin@ und nils@hsvinside.de · nur lesend gespeichert</small>
+      <input id="nv-suche" class="v2-inp" type="search" autocomplete="off" placeholder="Im Verlauf suchen (Betreff, Text)"></div>
+    <div id="nv-liste" class="v2-nv-liste"></div>`, true);
+  $("#nv-suche").addEventListener("input", (e) => { NV.suche = e.target.value; nvListe(); });
+  nvListe();
+  const l = $("#nv-liste"); if (l) l.scrollTop = l.scrollHeight;                       // neueste unten, wie im Chat
+  if (r.neu) jpost(`/api/ofc/nachrichten/person/${encodeURIComponent(pid)}/gesehen`, { bestaetigt: true }).then(() => {
+    if (OFC_V.daten && OFC_V.daten.nachrichten && OFC_V.daten.nachrichten[pid]) OFC_V.daten.nachrichten[pid].neu = 0; });
+}
+function nvListe(ziel, daten, suche) {   // Chat-Baustein (OFC N3, seit 2026-12-09 auch Geschaeftsbereich)
+  const el = ziel || $("#nv-liste"), r = daten || NV.daten; if (!el || !r) return;
+  const q = String(suche != null ? suche : NV.suche).trim().toLowerCase();
+  const liste = r.nachrichten.filter(n => !q || [n.betreff, n.text].some(x => String(x || "").toLowerCase().includes(q)));
+  let tag = "";
+  el.innerHTML = liste.map(n => { const t = (n.datum || "").slice(0, 10), kopf = t !== tag ? `<div class="v2-nv-tag">${esc(datumDe(t))}</div>` : ""; tag = t;
+    const lang = (n.text || "").length > 700;
+    return `${kopf}<div class="v2-nv-mail ${n.richtung === "raus" ? "raus" : "rein"}${n.neu ? " neu" : ""}">
+      <div class="v2-nv-meta"><b>${esc(n.betreff || "(ohne Betreff)")}</b><small>${[(n.datum || "").slice(11, 16), n.richtung === "raus" ? "an " + (n.an || []).join(", ") : "von " + (n.von || []).join(", "), NV_PF[n.postfach] || n.postfach, n.neu ? "neu" : ""].filter(Boolean).map(esc).join(" · ")}${n.ansicht ? ` · <a href="${esc(n.ansicht)}" target="_blank" rel="noopener">📄 Original</a>` : ""}</small></div>
+      <div class="v2-nv-text${lang ? " zu" : ""}">${esc(n.text || "")}</div>${lang ? `<button class="v2-btn sm" data-act="nv-mehr">mehr anzeigen</button>` : ""}
+      ${(n.anhaenge || []).length ? `<div class="v2-nv-anh">${n.anhaenge.map(a => a.url ? `<a class="v2-btn sm" href="${esc(a.url)}" target="_blank" rel="noopener">📎 ${esc(a.name)}</a>` : `<span class="v2-badge neutral" title="nicht gespeichert (zu groß oder Dateityp)">📎 ${esc(a.name)} · ${Math.round(a.groesse / 1024)} KB</span>`).join(" ")}</div>` : ""}</div>`; }).join("")
+    || emptyRow(q ? "Kein Treffer." : "Keine Mails.");
 }
 function ofcVForm(pid) {
   const p = pid ? (OFC_V.daten.personen.find(x => x.id === pid) || {}) : { nummer: OFC_V.daten.naechste_nummer, mitgliedschaft: "gold" };
@@ -8431,6 +8485,8 @@ async function handleAct(act, el) {
     case "ofc-auff-start": return ofcAuffAktion("start", "", false, val);
     case "ofc-auff-stopp": return ofcAuffAktion("stopp");
     case "ofc-auff-einzeln": return ofcAuffAktion("einzeln", id, val === "erneut");
+    case "ofc-nv": return ofcVerlauf(id);
+    case "nv-mehr": { const x = el.previousElementSibling; if (x) { x.classList.toggle("zu"); el.textContent = x.classList.contains("zu") ? "mehr anzeigen" : "weniger"; } return; }
     case "sl-zum-plan": return go("meilensteine");
     case "sl-auf": return slKlappen(id, el);
     case "ofc-erin-vorschau": return ofcAuffVorschau("erinnerung");

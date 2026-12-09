@@ -17,6 +17,20 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-09 13:35] — Claude Code
+- **Was:** Chat-Layout im Geschaeftsbereich: Firmenseite Reiter „Mails“ und „Verlauf (n)“ am Ansprechpartner zeigen die Mails
+  der Firmenakte als Chat (Kunde links, CEO rechts, Tagestrenner, Suche, Anhaenge, Link „📄 Original“). Neu
+  `core/geschaeft_verlauf.py` (Text/Richtung/Zeit aus der .eml, weitergeleitete Mails ab dem Original, keine KI) und
+  `GET /api/crm/kunden/{nummer}/mails/verlauf?ap=`; Chat-Baustein `nvListe(ziel, daten, suche)` wiederverwendbar; App v267, Style v156.
+- **Warum:** CEO 2026-12-09: „nutze das Layout auch fuer Konversationen im Geschaeftsbereich“; Beispielbilder abgenommen.
+- **Betroffen:** `orchestrator/core/geschaeft_verlauf.py`, `orchestrator/channels/web/app.py`, `orchestrator/channels/web/static/app-v2.js`,
+  `style-v2.css`, `index-v2.html`, `orchestrator/tests/test_geschaeft_verlauf.py`, `UI.md`, `docs/datenfluesse.md`, `OFC_NACHRICHTEN_ROADMAP.md`
+
+## [2026-12-09 13:25] — Claude Code
+- **Was:** OFC_NACHRICHTEN N3: Mailverlauf am Mitglied -- Abschnitt im Mitglieds-Dialog, ganzseitiger Verlauf wie ein Chat, „neu“-Badge und Filter in der Mitgliederliste, Glocke ohne Namen, Anhaenge sicher ausgeliefert (app v266, style v155); Tests mit Gegenproben; Backup um `gesehen.jsonl` erweitert.
+- **Warum:** CEO 2026-12-09: „Weiter mit N3“; „Passt, baue das ein“.
+- **Betroffen:** `orchestrator/core/ofc_nachrichten.py`, `orchestrator/core/handlungsbedarf.py`, `orchestrator/channels/web/app.py`, `orchestrator/channels/web/static/app-v2.js`, `style-v2.css`, `index-v2.html`, `orchestrator/tests/test_ofc_nachrichten.py`, `deploy/backup-from-nas.sh`, `OFC_NACHRICHTEN_ROADMAP.md`, `docs/datenfluesse.md`, `UI.md`
+
 ## [2026-12-09 13:12] — Claude Code
 - **Was:** Deploy S22 geprueft (read-only): md5 der 5 Dateien NAS = main, app v265 / style v154; `GET /api/finanzen/saeulen/soll` liefert live Vorgabe G2 (Soll 1.430 EUR/Monat, Ist Ø 3 = 495,43 EUR = 35 %, letzter Monat Nov 2026 = 0), aktuelles Gate G0; Auswahl `?gate=G3` liefert Soll 3.000 EUR/Monat. Hinweis: das Feld `ampel` (Plan-Regel letzter Monat) wird in der Ansicht nicht genutzt; die Farbe richtet sich nach Ø 3.
 - **Warum:** CEO 2026-12-09: „Deploy gemacht“.

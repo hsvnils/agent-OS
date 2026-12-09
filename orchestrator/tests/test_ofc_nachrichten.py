@@ -126,9 +126,9 @@ from orchestrator.core import ofc_nachrichten as on  # noqa: E402
 from orchestrator.core.ofc_store import OfcStore  # noqa: E402
 
 
-def _mail(von, an, mid, betreff="Frage", text="Moin, kurze Frage zum Beitrag.", html=None, anh=()):
+def _mail(von, an, mid, betreff="Frage", text="Moin, kurze Frage zum Beitrag.", html=None, anh=(), datum="Tue, 8 Dec 2026 09:00:00 +0000"):
     m = EmailMessage()
-    m["From"], m["To"], m["Message-ID"], m["Subject"], m["Date"] = von, an, f"<{mid}>", betreff, "Tue, 8 Dec 2026 09:00:00 +0000"
+    m["From"], m["To"], m["Message-ID"], m["Subject"], m["Date"] = von, an, f"<{mid}>", betreff, datum
     m.set_content(text)
     if html:
         m.add_alternative(html, subtype="html")
@@ -307,3 +307,78 @@ class TestGesendet(unittest.TestCase):
         self.assertEqual(on.lauf(ns, {"moin": pf}, st.stand(), env={}), {"moin": 1, "moin_raus": 1})
         self.assertIn("<x1>", pf.bekannt)                                                         # Eingang zaehlt als bekannt
         self.assertEqual(on.stand(ns)["je_postfach"], {"moin|rein": 1, "moin|raus": 1})
+
+
+# -- N3: Anzeige am Mitglied ----------------------------------------------------------------------------------------------
+from datetime import datetime as _dt, timedelta as _td, timezone as _tz  # noqa: E402
+
+
+class TestAnzeige(unittest.TestCase):
+    def setUp(self):
+        self.st = _verzeichnis()
+        self.ns = on.NachrichtenStore(Path(tempfile.mkdtemp()))
+        self.idx = on.adressen_index(self.st.stand())
+        heute = _dt.now(_tz.utc).strftime("%a, %d %b %Y 09:00:00 +0000")
+        alt = "Mon, 1 Jun 2025 10:00:00 +0000"
+
+        def mail(von, an, mid, datum, **kw):
+            return _mail(von, an, mid, datum=datum, **kw)
+        on.speichern(self.ns, mail("anna@example.org", "moin@hsvinside.de", "jetzt", heute,                # neueste zuerst gespeichert
+                                   anh=[("Ticket.pdf", b"%PDF-1", "application/pdf")]), "moin", "rein", self.idx)
+        on.speichern(self.ns, mail("anna@example.org", "nils@hsvinside.de", "alt", alt), "nils", "rein", self.idx)
+        on.speichern(self.ns, mail("nils@hsvinside.de", "anna@example.org", "ant", alt.replace("10:00", "11:00"), betreff="Re: Frage"),
+                     "nils", "raus", self.idx)
+
+    def test_1_verlauf_aelteste_zuerst_neu_nur_frisch(self):
+        v = on.person(self.ns, "P-a")
+        self.assertEqual([n["richtung"] for n in v["nachrichten"]], ["rein", "raus", "rein"])
+        self.assertEqual((v["zahl"], v["rein"], v["raus"], v["neu"]), (3, 2, 1, 1))            # alte Mail zaehlt nicht als neu
+        self.assertTrue(v["nachrichten"][-1]["neu"])
+        self.assertTrue(v["nachrichten"][-1]["anhaenge"][0]["url"].startswith("/api/ofc/nachrichten/anhang/"))
+        self.assertEqual(on.uebersicht(self.ns)["P-a"]["neu"], 1)
+
+    def test_2_gesehen(self):
+        on.gesehen(self.ns, "P-a", jetzt=_dt.now(_tz.utc) + _td(seconds=5))
+        self.assertEqual((on.person(self.ns, "P-a")["neu"], on.uebersicht(self.ns)["P-a"]["neu"]), (0, 0))
+        with mock.patch.object(on, "datetime") as d:                                         # spaeter erfasst -> wieder neu
+            d.now.return_value = _dt.now(_tz.utc) + _td(minutes=5)
+            on.speichern(self.ns, _mail("anna@example.org", "moin@hsvinside.de", "spaeter",
+                                        datum=_dt.now(_tz.utc).strftime("%a, %d %b %Y %H:%M:%S +0000")), "moin", "rein", self.idx)
+        self.assertEqual(on.person(self.ns, "P-a")["neu"], 1)
+
+    def test_3_anhang_ohne_ausbruch(self):
+        nid = on.person(self.ns, "P-a")["nachrichten"][-1]["id"]
+        self.assertEqual(on.anhang(self.ns, nid, "Ticket.pdf").read_bytes(), b"%PDF-1")
+        for bad in (("../../log.jsonl", nid), ("Ticket.pdf", "../x"), ("Ticket.pdf", "zz" * 8), ("gibtsnicht.pdf", nid),
+                    ("Ticket.pdf", "x" + nid)):                                                     # ungueltige Kennung
+            self.assertIsNone(on.anhang(self.ns, bad[1], bad[0]), bad)
+        draussen = Path(tempfile.mkdtemp()) / "geheim.pdf"
+        draussen.write_bytes(b"geheim")
+        (self.ns.dir / "anhaenge" / nid / "link.pdf").symlink_to(draussen)                       # Verknuepfung nach aussen
+        self.assertIsNone(on.anhang(self.ns, nid, "link.pdf"))
+
+    def test_4_glocke(self):
+        from datetime import date
+        from orchestrator.core.handlungsbedarf import zusammenstellen
+        p = [x for x in zusammenstellen([], heute=date.today(), ofc_mails=3)["punkte"] if x["id"] == "ofc-mails"][0]
+        self.assertEqual((p["titel"], p["act"]), ("3 neue Mails von Mitgliedern", "go:ofc:nachrichten"))
+        self.assertFalse([x for x in zusammenstellen([], heute=date.today())["punkte"] if x["id"] == "ofc-mails"])
+
+
+class TestN3Api(ApiBasis):
+    def test_nur_ceo_und_404(self):
+        self.assertEqual(self.c.get("/api/ofc/nachrichten/anhang/0123456789abcdef/x.pdf").status_code, 404)
+        with mock.patch.object(self.w, "_ceo_user", return_value={"role": "team", "allowed_modules": ["finanzen"]}):
+            self.assertEqual(self.c.get("/api/ofc/nachrichten/person/P-a").status_code, 403)
+            self.assertEqual(self.c.get("/api/ofc/nachrichten/anhang/0123456789abcdef/x.pdf").status_code, 403)
+            self.assertEqual(self.c.post("/api/ofc/nachrichten/person/P-a/gesehen", json={}).status_code, 403)
+
+    def test_oberflaeche(self):
+        js = (Path(__file__).resolve().parents[1] / "channels" / "web" / "static" / "app-v2.js").read_text(encoding="utf-8")
+        person = js.split("async function ofcVPerson(pid) {")[1].split("\nasync function ofcPersonNachrichten(")[0]
+        self.assertIn('<div id="ofc-person-nv">', person)
+        self.assertIn("ofcPersonNachrichten(pid);", person)
+        self.assertIn('data-act="ofc-nv"', js)
+        self.assertIn('class="v2-nv-mail ${n.richtung === "raus" ? "raus" : "rein"}', js)
+        self.assertIn('${esc(n.text || "")}', js)                                                # Mailtext immer maskiert
+        self.assertIn('if (SUBTAB.ofc === "nachrichten")', js)

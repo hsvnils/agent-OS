@@ -1703,6 +1703,20 @@ def kunden_akte(nummer: str):
         raise HTTPException(status.HTTP_404_NOT_FOUND, "unbekannte Firma") from None
 
 
+@app.get("/api/crm/kunden/{nummer}/mails/verlauf")
+def kunden_mails_verlauf(nummer: str, ap: str = ""):
+    """Chat-Verlauf der Mails einer Firma (optional nur eines Ansprechpartners), aelteste zuerst -- gleiches Layout wie der
+    Fanclub-Verlauf (CEO 2026-12-09). Nur lesend aus der Firmenakte."""
+    from ...core.geschaeft_verlauf import verlauf
+    try:
+        docs = _akte().akte(nummer)
+    except KeyError:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "unbekannte Firma") from None
+    sec = _google_secrets()
+    eigene = _eigene_adressen() + [x for x in (sec.get("NILS_MAIL_USER", ""), sec.get("ALLINKL_MAIL_USER", "")) if "@" in x]
+    return verlauf(kunden_store.bh, docs, eigene, ap=ap)
+
+
 @app.post("/api/crm/akte/{did}/unterlage")
 async def akte_unterlage_korrigieren(did: str, request: Request):
     """UNTERLAGEN U3: Art/Richtung/Ausblenden einer Akten-Datei korrigieren -- {"i": N, "art"?, "richtung"?, "ausgeblendet"?}."""
@@ -4498,7 +4512,7 @@ def handlungsbedarf(request: Request):
             app_st = _ak.stoerung(_app_archiv())
         except Exception:
             app_st = None
-    ofc_an = ofc_kue = ofc_hsv_offen = ofc_loe = 0
+    ofc_an = ofc_kue = ofc_hsv_offen = ofc_loe = ofc_mails = 0
     if u.get("role") == "owner":                   # OFC_PORTAL MP3: neue Mitgliedsantraege aus dem Formular (nur CEO)
         try:
             from ...core.ofc_antrag import offene_formular_anfragen
@@ -4517,11 +4531,16 @@ def handlungsbedarf(request: Request):
             ofc_loe = len(_lf(_ofc_store().stand()))
         except Exception:
             ofc_loe = 0
+        try:                                       # OFC_NACHRICHTEN N3 (E-N7): neue Mails von Mitgliedern, ohne Namen
+            from ...core import ofc_nachrichten as _on
+            ofc_mails = sum(x["neu"] for x in _on.uebersicht(_on.NachrichtenStore(ROOT / "fanclub")).values())
+        except Exception:
+            ofc_mails = 0
     return zusammenstellen(_todos_fuer(u), antraege=antraege.list(status="eingereicht") if admin else None,
                            investment=inv, betrieb=betrieb_status() if admin else None,
                            heute=_date.fromisoformat(jetzt_iso()[:10]), app_stoerung=app_st, ofc_anfragen=ofc_an,
                            ofc_kuendigungen=ofc_kue, ofc_hsv=ofc_hsv_offen,
-                           ofc_loeschung=ofc_loe)
+                           ofc_loeschung=ofc_loe, ofc_mails=ofc_mails)
 
 
 @app.post("/api/finanzen/hinweis-quittieren")
@@ -6623,6 +6642,44 @@ def ofc_nachrichten_pruefen(request: Request, postfach: str = "nils"):
     return {k: v for k, v in r.items() if k in ("ok", "imap", "fehlend", "imap_fehler")} | {"postfach": postfach}
 
 
+@app.get("/api/ofc/nachrichten/person/{pid}")
+def ofc_nachrichten_person(request: Request, pid: str):
+    """OFC_NACHRICHTEN N3: Mailverlauf einer Person (aelteste zuerst) -- nur CEO."""
+    _nur_ceo(request)
+    from ...core import ofc_nachrichten as on
+    if pid not in (_ofc_store().stand().get("verzeichnis") or {}):
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Eintrag nicht gefunden.")
+    return on.person(on.NachrichtenStore(ROOT / "fanclub"), pid)
+
+
+@app.post("/api/ofc/nachrichten/person/{pid}/gesehen")
+async def ofc_nachrichten_gesehen(request: Request, pid: str):
+    """N3: Verlauf angesehen -> Mails dieser Person nicht mehr „neu“ (Glocke, Liste)."""
+    _nur_ceo(request)
+    if pid not in (_ofc_store().stand().get("verzeichnis") or {}):
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Eintrag nicht gefunden.")
+    from ...core import ofc_nachrichten as on
+    return on.gesehen(on.NachrichtenStore(ROOT / "fanclub"), pid)
+
+
+@app.get("/api/ofc/nachrichten/anhang/{nid}/{datei}")
+def ofc_nachrichten_anhang(request: Request, nid: str, datei: str):
+    """N3: gespeicherter Anhang einer Mitgliedermail -- nur CEO, kein Pfad-Ausbruch, Typ nicht raten lassen."""
+    _nur_ceo(request)
+    import mimetypes
+    from ...core import ofc_nachrichten as on
+    p = on.anhang(on.NachrichtenStore(ROOT / "fanclub"), nid, datei)
+    if p is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Anhang nicht gefunden.")
+    typ = mimetypes.guess_type(p.name)[0] or "application/octet-stream"
+    if typ not in ("application/pdf", "image/jpeg", "image/png", "image/gif", "image/webp", "text/plain"):
+        typ = "application/octet-stream"                     # Office u. a. nur als Download
+    import urllib.parse as _up
+    return Response(p.read_bytes(), media_type=typ, headers={
+        "Content-Disposition": ("inline" if typ != "application/octet-stream" else "attachment") + "; filename*=UTF-8''" + _up.quote(p.name),
+        "X-Content-Type-Options": "nosniff", "Cache-Control": "no-store", "Content-Security-Policy": "sandbox"})
+
+
 @app.get("/api/ofc/nachrichten/stand")
 def ofc_nachrichten_stand(request: Request):
     """N1: gespeicherte Nachrichten -- nur Zahlen (je Postfach/Richtung, Personen, Anhaenge)."""
@@ -8022,7 +8079,12 @@ def ofc_verzeichnis_liste(request: Request):
     store = _ofc_store()
     u = uebersicht(store.stand())
     ofc_zustellung.markieren(u["personen"], ofc_zustellung.stand(store))   # Zustellfehler (CEO 2026-12-02)
-    return u | {"unzustellbar": sum(1 for p in u["personen"] if p.get("zustellung"))}
+    try:                                                                  # OFC_NACHRICHTEN N3: Zahl/neu je Person
+        from ...core import ofc_nachrichten as on
+        nach = on.uebersicht(on.NachrichtenStore(ROOT / "fanclub"))
+    except Exception:
+        nach = {}
+    return u | {"unzustellbar": sum(1 for p in u["personen"] if p.get("zustellung")), "nachrichten": nach}
 
 
 @app.get("/api/ofc/verzeichnis/export.csv")
