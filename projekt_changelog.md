@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-09 12:53] — Claude Code
+- **Was:** Deploy N2 geprueft (md5 der 2 Dateien NAS = main). Abholen viermal ausgeloest: 494 gesendete Mails an Mitglieder neu (moin 264, nils 130); Bestand jetzt 557 Mails von/an 135 Personen, 71 Anhaenge (67 gespeichert). Nur Zahlen angesehen. nils@ raus 130 statt 170 aus N0b, weil N2 nur den Ordner „Gesendet“ liest (N0b zaehlte eigene Mails in allen Ordnern).
+- **Warum:** CEO 2026-12-09: „Deploy und Neustart sind schon gemacht“.
+- **Betroffen:** NAS `luna-os`, `fanclub/nachrichten/`; `OFC_NACHRICHTEN_ROADMAP.md`, `projekt_changelog.md`
+
 ## [2026-12-09 12:47] — Claude Code
 - **Was:** Merge `ai/ofc-nachrichten-n2` nach main, Suite 2299 gruen, Branch geloescht; Deploy vorbereitet (`luna-os`).
 - **Warum:** CEO 2026-12-09: „Go“.

@@ -4,8 +4,8 @@
 - Stand: 2026-12-09
 - Arbeitsbranch: `ai/plan-mitglieder-nachrichten` (Plan); Umsetzung je Etappe auf eigenem Branch `ai/ofc-nachrichten-n<n>`
 - Basiscommit: `473a739`
-- Naechster Schritt: N2 gebaut (Branch `ai/ofc-nachrichten-n2`) -> Push, Merge, Deploy; dann `abholen` bis keine neuen mehr
-  kommen und Zahlen zeigen (Gate N2). Danach N3 (Anzeige am Mitglied, Beispielbilder zuerst).
+- Naechster Schritt: N1 + N2 live (2026-12-09: 557 Mails, 135 Personen -- rein moin 14 / nils 149, raus moin 264 /
+  nils 130; 71 Anhaenge, 67 gespeichert). Wartet auf Go fuer N3 (Anzeige am Mitglied, Beispielbilder zuerst).
 - Hinweis: Diese Roadmap ist ein geplanter Ablauf und wird nur durch einen ausdruecklichen CEO-Auftrag zur aktuellen Arbeit.
   Sie aktiviert keine Umsetzung automatisch.
 
