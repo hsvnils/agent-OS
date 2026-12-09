@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-09 10:43] — Claude Code
+- **Was:** BF-129 behoben: Beim Wechsel der Mitgliedschaft passt LUNA das Feld „Beitrag“ automatisch an (Standard leer, Gold 40,00 €, Foerder = Foerderbetrag), ausser der CEO aendert es im selben Schritt. Datenkorrektur: 4 Standard-Mitglieder mit „40,00 €“ (Nr. 1069, 2095, 3082, 3118) per LUNA-OS auf leer gesetzt (Ereignisse `ofc_verzeichnis`, umkehrbar).
+- **Warum:** CEO 2026-12-09: „Bei Aenderung der Mitgliedschaft musst du den Beitrag dementsprechend korrigieren. Ich habe Beinhorn eben auf Standard gestellt, aber der Betrag ist noch drin.“
+- **Betroffen:** `orchestrator/core/ofc_verzeichnis.py`, `orchestrator/tests/test_ofc_mitgliedschaft_mail.py`, `docs/bekannte-fehler.md`, `OFC_BEITRAGSLAUF_ROADMAP.md`; NAS `fanclub/log.jsonl`
+
 ## [2026-12-09 10:41] — Claude Code
 - **Was:** OFC-Nachrichtenverlauf: E-N8 entschieden (nils@hsvinside.de = eigenes Postfach, einbeziehen mit eigenem Zugang, gleiche Auflagen wie moin@); neue Etappe N0b (Zugang nils@hsvinside.de); Naechster Schritt aktualisiert.
 - **Warum:** CEO 2026-12-09: „Das ist ein eigenes Postfach“.

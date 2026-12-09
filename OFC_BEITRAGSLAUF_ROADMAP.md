@@ -140,6 +140,7 @@ Alter Entwurf (ueberholt):
 - Gate: Tests mit Gegenprobe; erster echter Fall nur nach CEO-Klick.
 
 ### B6 Mail bei geaenderter Mitgliedschaft (klein, Risiko niedrig -- Senden nur per Klick; CEO 2026-12-09)
+- Nachtrag 2026-12-09 (CEO): Beim Wechsel passt LUNA das Feld „Beitrag“ automatisch an (BF-129).
 - **Gebaut 2026-12-09:** Nach dem Speichern im Verzeichnis (Feld Mitgliedschaft geaendert) oeffnet LUNA-OS die Vorschau der Mail an
   das Mitglied mit „Senden“ / „Nicht senden“. `core/ofc_mitgliedschaft_mail.py`: Wechsel aus dem Verlauf (gleicher Wert erneut
   = kein Wechsel), Text Standard (kein Beitrag mehr) bzw. Gold/Foerder (offener Beitrag des Beitragsjahres mit Zweck
