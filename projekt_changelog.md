@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-09 11:27] — Claude Code
+- **Was:** Merge `ai/ofc-nachrichten-n0b` nach main, Suite 2283 gruen, Branch geloescht; Deploy vorbereitet. CEO hat die Zugangsdaten fuer nils@hsvinside.de in die NAS-`.env` eingetragen -> `luna-os` muss neu erstellt werden (`up -d --force-recreate`).
+- **Warum:** CEO 2026-12-09: „Push gemacht, Daten sind drin, Go fuer Merge, Push und Deploy“.
+- **Betroffen:** main; `orchestrator/governance/allinkl_mail.py`, `orchestrator/channels/web/app.py`, `orchestrator/governance/dienste_register.py`
+
 ## [2026-12-09 10:56] — Claude Code
 - **Was:** OFC_NACHRICHTEN N0b: Zugang zum zweiten Postfach nils@hsvinside.de als eingeschraenkte Klasse `HsvInsideNilsMail` (nur Verbindungspruefung und Kopf-Zaehlung, nie senden/verschieben, eigene Schluessel, Schalter `OFC_NACHRICHTEN_NILS`); Endpunkte `pruefen`/`bestand` mit `postfach=nils`; Zugriffs-Policy um `hsvinside_nils_mail` ergaenzt (CEO-Freigabe E-N8).
 - **Warum:** CEO 2026-12-09: „Go fuer N0b“.
