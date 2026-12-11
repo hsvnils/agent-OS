@@ -17,6 +17,14 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-11 09:48] — Claude Code
+- **Was:** BF-130 behoben: Social-Import (Facebook, Instagram, YouTube, Stories) brach seit 10.12. mit JSONDecodeError ab, weil ein
+  Instagram-Text ein U+2028 enthielt und die JSONL-Leser mit `splitlines()` die Zeile zerschnitten. Leser in `meta_zahlen`,
+  `ofc_nachrichten`, `reichweite` trennen nur noch an Zeilenumbruechen; neuer Test `test_zeilentrenner.py` (Gegenproben rot).
+- **Warum:** CEO: „Schau mal bitte nach, wieso der Social Media Import nicht funktioniert“.
+- **Betroffen:** `orchestrator/core/meta_zahlen.py`, `orchestrator/core/ofc_nachrichten.py`, `orchestrator/core/reichweite.py`,
+  `orchestrator/tests/test_zeilentrenner.py`, `docs/bekannte-fehler.md`
+
 ## [2026-12-09 13:42] — Claude Code
 - **Was:** Deploy OFC N3 + Geschaefts-Chat geprueft (nur lesend): md5 der 6 geaenderten Dateien = main, Startseite laedt App v267 /
   Style v156; `GET /api/crm/kunden/{nummer}/mails/verlauf` fuer alle 50 Firmen ok -- 17 mit Mails, 39 rein / 43 raus, alle 82 mit

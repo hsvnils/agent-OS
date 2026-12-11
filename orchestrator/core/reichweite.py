@@ -196,7 +196,7 @@ class Reichweite:
 
     def _ereignisse(self) -> list[dict]:
         try:
-            return [json.loads(z) for z in self.pfad.read_text(encoding="utf-8").splitlines() if z.strip()]
+            return [json.loads(z) for z in self.pfad.read_text(encoding="utf-8").split("\n") if z.strip()]
         except FileNotFoundError:
             return []
 

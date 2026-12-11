@@ -41,7 +41,7 @@ class NachrichtenStore:
     def alle(self) -> list[dict]:
         if not self.pfad.exists():
             return []
-        return [json.loads(z) for z in self.pfad.read_text(encoding="utf-8").splitlines() if z.strip()]
+        return [json.loads(z) for z in self.pfad.read_text(encoding="utf-8").split("\n") if z.strip()]
 
     def bekannt(self) -> set[str]:
         return {n["message_id"] for n in self.alle() if n.get("message_id")}
@@ -178,7 +178,7 @@ def zuletzt_gesehen(ns: NachrichtenStore) -> dict[str, str]:
     p = _gesehen_pfad(ns)
     out: dict = {}
     if p.exists():
-        for z in p.read_text(encoding="utf-8").splitlines():
+        for z in p.read_text(encoding="utf-8").split("\n"):
             if z.strip():
                 e = json.loads(z)
                 out[e["pid"]] = max(out.get(e["pid"], ""), e["ts"])
