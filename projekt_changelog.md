@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-11 09:50] — Claude Code
+- **Was:** Merge `ai/social-zeilentrenner` nach main (BF-130 Social-Import).
+- **Warum:** CEO-Go fuer Merge und Deploy (2026-12-11).
+- **Betroffen:** main; Deploy luna-telegram + luna-os
+
 ## [2026-12-11 09:48] — Claude Code
 - **Was:** BF-130 behoben: Social-Import (Facebook, Instagram, YouTube, Stories) brach seit 10.12. mit JSONDecodeError ab, weil ein
   Instagram-Text ein U+2028 enthielt und die JSONL-Leser mit `splitlines()` die Zeile zerschnitten. Leser in `meta_zahlen`,
