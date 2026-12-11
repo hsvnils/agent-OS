@@ -17,6 +17,13 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-11 10:05] — Claude Code
+- **Was:** Deploy BF-130 geprueft (nur lesend): md5 der 3 Dateien = main; Story-Sicherung 09:55 wieder aktiv (7 Stories, 7 gesichert,
+  0 Fehler); Tageslauf 11.12. im 6. Versuch 09:54 komplett ok (Facebook, Instagram, YouTube, Engagement, Luecken), Pruefplan wieder
+  fortgeschrieben.
+- **Warum:** CEO: „Beide Befehle ausgefuehrt“.
+- **Betroffen:** NAS luna-telegram + luna-os (keine Datei geaendert)
+
 ## [2026-12-11 09:50] — Claude Code
 - **Was:** Merge `ai/social-zeilentrenner` nach main (BF-130 Social-Import).
 - **Warum:** CEO-Go fuer Merge und Deploy (2026-12-11).
