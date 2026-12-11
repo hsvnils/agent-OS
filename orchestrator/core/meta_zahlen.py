@@ -296,7 +296,7 @@ class MetaZahlen:
     @staticmethod
     def _lesen(pfad: Path) -> list[dict]:
         try:
-            return [json.loads(z) for z in pfad.read_text(encoding="utf-8").splitlines() if z.strip()]
+            return [json.loads(z) for z in pfad.read_text(encoding="utf-8").split("\n") if z.strip()]   # BF-130: nur \n trennt -- splitlines() zerschnitt Texte mit U+2028
         except FileNotFoundError:
             return []
 
