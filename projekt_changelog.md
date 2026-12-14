@@ -17,6 +17,12 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-14 09:41] — Claude Code
+- **Was:** Deploy „Reels ab 9 Uhr“ geprueft (nur lesend): md5 von `reel_telegram.py` und `app.py` = main, Bot laeuft, keine
+  unzugestellten Meldungen. Beobachtung als To-do 15.12. 09:30 (Reel erst ab 9 Uhr angekommen? U3-Gate Nachtlauf/Backup).
+- **Warum:** CEO: „Deploy gemacht“.
+- **Betroffen:** NAS luna-telegram + luna-os (keine Datei geaendert), To-do in LUNA-OS
+
 ## [2026-12-14 09:26] — Claude Code
 - **Was:** Merge `ai/reels-ab-9` nach main (Reels erst ab 9 Uhr per Telegram, Hinweis ins Briefing).
 - **Warum:** CEO-Go fuer Merge, Push und Deploy (2026-12-14).
