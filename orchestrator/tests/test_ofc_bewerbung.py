@@ -91,6 +91,29 @@ class TestVerbinden(_B):
             ob.verbinden(st, "100", f"10{i}", jetzt)
         self.assertEqual(ob.verbinden(st, "100", "106", jetzt)["grund"], "grenze")          # 5 Anfragen je Tag
 
+    def test_bf116_tagesgrenze_in_deutscher_zeit(self):
+        """Anfragen um 00:30 deutscher Zeit (23:30 UTC des Vortags) zaehlen zum neuen Tag -- vorher falscher Tag."""
+        from unittest import mock
+        from zoneinfo import ZoneInfo
+        from orchestrator.core import ofc_store as os_mod
+        berlin = ZoneInfo("Europe/Berlin")
+        jetzt = datetime(2026, 12, 2, 0, 30, tzinfo=berlin)
+
+        class Uhr(datetime):
+            @classmethod
+            def now(cls, tz=None):
+                return jetzt.astimezone(tz) if tz else jetzt.replace(tzinfo=None)
+        st = OfcStore(Path(self.tmp.name) / "bf116")
+        for i in range(10):
+            st.erfassen("ofc_verzeichnis", {"id": f"Q{i}", "status": "mitglied", "nummer": f"20{i}", "vorname": "A",
+                                            "email": "a@example.org", "mitgliedschaft": "gold"})
+        with mock.patch.object(os_mod, "datetime", Uhr):
+            for i in range(1, 6):
+                ob.verbinden(st, "200", f"20{i}", jetzt)
+            self.assertEqual(ob.verbinden(st, "200", "206", jetzt)["grund"], "grenze")   # 5 Anfragen am 02.12.
+        self.assertEqual(ob._berlin_tag("2026-12-01T23:30:00+00:00"), "2026-12-02")
+        self.assertEqual(ob._berlin_tag("2026-12-01T22:59:00+00:00"), "2026-12-01")
+
     def test_mails_nur_mit_freigabe(self):
         r = ob.verbinden(self.st, "0001", "0002", JETZT)
         v = ob.stand(self.st)["verbindungen"][r["vid"]]

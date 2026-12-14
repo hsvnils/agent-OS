@@ -36,12 +36,12 @@ Wer: **CEO** = Schritt bei dir, **Claude** = Schritt bei mir, **beide** = erst d
 | Nr | Punkt | Wer | Quelle | Abschluss | Stand |
 |---|---|---|---|---|---|
 | S01 | Glas als Standard: Branch `ai/glas-standard` pushen, dann Merge + Deploy `luna-os`, Pruefung auf der NAS, Roadmap-Abnahme | beide | `LUNA_OS_UI_ROADMAP.md` | schliesst | ✅ 07.12. deployt, CEO-Sichtabnahme ok, Quell-Roadmap abgeschlossen |
-| S02 | BF-116 (OFC-Test zwischen 0 und 1 Uhr rot): Branch `ai/bf116` pushen, Merge + Deploy `luna-os` | beide | BF-116 | - | ⏳ gebaut, Push offen |
+| S02 | BF-116 (OFC-Test zwischen 0 und 1 Uhr rot): Branch `ai/bf116-neu` pushen, Merge + Deploy `luna-os` | beide | BF-116 | - | ⏳ 14.12. auf aktuellen main uebertragen, Push offen |
 | S03 | Gemini-Schluessel aus der NAS-`.env` entfernen (A20), danach pruefen und Roadmap abschliessen | beide | `CLAUDE_AKTIV_ROADMAP.md` | schliesst | ⏳ Befehl liegt vor |
 | S04 | Netzwerk-Wache: Lesekonten in Fritz!Box und DSM anlegen, `.env` eintragen, Neustart; danach ersten Lauf pruefen | beide | `NETZWERK_WACHE_ROADMAP.md` | schliesst | ⏳ Anleitung liegt vor |
 | S05 | Resolve-Probe C6: FCPXML in Resolve Free importieren und berichten (C9) | beide | `CUTTER_AUSBAU_ROADMAP.md` | Teil | ⏳ Anleitung liegt vor |
 | S06 | Vertragsvorlagen in LUNA-OS je Vorlage auf „geprueft“ setzen (ohne Anwalt freigegeben 07.12.), dann Abschluss | beide | `VERTRAGSWERK_ROADMAP.md` | schliesst | ⏳ |
-| S07 | NAS-Haertung A26: Standardseite der Web Station leeren (`web/index.html` umbenennen) | CEO | `OFC_PORTAL_ROADMAP.md` | Teil | ⏳ Anleitung liegt vor |
+| S07 | NAS-Haertung A26: Standardseite der Web Station leeren (`web/index.html` umbenennen) | CEO | `OFC_PORTAL_ROADMAP.md` | Teil | ✅ 14.12. geprueft: seit 02.12. Weiterleitung auf hsvinside.de (`index.html`, Original `index.html.synology-original`), Port 80 liefert sie aus |
 | S08 | OFC: W3 Impressum/Datenschutz, MP6 Teil A, MP10 Loeschfristen (A25: KAS erledigt, Go erteilt) -- zuerst Stand in den Roadmaps und `strategie/ofc-portal/05-anleitung-mp6.md` lesen | Claude | `OFC_PORTAL_ROADMAP.md`, `HSVINSIDE_WEBSITE_ROADMAP.md` | Teil | ⏳ |
 | S09 | Kontakte A18/A19: bestehende Roadmap fortfuehren (K6 nils@-Abgleich mergen/deployen; Absender waehlbar, Standard nils@), K1/K2-Abnahme | beide | `KONTAKTE_ROADMAP.md` | schliesst | ⏳ |
 | S10 | A14: Exporte TikTok Studio / YouTube Studio (und Facebook) schicken, dann Import kalibrieren (Gate M3) | beide | `MONETARISIERUNG_ROADMAP.md` | Teil | ⏳ wartet auf Exporte |
