@@ -4,7 +4,7 @@ CDO geladen und gegatet, CFO-Quellen im Nachtlauf aller Agenten, Watcher-Themen 
 import json
 import tempfile
 import unittest
-from datetime import date, datetime, timedelta
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 from orchestrator.core import rechtsquellen
@@ -58,6 +58,15 @@ class TestA1Nutzung(unittest.TestCase):
         z = n.zaehlen(datetime.now() - timedelta(days=1))
         self.assertEqual(set(z), {"cro"})
         self.assertEqual((z["cro"]["anzahl"], z["cro"]["fehler"]), (1, 1))
+
+    def test_2b_uhr_zurueckgestellt_zaehlt_trotzdem(self):
+        """BF-132: Eintrag liegt durch eine zurueckgestellte Systemuhr Sekunden „in der Zukunft“ -> ohne `bis` mitgezaehlt."""
+        from orchestrator.core.buchhaltung import jetzt
+        n = _log(tempfile.mkdtemp(), [{"ts": (jetzt() + timedelta(seconds=3)).isoformat(timespec="seconds"), "agent": "cro",
+                                        "ok": False, "dauer_ms": 5, "skills": 0, "quelle": "delegate"}])
+        self.assertEqual(n.zaehlen(datetime.now() - timedelta(days=1))["cro"]["fehler"], 1)
+        jetzt_utc = datetime.now(timezone.utc)
+        self.assertEqual(n.zaehlen(jetzt_utc - timedelta(days=1), jetzt_utc), {})    # mit `bis` bleibt die Grenze
 
     def test_3_ohne_store_kein_protokoll(self):
         r = run_tool("delegate", {"an": "berater", "aufgabe": "Strategie"}, _ctx(MockBackend(), None))

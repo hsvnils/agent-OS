@@ -56,7 +56,9 @@ class AgentenNutzung:
 
     def zaehlen(self, seit: datetime, bis: datetime | None = None) -> dict[str, dict]:
         from .buchhaltung import TZ
-        s, b = _grenze(seit), _grenze(bis or datetime.now(timezone.utc))
+        # BF-132: ohne `bis` keine Obergrenze -- stellt die Systemuhr kurz zurueck (WSL/Zeitabgleich), laege ein gerade
+        # geschriebener Eintrag sonst „in der Zukunft“ und fiele aus der Zaehlung.
+        s, b = _grenze(seit), (_grenze(bis) if bis else datetime.max.replace(tzinfo=timezone.utc))
         out: dict[str, dict] = {}
         for e in self._events():
             try:
