@@ -17,6 +17,14 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-14 11:44] — Claude Code
+- **Was:** BF-132 behoben: `AgentenNutzung.zaehlen` ohne `bis` ohne Obergrenze -- eine kurz zurueckgestellte Systemuhr
+  (WSL2) liess gerade geschriebene Eintraege aus der Zaehlung fallen (wackliger Test, auch Briefing-Zahl). Neuer Test mit
+  Gegenprobe. Deploy N4 geprueft (nur lesend): 4 Dateien md5 = main, app v268 ausgeliefert, Loeschliste/Nachrichtenstand
+  antworten (derzeit nichts faellig).
+- **Warum:** CEO: „Deploy und Neustart erledigt, Test hier erledigen“.
+- **Betroffen:** `orchestrator/core/agenten_profil.py`, `orchestrator/tests/test_agenten_ausbau.py`, `docs/bekannte-fehler.md`
+
 ## [2026-12-14 11:38] — Claude Code
 - **Was:** `ai/ofc-nachrichten-n4` nach main gemergt (N4: Mails beim Loeschen mitloeschen). Deploy: nur luna-os.
 - **Warum:** CEO: „Push gemacht, Go fuer Merge und Deploy“.
