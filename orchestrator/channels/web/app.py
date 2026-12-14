@@ -6227,7 +6227,7 @@ async def reel_einreichen(request: Request):
     try:
         notifications.enqueue(
             f"Neues Reel ({thema}, {datum}) wartet auf Freigabe -> LUNA-OS App Reels.",
-            abteilung="CBO", kategorie="anliegen",
+            abteilung="CBO", kategorie="anliegen", nach_briefing=True,      # CEO 2026-12-14: nachts kein Hinweis; Video ab 9 Uhr
             detail="Auto-Reel-Pipeline: in der Reels-App ansehen und Freigeben/Ablehnen (Auto-Posten = CEO-Tor).")
     except Exception:
         pass

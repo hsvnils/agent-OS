@@ -10,6 +10,16 @@ from orchestrator.core import reel_posten, reel_telegram as rt
 from orchestrator.core.reel_store import ReelStore
 
 
+def setUpModule():                                   # Tests laufen zu jeder Uhrzeit: „jetzt“ = Mittag (Sendefenster ab 9 Uhr)
+    global _UHR
+    _UHR = mock.patch.object(rt, "_stunde", return_value=12)
+    _UHR.start()
+
+
+def tearDownModule():
+    _UHR.stop()
+
+
 def _store():
     d = Path(tempfile.mkdtemp())
     st = ReelStore(d / "log.jsonl")
@@ -21,6 +31,28 @@ def _store():
 def _reel(st, video, **kw):
     return st.einreichen(datum="2026-12-04", thema="Torjubel", caption="#hsv #hanserautisch #Volksparkstadion #HSVFCB",
                          video=str(video), spiele=["HSV vs FCB - 28.11.26"], dauer_sek=42.7, **kw)
+
+
+class TestSendefenster(unittest.TestCase):          # CEO 2026-12-14: Reels aus dem Nachtlauf erst ab 9 Uhr per Telegram
+    def test_nachts_warten_ab_neun_senden(self):
+        st, video = _store()
+        rid = _reel(st, video)
+        gesehen = []
+        ok = lambda *a: gesehen.append(1) or {"ok": True, "result": {"message_id": 1}}
+        heute = datetime.now().replace(minute=0, second=0, microsecond=0)
+        self.assertEqual(rt.offene(st, heute.replace(hour=3)), [])
+        self.assertEqual(rt.offene(st, heute.replace(hour=8, minute=59)), [])
+        self.assertEqual([r["id"] for r in rt.offene(st, heute.replace(hour=9))], [rid])
+        with mock.patch.object(rt, "_stunde", return_value=3):
+            self.assertEqual(rt.anbieten(st, "T", "1", senden=ok), [])
+        self.assertEqual(gesehen, [])
+        self.assertEqual(rt.anbieten(st, "T", "1", senden=ok), [rid])                    # ab 9 Uhr (hier: Mittag)
+        self.assertGreaterEqual(rt.FRISCH_STUNDEN, 9)                                    # 3-Uhr-Reel ist um 9 noch frisch
+
+    def test_hinweis_nachts_ins_briefing(self):
+        app = (Path(__file__).resolve().parents[1] / "channels" / "web" / "app.py").read_text(encoding="utf-8")
+        teil = app.split('f"Neues Reel ({thema}, {datum}) wartet auf Freigabe')[1][:300]
+        self.assertIn("nach_briefing=True", teil)
 
 
 class TestAnbieten(unittest.TestCase):
