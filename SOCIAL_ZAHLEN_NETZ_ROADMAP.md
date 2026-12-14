@@ -6,7 +6,7 @@
 - Basiscommit: `229d4e2`
 - Naechster Schritt: **zurueckgestellt** (CEO 2026-12-08: erst Mitgliedsbeitraege). N1-N5 und N6c (YouTube) live; offen:
   Wochenpruefung ohne Luecke und CEO-Abnahme (To-do `A-2f7b3ebe`, 15.12.), TikTok N6a/N6d/N6e (Kontotyp vom CEO,
-  Sammel S18), Twitch-Bestandsaufnahme (neu, Sammel S19). Bei Wiederaufnahme mit dem To-do vom 15.12. beginnen.
+  Sammel S18), Twitch-Bestandsaufnahme erledigt 2026-12-14 (Abschnitt N7, Plan wartet auf CEO; Sammel S19). Bei Wiederaufnahme mit dem To-do vom 15.12. beginnen.
 - Hinweis: Diese Roadmap ist ein geplanter Ablauf und wird nur durch einen ausdruecklichen CEO-Auftrag zur aktuellen Arbeit.
   Sie aktiviert keine Umsetzung automatisch.
 
@@ -238,6 +238,35 @@ auch wenn sich nichts geaendert hat. Faellt ein Lauf aus, wird er **am selben Ta
   Tests `TestUebersichtMitYouTube`, 4 Gegenproben rot.
 
 Reihenfolge: N1 -> N2 -> N3 -> N4 -> N5; N6 unabhaengig, nur nach CEO-Go.
+
+### N7 Twitch (Bestandsaufnahme 2026-12-14, Sammel S19 -- Plan, CEO-Tor)
+
+Stand im Projekt: Twitch ist im Katalog als „Twitch Stream-Integration, Kanal im Aufbau“ (250 EUR) und im Content-Plan als
+Kanal gefuehrt; es werden **keine** Twitch-Zahlen gesichert, kein Zugang, kein Kanalname im Repo.
+
+Was Twitch hergibt (Quelle: offizielle Doku dev.twitch.tv, Entwicklerforum; vor dem Bau gegen die aktuelle Referenz pruefen):
+
+| Zahl | Weg | Zugang | Verlauf? |
+|---|---|---|---|
+| Follower gesamt | Schnittstelle `GET /helix/channels/followers` | ohne Rechte nur die Gesamtzahl; Liste mit `moderator:read:followers` (Kanalinhaber) | nein -> taeglich selbst sichern |
+| Abonnenten + Punkte (Stufe 1/2/3) | `GET /helix/subscriptions` | `channel:read:subscriptions` (Kanalinhaber) | nein -> taeglich sichern |
+| Live: Zuschauer jetzt, Titel, Kategorie | `GET /helix/streams` | App-Zugang genuegt | nur waehrend des Streams -> alle 5 min mitschreiben (Spitze/Durchschnitt selbst rechnen) |
+| VODs/Clips mit Aufrufen | `GET /helix/videos`, `GET /helix/clips` | App-Zugang genuegt | Aufrufe gesamt je Video, taeglich sichern ergibt Verlauf |
+| Ziele (Follower-/Abo-Ziel) | `GET /helix/goals` | `channel:read:goals` | nein |
+| Kanal-Auswertung (Durchschnittszuschauer, Minuten geschaut, Herkunft, Einnahmen) | **keine Schnittstelle** -- nur Creator-Dashboard -> Analysen -> „Daten exportieren“ (CSV) | Kanalinhaber, von Hand | nur ueber regelmaessige Exporte |
+
+Kosten: Schnittstelle kostenlos (Entwickler-App in der Twitch-Konsole, Zwei-Faktor-Anmeldung noetig), keine Pruefung durch
+Twitch fuer diese Rechte. Einnahmen gibt es nur per Export.
+
+Vorschlag (noch nicht freigegeben):
+- **N7a (CEO, 10 min):** Kanalname nennen; Entwickler-App in der Twitch-Konsole anlegen (Konto/Zugang = CEO-Tor), Client-ID
+  und Secret in die NAS-`.env`, einmalige Anmeldung des Kanalinhabers fuer die zwei Leserechte (Follower, Abos).
+- **N7b (Claude):** taeglicher Lauf im Netz wie Meta/YouTube: Follower, Abos/Punkte, VOD-/Clip-Aufrufe, Ziele; Status im
+  Tageslauf, Luecken-Waechter, Abdeckung in LUNA-OS. Token-Erneuerung automatisch (Refresh-Token).
+- **N7c (Claude):** waehrend eines Streams alle 5 min Zuschauerzahl mitschreiben -> je Stream Spitze, Durchschnitt, Dauer.
+- **N7d (CEO + Claude):** monatlicher CSV-Export aus dem Creator-Dashboard als To-do, Import wie bei TikTok/YouTube-Studio
+  (A14) fuer Durchschnittszuschauer, Minuten und Einnahmen.
+- Gate: eine Woche ohne Luecke, Zahlen gegen das Creator-Dashboard abgeglichen.
 
 ## Scope / Nicht-Scope
 

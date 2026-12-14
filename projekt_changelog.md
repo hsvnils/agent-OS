@@ -17,6 +17,13 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-14 12:03] — Claude Code
+- **Was:** Twitch-Bestandsaufnahme (Sammel S19) als Abschnitt N7 in `SOCIAL_ZAHLEN_NETZ_ROADMAP.md`: welche Zahlen per
+  Schnittstelle (Follower, Abos, Live-Zuschauer, VOD/Clip-Aufrufe, Ziele), was nur per CSV-Export (Kanal-Auswertung,
+  Einnahmen), Zugang und Kosten (kostenlos, Entwickler-App = CEO), Vorschlag N7a-N7d. Nichts gebaut.
+- **Warum:** CEO-Go fuer die naechsten Schritte (S19 nach BF-116).
+- **Betroffen:** `SOCIAL_ZAHLEN_NETZ_ROADMAP.md`, `SAMMEL_OFFEN_ROADMAP.md`
+
 ## [2026-12-14 12:02] — Claude Code
 - **Was:** Deploy BF-116 geprueft (nur lesend): `ofc_bewerbung.py` md5 = main, LUNA-OS antwortet.
 - **Warum:** CEO: „Deploy und Neustart erledigt“.
