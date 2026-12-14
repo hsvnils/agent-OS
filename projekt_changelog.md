@@ -17,6 +17,12 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-14 11:55] — Claude Code
+- **Was:** Deploy BF-132 geprueft (nur lesend): `agenten_profil.py` md5 = main, Bot pollt (1,9 min), 0 unzugestellt,
+  Stories aktuell.
+- **Warum:** CEO: „Deploy und Neustart erledigt“.
+- **Betroffen:** NAS luna-telegram + luna-os (keine Datei geaendert)
+
 ## [2026-12-14 11:48] — Claude Code
 - **Was:** `ai/bf-uhrsprung` nach main gemergt (BF-132). Deploy: luna-telegram + luna-os.
 - **Warum:** CEO: „Push gemacht, Go fuer Merge und Deploy“.
