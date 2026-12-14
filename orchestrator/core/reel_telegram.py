@@ -14,13 +14,22 @@ from __future__ import annotations
 import json
 from datetime import datetime, timedelta
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 FRISCH_STUNDEN = 36
+SENDEN_AB_STUNDE = 9          # CEO 2026-12-14: Reels aus dem Nachtlauf erst ab 9 Uhr (Berlin) per Telegram, nicht um 3 Uhr
 MAX_VERSUCHE = 3
 
 
+def _stunde() -> int:
+    return datetime.now(ZoneInfo("Europe/Berlin")).hour
+
+
 def offene(store, jetzt: datetime | None = None) -> list[dict]:
-    """Wartende Reels, die noch nicht per Telegram angeboten wurden (juengste zuletzt)."""
+    """Wartende Reels, die noch nicht per Telegram angeboten wurden (juengste zuletzt). Vor `SENDEN_AB_STUNDE` (Berlin)
+    keine -- sie warten und gehen ab 9 Uhr raus (FRISCH_STUNDEN deckt die Nacht ab)."""
+    if (jetzt.hour if jetzt else _stunde()) < SENDEN_AB_STUNDE:
+        return []
     jetzt = jetzt or datetime.now()
     grenze = (jetzt - timedelta(hours=FRISCH_STUNDEN)).isoformat(timespec="seconds")
     versuche: dict[str, int] = {}

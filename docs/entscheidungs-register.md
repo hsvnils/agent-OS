@@ -383,6 +383,21 @@
 
 ## Eintraege (neueste oben)
 
+### 2026-12-14 — Reels aus dem Nachtlauf erst ab 9 Uhr per Telegram
+
+**Was:** Der Nachtlauf schneidet weiter um 03:00 auf dem MACO470; das Reel-Video mit „Freigeben/Ablehnen“ schickt der Bot erst
+ab 09:00 (Berlin). Der zusaetzliche Text-Hinweis „Neues Reel wartet“ geht ins Morgen-Briefing statt sofort raus. Tagsueber
+eingereichte Reels kommen wie bisher sofort. **Warum:** CEO-Wunsch 2026-12-14 (keine Nachricht um 3 Uhr nachts).
+**Umsetzung:** `core/reel_telegram.py` (`SENDEN_AB_STUNDE = 9`), Tests `test_reel_telegram.py::TestSendefenster`.
+
+### 2026-12-11 — Arbeiten von unterwegs: Remote Control statt Telegram-Bruecke
+
+**Was:** Claude-Code-Sitzungen (MACO470 und MacBook) werden ueber die eingebaute Remote-Control-Funktion in der Claude-App auf
+dem iPhone weitergefuehrt; neue Sitzungen auf dem MACO470 verbinden sich automatisch. Eine Telegram-Bruecke („Anweisung an
+Code“ -> Datei -> Claude Code) wird **vorerst nicht gebaut**. **Warum:** Remote Control gibt es fertig, Freigaben bleiben beim
+CEO; eine Bruecke braeuchte einen Hintergrunddienst mit pauschalen Freigaben -- jede Telegram-Nachricht koennte Befehle auf dem
+MACO470 (mit `.env` und allen Zugaengen) ausloesen. Moegliche spaetere Ergaenzung: „Notiz an Code“ als reine Merkliste.
+
 ### 2026-12-08 — OFC-Beitraege: keine Teilzahlungen, Kuendigung zum 15.01. in der Zahlungsaufforderung
 
 **Was:** E-B6 wie empfohlen (Zuordnung ueber Verwendungszweck, sonst Name + Betrag, sonst „Zuordnen“; Ueberzahlung = bezahlt

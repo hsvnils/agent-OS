@@ -17,6 +17,14 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-14 09:15] — Claude Code
+- **Was:** Reels aus dem Nachtlauf erst ab 09:00 per Telegram (Video mit Freigeben/Ablehnen), der Text-Hinweis „Neues Reel
+  wartet“ geht ins Morgen-Briefing. Nachtlauf selbst bleibt 03:00. Entscheidungs-Register: dieser Punkt und Remote Control statt
+  Telegram-Bruecke (11.12.) nachgetragen.
+- **Warum:** CEO 2026-12-14: „dass mir die taeglichen Reels erst morgens um 9 per Telegram gesendet werden“.
+- **Betroffen:** `orchestrator/core/reel_telegram.py`, `orchestrator/channels/web/app.py`, `orchestrator/tests/test_reel_telegram.py`,
+  `docs/entscheidungs-register.md`
+
 ## [2026-12-14 09:13] — Claude Code
 - **Was:** Merge `ai/umbenennung-u3` nach main. U3 auf dem MACO470 durch den CEO ausgefuehrt (09:12) und geprueft: Ordner
   `~/LUNA-OS`, Verknuepfung `~/ki-unternehmen` -> `LUNA-OS`, `.venv` neu (Import ok), alle 9 Dienst-/Timer-Dateien zeigen auf
