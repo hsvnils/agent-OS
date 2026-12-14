@@ -7381,15 +7381,19 @@ async function ofcLoeVor(pid, wunsch) {
   const v = await jget(`/api/ofc/loeschung/${encodeURIComponent(pid)}${wunsch ? "?auf_wunsch=1" : ""}`);
   if (!v || !v.ok) return wunsch ? alert((v && v.hinweis) || "Fehler.") : ofcLoe((v && v.hinweis) || "Fehler.", true);
   openModal("🧹 Löschen bestätigen", `<div class="v2-sub"><b>${esc(v.name || "–")}${v.nummer ? " · Nr. " + esc(v.nummer) : ""}</b> – ${esc(v.grund)}.</div>
-    <div class="v2-sub" style="margin-top:8px">Unkenntlich gemacht werden ${v.ereignisse} Einträge (${esc(v.felder.join(", ") || "–")})${v.antrag_kopien ? ` und ${v.antrag_kopien} Antragskopie(n)` : ""}. Das lässt sich nicht rückgängig machen (nur aus einem Backup der letzten 30 Tage).</div>
+    <div class="v2-sub" style="margin-top:8px">Unkenntlich gemacht werden ${v.ereignisse} Einträge (${esc(v.felder.join(", ") || "–")})${v.antrag_kopien ? ` und ${v.antrag_kopien} Antragskopie(n)` : ""}.${ofcLoeNach(v.nachrichten)} Das lässt sich nicht rückgängig machen (nur aus einem Backup der letzten 30 Tage).</div>
     <div class="v2-card-actions"><button class="v2-btn pri" data-act="ofc-loe-ok" data-id="${esc(pid)}" data-val="${wunsch ? "1" : ""}">Endgültig löschen</button> ${wunsch ? `<button class="v2-btn" data-modal-close>Abbrechen</button>` : `<button class="v2-btn" data-act="ofc-loe">Zurück</button>`}</div>`);
+}
+function ofcLoeNach(n) {   // OFC_NACHRICHTEN N4: gespeicherte Mails werden mitgeloescht
+  if (!n || !(n.mails || n.geteilt)) return "";
+  return ` Dazu werden ${n.mails} gespeicherte Mail(s)${n.anhaenge ? ` mit ${n.anhaenge} Anhang/Anhängen` : ""} entfernt${n.geteilt ? `; bei ${n.geteilt} Mail(s), die auch zu einer anderen Person gehören, wird nur die Zuordnung entfernt` : ""}.`;
 }
 async function ofcLoeOk(el) {
   if (!confirm("Wirklich endgültig löschen?")) return;
   el.disabled = true;
   const r = await jpost(`/api/ofc/loeschung/${encodeURIComponent(el.dataset.id)}`, { bestaetigt: true, auf_wunsch: el.dataset.val === "1" });
   if (el.dataset.val === "1" && OFC_M_AKTIV && OFC_V.daten) { closeModal(); return renderOfcVz(r && r.ok ? "Gelöscht – persönliche Daten unkenntlich, Nummer und Beiträge bleiben." : (r && r.hinweis) || "Fehler.", !(r && r.ok)); }
-  ofcLoe(r && r.ok ? `Gelöscht (${r.felder} Felder${r.antrag_kopien ? `, ${r.antrag_kopien} Antragskopie(n)` : ""}).` : (r && r.hinweis) || "Fehler.", !(r && r.ok));
+  ofcLoe(r && r.ok ? `Gelöscht (${r.felder} Felder${r.antrag_kopien ? `, ${r.antrag_kopien} Antragskopie(n)` : ""}${r.nachrichten && r.nachrichten.mails ? `, ${r.nachrichten.mails} Mail(s)` : ""}).` : (r && r.hinweis) || "Fehler.", !(r && r.ok));
 }
 async function ofcE18(el) {
   const a = el.dataset.val;

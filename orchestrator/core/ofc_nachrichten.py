@@ -7,7 +7,10 @@ N2: gesendete Mails (Ordner „Gesendet“, `HsvInsideMail.mails_an`) mit Richtu
   Empfaenger, Betreff, lesbarer Text, Anhaenge, Zuordnung (ein Absender kann zu mehreren Personen gehoeren, z. B. Familie).
 - Anhaenge (E-N5): erlaubte Typen bis 10 MB nach `fanclub/nachrichten/anhaenge/<id>/`, sonst nur Name und Groesse.
 - Nie doppelt (Message-ID, auch ueber beide Postfaecher). Keine KI, kein Telegram mit Inhalt; nur der CEO sieht die Daten.
-- Loeschen mit den Loeschfristen (MP10) folgt in N4.
+- N4 (CEO-Go 2026-12-14): Loeschen mit den Loeschfristen (MP10) -- `vorschau_person`/`loeschen_person`, aufgerufen aus
+  `ofc_loeschung` nur nach CEO-Bestaetigung. Mails nur dieser Person samt Anhaengen werden entfernt; teilt sie sich eine
+  Mail mit einer anderen Person (z. B. Familie), wird nur die Zuordnung entfernt. Kennung der entfernten Mails
+  (`geloescht.jsonl`, nur Pruefsumme der Message-ID) verhindert ein erneutes Einlesen aus dem Postfach.
 """
 from __future__ import annotations
 
@@ -45,6 +48,13 @@ class NachrichtenStore:
 
     def bekannt(self) -> set[str]:
         return {n["message_id"] for n in self.alle() if n.get("message_id")}
+
+    def geloescht(self) -> set[str]:
+        """N4: Kennungen (sha1 der Message-ID, 16 Zeichen) geloeschter Mails -- werden nie wieder eingelesen."""
+        p = self.dir / "geloescht.jsonl"
+        if not p.exists():
+            return set()
+        return {json.loads(z)["id"] for z in p.read_text(encoding="utf-8").split("\n") if z.strip()}
 
     def erfassen(self, n: dict) -> None:
         with _LOCK:
@@ -105,11 +115,13 @@ def speichern(ns: NachrichtenStore, roh: bytes, postfach: str, richtung: str, in
     bekannt = ns.bekannt() if bekannt is None else bekannt
     if not mid or mid in bekannt:
         return None
+    nid = hashlib.sha1(mid.encode("utf-8", "replace")).hexdigest()[:16]
+    if nid in ns.geloescht():                        # N4: geloeschte Mail nie wieder einlesen
+        return None
     seite = z["von"] if richtung == "rein" else z["an"]
     personen = [p for a in seite for p in index.get(a, [])]
     if not personen:
         return None
-    nid = hashlib.sha1(mid.encode("utf-8", "replace")).hexdigest()[:16]
     anhaenge = []
     for name, daten, groesse in z["anhaenge"]:
         endung = Path(str(name)).suffix.lower()
@@ -243,3 +255,64 @@ def anhang(ns: NachrichtenStore, nid: str, datei: str) -> Path | None:
     except OSError:
         return None
     return r if r.is_file() and basis in r.parents and r.name == Path(str(datei)).name else None
+
+
+def _betrifft(n: dict, pid: str) -> bool:
+    return any(p.get("pid") == pid for p in n.get("personen") or [])
+
+
+def vorschau_person(ns: NachrichtenStore, pid: str) -> dict:
+    """N4-Trockenlauf: wie viele Mails/Anhaenge der Person wuerden entfernt, wie viele nur entkoppelt (geteilte Mails)."""
+    mails = geteilt = anhaenge = 0
+    for n in ns.alle():
+        if not _betrifft(n, pid):
+            continue
+        if all(p.get("pid") == pid for p in n.get("personen") or []):
+            mails += 1
+            anhaenge += sum(1 for a in n.get("anhaenge") or [] if a.get("datei"))
+        else:
+            geteilt += 1
+    return {"mails": mails, "anhaenge": anhaenge, "geteilt": geteilt}
+
+
+def loeschen_person(ns: NachrichtenStore, pid: str) -> dict:
+    """N4: nach CEO-Bestaetigung (MP10). Eigene Mails + Anhaenge entfernen, geteilte nur entkoppeln, „gesehen“ der Person
+    entfernen; Protokoll atomar neu schreiben (unter derselben Sperre wie jedes Erfassen)."""
+    import os
+    import shutil
+    pid = str(pid)
+    weg, mails, geteilt, anhaenge = [], 0, 0, 0
+    with _LOCK:
+        if ns.pfad.exists():
+            neu = []
+            for n in [json.loads(z) for z in ns.pfad.read_text(encoding="utf-8").split("\n") if z.strip()]:
+                if not _betrifft(n, pid):
+                    neu.append(n)
+                    continue
+                rest = [p for p in n.get("personen") or [] if p.get("pid") != pid]
+                if rest:
+                    neu.append(n | {"personen": rest})
+                    geteilt += 1
+                else:
+                    weg.append(n.get("id") or "")
+                    mails += 1
+            tmp = ns.pfad.with_name(".log.jsonl.loeschen.tmp")
+            tmp.write_text("".join(json.dumps(n, ensure_ascii=False) + "\n" for n in neu), encoding="utf-8")
+            os.replace(tmp, ns.pfad)
+        for nid in weg:
+            if re.fullmatch(r"[a-f0-9]{16}", nid):
+                ordner = ns.dir / "anhaenge" / nid
+                if ordner.is_dir():
+                    anhaenge += sum(1 for f in ordner.iterdir() if f.is_file())
+                    shutil.rmtree(ordner, ignore_errors=True)
+        if weg:
+            with (ns.dir / "geloescht.jsonl").open("a", encoding="utf-8") as f:
+                for nid in weg:
+                    f.write(json.dumps({"id": nid}) + "\n")
+        g = _gesehen_pfad(ns)
+        if g.exists():
+            zeilen = [z for z in g.read_text(encoding="utf-8").split("\n") if z.strip() and json.loads(z).get("pid") != pid]
+            tmp = g.with_name(".gesehen.jsonl.loeschen.tmp")
+            tmp.write_text("".join(z + "\n" for z in zeilen), encoding="utf-8")
+            os.replace(tmp, g)
+    return {"mails": mails, "anhaenge": anhaenge, "geteilt": geteilt}

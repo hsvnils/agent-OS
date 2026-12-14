@@ -1,12 +1,11 @@
 # Roadmap: OFC-Nachrichtenverlauf -- alle Mails mit einem Mitglied am Mitglied in LUNA-OS
 
 - Status: in Umsetzung
-- Stand: 2026-12-09
+- Stand: 2026-12-14
 - Arbeitsbranch: `ai/plan-mitglieder-nachrichten` (Plan); Umsetzung je Etappe auf eigenem Branch `ai/ofc-nachrichten-n<n>`
 - Basiscommit: `473a739`
-- Naechster Schritt: N3 gebaut (Branch `ai/ofc-nachrichten-n3`, Beispiele vom CEO abgenommen) -> Push, Merge, Deploy;
-  danach N4 (Loeschen mit den Loeschfristen). Chat-Layout soll auch fuer Konversationen im Geschaeftsbereich genutzt werden
-  (CEO 2026-12-09) -- eigene Etappe ausserhalb dieser Roadmap.
+- Naechster Schritt: N4 gebaut (Branch `ai/ofc-nachrichten-n4`) -> Push, Merge, Deploy (luna-os). Danach ist die Roadmap
+  umgesetzt; offen bleibt die Sichtabnahme N3/Geschaefts-Chat durch den CEO (Sammeltermin OFC-Abnahme).
 - Hinweis: Diese Roadmap ist ein geplanter Ablauf und wird nur durch einen ausdruecklichen CEO-Auftrag zur aktuellen Arbeit.
   Sie aktiviert keine Umsetzung automatisch.
 
@@ -91,6 +90,11 @@ verwaltung). Der CLO-Agent liefert dazu nur einen Entwurf; die Freigabe bleibt b
 ### N4 Loeschen und Aufraeumen (klein, Risiko mittel -- Loeschen = CEO-Tor)
 - MP10 erweitert: Nachrichten und Anhaenge der Person werden mit geloescht (nur nach CEO-Bestaetigung wie bisher).
 - Gate: Tests mit Gegenprobe.
+- Umsetzung 2026-12-14 (Branch `ai/ofc-nachrichten-n4`): `ofc_nachrichten.vorschau_person`/`loeschen_person`, aufgerufen in
+  `ofc_loeschung.vorschau`/`loeschen` (nur nach CEO-Bestaetigung wie MP10, auch „auf Wunsch“). Eigene Mails + Anhaenge weg,
+  geteilte Mails (Familie/gemeinsame PayPal-Adresse) nur entkoppelt, „gesehen“ der Person weg, Kennung in `geloescht.jsonl`
+  (Pruefsumme, im Backup) -> nie wieder eingelesen. Bestaetigungsdialog nennt die Zahl der Mails/Anhaenge. Tests
+  `test_ofc_nachrichten_n4.py` (5, Gegenproben A-E rot).
 
 Reihenfolge: N0 -> N1 -> N2 -> N3 -> N4.
 

@@ -17,6 +17,16 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-14 11:28] — Claude Code
+- **Was:** OFC_NACHRICHTEN N4: Loeschen mit den Loeschfristen (MP10) nimmt gespeicherte Mails und Anhaenge der Person mit
+  (`ofc_nachrichten.vorschau_person`/`loeschen_person`, Aufruf in `ofc_loeschung`); geteilte Mails nur entkoppelt,
+  „gesehen“ entfernt, Kennung in `geloescht.jsonl` gegen erneutes Einlesen (im Backup). Bestaetigungsdialog nennt die
+  Zahl der Mails/Anhaenge (app v268). Tests 5 neu, Gegenproben A-E rot.
+- **Warum:** CEO: „Go fuer N4“.
+- **Betroffen:** `orchestrator/core/ofc_nachrichten.py`, `orchestrator/core/ofc_loeschung.py`, `static/app-v2.js`,
+  `static/index-v2.html`, `orchestrator/tests/test_ofc_nachrichten_n4.py`, `deploy/backup-from-nas.sh`,
+  `docs/datenfluesse.md`, `OFC_NACHRICHTEN_ROADMAP.md`
+
 ## [2026-12-14 11:25] — Claude Code
 - **Was:** DSM-Aufgabe „LUNA Netz-Sperre wiederholen“ vom CEO auf `/volume1/docker/LUNA-OS/deploy/netz_sperre.sh an`
   umgestellt; geprueft (nur lesend): Befehl in der Aufgabe neu, Lauf 11:20, Zustand Heimnetz gesperrt. To-do erledigt.

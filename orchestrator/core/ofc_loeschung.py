@@ -9,6 +9,8 @@
   Verzeichnis-Eintraegen dieser Person die persoenlichen Felder unkenntlich und schreibt das Protokoll einmal atomar neu
   (unter derselben Sperre wie jeder Schreibvorgang). Mitgliedsnummer, Status, Mitgliedschaft und Daten (seit/bis)
   bleiben, damit Kasse, Beitraege und Statistik stimmen. Dazu die Kopie des Antrags in `ofc_portal_daten/offen/`.
+- **Nachrichten (OFC_NACHRICHTEN N4, 2026-12-14):** gespeicherte Mails und Anhaenge der Person werden mit entfernt
+  (geteilte Mails nur entkoppelt), siehe `ofc_nachrichten.loeschen_person`.
 - **Nicht erfasst** (Belege der Fanclub-Kasse, bewusst): Name auf Eintrittskarten und Ticket-Dateien, Zahlernamen aus
   PayPal-Eingaengen. Backups laufen nach 30 Tagen aus (`deploy/backup-from-nas.sh`).
 """
@@ -96,8 +98,10 @@ def vorschau(store, pid: str, *, portal: Path | None = None, heute: date | None 
                 ereignisse += 1
                 felder |= hier
     p = st["verzeichnis"][pid]
+    from .ofc_nachrichten import NachrichtenStore, vorschau_person
     return {"ok": True, **f, "ereignisse": ereignisse, "felder": sorted(felder),
-            "antrag_kopien": len(_offen_dateien(portal, p.get("email", "")))}
+            "antrag_kopien": len(_offen_dateien(portal, p.get("email", ""))),
+            "nachrichten": vorschau_person(NachrichtenStore(store.dir), pid)}
 
 
 def loeschen(store, pid: str, *, portal: Path | None = None, heute: date | None = None, von: str = "",
@@ -139,4 +143,6 @@ def loeschen(store, pid: str, *, portal: Path | None = None, heute: date | None 
     for f in _offen_dateien(portal, email):
         f.unlink(missing_ok=True)
         kopien += 1
-    return {"ok": True, "felder": n, "antrag_kopien": kopien, "nummer": v["nummer"]}
+    from .ofc_nachrichten import NachrichtenStore, loeschen_person
+    nach = loeschen_person(NachrichtenStore(store.dir), pid)          # OFC_NACHRICHTEN N4
+    return {"ok": True, "felder": n, "antrag_kopien": kopien, "nummer": v["nummer"], "nachrichten": nach}
