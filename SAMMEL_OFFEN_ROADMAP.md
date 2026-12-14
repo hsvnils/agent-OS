@@ -40,7 +40,7 @@ Wer: **CEO** = Schritt bei dir, **Claude** = Schritt bei mir, **beide** = erst d
 | S03 | Gemini-Schluessel aus der NAS-`.env` entfernen (A20), danach pruefen und Roadmap abschliessen | beide | `CLAUDE_AKTIV_ROADMAP.md` | schliesst | ⏳ Befehl liegt vor |
 | S04 | Netzwerk-Wache: Lesekonten in Fritz!Box und DSM anlegen, `.env` eintragen, Neustart; danach ersten Lauf pruefen | beide | `NETZWERK_WACHE_ROADMAP.md` | schliesst | ⏳ Anleitung liegt vor |
 | S05 | Resolve-Probe C6: FCPXML in Resolve Free importieren und berichten (C9) | beide | `CUTTER_AUSBAU_ROADMAP.md` | Teil | ⏳ Anleitung liegt vor |
-| S06 | Vertragsvorlagen in LUNA-OS je Vorlage auf „geprueft“ setzen (ohne Anwalt freigegeben 07.12.), dann Abschluss | beide | `VERTRAGSWERK_ROADMAP.md` | schliesst | ⏳ |
+| S06 | Vertragsvorlagen in LUNA-OS je Vorlage auf „geprueft“ setzen (ohne Anwalt freigegeben 07.12.), dann Abschluss | beide | `VERTRAGSWERK_ROADMAP.md` | schliesst | ✅ 14.12. vier v2-Vorlagen „geprueft“ und in Kraft; Roadmap bleibt offen fuer V3/V4 (nicht gebaut) |
 | S07 | NAS-Haertung A26: Standardseite der Web Station leeren (`web/index.html` umbenennen) | CEO | `OFC_PORTAL_ROADMAP.md` | Teil | ✅ 14.12. geprueft: seit 02.12. Weiterleitung auf hsvinside.de (`index.html`, Original `index.html.synology-original`), Port 80 liefert sie aus |
 | S08 | OFC: W3 Impressum/Datenschutz, MP6 Teil A, MP10 Loeschfristen (A25: KAS erledigt, Go erteilt) -- zuerst Stand in den Roadmaps und `strategie/ofc-portal/05-anleitung-mp6.md` lesen | Claude | `OFC_PORTAL_ROADMAP.md`, `HSVINSIDE_WEBSITE_ROADMAP.md` | Teil | ⏳ |
 | S09 | Kontakte A18/A19: bestehende Roadmap fortfuehren (K6 nils@-Abgleich mergen/deployen; Absender waehlbar, Standard nils@), K1/K2-Abnahme | beide | `KONTAKTE_ROADMAP.md` | schliesst | ⏳ |
@@ -52,7 +52,7 @@ Wer: **CEO** = Schritt bei dir, **Claude** = Schritt bei mir, **beide** = erst d
 | S15 | BF-117 Teil 2: Ursache des HTTP 500 beim ersten Instagram-Rueckblick (Container-Log noetig) | beide | BF-117 | - | ⏳ |
 | S16 | MZ6 am naechsten Kunden-Posting (To-do A-71c80e6b, 21.12.); Meta-Datenzugang erneuern 26.02.2027 (A-5f674957) | Claude | `META_ZAHLEN_ROADMAP.md` (abgeschlossen) | - | ⏳ Beobachtung |
 | S17 | Social-Zahlen: eine Woche ohne Luecke pruefen und Roadmap abnehmen (To-do A-2f7b3ebe, 15.12.) | beide | `SOCIAL_ZAHLEN_NETZ_ROADMAP.md` | schliesst | ⏳ Beobachtung |
-| S18 | TikTok anbinden: Kontotyp in der App nachsehen (Profil -> ☰ -> Einstellungen und Datenschutz -> Konto), dann Weg A/B waehlen, App-Anmeldung, Bau (N6a/N6d/N6e) | beide | `SOCIAL_ZAHLEN_NETZ_ROADMAP.md` | Teil | ⏳ wartet auf Kontotyp |
+| S18 | TikTok anbinden: Kontotyp in der App nachsehen (Profil -> ☰ -> Einstellungen und Datenschutz -> Konto), dann Weg A/B waehlen, App-Anmeldung, Bau (N6a/N6d/N6e) | beide | `SOCIAL_ZAHLEN_NETZ_ROADMAP.md` | Teil | ⏳ 14.12. Kontotyp: privat (CEO) -> Weg A oder Wechsel auf Business (Weg B) entscheiden |
 | S19 | Twitch: Bestandsaufnahme wie bei Meta (welche Zahlen, welcher Zugang, Kosten), dann Plan (neu, CEO 2026-12-08) | Claude | `SOCIAL_ZAHLEN_NETZ_ROADMAP.md` | - | ⏳ 14.12. live (erster Lauf ok, 28 Follower); Gate 21.12. (To-do A-d1deb5ed) |
 | S20 | Mitglieder des Instagram-Broadcast-Kanals: keine Schnittstelle -- Eintragsfeld + woechentliches To-do bauen? (Entscheidung) | CEO | `POSTINGS_ROADMAP.md` (abgeschlossen) | - | ⏳ wartet auf Entscheidung |
 | S21 | Postings: naechtliches Nachholen alter Beitraege und Speicherbedarf pruefen (To-do A-19ea469a, 12.12.) | Claude | `POSTINGS_ROADMAP.md` (abgeschlossen) | - | ⏳ Beobachtung |

@@ -17,6 +17,15 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-14 15:19] — Claude Code
+- **Was:** Sammel S06: Vertragsvorlagen AGB, Kooperation, Nutzungsrechte, NDA je Version 2 in LUNA-OS auf „geprueft“ gesetzt
+  (Pruefer „CEO (Freigabe ohne Anwaltspruefung)“, Datum 2026-12-07 laut Register), alle vier in Kraft; Einwilligung
+  unveraendert (andere Roadmap). VERTRAGSWERK bleibt offen: V3/V4 sind nicht gebaut. TikTok-Kontotyp (privat) in der
+  Social-Roadmap vermerkt (S18).
+- **Warum:** CEO: „Go fuer S06“, Kontotyp aus der TikTok-App.
+- **Betroffen:** Buchhaltungs-Protokoll (`vertrag_vorlage_status` ueber `POST /api/crm/vertraege/<art>/status`),
+  `VERTRAGSWERK_ROADMAP.md`, `ROADMAP.md`, `SAMMEL_OFFEN_ROADMAP.md`, `SOCIAL_ZAHLEN_NETZ_ROADMAP.md`
+
 ## [2026-12-14 14:48] — Claude Code
 - **Was:** Twitch N7 live geprueft (nur lesend): `twitch_zahlen.py` md5 = main; Teil `twitch` 14:47 ok im 1. Versuch;
   Stand 28 Follower, 0 Abos, 0 VODs/Clips; 7 Tageswerte (Bits 0, keine Streams); `twitch/zugang.json` mit Rechten 600;

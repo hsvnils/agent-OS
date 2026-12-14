@@ -1,10 +1,11 @@
 # Roadmap: Vertragswerk (Vorlagen-Bibliothek, Vertrag je Auftrag, AGB am Angebot)
 - Status: in Umsetzung
-- Stand: 2026-12-07
+- Stand: 2026-12-14
 - Arbeitsbranch: `ai/plan-konzept-vertrag` (Plan); Umsetzung auf eigenem Branch
 - Basiscommit: `6636d02`
-- Naechster Schritt: CEO hat die v2-Vorlagen am 2026-12-07 ohne Anwalt freigegeben; er setzt in LUNA-OS je Vorlage den Status
-  „geprueft“ (Pruefer: CEO), dann abschliessen.
+- Naechster Schritt: V2 erledigt 2026-12-14 -- AGB, Kooperation, Nutzungsrechte, NDA je Version 2 auf „geprueft“ (Pruefer
+  „CEO (Freigabe ohne Anwaltspruefung)“, Datum 2026-12-07, CEO-Go Sammel S06), in Kraft. Offen: V3 (Vertrag je Auftrag) und
+  V4 (AGB am Angebot/AB) sind noch nicht gebaut -- nur nach CEO-Go. Einwilligung (v1) gehoert zu EINWILLIGUNG_AUFNAHMEN.
 - Hinweis: Diese Roadmap ist ein geplanter Ablauf und wird nur durch einen ausdruecklichen CEO-Auftrag zur
   aktuellen Arbeit. Sie aktiviert keine Umsetzung automatisch.
 
