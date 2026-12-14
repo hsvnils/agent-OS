@@ -23,6 +23,7 @@ ERLAUBT = {
     "core/social_kit.py": {"_urllib_get"},                # Meta Graph (eigenes Konto)
     "core/meta_zahlen.py": {"_http_einmal", "_bild_laden"},   # Meta Graph, eigene Facebook-Seite lesen (META_ZAHLEN MZ1, CISO 2026-12-05; seit Rueckblick 2 in `_http_einmal`, gleiche Schnittstelle); POSTINGS P2: Vorschaubilder eigener Inhalte nur von Metas/YouTubes Bildservern (`BILD_HOSTS`)
     "core/wechselkurse.py": {"_http_csv"},                # EZB
+    "core/twitch_zahlen.py": {"_http"},                   # Twitch Helix + Token-Erneuerung, eigener Kanal, nur lesend (SOCIAL_ZAHLEN_NETZ N7, CEO 2026-12-14)
     "governance/facebook_reels.py": {"_post"},
     "governance/github_watch.py": {"trending"},           # GitHub-API
     "governance/instagram.py": {"_get"},

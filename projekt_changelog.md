@@ -17,6 +17,18 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-14 12:22] — Claude Code
+- **Was:** SOCIAL_ZAHLEN_NETZ N7 Twitch gebaut (ohne Handarbeit des CEO): `core/twitch_zahlen.py` (Tageslauf-Teil `twitch`:
+  Follower, Abos, Bits, VOD-/Clip-Aufrufe; Live-Takt alle 5 Minuten fuer Streams), Einbindung in Bot, Tageslauf und
+  Luecken-Waechter, Zustimmungsskript `deploy/twitch_oauth.py`, Doku (Datenfluesse, Zugriffs-Policy, Anbieter-Register,
+  Backup `twitch/live.jsonl`, Deploy-Schutz `./twitch`, `.env.example`, Entscheidungs-Register). Tests 13, Gegenproben 9 rot.
+- **Warum:** CEO: „Go fuer N7, Kanal heisst hanserautisch“ und „alles automatisch ueber LUNA“.
+- **Betroffen:** `orchestrator/core/twitch_zahlen.py`, `orchestrator/core/social_tageslauf.py`, `orchestrator/core/social_luecken.py`,
+  `orchestrator/channels/telegram/bot.py`, `orchestrator/governance/dienste_register.py`, `deploy/twitch_oauth.py`,
+  `deploy/backup-from-nas.sh`, `deploy/sync-to-nas.sh`, `orchestrator/.env.example`, `orchestrator/tests/test_twitch_zahlen.py`,
+  `docs/datenfluesse.md`, `docs/entscheidungs-register.md`, `governance/zugriffs-policy.md`, `SOCIAL_ZAHLEN_NETZ_ROADMAP.md`,
+  `SAMMEL_OFFEN_ROADMAP.md`
+
 ## [2026-12-14 12:03] — Claude Code
 - **Was:** Twitch-Bestandsaufnahme (Sammel S19) als Abschnitt N7 in `SOCIAL_ZAHLEN_NETZ_ROADMAP.md`: welche Zahlen per
   Schnittstelle (Follower, Abos, Live-Zuschauer, VOD/Clip-Aufrufe, Ziele), was nur per CSV-Export (Kanal-Auswertung,

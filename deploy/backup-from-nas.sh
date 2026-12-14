@@ -65,6 +65,8 @@ FILES=(
   reichweite/log.jsonl
   # META_ZAHLEN MZ1: Tageswerte der Facebook-Seite (append-only)
   meta_zahlen/log.jsonl
+  # SOCIAL_ZAHLEN_NETZ N7: Rohmessungen der Twitch-Streams (append-only)
+  twitch/live.jsonl
   # POSTINGS P1: Text je Beitrag/Video (append-only)
   meta_zahlen/texte.jsonl
   # OFC_ROADMAP O1: Fanclub HSVInside -- Spiele/Tickets/Zahlungen (append-only, getrennt von der Buchhaltung)

@@ -1,0 +1,165 @@
+"""Twitch-Zugang fuer LUNA (SOCIAL_ZAHLEN_NETZ N7, CEO-Go 2026-12-14) -- auf dem MACO470, ohne Werte anzuzeigen.
+
+Vorher (CEO, einmalig): dev.twitch.tv/console -> „Anwendung registrieren“: Name „LUNA Hanserautisch“, OAuth-Weiterleitung
+`http://localhost:8799`, Kategorie „Analytics Tool“, Client-Typ „Vertraulich“ -> Client-ID und „Neues Geheimnis“.
+
+Ablauf:
+- fragt Client-ID und Geheimnis ab, falls noch nicht in orchestrator/.env (Eingabe verdeckt, nie angezeigt);
+- zeigt einen Twitch-Link: im Browser auf dem MACO470 oeffnen, mit dem Kanal „hanserautisch“ anmelden, den drei Lese-Rechten
+  zustimmen (`orchestrator/core/twitch_zahlen.SCOPES`: Follower, Abonnenten, Bits);
+- Wirkung pruefen: Konto muss „hanserautisch“ sein, alle drei Rechte erteilt, Follower-Abfrage klappt;
+- alte .env nach ~/env-backups/ sichern, dann `TWITCH_CLIENT_ID`, `TWITCH_CLIENT_SECRET`, `TWITCH_REFRESH_TOKEN` in die .env
+  des MACO470 und der NAS schreiben (Werte nur ueber stdin, nie als Argument oder Ausgabe).
+
+Nutzung:  .venv/bin/python deploy/twitch_oauth.py [--port 8799] [--ohne-nas]
+Widerruf: twitch.tv -> Einstellungen -> Verbindungen -> „LUNA Hanserautisch“ trennen.
+"""
+from __future__ import annotations
+
+import argparse
+import base64
+import getpass
+import http.server
+import json
+import secrets
+import shutil
+import subprocess
+import sys
+import urllib.parse
+from datetime import datetime
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+from orchestrator.core.twitch_zahlen import KANAL, SCOPES, _http  # noqa: E402
+
+ENV = ROOT / "orchestrator" / ".env"
+NAS_ENVS = ("/volume1/docker/LUNA-OS/orchestrator/.env", "/volume1/docker/ki-unternehmen/orchestrator/.env")
+SCHLUESSEL = ("TWITCH_CLIENT_ID", "TWITCH_CLIENT_SECRET", "TWITCH_REFRESH_TOKEN")
+
+
+def env_wert(name: str, pfad: Path = ENV) -> str:
+    for z in pfad.read_text(encoding="utf-8").splitlines():
+        if z.startswith(name + "="):
+            return z.split("=", 1)[1].strip()
+    return ""
+
+
+def zeilen_setzen(text: str, werte: dict) -> str:
+    """Ersetzt bzw. ergaenzt genau die Zeilen `NAME=` der uebergebenen Schluessel; alles andere bleibt."""
+    z = text.splitlines()
+    n = [f"{l.split('=', 1)[0]}={werte[l.split('=', 1)[0]]}" if "=" in l and l.split("=", 1)[0] in werte else l for l in z]
+    n += [f"{k}={v}" for k, v in werte.items() if not any(l.startswith(k + "=") for l in z)]
+    return "\n".join(n) + "\n"
+
+
+def env_setzen(werte: dict, pfad: Path = ENV) -> None:
+    tmp = pfad.with_name(".env.neu")
+    tmp.write_text(zeilen_setzen(pfad.read_text(encoding="utf-8"), werte), encoding="utf-8")
+    shutil.copymode(pfad, tmp)
+    tmp.replace(pfad)
+
+
+def nas_skript() -> str:
+    return f"""
+import sys, os, json
+p = next(x for x in {NAS_ENVS!r} if os.path.exists(x))
+werte = json.loads(sys.stdin.read())
+z = open(p, encoding="utf-8").read().splitlines()
+n = [k + "=" + werte[k] if "=" in l and (k := l.split("=", 1)[0]) in werte else l for l in z]
+n += [k + "=" + v for k, v in werte.items() if not any(l.startswith(k + "=") for l in z)]
+tmp = p + ".neu"
+open(tmp, "w", encoding="utf-8").write("\\n".join(n) + "\\n")
+os.chmod(tmp, os.stat(p).st_mode)
+os.replace(tmp, p)
+print("NAS-.env aktualisiert (" + ", ".join(sorted(werte)) + ")")
+"""
+
+
+def nas_setzen(werte: dict) -> bool:
+    code = base64.b64encode(nas_skript().encode()).decode()
+    r = subprocess.run(["ssh", "-o", "BatchMode=yes", "luna-nas",
+                        f"python3 -c \"import base64;exec(base64.b64decode('{code}'))\""],
+                       input=json.dumps(werte), text=True, capture_output=True, timeout=60)
+    print(r.stdout.strip() or f"FEHLER NAS: {r.stderr.strip()[:200]}")
+    return r.returncode == 0
+
+
+def code_abwarten(port: int, state: str) -> str:
+    """Lokaler Empfang der Twitch-Weiterleitung (nur localhost) -> Autorisierungs-Code oder ''."""
+    ergebnis = {}
+
+    class H(http.server.BaseHTTPRequestHandler):
+        def do_GET(self):
+            q = urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query)
+            ok = q.get("state", [""])[0] == state and q.get("code")
+            if ok:
+                ergebnis["code"] = q["code"][0]
+            self.send_response(200)
+            self.send_header("Content-Type", "text/plain; charset=utf-8")
+            self.end_headers()
+            self.wfile.write(("Fertig -- zurueck ins Terminal." if ok else "Abgebrochen oder falscher Aufruf.").encode())
+
+        def log_message(self, *a):
+            pass
+
+    with http.server.HTTPServer(("localhost", port), H) as s:
+        while "code" not in ergebnis:
+            s.handle_request()
+            if "code" not in ergebnis:
+                return ""
+    return ergebnis["code"]
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--port", type=int, default=8799)
+    ap.add_argument("--ohne-nas", action="store_true")
+    a = ap.parse_args()
+    cid = env_wert("TWITCH_CLIENT_ID") or input("Twitch Client-ID: ").strip()
+    sec = env_wert("TWITCH_CLIENT_SECRET") or getpass.getpass("Twitch Geheimnis (Eingabe unsichtbar): ").strip()
+    if not cid or not sec:
+        print("FEHLER: Client-ID oder Geheimnis fehlt.")
+        return 1
+    redirect, state = f"http://localhost:{a.port}", secrets.token_urlsafe(16)
+    url = "https://id.twitch.tv/oauth2/authorize?" + urllib.parse.urlencode(
+        {"response_type": "code", "client_id": cid, "redirect_uri": redirect, "scope": " ".join(SCOPES),
+         "state": state, "force_verify": "true"})
+    print(f"Diesen Link im Browser auf dem MACO470 oeffnen, mit „{KANAL}“ anmelden und „Autorisieren“ klicken:\nLINK: {url}")
+    code = code_abwarten(a.port, state)
+    if not code:
+        print("ABBRUCH: keine Zustimmung erhalten -- nichts geaendert.")
+        return 2
+    st, tok = _http("POST", "https://id.twitch.tv/oauth2/token", {"Content-Type": "application/x-www-form-urlencoded"},
+                    urllib.parse.urlencode({"client_id": cid, "client_secret": sec, "code": code,
+                                            "grant_type": "authorization_code", "redirect_uri": redirect}).encode())
+    if st != 200 or not tok.get("refresh_token"):
+        print(f"FEHLER: Token-Tausch abgelehnt (HTTP {st}) -- Client-ID/Geheimnis und Weiterleitung pruefen.")
+        return 1
+    st, v = _http("GET", "https://id.twitch.tv/oauth2/validate", {"Authorization": f"OAuth {tok['access_token']}"})
+    fehlend = [s for s in SCOPES if s not in (v.get("scopes") or [])]
+    print(f"Konto: {v.get('login', '?')}")
+    if v.get("login") != KANAL or fehlend:
+        print(f"ABBRUCH: {'falsches Konto' if v.get('login') != KANAL else 'Rechte fehlen: ' + ', '.join(fehlend)} -- nichts geaendert.")
+        return 2
+    st, f = _http("GET", "https://api.twitch.tv/helix/channels/followers?" + urllib.parse.urlencode(
+        {"broadcaster_id": v.get("user_id"), "first": 1}), {"Client-Id": cid, "Authorization": f"Bearer {tok['access_token']}"})
+    if st != 200:
+        print(f"ABBRUCH: Follower-Abfrage fehlgeschlagen (HTTP {st}) -- nichts geaendert.")
+        return 2
+    print(f"Test: Follower-Abfrage ok ({f.get('total')} Follower)")
+    ziel = Path.home() / "env-backups" / f"orchestrator.env.{datetime.now():%Y%m%d-%H%M%S}.vor-twitch"
+    ziel.parent.mkdir(exist_ok=True)
+    shutil.copy2(ENV, ziel)
+    ziel.chmod(0o600)
+    werte = {"TWITCH_CLIENT_ID": cid, "TWITCH_CLIENT_SECRET": sec, "TWITCH_REFRESH_TOKEN": tok["refresh_token"]}
+    env_setzen(werte)
+    print(f"MACO470-.env aktualisiert (Sicherung: {ziel})")
+    if not a.ohne_nas and not nas_setzen(werte):
+        return 1
+    print("Fertig. Jetzt den Telegram-Container neu erstellen (neue Schluessel -> force-recreate), dann sichert LUNA Twitch.")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

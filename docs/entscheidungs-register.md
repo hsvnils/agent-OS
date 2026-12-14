@@ -383,6 +383,15 @@
 
 ## Eintraege (neueste oben)
 
+### 2026-12-14 — Twitch-Zahlen vollautomatisch, ohne Handarbeit des CEO
+
+**Was:** Twitch (Kanal „hanserautisch“) wird wie Meta/YouTube automatisch gesichert: Follower, Abos, Bits taeglich, Streams
+(Spitze, Durchschnitt, Dauer, Stunden geschaut) aus eigenen 5-Minuten-Messungen, VOD-/Clip-Aufrufe. **Kein** monatlicher
+CSV-Export und kein Aufschreiben durch den CEO (verworfen: N7d). Einmalig noetig: Entwickler-App + Zustimmung (CEO, neuer
+Zugang). Bewusst nicht erfasst: echte Einnahmen/Auszahlungen, Zuschauer-Herkunft, Raids (keine Schnittstelle bzw. nur ueber
+die Ereignis-Schnittstelle). **Warum:** CEO 2026-12-14: „Ich will bei Twitch nichts selbst machen muessen ... Das soll alles
+automatisch ueber LUNA gehen.“ **Umsetzung:** `core/twitch_zahlen.py`, `deploy/twitch_oauth.py`, `SOCIAL_ZAHLEN_NETZ_ROADMAP.md` N7.
+
 ### 2026-12-14 — Reels aus dem Nachtlauf erst ab 9 Uhr per Telegram
 
 **Was:** Der Nachtlauf schneidet weiter um 03:00 auf dem MACO470; das Reel-Video mit „Freigeben/Ablehnen“ schickt der Bot erst

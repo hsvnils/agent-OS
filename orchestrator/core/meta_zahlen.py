@@ -1301,7 +1301,7 @@ def _inhalt(text, bild) -> dict:
     return {**({"text": str(text)[:500]} if text is not None else {}), **({"bild_url": str(bild)} if bild else {})}
 
 
-BILD_HOSTS = ("cdninstagram.com", "fbcdn.net", "ytimg.com", "ggpht.com")   # POSTINGS P2: nur Vorschaubilder eigener Inhalte
+BILD_HOSTS = ("cdninstagram.com", "fbcdn.net", "ytimg.com", "ggpht.com", "jtvnw.net")   # POSTINGS P2: nur Vorschaubilder eigener Inhalte (N7: Twitch)
 BILD_KANTE = 320                                         # px, laengste Seite
 BILD_MAX_BYTES = 8_000_000                               # groessere Antworten werden nicht geladen
 
