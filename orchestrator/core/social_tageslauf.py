@@ -20,7 +20,7 @@ import json
 from datetime import datetime, timedelta
 from pathlib import Path
 
-TEILE = ("reichweite", "facebook", "instagram", "youtube", "twitch", "engagement", "luecken")   # N6c: YouTube, N7: Twitch
+TEILE = ("reichweite", "facebook", "instagram", "youtube", "twitch", "tiktok", "engagement", "luecken")   # N6c YouTube, N7 Twitch, N6e TikTok
 NACH_QUELLEN = ("engagement", "luecken")   # laufen erst, wenn Facebook und Instagram fertig sind (N3: Luecken zuletzt)
 START_STUNDE, LETZTE_STUNDE = 5, 23
 MAX_VERSUCHE = 8

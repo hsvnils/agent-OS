@@ -89,6 +89,18 @@ Eintragsformat:
 - Tests: `test_ofc_ausgleich.py` (7), Gegenproben A-G alle rot. Doku: OFC_KASSE_ROADMAP KA6, Entscheidungs-Register.
 - Offen: CEO-OK der Beispielbilder, Merge, Deploy (luna-os), Schalke-Auslage verbinden (Klick oder Freigabe).
 
+## [2026-12-14 15:25] — Claude Code
+- **Was:** SOCIAL_ZAHLEN_NETZ N6e TikTok gebaut (Weg A, privates Konto): `core/tiktok_zahlen.py` (Tageslauf-Teil `tiktok`:
+  Profil-Stand + Video-Summen, Tageswerte aus zwei Staenden, Videos je Stand), Einbindung in Bot, Tageslauf und
+  Luecken-Waechter, TikTok-Bildserver in `BILD_HOSTS`, Zustimmungsskript `deploy/tiktok_oauth.py` (Desktop, PKCE hex),
+  Doku (Datenfluesse, Zugriffs-Policy, Anbieter-Register, Deploy-Schutz `./tiktok`, `.env.example`, Entscheidungs-Register).
+  Tests 11, Gegenproben 9 rot; dabei gefunden und behoben: TikTok meldet auch bei Erfolg `error.code = "ok"`.
+- **Warum:** CEO: „Go fuer Weg A“.
+- **Betroffen:** `orchestrator/core/tiktok_zahlen.py`, `orchestrator/core/social_tageslauf.py`, `orchestrator/core/social_luecken.py`,
+  `orchestrator/core/meta_zahlen.py`, `orchestrator/channels/telegram/bot.py`, `orchestrator/governance/dienste_register.py`,
+  `deploy/tiktok_oauth.py`, `deploy/sync-to-nas.sh`, `orchestrator/.env.example`, `orchestrator/tests/test_tiktok_zahlen.py`,
+  `docs/datenfluesse.md`, `docs/entscheidungs-register.md`, `governance/zugriffs-policy.md`, `SOCIAL_ZAHLEN_NETZ_ROADMAP.md`,
+  `SAMMEL_OFFEN_ROADMAP.md`
 
 ## [2026-12-14 15:19] — Claude Code
 - **Was:** Sammel S06: Vertragsvorlagen AGB, Kooperation, Nutzungsrechte, NDA je Version 2 in LUNA-OS auf „geprueft“ gesetzt
