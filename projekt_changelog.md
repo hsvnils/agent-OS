@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-14 11:38] — Claude Code
+- **Was:** `ai/ofc-nachrichten-n4` nach main gemergt (N4: Mails beim Loeschen mitloeschen). Deploy: nur luna-os.
+- **Warum:** CEO: „Push gemacht, Go fuer Merge und Deploy“.
+- **Betroffen:** main
+
 ## [2026-12-14 11:28] — Claude Code
 - **Was:** OFC_NACHRICHTEN N4: Loeschen mit den Loeschfristen (MP10) nimmt gespeicherte Mails und Anhaenge der Person mit
   (`ofc_nachrichten.vorschau_person`/`loeschen_person`, Aufruf in `ofc_loeschung`); geteilte Mails nur entkoppelt,
