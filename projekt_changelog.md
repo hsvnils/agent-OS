@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-14 11:48] — Claude Code
+- **Was:** `ai/bf-uhrsprung` nach main gemergt (BF-132). Deploy: luna-telegram + luna-os.
+- **Warum:** CEO: „Push gemacht, Go fuer Merge und Deploy“.
+- **Betroffen:** main
+
 ## [2026-12-14 11:44] — Claude Code
 - **Was:** BF-132 behoben: `AgentenNutzung.zaehlen` ohne `bis` ohne Obergrenze -- eine kurz zurueckgestellte Systemuhr
   (WSL2) liess gerade geschriebene Eintraege aus der Zaehlung fallen (wackliger Test, auch Briefing-Zahl). Neuer Test mit
