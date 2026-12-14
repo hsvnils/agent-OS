@@ -4,8 +4,8 @@
 - Stand: 2026-12-14
 - Arbeitsbranch: `ai/plan-umbenennung` (Plan); Umsetzung je Etappe auf eigenem Branch `ai/umbenennung-u<n>`
 - Basiscommit: `d661711`
-- Naechster Schritt: U3 gebaut (Branch `ai/umbenennung-u3`, CEO-Go 2026-12-14): CEO fuehrt
-  `sudo bash ~/ki-unternehmen/deploy/u3_maco_umzug.sh` aus, Claude prueft Dienste, Nachtlauf 03:00 und Backup 03:20.
+- Naechster Schritt: U3 ausgefuehrt 2026-12-14 09:12 (Dienste aktiv, Waechter ok); Gate = Nachtlauf 03:00 + Backup 03:20 am
+  15.12. (Claude prueft). Danach Go fuer U4 (NAS).
 - Hinweis: Diese Roadmap ist ein geplanter Ablauf und wird nur durch einen ausdruecklichen CEO-Auftrag zur aktuellen Arbeit.
   Sie aktiviert keine Umsetzung automatisch.
 

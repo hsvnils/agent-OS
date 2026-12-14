@@ -17,6 +17,14 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-14 09:13] — Claude Code
+- **Was:** Merge `ai/umbenennung-u3` nach main. U3 auf dem MACO470 durch den CEO ausgefuehrt (09:12) und geprueft: Ordner
+  `~/LUNA-OS`, Verknuepfung `~/ki-unternehmen` -> `LUNA-OS`, `.venv` neu (Import ok), alle 9 Dienst-/Timer-Dateien zeigen auf
+  `/home/luna/LUNA-OS`; cutter-worker, backoffice-worker, sprachdienst aktiv, Timer Waechter/Nachtlauf/Backup aktiv, Waechter-Probe
+  erfolgreich; Claude-Gedaechtnis `-home-luna-LUNA-OS` verweist auf das bisherige Verzeichnis. Offen: Nachtlauf 03:00 und Backup 03:20.
+- **Warum:** CEO: Push und Umzugs-Skript ausgefuehrt.
+- **Betroffen:** main; MACO470 (Ordner, systemd-Dienste)
+
 ## [2026-12-14 09:06] — Claude Code
 - **Was:** UMBENENNUNG U3 vorbereitet: Dienstdateien des MACO470 in `deploy/` auf `/home/luna/LUNA-OS` (neu im Repo:
   `cutter-worker.service`, `luna-backup.service`, `luna-backup.timer`), Umzugs-Skript `deploy/u3_maco_umzug.sh` mit Rueckweg
