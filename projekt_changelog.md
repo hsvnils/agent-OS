@@ -17,6 +17,13 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-14 14:48] — Claude Code
+- **Was:** Twitch N7 live geprueft (nur lesend): `twitch_zahlen.py` md5 = main; Teil `twitch` 14:47 ok im 1. Versuch;
+  Stand 28 Follower, 0 Abos, 0 VODs/Clips; 7 Tageswerte (Bits 0, keine Streams); `twitch/zugang.json` mit Rechten 600;
+  Waechter ruhig. Gate-To-do `A-d1deb5ed` (21.12.).
+- **Warum:** CEO: „Deploy und Neuerstellung erledigt“.
+- **Betroffen:** NAS luna-telegram (keine Datei von Hand geaendert), `SOCIAL_ZAHLEN_NETZ_ROADMAP.md`, `SAMMEL_OFFEN_ROADMAP.md`
+
 ## [2026-12-14 14:07] — Claude Code
 - **Was:** `ai/social-netz-n7` nach main gemergt (Twitch N7b/N7c). N7a erledigt: CEO hat die Entwickler-App „LUNA-OS“
   angelegt (Weiterleitung `http://localhost:8799`, Analytics Tool, vertraulich) und `deploy/twitch_oauth.py` erfolgreich

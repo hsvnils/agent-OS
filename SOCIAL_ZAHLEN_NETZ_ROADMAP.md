@@ -6,7 +6,7 @@
 - Basiscommit: `229d4e2`
 - Naechster Schritt: **zurueckgestellt** (CEO 2026-12-08: erst Mitgliedsbeitraege). N1-N5 und N6c (YouTube) live; offen:
   Wochenpruefung ohne Luecke und CEO-Abnahme (To-do `A-2f7b3ebe`, 15.12.), TikTok N6a/N6d/N6e (Kontotyp vom CEO,
-  Sammel S18), Twitch N7b/N7c gebaut 2026-12-14 (Abschnitt N7), aktiv nach einmaliger Zustimmung des CEO (N7a; Sammel S19). Bei Wiederaufnahme mit dem To-do vom 15.12. beginnen.
+  Sammel S18), Twitch N7 live seit 2026-12-14 (Abschnitt N7), Gate am 21.12. (Sammel S19). Bei Wiederaufnahme mit dem To-do vom 15.12. beginnen.
 - Hinweis: Diese Roadmap ist ein geplanter Ablauf und wird nur durch einen ausdruecklichen CEO-Auftrag zur aktuellen Arbeit.
   Sie aktiviert keine Umsetzung automatisch.
 
@@ -278,6 +278,10 @@ CEO 2026-12-14: Go fuer N7, Kanal „hanserautisch“, **ohne jede Handarbeit** 
 - Luecken-Waechter: Reihen `twitch/stand` und `twitch/tag` ab dem ersten Tag (nicht nachholbar ausser durch den 7-Tage-Lauf);
   Abdeckung zeigt sie automatisch. Anzeige in der Social-Media-Uebersicht folgt auf Wunsch (UI: erst Beispiele).
 - Tests `orchestrator/tests/test_twitch_zahlen.py` (13), 9 Gegenproben rot.
+- **Live 2026-12-14:** N7a durch den CEO (App „LUNA-OS“, Zustimmung per Skript, Schluessel auf MACO470 + NAS), Deploy +
+  `force-recreate` luna-telegram; erster Lauf 14:47 ok: Stand 28 Follower, 0 Abos, 0 VODs/Clips, 7 Tageswerte (Bits 0,
+  keine Streams), Token-Datei `twitch/zugang.json` mit Rechten 600 angelegt. Gate (eine Woche ohne Luecke, Follower mit der
+  App verglichen): To-do `A-d1deb5ed` am 21.12.
 - Gate: eine Woche ohne Luecke, Zahlen gegen das Creator-Dashboard abgeglichen.
 
 ## Scope / Nicht-Scope
