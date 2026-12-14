@@ -17,6 +17,12 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-14 11:02] — Claude Code
+- **Was:** `ai/umbenennung-u4` nach main gemergt (U4-Skript `deploy/u4_nas_umzug.sh` + Tests). Ausfuehrung durch den CEO
+  per sudo auf der NAS steht noch aus.
+- **Warum:** CEO: „Push gemacht“ (Go fuer U4 lag vor).
+- **Betroffen:** main
+
 ## [2026-12-14 09:50] — Claude Code
 - **Was:** UMBENENNUNG U4 vorbereitet: `deploy/u4_nas_umzug.sh` (NAS-Ordner `ki-unternehmen` -> `LUNA-OS` mit Verknuepfung,
   Container anhalten/neu starten, Netz-Sperre, Statuspruefung, Rueckweg), Tests `TestU4Nas` (Gegenproben rot), Roadmap.
