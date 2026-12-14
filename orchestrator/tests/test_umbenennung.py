@@ -77,5 +77,28 @@ class TestU3Maco(unittest.TestCase):
         self.assertIn("python3 -m venv --clear .venv", t)
 
 
+
+class TestU4Nas(unittest.TestCase):
+    """U4 (CEO-Go 2026-12-14): NAS-Ordner umbenennen -- gleiche Container, Verknuepfung, Rueckweg, nie in der Nacht."""
+    SKRIPT = ROOT / "deploy" / "u4_nas_umzug.sh"
+
+    def test_skript(self):
+        import subprocess
+        t = self.SKRIPT.read_text(encoding="utf-8")
+        self.assertEqual(subprocess.run(["bash", "-n", str(self.SKRIPT)]).returncode, 0)
+        self.assertIn('ln -s LUNA-OS "$ALT"', t)
+        self.assertIn('[ ! -e "$NEU" ] ||', t)                          # nie ueber einen vorhandenen Ordner
+        self.assertIn("03|04|05)", t)                                   # nicht waehrend Backup/Nachtlaeufen
+        self.assertIn("--zurueck", t)
+        self.assertIn('netz_sperre.sh" an', t)                          # Netz-Agent erst nach gesetzter Sperre
+        self.assertIn('CONTAINER="luna-telegram luna-os luna-netz ofc-portal"', t)
+        self.assertIn('if ! mv "$ALT" "$NEU"; then', t)                 # Umbenennen fehlgeschlagen -> alter Ort startet wieder
+
+    def test_compose_ohne_festen_ordner(self):
+        c = (ROOT / "deploy" / "docker-compose.yml").read_text(encoding="utf-8")
+        zeilen = [z for z in c.splitlines() if not z.lstrip().startswith("#")]
+        self.assertFalse([z for z in zeilen if "/volume1/docker/" in z])     # nur relative Pfade -> Umzug ohne Aenderung
+
+
 if __name__ == "__main__":
     unittest.main()
