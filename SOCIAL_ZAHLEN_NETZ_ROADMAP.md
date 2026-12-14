@@ -6,7 +6,7 @@
 - Basiscommit: `229d4e2`
 - Naechster Schritt: **zurueckgestellt** (CEO 2026-12-08: erst Mitgliedsbeitraege). N1-N5 und N6c (YouTube) live; offen:
   Wochenpruefung ohne Luecke und CEO-Abnahme (To-do `A-2f7b3ebe`, 15.12.), TikTok N6a/N6d/N6e (Kontotyp vom CEO,
-  Sammel S18), Twitch-Bestandsaufnahme erledigt 2026-12-14 (Abschnitt N7, Plan wartet auf CEO; Sammel S19). Bei Wiederaufnahme mit dem To-do vom 15.12. beginnen.
+  Sammel S18), Twitch N7b/N7c gebaut 2026-12-14 (Abschnitt N7), aktiv nach einmaliger Zustimmung des CEO (N7a; Sammel S19). Bei Wiederaufnahme mit dem To-do vom 15.12. beginnen.
 - Hinweis: Diese Roadmap ist ein geplanter Ablauf und wird nur durch einen ausdruecklichen CEO-Auftrag zur aktuellen Arbeit.
   Sie aktiviert keine Umsetzung automatisch.
 
@@ -258,14 +258,26 @@ Was Twitch hergibt (Quelle: offizielle Doku dev.twitch.tv, Entwicklerforum; vor 
 Kosten: Schnittstelle kostenlos (Entwickler-App in der Twitch-Konsole, Zwei-Faktor-Anmeldung noetig), keine Pruefung durch
 Twitch fuer diese Rechte. Einnahmen gibt es nur per Export.
 
-Vorschlag (noch nicht freigegeben):
-- **N7a (CEO, 10 min):** Kanalname nennen; Entwickler-App in der Twitch-Konsole anlegen (Konto/Zugang = CEO-Tor), Client-ID
-  und Secret in die NAS-`.env`, einmalige Anmeldung des Kanalinhabers fuer die zwei Leserechte (Follower, Abos).
-- **N7b (Claude):** taeglicher Lauf im Netz wie Meta/YouTube: Follower, Abos/Punkte, VOD-/Clip-Aufrufe, Ziele; Status im
-  Tageslauf, Luecken-Waechter, Abdeckung in LUNA-OS. Token-Erneuerung automatisch (Refresh-Token).
-- **N7c (Claude):** waehrend eines Streams alle 5 min Zuschauerzahl mitschreiben -> je Stream Spitze, Durchschnitt, Dauer.
-- **N7d (CEO + Claude):** monatlicher CSV-Export aus dem Creator-Dashboard als To-do, Import wie bei TikTok/YouTube-Studio
-  (A14) fuer Durchschnittszuschauer, Minuten und Einnahmen.
+CEO 2026-12-14: Go fuer N7, Kanal „hanserautisch“, **ohne jede Handarbeit** (kein Aufschreiben, keine Importe) -> N7d
+(CSV-Export) verworfen.
+- **N7a (CEO, einmalig, ca. 10 min):** Entwickler-App in der Twitch-Konsole (Name „LUNA Hanserautisch“, Weiterleitung
+  `http://localhost:8799`, Kategorie Analytics Tool, vertraulich), dann `.venv/bin/python deploy/twitch_oauth.py` auf dem
+  MACO470: fragt Client-ID/Geheimnis verdeckt ab, Link oeffnen, mit „hanserautisch“ zustimmen; Skript prueft Konto, alle drei
+  Rechte und eine Follower-Abfrage, sichert die .env und schreibt die drei Schluessel in MACO470- und NAS-`.env`. Danach
+  `force-recreate` von luna-telegram.
+- **N7b gebaut 2026-12-14** (Branch `ai/social-netz-n7`): `orchestrator/core/twitch_zahlen.py`, Teil `twitch` im Social-Lauf
+  (vor Engagement/Luecken; ohne Zugang „erledigt, nicht eingerichtet“, laeuft sofort nach Einrichtung erneut): `stand`
+  (Follower, Abonnenten, Abo-Punkte, VODs, Clips -- taeglich auch unveraendert), `tag` der letzten 7 Tage (Bits aus der
+  Bestenliste je Tag, Streams, Stream-Minuten, Stunden geschaut, Zuschauer-Spitze; jeder Lauf heilt Ausfaelle bis 7 Tage),
+  `beitrag` je VOD/Clip (Aufrufe, Dauer, Tagesstand bis 30 Tage), Texte/Vorschaubilder (POSTINGS P1/P2). Ohne Affiliate-Status
+  liefern Abos/Bits Fehler -> vermerkt, kein Alarm, kein Abbruch. „Erledigt“ = Kanal erreichbar und Follower gesichert.
+  Token: Refresh-Token rotiert, aktueller Stand in `twitch/zugang.json` (NAS, 600, nicht im Backup), bei 401 einmal erneuern.
+- **N7c gebaut 2026-12-14:** Bot-Thread `twitch-live` alle 5 Minuten: laufender Stream -> Messung in `twitch/live.jsonl`;
+  beendete Streams -> Ereignis `stream` (Spitze, Durchschnitt, Dauer, Stunden geschaut = Durchschnitt x Dauer, Titel,
+  Kategorie, Datum in deutscher Zeit). Der Tageslauf traegt vergessene Abschluesse nach (Bot war beim Stream-Ende aus).
+- Luecken-Waechter: Reihen `twitch/stand` und `twitch/tag` ab dem ersten Tag (nicht nachholbar ausser durch den 7-Tage-Lauf);
+  Abdeckung zeigt sie automatisch. Anzeige in der Social-Media-Uebersicht folgt auf Wunsch (UI: erst Beispiele).
+- Tests `orchestrator/tests/test_twitch_zahlen.py` (13), 9 Gegenproben rot.
 - Gate: eine Woche ohne Luecke, Zahlen gegen das Creator-Dashboard abgeglichen.
 
 ## Scope / Nicht-Scope

@@ -62,6 +62,7 @@ TAR_EXCLUDES=(
   --exclude='./todos'                 # TODOS_ROADMAP: eigene To-dos des CEO (nur NAS + Backup)
   --exclude='./reichweite'            # MONETARISIERUNG M3: Follower/Reichweiten je Plattform (nur NAS + Backup)
   --exclude='./meta_zahlen'           # META_ZAHLEN MZ1: Tageswerte der Facebook-Seite (nur NAS + Backup)
+  --exclude='./twitch'                # SOCIAL_ZAHLEN_NETZ N7: Twitch-Messungen + Token (nur NAS)
   --exclude='./fanclub'               # OFC_ROADMAP O1: Fanclub-Speicher (nur NAS + Backup)
   --exclude='./app_kennzahlen'        # APP_KENNZAHLEN: Archiv der App-Kennzahlen (nur NAS + Backup)
   --exclude='./regeln'                # JARVIS J7: feste Regeln des CEO fuer LUNA (nur NAS + Backup)

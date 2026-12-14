@@ -1556,6 +1556,41 @@ def _start_meta_stories_loop(ctx, secrets) -> None:
     print("Story-Sicherung aktiv (stuendlich, nur lesend).", flush=True)
 
 
+def _start_twitch_live_loop(ctx, secrets) -> None:
+    """SOCIAL_ZAHLEN_NETZ N7c: alle 5 Minuten pruefen, ob auf Twitch gestreamt wird; waehrend des Streams die Zuschauerzahl
+    mitschreiben, danach je Stream Spitze/Durchschnitt/Dauer/Stunden geschaut sichern. Nur lesend, eigener Kanal, kein
+    Modell; ohne Twitch-Zugang tut der Takt nichts (Zugang wird je Takt neu gelesen). Aus mit META_ZAHLEN=0."""
+    import threading
+    import time
+
+    from ...core import meta_zahlen as mz
+    from ...core import twitch_zahlen as tz
+    if not mz.aktiv(secrets):
+        return
+
+    def loop():
+        time.sleep(150)
+        uid = ""
+        while True:
+            try:
+                env = ctx.secret_dict or secrets
+                if tz.verfuegbar(env):
+                    abruf = tz.TwitchAbruf(env, ROOT / "twitch" / "zugang.json")
+                    if not uid:
+                        u, msg = tz.benutzer(abruf)
+                        uid = "" if msg else str(u.get("id") or "")
+                    if uid:
+                        r = tz.live_lauf(mz.MetaZahlen(ROOT / "meta_zahlen" / "log.jsonl"), abruf, ROOT / "twitch" / "live.jsonl", uid=uid)
+                        if r["neu"]:
+                            print(f"[twitch] {r['neu']} Stream(s) abgeschlossen und gesichert", flush=True)
+            except Exception as exc:
+                print(f"[twitch live] {exc.__class__.__name__}", flush=True)
+            time.sleep(tz.LIVE_TAKT_SEK)
+
+    threading.Thread(target=loop, daemon=True, name="twitch-live").start()
+    print("Twitch-Live-Takt aktiv (alle 5 Minuten, nur lesend).", flush=True)
+
+
 def _start_buchhaltung_loop(ctx) -> None:
     """KUNDEN_FINANZEN Etappe 1: taeglich 05:00 (DE) Hash-Kette + Belege der Buchhaltung pruefen, Alarm bei Befund.
 
@@ -1713,6 +1748,17 @@ def _social_aufgaben(ctx, jetzt) -> dict:
         _mzw.pruefen("youtube", {k: v for k, v in yr["fehler"].items() if k != "einnahmen"}, notify=_mzn)
         return _yz.lauf_ok(yr, jetzt.date())
 
+    def twitch():                                       # SOCIAL_ZAHLEN_NETZ N7: eigener Kanal, nur lesend
+        from ...core import twitch_zahlen as _tz
+        if not _mz.aktiv(env) or not _tz.verfuegbar(env):
+            return True, "nicht eingerichtet"
+        tr = _tz.twitch_lauf(meta(), _tz.TwitchAbruf(env, ROOT / "twitch" / "zugang.json"), jetzt.date(),
+                             live=ROOT / "twitch" / "live.jsonl")
+        print(f"[twitch] Stand {tr['stand']}, {tr['tage_neu']} Tage, {tr['inhalte']} VODs/Clips ({tr['inhalte_neu']} neue Staende)"
+              + (f", Fehler bei {', '.join(sorted(tr['fehler']))}" if tr["fehler"] else ""), flush=True)
+        _mzw.pruefen("twitch", {k: v for k, v in tr["fehler"].items() if k not in ("abos", "bits")}, notify=_mzn)
+        return _tz.lauf_ok(tr)
+
     def engagement():
         if not _mz.aktiv(env):
             return True, ""
@@ -1741,7 +1787,7 @@ def _social_aufgaben(ctx, jetzt) -> dict:
         return True, ""
 
     return {"reichweite": reichweite, "facebook": facebook, "instagram": instagram, "youtube": youtube,
-            "engagement": engagement, "luecken": luecken}
+            "twitch": twitch, "engagement": engagement, "luecken": luecken}
 
 
 def _start_social_loop(ctx) -> None:
@@ -1763,6 +1809,9 @@ def _start_social_loop(ctx) -> None:
                 from ...core.youtube_zahlen import verfuegbar as _yt_da
                 if _yt_da(ctx.secret_dict or {}):           # N6c: Zugang neu da -> YouTube heute gleich nachholen
                     st.neu_einrichten(status, jetzt.date().isoformat(), "youtube")
+                from ...core.twitch_zahlen import verfuegbar as _tw_da
+                if _tw_da(ctx.secret_dict or {}):           # N7: dito fuer Twitch
+                    st.neu_einrichten(status, jetzt.date().isoformat(), "twitch")
                 if st.faellige_teile(status, jetzt):
                     erg = st.tageslauf(status, jetzt, _social_aufgaben(ctx, jetzt))
                     print("[social] " + ", ".join(f"{t} {'ok' if ok else 'offen: ' + f}" for t, (ok, f) in erg.items()), flush=True)
@@ -2680,6 +2729,7 @@ def main() -> None:
     _start_social_loop(ctx)                   # SOCIAL_ZAHLEN_NETZ N1: Social-Zahlen taeglich mit Nachholen/Nachversuch
     _start_app_kennzahlen_loop(ctx, secrets)   # APP_KENNZAHLEN AK3: Tageskennzahlen der App (aus mit APP_KENNZAHLEN_AN=0)
     _start_meta_stories_loop(ctx, secrets)     # META_ZAHLEN MZ3: Instagram-Stories stuendlich sichern (aus mit META_ZAHLEN=0)
+    _start_twitch_live_loop(ctx, secrets)      # SOCIAL_ZAHLEN_NETZ N7c: Twitch-Streams alle 5 Min. (ohne Zugang untaetig)
     _start_todo_loop(ctx, token, allowed)   # TODOS_ROADMAP T2: To-do-Erinnerungen (aus mit AUFGABEN_ERINNERUNG=0)
     _start_alltag_loop(ctx, token, allowed)  # JARVIS_ALLTAG J2/J3: Briefing als Sprachnachricht, Abfahrts-Erinnerung
     _start_gedaechtnis_loop(ctx, secrets)    # JARVIS J8: Suchverzeichnis der Bedeutungssuche (stuendlich)

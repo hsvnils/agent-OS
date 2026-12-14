@@ -35,6 +35,9 @@ REIHEN: dict[tuple[str, str], tuple[str, str | None, str]] = {
     ("tag", "youtube"): ("erster", "youtube", "YouTube liefert den Tag nicht"),
     ("einnahmen", "youtube"): ("erster", "youtube", "YouTube liefert die Einnahmen des Tages nicht"),
     ("stand", "youtube"): ("erster", None, "YouTube liefert den Abonnenten-Stand nur fuer heute"),
+    # N7: Twitch -- Stand nur fuer heute; Tageswerte holt jeder Lauf 7 Tage rueckwirkend neu (Ausfaelle bis 7 Tage heilen selbst)
+    ("stand", "twitch"): ("erster", None, "Twitch liefert Follower/Abos nur fuer heute"),
+    ("tag", "twitch"): ("erster", None, "Twitch-Tageswerte aelter als 7 Tage nicht mehr nachholbar"),
 }
 VERZUG = {("tag", "youtube"): 3, ("einnahmen", "youtube"): 3}   # Tage nach gestern, die noch fehlen duerfen (Plattform-Verzug)
 IMMER_NACHHOLBAR = {"youtube"}                                   # nie „letzte Chance“: YouTube liefert die ganze Historie
@@ -154,7 +157,8 @@ NAMEN = {("tag", "facebook"): "Facebook · Tageswerte", ("einnahmen", "facebook"
          ("tag", "instagram"): "Instagram · Tageswerte", ("fenster7", "instagram"): "Instagram · 7-Tage-Wert",
          ("stand", "instagram"): "Instagram · Follower-Stand", ("demografie", "instagram"): "Instagram · Zielgruppe",
          ("engagement", "alle"): "Engagement-Rate", ("tag", "youtube"): "YouTube · Tageswerte",
-         ("einnahmen", "youtube"): "YouTube · Einnahmen", ("stand", "youtube"): "YouTube · Abonnenten-Stand"}
+         ("einnahmen", "youtube"): "YouTube · Einnahmen", ("stand", "youtube"): "YouTube · Abonnenten-Stand",
+         ("stand", "twitch"): "Twitch · Follower/Abos", ("tag", "twitch"): "Twitch · Tageswerte"}
 
 
 def abdeckung(meta: "mz.MetaZahlen", heute: date, *, tage: int = 30) -> dict:
