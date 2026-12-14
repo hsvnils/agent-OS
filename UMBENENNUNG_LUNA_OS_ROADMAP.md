@@ -4,8 +4,8 @@
 - Stand: 2026-12-14
 - Arbeitsbranch: `ai/plan-umbenennung` (Plan); Umsetzung je Etappe auf eigenem Branch `ai/umbenennung-u<n>`
 - Basiscommit: `d661711`
-- Naechster Schritt: U4 gebaut (Branch `ai/umbenennung-u4`, CEO-Go 2026-12-14 „jetzt durchziehen“, bewusst vor dem
-  U3-Gate): CEO fuehrt `deploy/u4_nas_umzug.sh` auf der NAS aus; Claude prueft Container, Deploy und die Nacht 14./15.12.
+- Naechster Schritt: U4 umgesetzt 2026-12-14 11:04 (CEO per sudo). Offen: Nacht 14./15.12. pruefen (Backup 03:20,
+  Social-Laeufe) -- To-do 15.12. 09:30; CEO stellt DSM-Aufgabe „LUNA Netz-Sperre wiederholen“ um; danach U5 (ab 28.12.).
 - Hinweis: Diese Roadmap ist ein geplanter Ablauf und wird nur durch einen ausdruecklichen CEO-Auftrag zur aktuellen Arbeit.
   Sie aktiviert keine Umsetzung automatisch.
 
@@ -92,6 +92,9 @@ Umbenennung.“
   Verknuepfung, `compose up -d --force-recreate`, Netz-Sperre setzen, Status der 4 Container + HTTP-Probe; Rueckweg `--zurueck`.
   CEO entschied, U4 noch vor dem U3-Gate auszufuehren (Fehlersuche bei einem Backup-Ausfall in der Nacht dann weniger eindeutig).
   Tests `test_umbenennung.py::TestU4Nas`.
+- Ergebnis 2026-12-14 11:04: Ordner `/volume1/docker/LUNA-OS`, Verknuepfung `ki-unternehmen -> LUNA-OS`; 4 Container
+  laufen, LUNA-OS 401 (intern + extern), OFC-Portal 200 (intern + extern), Netz-Sperre gesetzt, Bot pollt (1 min),
+  0 unzugestellt, Stories 0,5 h alt; Code-md5 = main; Deploy-Probelauf findet `LUNA-OS` selbst.
 
 ### U5 Aufraeumen (klein)
 - Nach zwei Wochen ohne Befund: Verknuepfungen entfernen, altes Claude-Gedaechtnis-Verzeichnis archivieren.

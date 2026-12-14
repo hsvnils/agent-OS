@@ -17,6 +17,14 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-14 11:15] — Claude Code
+- **Was:** U4 umgesetzt (Skript durch CEO per sudo, 11:04) und nur lesend geprueft: NAS-Ordner heisst `LUNA-OS`,
+  Verknuepfung alter Name; luna-telegram, luna-os, luna-netz, ofc-portal laufen; LUNA-OS 401 und OFC-Portal 200 intern
+  und extern; Netz-Sperre gesetzt; Bot pollt, 0 unzugestellt; Code-md5 = main; Deploy-Probelauf nimmt `LUNA-OS`.
+  Offen: Nacht 14./15.12. (To-do 15.12. 09:30), DSM-Aufgabe umstellen (CEO), U5 ab 28.12.
+- **Warum:** CEO: Umzug ausgefuehrt (Terminal-Ausgabe).
+- **Betroffen:** NAS (Ordner + Container neu erstellt), `UMBENENNUNG_LUNA_OS_ROADMAP.md`
+
 ## [2026-12-14 11:02] — Claude Code
 - **Was:** `ai/umbenennung-u4` nach main gemergt (U4-Skript `deploy/u4_nas_umzug.sh` + Tests). Ausfuehrung durch den CEO
   per sudo auf der NAS steht noch aus.
