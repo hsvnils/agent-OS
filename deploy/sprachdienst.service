@@ -13,7 +13,7 @@ Wants=network-online.target
 
 [Service]
 User=luna
-WorkingDirectory=/home/luna/ki-unternehmen
+WorkingDirectory=/home/luna/LUNA-OS
 Environment=HF_HUB_OFFLINE=1
 ExecStart=/home/luna/luna-sprache/.venv/bin/python -m sprachdienst.worker
 Restart=always

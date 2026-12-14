@@ -4,9 +4,10 @@ import io
 import json
 import re
 import unittest
-from datetime import timedelta
+from datetime import date, timedelta
+from unittest import mock
 
-from orchestrator.core import belegblatt
+from orchestrator.core import belegblatt, mahnungen
 from orchestrator.core.beleg_pdf import eur
 from orchestrator.core.mahnungen import MahnStore
 from orchestrator.tests.test_altrechnungen import PDF, _rs
@@ -104,7 +105,9 @@ class TestBlatt(unittest.TestCase):
         bh2, ks2, st, ab, rs2, an, nr = _ablauf({"ziel_tage": 0})
         re_nr = rs2.festschreiben(rs2.entwurf_aus_auftrag(ab.auftrag(nr))["entwurf_id"], FD)["nummer"]
         ms2 = MahnStore(bh2, ks2)
-        m = ms2.berechnen(re_nr, stichtag=(HEUTE() + timedelta(days=20)).isoformat()) | {"nummer": "MA-2026-0001"}
+        orig = mahnungen.basiszins                            # BF-131: Stichtag kann im neuen Jahr liegen (Satz erst Ende Dez.)
+        with mock.patch.object(mahnungen, "basiszins", lambda tag: orig(min(tag, date(2026, 12, 31)))):
+            m = ms2.berechnen(re_nr, stichtag=(HEUTE() + timedelta(days=20)).isoformat()) | {"nummer": "MA-2026-0001"}
         b = belegblatt.mahnung(ms2, m, FD)
         self.assertEqual(sum(p["gesamt_cent"] for g in b["gruppen"] for p in g["posten"]), m["summe_cent"])
         _wie_pdf(self, b, ms2.pdf(m, FD))

@@ -1,0 +1,9 @@
+[Unit]
+Description=LUNA: Off-NAS-Backup der Live-Datenstores (NAS -> MACO470)
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+User=luna
+ExecStart=/usr/bin/bash /home/luna/LUNA-OS/deploy/backup-from-nas.sh

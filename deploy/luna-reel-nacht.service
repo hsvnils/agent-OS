@@ -9,7 +9,7 @@ Wants=network-online.target
 [Service]
 Type=oneshot
 User=luna
-WorkingDirectory=/home/luna/ki-unternehmen
-ExecStart=/home/luna/ki-unternehmen/.venv/bin/python -u -m cutter.reel_daily --einreichen
+WorkingDirectory=/home/luna/LUNA-OS
+ExecStart=/home/luna/LUNA-OS/.venv/bin/python -u -m cutter.reel_daily --einreichen
 TimeoutStartSec=3h
 Nice=5

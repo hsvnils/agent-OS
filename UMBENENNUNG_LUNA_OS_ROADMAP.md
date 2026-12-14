@@ -1,11 +1,11 @@
 # Roadmap: Umbenennung „ki-unternehmen“ -> „LUNA-OS“ (Repo, Ordner auf MACO470 und NAS)
 
 - Status: in Umsetzung
-- Stand: 2026-12-09
+- Stand: 2026-12-14
 - Arbeitsbranch: `ai/plan-umbenennung` (Plan); Umsetzung je Etappe auf eigenem Branch `ai/umbenennung-u<n>`
 - Basiscommit: `d661711`
-- Naechster Schritt: U2 gebaut (Branch `ai/umbenennung-u2`): wirksame Pfade namensunabhaengig -> Push, Merge, Deploy
-  (Code-Sync, kein Neustart noetig). Dann Go fuer U3 (MACO470) an einem Tag nach erfolgreichem Nachtlauf.
+- Naechster Schritt: U3 gebaut (Branch `ai/umbenennung-u3`, CEO-Go 2026-12-14): CEO fuehrt
+  `sudo bash ~/ki-unternehmen/deploy/u3_maco_umzug.sh` aus, Claude prueft Dienste, Nachtlauf 03:00 und Backup 03:20.
 - Hinweis: Diese Roadmap ist ein geplanter Ablauf und wird nur durch einen ausdruecklichen CEO-Auftrag zur aktuellen Arbeit.
   Sie aktiviert keine Umsetzung automatisch.
 
@@ -71,6 +71,13 @@ Umbenennung.“
 4. Claude-Gedaechtnis nach `~/.claude/projects/-home-luna-LUNA-OS/` kopieren.
 5. Dienste/Timer starten; Waechter-Probe, Backup-Trockenlauf, Cutter-Worker-Status.
 - Gate: alle Dienste aktiv, naechster Nachtlauf und Backup erfolgreich. Rueckweg: Verknuepfung entfernen, Ordner zuruecknennen.
+- Umsetzung 2026-12-14: Vorpruefung -- 6 Dienstdateien zeigten fest auf den alten Ordner (cutter-worker, backoffice-worker,
+  sprachdienst, luna-waechter, luna-reel-nacht, luna-backup); Windows-Aufgaben `LUNA-WSL-Autostart`/`-Keepalive` und die
+  Desktop-Starter nicht. Alle 9 Dienst-/Timer-Dateien liegen jetzt in `deploy/` mit `/home/luna/LUNA-OS` (cutter-worker und
+  luna-backup neu im Repo). Ein Skript `deploy/u3_maco_umzug.sh` (sudo, CEO) macht Schritte 1-5 in einem Lauf, bricht ab, wenn
+  Nachtlauf oder Backup gerade laufen, und hat einen Rueckweg (`--zurueck`). Abweichung: Claude-Gedaechtnis wird nicht kopiert,
+  sondern der neue Projektname verweist auf dasselbe Verzeichnis (eine Quelle, kein Auseinanderlaufen); U5 entscheidet spaeter.
+  Paketliste der `.venv` wird vorher gesichert (`~/.u3-pakete.txt`) und 1:1 neu installiert. Tests `test_umbenennung.py::TestU3Maco`.
 
 ### U4 NAS umziehen (mittel, Risiko mittel -- Container kurz aus; sudo = CEO)
 1. `docker compose down` im Ordner `deploy`.

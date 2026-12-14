@@ -17,6 +17,17 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-14 09:06] — Claude Code
+- **Was:** UMBENENNUNG U3 vorbereitet: Dienstdateien des MACO470 in `deploy/` auf `/home/luna/LUNA-OS` (neu im Repo:
+  `cutter-worker.service`, `luna-backup.service`, `luna-backup.timer`), Umzugs-Skript `deploy/u3_maco_umzug.sh` mit Rueckweg
+  (Dienste anhalten, Ordner umziehen + Verknuepfung, `.venv` neu, Dienste installieren und starten, Gedaechtnis-Verweis),
+  Tests `TestU3Maco` (Gegenproben rot), Roadmap nachgetragen.
+  Dazu BF-131: zwei datumsabhaengige Tests (Basiszins 2027, Instagram-Rueckblick) datumsfest gemacht.
+- **Warum:** CEO: „Go fuer U3“ (Backup-Pruefung vom 10.12. bestanden).
+- **Betroffen:** `deploy/*.service`, `deploy/*.timer`, `deploy/u3_maco_umzug.sh`, `orchestrator/tests/test_umbenennung.py`,
+  `UMBENENNUNG_LUNA_OS_ROADMAP.md`, `orchestrator/tests/test_belegblatt.py`, `orchestrator/tests/test_meta_zahlen.py`,
+  `docs/bekannte-fehler.md`
+
 ## [2026-12-14 09:01] — Claude Code
 - **Was:** To-dos aufgeraeumt (CEO: 1-7 wie vorgeschlagen): 6 erledigt gesetzt (A-1cdf878c Backup-Pruefung U3 mit 5/5 Laeufen,
   A-8cb84679 Zahlungsaufforderung + Satzung F3, A-79c82f10 Satzung MP0a, A-19ea469a Postings-Speicher 38 MB, A-5d2e1497 Reels
