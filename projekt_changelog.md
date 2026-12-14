@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-14 12:02] — Claude Code
+- **Was:** Deploy BF-116 geprueft (nur lesend): `ofc_bewerbung.py` md5 = main, LUNA-OS antwortet.
+- **Warum:** CEO: „Deploy und Neustart erledigt“.
+- **Betroffen:** NAS luna-os (keine Datei geaendert)
+
 ## [2026-12-14 12:00] — Claude Code
 - **Was:** `ai/bf116-neu` nach main gemergt (BF-116, S07). Deploy: nur luna-os.
 - **Warum:** CEO: „Push gemacht, Go fuer Merge und Deploy“.
