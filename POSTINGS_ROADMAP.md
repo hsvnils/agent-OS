@@ -5,7 +5,7 @@
 - Arbeitsbranch: `ai/plan-postings` (Plan); Umsetzung je Etappe auf eigenem Branch `ai/postings-p<n>`
 - Basiscommit: `1e767e6`
 - Naechster Schritt: keiner -- abgeschlossen 2026-12-08 (CEO-Sichtabnahme „passt“ fuer die Seite Postings und die
-  Kopfreihe). Beobachtung: Nachholen der bisherigen Beitraege und Speicherbedarf (To-do `A-19ea469a`, 12.12.);
+  Kopfreihe). Beobachtung erledigt 2026-12-14: `meta_zahlen/` 38 MB (vorher 9,8 MB), 1.153 Vorschaubilder, 1.466 Texte -- unkritisch (To-do `A-19ea469a`);
   Broadcast-Eintragsfeld offen (`SAMMEL_OFFEN_ROADMAP.md` S20).
 - Hinweis: Diese Roadmap ist ein geplanter Ablauf und wird nur durch einen ausdruecklichen CEO-Auftrag zur aktuellen Arbeit.
   Sie aktiviert keine Umsetzung automatisch.

@@ -17,6 +17,14 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-14 09:01] — Claude Code
+- **Was:** To-dos aufgeraeumt (CEO: 1-7 wie vorgeschlagen): 6 erledigt gesetzt (A-1cdf878c Backup-Pruefung U3 mit 5/5 Laeufen,
+  A-8cb84679 Zahlungsaufforderung + Satzung F3, A-79c82f10 Satzung MP0a, A-19ea469a Postings-Speicher 38 MB, A-5d2e1497 Reels
+  ueberholt, A-9f63fc96 ersetzt), neu A-253706d2 (Instagram-Woche 08.-14.12. vergleichen, 15.12.), A-181a600c auf TikTok gekuerzt.
+  Postings-Beobachtung in der Roadmap vermerkt; Rest bleibt auf spaeter (Liste in `strategie/offene-punkte-ceo.md`, Abschnitt G).
+- **Warum:** CEO: „1-7 wie vorgeschlagen, Rest machen wir spaeter“.
+- **Betroffen:** To-dos in LUNA-OS (NAS), `POSTINGS_ROADMAP.md`, `strategie/offene-punkte-ceo.md` (nicht im Git)
+
 ## [2026-12-11 10:05] — Claude Code
 - **Was:** Deploy BF-130 geprueft (nur lesend): md5 der 3 Dateien = main; Story-Sicherung 09:55 wieder aktiv (7 Stories, 7 gesichert,
   0 Fehler); Tageslauf 11.12. im 6. Versuch 09:54 komplett ok (Facebook, Instagram, YouTube, Engagement, Luecken), Pruefplan wieder
