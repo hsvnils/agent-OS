@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-14 09:26] — Claude Code
+- **Was:** Merge `ai/reels-ab-9` nach main (Reels erst ab 9 Uhr per Telegram, Hinweis ins Briefing).
+- **Warum:** CEO-Go fuer Merge, Push und Deploy (2026-12-14).
+- **Betroffen:** main; Deploy luna-telegram + luna-os
+
 ## [2026-12-14 09:15] — Claude Code
 - **Was:** Reels aus dem Nachtlauf erst ab 09:00 per Telegram (Video mit Freigeben/Ablehnen), der Text-Hinweis „Neues Reel
   wartet“ geht ins Morgen-Briefing. Nachtlauf selbst bleibt 03:00. Entscheidungs-Register: dieser Punkt und Remote Control statt
