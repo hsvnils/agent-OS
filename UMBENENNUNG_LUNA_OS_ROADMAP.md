@@ -4,8 +4,8 @@
 - Stand: 2026-12-14
 - Arbeitsbranch: `ai/plan-umbenennung` (Plan); Umsetzung je Etappe auf eigenem Branch `ai/umbenennung-u<n>`
 - Basiscommit: `d661711`
-- Naechster Schritt: U3 ausgefuehrt 2026-12-14 09:12 (Dienste aktiv, Waechter ok); Gate = Nachtlauf 03:00 + Backup 03:20 am
-  15.12. (Claude prueft). Danach Go fuer U4 (NAS).
+- Naechster Schritt: U4 gebaut (Branch `ai/umbenennung-u4`, CEO-Go 2026-12-14 „jetzt durchziehen“, bewusst vor dem
+  U3-Gate): CEO fuehrt `deploy/u4_nas_umzug.sh` auf der NAS aus; Claude prueft Container, Deploy und die Nacht 14./15.12.
 - Hinweis: Diese Roadmap ist ein geplanter Ablauf und wird nur durch einen ausdruecklichen CEO-Auftrag zur aktuellen Arbeit.
   Sie aktiviert keine Umsetzung automatisch.
 
@@ -85,6 +85,13 @@ Umbenennung.“
 3. `docker compose up -d --force-recreate` (Pfade sind seit U2 relativ, keine Aenderung an der Datei noetig); DSM-Aufgabenplaner-Eintraege auf den neuen Pfad (CEO).
 4. `sync-to-nas.sh`/`backup-from-nas.sh` zeigen auf den neuen Pfad (aus U2).
 - Gate: LUNA-OS, Telegram-Bot und Netz-Agent laufen, Deploy mit Readback, Backup in der Nacht erfolgreich.
+- Umsetzung 2026-12-14: Vorpruefung -- Compose-Datei nur relativ (Test), `.env`-Dateien ohne Ordnerpfad, Projektname bleibt
+  `deploy`, Deploy/Backup finden den Ordner seit U2 selbst; einzige feste Stelle: DSM-Aufgabe „LUNA Netz-Sperre wiederholen“
+  (`.../ki-unternehmen/deploy/netz_sperre.sh an`), CEO stellt sie um (Verknuepfung haelt sie bis U5 am Laufen). Skript
+  `deploy/u4_nas_umzug.sh` (sudo, CEO): bricht 03-06 Uhr und bei vorhandenem Ziel ab, `compose down`, umbenennen +
+  Verknuepfung, `compose up -d --force-recreate`, Netz-Sperre setzen, Status der 4 Container + HTTP-Probe; Rueckweg `--zurueck`.
+  CEO entschied, U4 noch vor dem U3-Gate auszufuehren (Fehlersuche bei einem Backup-Ausfall in der Nacht dann weniger eindeutig).
+  Tests `test_umbenennung.py::TestU4Nas`.
 
 ### U5 Aufraeumen (klein)
 - Nach zwei Wochen ohne Befund: Verknuepfungen entfernen, altes Claude-Gedaechtnis-Verzeichnis archivieren.

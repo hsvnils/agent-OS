@@ -17,6 +17,12 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-14 09:50] — Claude Code
+- **Was:** UMBENENNUNG U4 vorbereitet: `deploy/u4_nas_umzug.sh` (NAS-Ordner `ki-unternehmen` -> `LUNA-OS` mit Verknuepfung,
+  Container anhalten/neu starten, Netz-Sperre, Statuspruefung, Rueckweg), Tests `TestU4Nas` (Gegenproben rot), Roadmap.
+- **Warum:** CEO: „Lass uns das jetzt durchziehen“ (U4 vor dem U3-Gate, Risiko erklaert).
+- **Betroffen:** `deploy/u4_nas_umzug.sh`, `orchestrator/tests/test_umbenennung.py`, `UMBENENNUNG_LUNA_OS_ROADMAP.md`
+
 ## [2026-12-14 09:41] — Claude Code
 - **Was:** Deploy „Reels ab 9 Uhr“ geprueft (nur lesend): md5 von `reel_telegram.py` und `app.py` = main, Bot laeuft, keine
   unzugestellten Meldungen. Beobachtung als To-do 15.12. 09:30 (Reel erst ab 9 Uhr angekommen? U3-Gate Nachtlauf/Backup).
