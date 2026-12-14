@@ -1,0 +1,10 @@
+[Unit]
+Description=LUNA: Off-NAS-Backup taeglich 03:20 (holt verpasste Laeufe nach)
+
+[Timer]
+OnCalendar=*-*-* 03:20:00
+Persistent=true
+RandomizedDelaySec=120
+
+[Install]
+WantedBy=timers.target

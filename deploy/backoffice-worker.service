@@ -10,8 +10,8 @@ Wants=network-online.target
 
 [Service]
 User=luna
-WorkingDirectory=/home/luna/ki-unternehmen
-ExecStart=/home/luna/ki-unternehmen/.venv/bin/python -m backoffice.worker
+WorkingDirectory=/home/luna/LUNA-OS
+ExecStart=/home/luna/LUNA-OS/.venv/bin/python -m backoffice.worker
 Restart=always
 RestartSec=30
 StandardOutput=journal

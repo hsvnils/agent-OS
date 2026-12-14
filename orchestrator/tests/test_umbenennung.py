@@ -48,5 +48,34 @@ class TestNamensunabhaengig(unittest.TestCase):
         self.assertTrue(lauf().endswith("/volume1/docker/ki-unternehmen"))            # leerer neuer Ordner zaehlt nicht
 
 
+
+class TestU3Maco(unittest.TestCase):
+    """U3 (CEO-Go 2026-12-14): alle Dienstdateien des MACO470 liegen in deploy/ und zeigen auf ~/LUNA-OS."""
+    SKRIPT = ROOT / "deploy" / "u3_maco_umzug.sh"
+
+    def _einheiten(self):
+        import re
+        return re.search(r'^EINHEITEN="([^"]+)"', self.SKRIPT.read_text(encoding="utf-8"), re.M).group(1).split()
+
+    def test_einheiten_im_repo_mit_neuem_pfad(self):
+        e = self._einheiten()
+        self.assertEqual(len(e), 9)
+        for name in e:
+            t = (ROOT / "deploy" / name).read_text(encoding="utf-8")
+            self.assertNotIn("/home/luna/ki-unternehmen", t, name)
+            if name.endswith(".service"):
+                self.assertIn("/home/luna/LUNA-OS", t, name)
+
+    def test_skript(self):
+        import subprocess
+        t = self.SKRIPT.read_text(encoding="utf-8")
+        self.assertEqual(subprocess.run(["bash", "-n", str(self.SKRIPT)]).returncode, 0)
+        self.assertIn('ln -s LUNA-OS "$ALT"', t)                       # Verknuepfung haelt Vergessenes am Laufen
+        self.assertIn('--zurueck', t)
+        self.assertIn('[ ! -e "$NEU" ] ||', t)                          # nie ueber einen vorhandenen Ordner
+        self.assertIn("laeuft_nichts", t)                               # nicht waehrend Nachtlauf/Backup
+        self.assertIn("python3 -m venv --clear .venv", t)
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -18,6 +18,12 @@ from orchestrator.tests.test_angebote import ApiBasis
 HEUTE = date(2026, 12, 5)                       # Samstag; letzte volle Woche Mo 23.11. - So 29.11.
 
 
+class _TestTag(date):                               # BF-131: „heute“ im Modul meta_zahlen = HEUTE
+    @classmethod
+    def today(cls):
+        return HEUTE
+
+
 def _ende(tag: date) -> str:                    # Wert fuer `tag` -> Meta stempelt das Ende (naechster Tag, 0 Uhr Pazifik)
     return (tag + timedelta(days=1)).isoformat() + "T08:00:00+0000"
 
@@ -1037,7 +1043,8 @@ class TestApi(ApiBasis):
         with mock.patch.object(self.w, "_reichweite", return_value=rw), \
                 mock.patch.object(self.w, "_meta_zahlen", return_value=meta), \
                 mock.patch("orchestrator.core.meta_zahlen.instagram_aus_env", return_value=("IG", "T")), \
-                mock.patch("orchestrator.core.meta_zahlen._http", FakeIG()):
+                mock.patch("orchestrator.core.meta_zahlen._http", FakeIG()), \
+                mock.patch.object(mz, "date", _TestTag):             # BF-131: Rueckblick am Test-Tag, nicht am echten Datum
             r = self.c.post("/api/reichweite/instagram/rueckblick", json={"probe": True, "tage": 10}).json()
             self.assertTrue(r["ok"], r)
             self.assertEqual(r["tage_neu"], 10)

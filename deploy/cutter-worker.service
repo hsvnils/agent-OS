@@ -1,0 +1,16 @@
+[Unit]
+Description=LUNA Cutter-Worker (Queue + lokale CutterInbox)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=luna
+WorkingDirectory=/home/luna/LUNA-OS
+ExecStart=/home/luna/LUNA-OS/.venv/bin/python -m cutter.worker
+Restart=always
+RestartSec=15
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target
