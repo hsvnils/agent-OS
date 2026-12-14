@@ -17,6 +17,14 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-14 14:07] — Claude Code
+- **Was:** `ai/social-netz-n7` nach main gemergt (Twitch N7b/N7c). N7a erledigt: CEO hat die Entwickler-App „LUNA-OS“
+  angelegt (Weiterleitung `http://localhost:8799`, Analytics Tool, vertraulich) und `deploy/twitch_oauth.py` erfolgreich
+  ausgefuehrt; die drei Schluessel stehen in MACO470- und NAS-`.env` (nur Vorhandensein geprueft). Deploy: luna-telegram
+  per `force-recreate`.
+- **Warum:** CEO: Einrichtung abgeschlossen („Fertig ... force-recreate“).
+- **Betroffen:** main, NAS-`.env` (durch das Skript)
+
 ## [2026-12-14 12:22] — Claude Code
 - **Was:** SOCIAL_ZAHLEN_NETZ N7 Twitch gebaut (ohne Handarbeit des CEO): `core/twitch_zahlen.py` (Tageslauf-Teil `twitch`:
   Follower, Abos, Bits, VOD-/Clip-Aufrufe; Live-Takt alle 5 Minuten fuer Streams), Einbindung in Bot, Tageslauf und
