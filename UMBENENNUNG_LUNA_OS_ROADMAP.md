@@ -5,7 +5,7 @@
 - Arbeitsbranch: `ai/plan-umbenennung` (Plan); Umsetzung je Etappe auf eigenem Branch `ai/umbenennung-u<n>`
 - Basiscommit: `d661711`
 - Naechster Schritt: U4 umgesetzt 2026-12-14 11:04 (CEO per sudo). Offen: Nacht 14./15.12. pruefen (Backup 03:20,
-  Social-Laeufe) -- To-do 15.12. 09:30; CEO stellt DSM-Aufgabe „LUNA Netz-Sperre wiederholen“ um; danach U5 (ab 28.12.).
+  Social-Laeufe) -- To-do 15.12. 09:30; DSM-Aufgabe am 14.12. umgestellt (geprueft); danach U5 (ab 28.12.).
 - Hinweis: Diese Roadmap ist ein geplanter Ablauf und wird nur durch einen ausdruecklichen CEO-Auftrag zur aktuellen Arbeit.
   Sie aktiviert keine Umsetzung automatisch.
 

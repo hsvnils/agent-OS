@@ -17,6 +17,13 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-14 11:25] — Claude Code
+- **Was:** DSM-Aufgabe „LUNA Netz-Sperre wiederholen“ vom CEO auf `/volume1/docker/LUNA-OS/deploy/netz_sperre.sh an`
+  umgestellt; geprueft (nur lesend): Befehl in der Aufgabe neu, Lauf 11:20, Zustand Heimnetz gesperrt. To-do erledigt.
+  Damit haengt auf der NAS nichts mehr am alten Ordnernamen (Voraussetzung fuer U5).
+- **Warum:** CEO: „DSM-Aufgabe umgestellt“.
+- **Betroffen:** DSM-Aufgabenplaner (CEO), To-do in LUNA-OS
+
 ## [2026-12-14 11:15] — Claude Code
 - **Was:** U4 umgesetzt (Skript durch CEO per sudo, 11:04) und nur lesend geprueft: NAS-Ordner heisst `LUNA-OS`,
   Verknuepfung alter Name; luna-telegram, luna-os, luna-netz, ofc-portal laufen; LUNA-OS 401 und OFC-Portal 200 intern
