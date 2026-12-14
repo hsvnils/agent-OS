@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-14 12:00] — Claude Code
+- **Was:** `ai/bf116-neu` nach main gemergt (BF-116, S07). Deploy: nur luna-os.
+- **Warum:** CEO: „Push gemacht, Go fuer Merge und Deploy“.
+- **Betroffen:** main
+
 ## [2026-12-14 11:58] — Claude Code
 - **Was:** BF-116 behoben (Korrektur vom 07.12., nie gepusht, auf aktuellen main uebertragen): OFC-Tagesgrenze
   (5 Verbindungsanfragen je Tag) rechnet Zeitstempel und „jetzt“ in deutscher Zeit (`ofc_bewerbung._berlin_tag`);
