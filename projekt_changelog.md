@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+### 2026-12-15 11:22 — Merge OFC KA7 (PayPal-Bewegungen, Telegram-Rueckfrage)
+
+- `ai/ofc-bewegungen` nach main gemergt (CEO-Go). Deploy: Code-Sync + Neustart luna-os und luna-telegram.
+
+
 ### 2026-12-15 11:18 — OFC KA7: PayPal-Bewegungen automatisch buchen, Rueckfrage per Telegram (gebaut)
 
 - Auftrag: CEO 2026-12-15 („Ja, bau das automatische Buchen mit Telegram-Rueckfrage“), keine PayPal-Exporte mehr.
