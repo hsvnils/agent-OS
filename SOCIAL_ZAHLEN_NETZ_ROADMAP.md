@@ -196,6 +196,10 @@ auch wenn sich nichts geaendert hat. Faellt ein Lauf aus, wird er **am selben Ta
 - **CEO 2026-12-14 (N6a, TikTok):** Kontotyp laut App **privat** („personal account“, Hinweis auf Business-Verifizierung).
   Damit Weg A ohne Wechsel moeglich; Weg B nur nach Wechsel auf Business (Musikbibliothek!).
 - **CEO 2026-12-14: Go fuer Weg A** (privat bleiben, Trend-Sounds behalten; Empfehlung Claude).
+- **N6e LIVE 2026-12-15 12:06** (Sandbox-App „LUNA-OS“, Hanserautisch als Target User; Merge `6ec5374`): erster Lauf ok --
+  5.829 Follower, 98.830 Likes, 153 Videos (149 als Beitrag gesichert), 1,78 Mio. Aufrufe gesamt. Gate: eine Woche ohne
+  Luecke + Follower-Abgleich mit der App, To-do `A-33dc4f49` (22.12.). Production-Freigabe (Review) erst noetig, falls die
+  Sandbox endet: dann DNS-Bestaetigung hanserautisch.de, Erklaertext, Demo-Video, Satz zu TikTok in der Datenschutzerklaerung.
 - **N6e gebaut 2026-12-14** (Branch `ai/social-netz-n6e`): `orchestrator/core/tiktok_zahlen.py`, Teil `tiktok` im Social-Lauf
   (ohne Zugang „erledigt, nicht eingerichtet“, laeuft sofort nach Einrichtung erneut): `stand` je Tag (Follower, folgt, Likes,
   Videoanzahl + Summen Aufrufe/Likes/Kommentare/Shares aller oeffentlichen Videos -- Summen nur bei vollstaendiger Liste),

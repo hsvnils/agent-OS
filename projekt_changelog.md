@@ -17,6 +17,15 @@ Eintragsformat:
 
 ## Eintraege
 
+### 2026-12-15 12:08 — TikTok N6e live (Sandbox)
+
+- CEO hat die TikTok-App „LUNA-OS“ angelegt (Einzelperson, Desktop, Login Kit, Scopes user.info.basic/stats, video.list),
+  Sandbox mit Hanserautisch als Target User (erst `non_sandbox_target`, nach Eintrag ok), `deploy/tiktok_oauth.py` ->
+  Schluessel MACO + NAS (12:03), `luna-telegram` neu erstellt.
+- Erster Lauf 12:06 ok: 5.829 Follower, 1.017 folgt, 98.830 Likes, 153 Videos (149 Beitraege gesichert), 1,78 Mio. Aufrufe;
+  `tiktok/zugang.json` (600) angelegt. Gate-To-do `A-33dc4f49` (22.12.). App-Icon 1024 aus dem Logo fuer den CEO erzeugt.
+
+
 ### 2026-12-15 11:48 — Deploy TikTok N6e geprueft
 
 - NAS: `tiktok_zahlen.py`, `social_tageslauf.py`, `bot.py` = main. TikTok bis zum Zugang „nicht eingerichtet“.
