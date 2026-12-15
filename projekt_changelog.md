@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-15 14:02] — Claude Code
+- **Was:** MONETARISIERUNG Gate M4 bestanden: Instagram-Zaehlung 08.-14.12. (10 Beitraege, davon 3 Reels) stimmt laut CEO mit der App ueberein; To-do `A-253706d2` erledigt.
+- **Warum:** CEO-Rueckmeldung 2026-12-15.
+- **Betroffen:** `MONETARISIERUNG_ROADMAP.md`.
+
 ## [2026-12-15 13:31] — Claude Code
 - **Was:** KUNDEN_FINANZEN: 19 genutzte Etappen als vom CEO abgenommen eingetragen (1, 10, 11, 13-16, 19, 20, 22-25, 27-32). Offen bleiben 9, 12, 18 (Vorkasse), 21, 26, weil dort keine echte Nutzung belegt ist. To-do `A-72d80098` auf diese Reste und die TKP-Probe gekuerzt, neuer Termin 12.01.2027.
 - **Warum:** CEO „genutzte Teile der Kunden-Finanzen abgenommen“ (2026-12-15).

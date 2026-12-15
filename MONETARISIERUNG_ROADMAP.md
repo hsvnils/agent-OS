@@ -1,7 +1,7 @@
 # Roadmap: LUNA-OS als Steuerzentrale fuer Monetarisierung und Weg zur Selbststaendigkeit
 
 - Status: in Umsetzung
-- Stand: 2026-11-15
+- Stand: 2026-12-15
 - Arbeitsbranch: `ai/plan-monetarisierung`
 - Basiscommit: `a048c2d`
 - Naechster Schritt: Kneipen-Formate live im Katalog (2026-11-15: Monat 10 EUR, Saisonpaket 99 EUR bis 30.06.); Gate M8 mit der ersten echten Kneipe; Sichtabnahme C1-C7 (To-do 29.11.); M5 ab L4b + Daten ab 01.01.27, M7 ab Feb 2027.
@@ -119,6 +119,7 @@ M7 braucht die erste Store-Abrechnung (Anfang Februar 2027). M8 kann jederzeit.
 - **Ziel:** Soll je Plattform und Woche (Startwerte aus Skill `kanal-wachstum`, anpassbar), Ist aus Instagram-Schnittstelle und
   Importen; Hinweis im Briefing, wo nachzulegen ist (z. B. TikTok-Videos ueber 1 Minute fuer Creator Rewards).
 - **Gate:** Ist-Zaehlung stimmt mit einer Stichwoche ueberein.
+- **Gate bestanden 2026-12-15:** Stichwoche 08.-14.12.: LUNA zaehlt 10 Beitraege, davon 3 Reels; CEO bestaetigt die Uebereinstimmung mit der Instagram-App.
 
 ### M5 App-Kennzahlen (mittel, Risiko mittel; braucht L4b und Daten ab 01.01.2027)
 - **Ersetzt (2026-11-26):** wird mit `APP_KENNZAHLEN_ROADMAP.md` umgesetzt -- statt Datenbank-Rolle `luna_reader` eine
