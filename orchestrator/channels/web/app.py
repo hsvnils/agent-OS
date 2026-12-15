@@ -3634,15 +3634,164 @@ def auftrag_pdf(nummer: str, archiv: int = 0):
                     headers={"Content-Disposition": f'inline; filename="Auftragsbestaetigung_{a["nummer"]}.pdf"'})
 
 
+# -- Kooperationsvertrag je Auftrag (VERTRAGSWERK V3) -- Senden/Unterschrift nur CEO (Modul finanzen) -------------------
+def _vertrag(nummer: str) -> dict:
+    """Alles zum Vertrag eines Auftrags: Auftrag, Vorlage in Kraft, AGB-Fassung, Pruefung, naechste Version."""
+    from ...core import agb_anhang, vertrag_auftrag as va
+    ab = _auftraege()
+    a = ab.auftrag(nummer)
+    if not a:
+        raise KeyError(nummer)
+    vs = _vertraege()
+    v, agb = vs.in_kraft("kooperation"), ab.agb(a) or agb_anhang.aktuell(vs)
+    f, fd = kunden_store.firma(a["firma"]) or {}, _firmendaten() or {}
+    ap = next((x for x in f.get("ansprechpartner_liste", []) if x["nummer"] == a.get("ansprechpartner")), None)
+    p = va.pruefen(a, f, fd, v, agb, datum=jetzt_iso()[:10])
+    ver, gleich = va.version(a, p["inhalt"])
+    return {"a": a, "f": f, "ap": ap, "fd": fd, "v": v, "agb": agb, "p": p, "version": ver, "gleich": gleich}
+
+
+def _vertrag_pdf(x: dict) -> tuple[str, bytes]:
+    from ...core import vertrag_auftrag as va
+    a = x["a"]
+    name = va.dateiname(a["nummer"], x["version"])
+    if x["gleich"]:                                               # unveraendert: genau das gesendete PDF
+        return name, (kunden_store.bh.dir / _akte().dokument(a["vertraege"][-1]["akte_id"])["dateien"][0]["pfad"]).read_bytes()
+    if not x["v"]:
+        raise ValueError("Keine gepruefte Vorlage „Kooperationsvertrag“ im Vertragswerk.")
+    ap = x["ap"] or {}
+    return name, va.pdf(x["v"], x["p"]["werte"], x["fd"], logo=kunden_store.bh.dir / "logo.jpg",
+                        kunde_name=" ".join(t for t in (ap.get("vorname"), ap.get("nachname")) if t))
+
+
+def _vertrag_bereit(nummer: str) -> dict:
+    x = _vertrag(nummer)
+    if x["p"]["fehlt"]:
+        raise ValueError("Vertrag kann nicht gesendet werden. Es fehlt: " + "; ".join(x["p"]["fehlt"]) + ".")
+    return x
+
+
+def _vertrag_agb(x: dict) -> list[tuple[str, bytes, str]]:
+    from ...core import agb_anhang
+    return agb_anhang.anhang(_vertraege(), x["agb"], x["fd"], kunden_store.bh.dir / "logo.jpg")
+
+
+def _vertrag_vermerken(x: dict, pdf: bytes, *, an: str, betreff: str, r: dict, von: str, mit_ab: bool = False) -> dict:
+    from ...core import vertrag_auftrag as va
+    return va.vermerken(kunden_store.bh, _akte(), x["a"], pdf, x["p"], vorlage=x["v"], agb=x["agb"], mit_ab=mit_ab, von=von,
+                        mail={"an": an, "betreff": betreff, "message_id": r.get("id", ""), "kanal": r.get("kanal", "gmail")})
+
+
+@app.get("/api/crm/auftraege/{nummer}/vertrag")
+def vertrag_stand(nummer: str, request: Request):
+    from ...core import vertrag_auftrag as va
+    try:
+        x = _vertrag(nummer)
+    except KeyError:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "unbekannte Auftragsnummer")
+    a = x["a"]
+    return {"fehlt": x["p"]["fehlt"], "hinweise": x["p"]["hinweise"], "vorlage": (x["v"] or {}).get("version"),
+            "vertraege": a.get("vertraege") or [], "unterschrieben": a.get("vertrag_unterschrieben"),
+            "erledigt": a.get("vertrag_erledigt"), "offen": va.offen(a), "geaendert": bool(a.get("vertraege")) and not x["gleich"],
+            "version": x["version"], "darf": _darf_versenden(request)}
+
+
+@app.get("/api/crm/auftraege/{nummer}/vertrag/pdf")
+def vertrag_pdf(nummer: str):
+    try:
+        name, daten = _vertrag_pdf(_vertrag(nummer))
+    except KeyError:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "unbekannte Auftragsnummer")
+    except ValueError as exc:
+        raise HTTPException(status.HTTP_409_CONFLICT, str(exc))
+    from urllib.parse import quote
+    return Response(daten, media_type="application/pdf",
+                    headers={"Content-Disposition": f'inline; filename="{name}"', "X-Dateiname": quote(name)})
+
+
+@app.get("/api/crm/auftraege/{nummer}/vertrag/versandvorschau")
+def vertrag_versandvorschau(nummer: str, vorlage: str = ""):
+    from ...core import vertrag_auftrag as va
+    try:
+        x = _vertrag(nummer)
+    except KeyError:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "unbekannte Auftragsnummer")
+    a, tb, vs = x["a"], _tb("vertrag", vorlage), _versand_absender()
+    betreff, text = va.mail_text(a, x["ap"], x["fd"], vorlage=tb["vorlage"], signatur=tb["signatur"], kunde=x["f"].get("name", ""))
+    return {"an": (x["ap"] or {}).get("mail") or x["f"].get("rechnungsmail") or "", "adressen": _adressen(a.get("firma")),
+            "betreff": betreff, "text": text, "pdf": va.dateiname(a["nummer"], x["version"]), "version": x["version"],
+            "fehlt": x["p"]["fehlt"], "hinweise": x["p"]["hinweise"], "absender": vs["absender"],
+            "google": bool(_google().verfuegbar()) if vs["bereit"] is None else vs["bereit"],
+            "versand_kanal": vs["kanal"]} | _agb_vorschau("vertrag", a["nummer"]) | tb["auswahl"]
+
+
+@app.post("/api/crm/auftraege/{nummer}/vertrag/senden")
+async def vertrag_senden(nummer: str, request: Request):
+    if not _darf_versenden(request):
+        return {"ok": False, "hinweis": "Vertraege senden darf nur der CEO (Modul Finanzen)."}
+    body = await _json(request)
+
+    def tun():
+        if body.get("bestaetigt") is not True:
+            raise ValueError("Senden braucht die ausdrueckliche Bestaetigung aus der Vorschau.")
+        x = _vertrag_bereit(nummer)
+        an = _an(body)
+        betreff, text = (body.get("betreff") or "").strip(), (body.get("text") or "").strip()
+        if not an or "@" not in an or not betreff or not text:
+            raise ValueError("Empfaenger, Betreff und Text sind Pflicht.")
+        g = _versand_google(body)
+        if not g.verfuegbar():
+            raise ValueError("Google ist nicht verbunden -- Senden nicht moeglich.")
+        name, pdf = _vertrag_pdf(x)
+        r = g.mail_senden(an, betreff, text, bestaetigt=True, absender_name=ABSENDER_NAME,
+                          anhaenge=[(name, pdf, "application/pdf")] + _vertrag_agb(x))
+        if not r.get("ok"):
+            raise ValueError(r.get("hinweis") or "Senden fehlgeschlagen.")
+        return {"an": an} | _vertrag_vermerken(x, pdf, an=an, betreff=betreff, r=r, von=_von(request))
+    return _kunden_aktion(tun)
+
+
+@app.post("/api/crm/auftraege/{nummer}/vertrag/unterschrieben")
+async def vertrag_unterschrieben(nummer: str, request: Request):
+    from ...core import vertrag_auftrag as va
+    if not _darf_versenden(request):
+        return {"ok": False, "hinweis": "Nur der CEO (Modul Finanzen)."}
+    body = await _json(request)
+
+    def tun():
+        daten, name = _datei_b64(body.get("datei"))
+        return va.unterschrieben(kunden_store.bh, _akte(), _vertrag(nummer)["a"], daten, name,
+                                 datum=body.get("datum") or jetzt_iso()[:10], von=_von(request))
+    return _kunden_aktion(tun)
+
+
+@app.post("/api/crm/auftraege/{nummer}/vertrag/erledigt")
+async def vertrag_erledigt(nummer: str, request: Request):
+    from ...core import vertrag_auftrag as va
+    if not _darf_versenden(request):
+        return {"ok": False, "hinweis": "Nur der CEO (Modul Finanzen)."}
+    body = await _json(request)
+    return _kunden_aktion(lambda: va.erledigt(kunden_store.bh, _vertrag(nummer)["a"], body.get("grund") or "", von=_von(request)))
+
+
 @app.get("/api/crm/auftraege/{nummer}/versandvorschau")
-def auftrag_versandvorschau(nummer: str, vorlage: str = ""):
+def auftrag_versandvorschau(nummer: str, vorlage: str = "", vertrag: int = 0):
+    from ...core import vertrag_auftrag as va
+    from ...core.textbausteine import STANDARD
     d = auftrag_detail(nummer)
     tb = _tb("auftrag", vorlage)
+    x = _vertrag(nummer)
+    mit = bool(vertrag) and not x["p"]["fehlt"]
+    if mit:                                                       # V3: Satz zum Vertrag vor dem Gruss
+        roh = tb["vorlage"] or STANDARD["auftrag"]
+        tb = tb | {"vorlage": roh | {"text": roh["text"].rstrip() + "\n\n" + va.AB_SATZ}}
+    vt = {"vertrag": {"name": va.dateiname(x["a"]["nummer"], x["version"]), "url": f"/api/crm/auftraege/{x['a']['nummer']}/vertrag/pdf",
+                      "fehlt": x["p"]["fehlt"], "hinweise": x["p"]["hinweise"], "mit": mit} if x["v"] else None}
     betreff, text = auftrag_mail_text(d["auftrag"], d["ansprechpartner"], _firmendaten(), vorlage=tb["vorlage"],
                                       signatur=tb["signatur"], kunde=_kunde_name(d["auftrag"].get("firma")))
     vs = _versand_absender()
     return {"an": d["mail_an"], "adressen": _adressen(d["auftrag"].get("firma")), "betreff": betreff, "text": text, "pdf": f"Auftragsbestaetigung_{d['auftrag']['nummer']}.pdf",
-            "absender": vs["absender"], "google": d["google"] if vs["bereit"] is None else vs["bereit"], "versand_kanal": vs["kanal"]} | _agb_vorschau("auftrag", d["auftrag"]["nummer"]) | tb["auswahl"]
+            "absender": vs["absender"], "google": d["google"] if vs["bereit"] is None else vs["bereit"], "versand_kanal": vs["kanal"]} | _agb_vorschau("vertrag" if mit else "auftrag", d["auftrag"]["nummer"]) | vt | tb["auswahl"]
 
 
 @app.post("/api/crm/auftraege/{nummer}/senden")
@@ -3673,9 +3822,12 @@ async def auftrag_senden(nummer: str, request: Request):
         if not g.verfuegbar():
             raise ValueError("Google ist nicht verbunden -- Senden nicht moeglich.")
         pdf = ab.pdf(a["nummer"], fd)
+        vt = _vertrag_bereit(a["nummer"]) if body.get("vertrag") is True else None      # V3: Vertrag mitsenden
+        vt_name, vt_pdf = _vertrag_pdf(vt) if vt else ("", b"")
+        beilagen = [(vt_name, vt_pdf, "application/pdf")] + _vertrag_agb(vt) if vt else _agb_anhang("auftrag", a["nummer"])
         r = g.mail_senden(an, betreff, text, bestaetigt=True, absender_name=ABSENDER_NAME,
                           anhaenge=[(f"Auftragsbestaetigung_{a['nummer']}.pdf", pdf, "application/pdf")]
-                          + _agb_anhang("auftrag", a["nummer"]))
+                          + beilagen)
         if not r.get("ok"):
             raise ValueError(r.get("hinweis") or "Senden fehlgeschlagen.")
         ab.pdf_ablegen(a["nummer"], pdf, an=an, von=_von(request))
@@ -3683,6 +3835,8 @@ async def auftrag_senden(nummer: str, request: Request):
                                                         "thread_id": r.get("thread_id", ""), "betreff": betreff,
                                                         "kanal": r.get("kanal", "gmail")},
                          von=_von(request))
+        if vt:
+            _vertrag_vermerken(vt, vt_pdf, an=an, betreff=betreff, r=r, von=_von(request), mit_ab=True)
         roh = g.mail_roh(r["id"]) if r.get("id") else {}
         if roh.get("ok"):                                          # Original-Mail als Geschaeftsbrief archivieren
             kunden_store.bh.beleg_ablegen(roh["roh"], f"Mail_{a['nummer']}_aus_{r['id']}.eml", jahr=int(a["datum"][:4]),
@@ -5923,11 +6077,13 @@ def _kunde_name(firma: str) -> str:
     return (kunden_store.firma(firma) or {}).get("name", "") if firma else ""
 
 
-_MAIL_ARTEN = ("angebot", "auftrag", "rechnung", "mahnung", "bericht", "konzept")
+_MAIL_ARTEN = ("angebot", "auftrag", "rechnung", "mahnung", "bericht", "konzept", "vertrag")
 
 
 def _agb_version(art: str, nummer: str) -> dict | None:
     """VERTRAGSWERK V4: festgeschriebene bzw. geltende AGB-Version zu Angebot/Auftrag (andere Belege: keine)."""
+    if art == "vertrag":
+        return _vertrag(nummer)["agb"]
     st = {"angebot": _angebote, "auftrag": _auftraege}.get(art)
     if not st:
         return None
@@ -5991,6 +6147,8 @@ def _beleg_pdf(art: str, nummer: str) -> tuple[str, bytes]:
         from ...core.mahnungen import dateiname
         name = Path(pfad).name.split("-", 1)[-1] if art == "rechnung" else dateiname(x)
         return name, (kunden_store.bh.dir / pfad).read_bytes()
+    if art == "vertrag":
+        return _vertrag_pdf(_vertrag_bereit(nummer))
     if art == "bericht":
         from ...core.projektbericht import dateiname
         a, d = _bericht(nummer)
@@ -6037,7 +6195,11 @@ async def mailentwurf_eml(art: str, nummer: str, request: Request):
         raise HTTPException(status.HTTP_400_BAD_REQUEST, "Betreff und Text sind Pflicht.")
     try:
         anhang = _beleg_pdf(art, nummer)
-        agb = [x[:2] for x in _agb_anhang(art, nummer)]
+        if art == "auftrag" and body.get("vertrag") is True:
+            vt = _vertrag_bereit(nummer)
+            agb = [_vertrag_pdf(vt)] + [x[:2] for x in _vertrag_agb(vt)]
+        else:
+            agb = [x[:2] for x in _agb_anhang(art, nummer)]
     except KeyError:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "unbekannter Beleg")
     except ValueError as exc:

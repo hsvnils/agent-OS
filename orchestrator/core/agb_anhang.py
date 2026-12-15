@@ -21,9 +21,9 @@ def werte(firmendaten: dict) -> dict:
 
 
 def _fuellen(text: str, w: dict) -> str:
-    for k, v in w.items():
-        text = text.replace("{" + k + "}", str(v))
-    return text
+    """In einem Durchgang -- Klammern in eingesetzten Werten werden nicht noch einmal ersetzt."""
+    from .vertraege import PLATZHALTER
+    return PLATZHALTER.sub(lambda m: str(w.get(m.group(1), m.group(0))), text)
 
 
 def stand_de(iso: str) -> str:
@@ -81,19 +81,26 @@ def dateiname(agb: dict) -> str:
 
 def pdf(v: dict, agb: dict, firmendaten: dict, logo: Path | None = None) -> bytes:
     """AGB als PDF: Kopf wie Angebot/Rechnung, Titel, Stand, Paragraphen; Fuss mit Stand und Seitenzahl."""
+    w, stand = werte(firmendaten), stand_de(agb["stand"])
+    return paragraphen_pdf(v, w, firmendaten, logo=logo, titel=v.get("titel") or "Allgemeine Geschäftsbedingungen",
+                           unterzeile=f"Stand: {stand} · {w['Auftragnehmer']}",
+                           fuss=f"Allgemeine Geschäftsbedingungen · Stand {stand}")
+
+
+def paragraphen_pdf(v: dict, w: dict, firmendaten: dict, *, titel: str, unterzeile: str, fuss: str, logo: Path | None = None,
+                    unterschriften: list[tuple[str, str]] | None = None) -> bytes:
+    """Gemeinsam fuer AGB (V4) und Vertrag (V3). `unterschriften` = [(Zeile unter dem Strich, Partei)] nebeneinander."""
     from fpdf import FPDF
     from .beleg_pdf import DEJAVU, _latin1, absender_zeile, hanserautisch_kopf
     uni = (DEJAVU / "DejaVuSans.ttf").exists() and (DEJAVU / "DejaVuSans-Bold.ttf").exists()
     T = (lambda x: str(x or "")) if uni else _latin1
-    w = werte(firmendaten)
-    stand = stand_de(agb["stand"])
 
     class _Pdf(FPDF):
         def footer(self):
             self.set_y(-13)
             self.set_font(S, size=7)
             self.set_text_color(120, 120, 120)
-            self.cell(0, 4, T(f"Allgemeine Geschäftsbedingungen · Stand {stand} · Seite {self.page_no()}/{{nb}}"), align="C")
+            self.cell(0, 4, T(f"{fuss} · Seite {self.page_no()}/{{nb}}"), align="C")
 
     p = _Pdf(format="A4")                                   # hochkant (CEO 2026-10-08)
     S = "Helvetica"
@@ -113,10 +120,10 @@ def pdf(v: dict, agb: dict, firmendaten: dict, logo: Path | None = None) -> byte
     p.ln(4)
     p.set_text_color(0, 64, 135)
     p.set_font(S, "B", 15)
-    p.multi_cell(0, 7, T(v.get("titel") or "Allgemeine Geschäftsbedingungen"), align="L", new_x="LMARGIN", new_y="NEXT")
+    p.multi_cell(0, 7, T(titel), align="L", new_x="LMARGIN", new_y="NEXT")
     p.set_text_color(40, 40, 40)
     p.set_font(S, "", 9)
-    p.multi_cell(0, 5, T(f"Stand: {stand} · {w['Auftragnehmer']}"), new_x="LMARGIN", new_y="NEXT")
+    p.multi_cell(0, 5, T(unterzeile), new_x="LMARGIN", new_y="NEXT")
     p.ln(2)
     for par in v.get("paragraphen") or []:
         if p.get_y() > 262:
@@ -126,4 +133,19 @@ def pdf(v: dict, agb: dict, firmendaten: dict, logo: Path | None = None) -> byte
         p.set_font(S, "", 9)
         p.multi_cell(0, 4.5, T(_fuellen(par.get("text", ""), w)), new_x="LMARGIN", new_y="NEXT")
         p.ln(1.2)
+    if unterschriften:
+        if p.get_y() > 235:                                 # Block nie trennen
+            p.add_page()
+        y, breite = p.get_y() + 22, 80
+        p.set_draw_color(60, 60, 60)
+        for i, (name, partei) in enumerate(unterschriften):
+            x = 18 + i * (breite + 14)
+            p.line(x, y, x + breite, y)
+            p.set_xy(x, y + 1.5)
+            p.set_font(S, "", 8)
+            p.multi_cell(breite, 4, T("Ort, Datum, Unterschrift"), align="L", new_x="LEFT", new_y="NEXT")
+            p.set_font(S, "B", 8.5)
+            p.multi_cell(breite, 4.4, T(partei), align="L", new_x="LEFT", new_y="NEXT")
+            p.set_font(S, "", 8.5)
+            p.multi_cell(breite, 4.4, T(name), align="L", new_x="LEFT", new_y="NEXT")
     return bytes(p.output())

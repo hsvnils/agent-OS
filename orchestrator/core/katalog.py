@@ -191,8 +191,8 @@ STANDARD = {
         "kennzahlen_quelle": ("Datenbasis: Meta Business Suite, 01.01.–14.09.2026. Unsere Community ist geografisch "
                               "konzentriert in Hamburg und der Metropolregion – eine Zielgruppe, die über Streuwerbung nur "
                               "mit hohem Verlust erreichbar ist. Exporte zeigen wir auf Wunsch im Original."),
-        "zuschlaege_info": ("Die Preise oben gelten für die organische Ausspielung auf unseren Kanälen mit bis zu zwei "
-                            "Freigabeschleifen. Erweiterte Nutzung kalkulieren wir transparent als Aufschlag auf den "
+        "zuschlaege_info": ("Die Preise oben gelten für die organische Ausspielung auf unseren Kanälen mit einer "
+                            "Korrekturschleife. Erweiterte Nutzung kalkulieren wir transparent als Aufschlag auf den "
                             "Formatpreis:"),
         "fuss": ("Alle Preise sind Endpreise – gemäß § 19 UStG wird keine Umsatzsteuer berechnet (umsatzsteuerbefreiter "
                  "Kleinunternehmer). Jede Kooperation wird gemäß den gesetzlichen Vorgaben als Werbung gekennzeichnet – das "

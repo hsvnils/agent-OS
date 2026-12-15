@@ -2760,7 +2760,7 @@ async function abDetail(nr, meldung, fehler) {
   if (a.status === "beauftragt") aktionen += `<button class="v2-btn ok" data-act="ab-geliefert-form" data-id="${esc(nr)}">📦 Als geliefert markieren …</button><button class="v2-btn" data-act="ab-status" data-id="${esc(nr)}" data-val="storniert">Stornieren</button>`;
   if (a.status === "erledigt") aktionen += `<button class="v2-btn" data-act="ab-wieder-offen" data-id="${esc(nr)}" title="Für eine Nachlieferung – danach ist wieder Zeit buchbar">↺ Wieder öffnen …</button>`;
   if ((a.pdfs || []).length) aktionen += `<a class="v2-btn" href="/api/crm/auftraege/${encodeURIComponent(nr)}/pdf?archiv=1" target="_blank" rel="noopener">📎 Abgelegtes PDF</a>`;
-  const lbl = { auftrag_angelegt: "Angelegt", auftrag_geaendert: "Geändert", auftrag_pdf_abgelegt: "PDF abgelegt", auftrag_status: "Status", auftrag_entsperrt: "✎ Zum Bearbeiten geöffnet" };
+  const lbl = { auftrag_angelegt: "Angelegt", auftrag_geaendert: "Geändert", auftrag_pdf_abgelegt: "PDF abgelegt", auftrag_status: "Status", auftrag_entsperrt: "✎ Zum Bearbeiten geöffnet", auftrag_vertrag_versendet: "📝 Vertrag gesendet", auftrag_vertrag_unterschrieben: "✍️ Vertrag unterschrieben", auftrag_vertrag_erledigt: "📝 Vertrag ohne Unterschrift erledigt" };
   const verlauf = (a.verlauf || []).slice().reverse().map(v => `<div class="v2-list-row"><div class="grow"><b>${esc(lbl[v.typ] || v.typ)}${v.status ? ": " + esc(v.status === "gesendet" ? "Gesendet an " + (v.mail_an || "") : (AB_STATUS[v.status] || [v.status])[0]) : ""}</b><small>${esc(zeit(v.ts))} · ${esc(v.von || "")}${v.felder ? " · " + esc(v.felder.join(", ")) : ""}${v.grund ? " · " + esc(v.grund) : ""}</small></div></div>`).join("");
   const bearbeitbar = a.status === "beauftragt";
   const altTab = `<h3>Positionen</h3><table class="v2-table"><thead><tr><th>#</th><th>Leistung</th><th style="text-align:right">Menge</th><th style="text-align:right">Gesamt</th></tr></thead><tbody>${pos}</tbody><tfoot>${fuss}</tfoot></table>`;
@@ -2777,6 +2777,7 @@ async function abDetail(nr, meldung, fehler) {
       <label class="v2-feld"><small>Notiz (steht als Anmerkung auf der Bestätigung)</small><textarea id="abe-notiz" rows="2" class="v2-inp" ${bearbeitbar ? "" : "disabled"}>${esc(a.notiz || "")}</textarea></label>
       ${bearbeitbar ? `<button class="v2-btn" data-act="ab-speichern" data-id="${esc(nr)}">Speichern</button><div id="abe-msg" class="v2-msg"></div>` : ""}</div>`;
   const seite = blBox("Status", status) + `<section class="v2-bl-box" id="bv-mini"></section>` + blBox("Leistung &amp; Anmerkung", leistung)
+    + blBox("📝 Kooperationsvertrag", `<div id="vt-box"><div class="v2-empty">Lade…</div></div>`)
     + (a.status !== "storniert" ? blBox("Lieferungen", `<div id="ab-lief-box"><div class="v2-empty">Lade…</div></div>`) : "")
     + blBox("✍️ Einwilligungen", `<div id="ew-box"><div class="v2-empty">Lade…</div></div>`) + blBox("Verlauf", verlauf);
   const intern = `<div class="v2-beleg-intern"><div class="v2-intern-kopf">🔒 Intern – nie auf dem Beleg</div>
@@ -2791,8 +2792,77 @@ async function abDetail(nr, meldung, fehler) {
   ["#an-gueltig", "#an-nachfassen", "#an-praes", "#an-zeige-kalk", "#an-zeige-kz", "#an-tkp-zeigen", "#an-omr-zeigen", "#an-schluss"].forEach(sel => {   // nur Angebot
     const f = document.querySelector("#v2-modal .v2-an-editor " + sel); const l = f && f.closest("label"); if (l) l.hidden = true; });
   bvMini(nr); KZ.tab = "briefing"; konzeptLaden(nr);
-  abZeitLaden(nr); abLieferungen(nr); abPostings(nr, a.status); abBericht(nr); ewLaden(nr);
+  abZeitLaden(nr); abLieferungen(nr); abPostings(nr, a.status); abBericht(nr); ewLaden(nr); vtLaden(nr);
 }
+/* VERTRAGSWERK V3: Kooperationsvertrag je Auftrag -- Vorschau, Senden (CEO-Klick), Unterschrift hochladen */
+const vtFehlt = (f) => `<div class="v2-msg warn">Senden geht noch nicht. Es fehlt:<br>${f.map(x => "• " + esc(x)).join("<br>")}</div>`;
+async function vtLaden(nr) {
+  const box = $("#vt-box"); if (!box) return;
+  const d = await jget(`/api/crm/auftraege/${encodeURIComponent(nr)}/vertrag`);
+  if (!d) { box.innerHTML = emptyRow("Nicht verfügbar."); return; }
+  const N = encodeURIComponent(nr), u = d.unterschrieben, letzte = d.vertraege[d.vertraege.length - 1];
+  const datei = (id, t) => `<a href="/api/crm/akte/${encodeURIComponent(id)}/datei" target="_blank" rel="noopener">${t}</a>`;
+  const badge = u ? `<span class="v2-badge ok">✓ unterschrieben</span>` : d.erledigt ? `<span class="v2-badge neutral">ohne Unterschrift erledigt</span>` : letzte ? `<span class="v2-badge warn">wartet auf Unterschrift</span>` : `<span class="v2-badge neutral">nicht gesendet</span>`;
+  box.innerHTML = `<div class="v2-kv"><span>Status</span>${badge}</div>
+    ${d.vertraege.slice().reverse().map(x => `<div class="v2-kv"><span>Version ${x.version}</span><b class="v2-umbruch">${datei(x.akte_id, "📎 gesendet")} · ${esc(zeit(x.ts))}<br><small class="v2-sub">an ${esc(x.an || "")}</small></b></div>`).join("")}
+    ${u ? `<div class="v2-kv"><span>Unterschrieben</span><b>${datei(u.akte_id, "✍️ " + esc(datumDe(u.datum)))}</b></div>` : ""}
+    ${d.erledigt ? `<small class="v2-sub">${esc(d.erledigt.grund)}</small>` : ""}
+    ${d.geaendert && !d.fehlt.length ? `<div class="v2-msg warn">Auftrag, Kundendaten oder Vorlage haben sich seit dem Versand geändert. Beim nächsten Senden entsteht Version ${d.version}.</div>` : ""}
+    ${d.fehlt.length && !letzte ? vtFehlt(d.fehlt) : ""}
+    <div class="v2-card-actions">${d.vorlage ? `<a class="v2-btn" href="/api/crm/auftraege/${N}/vertrag/pdf" target="_blank" rel="noopener">📄 Vorschau</a>` : ""}
+      ${d.darf && !d.fehlt.length ? `<button class="v2-btn" data-act="vt-senden-form" data-id="${esc(nr)}">✉️ ${letzte ? "Erneut senden" : "Senden"} …</button>` : ""}
+      ${d.darf && letzte && !u ? `<button class="v2-btn ok" data-act="vt-hoch-form" data-id="${esc(nr)}">✍️ Unterschrieben zurück …</button>` : ""}
+      ${d.darf && d.offen ? `<button class="v2-btn" data-act="vt-erledigt" data-id="${esc(nr)}">Ohne Unterschrift erledigt …</button>` : ""}</div>
+    <div id="vt-hoch" hidden><div class="v2-form"><label class="v2-feld"><small>Unterschriebener Vertrag (PDF oder Foto)</small><input id="vt-datei" type="file" accept=".pdf,image/*"></label>
+      <label class="v2-feld"><small>Unterschrieben am</small><input id="vt-datum" type="date" value="${heuteIso()}"></label>
+      <button class="v2-btn ok" data-act="vt-hoch" data-id="${esc(nr)}">In der Firmenakte ablegen</button></div></div><div id="vt-msg" class="v2-msg"></div>`;
+}
+async function vtSendenForm(nr) {
+  const box = $("#ab-senden-box"), v = await jget(`/api/crm/auftraege/${encodeURIComponent(nr)}/vertrag/versandvorschau`);
+  if (!box || !v) return kundenMsg("vt-msg", "Vorschau nicht verfügbar.", false);
+  if (v.fehlt.length) { box.innerHTML = vtFehlt(v.fehlt); return; }
+  box.innerHTML = `<h3>Kooperationsvertrag senden${v.version > 1 ? ` (Version ${v.version})` : ""}</h3><div class="v2-form">${v.hinweise.length ? `<div class="v2-msg warn">${v.hinweise.map(esc).join("<br>")}</div>` : ""}
+    <div class="v2-kv"><span>Absender</span><b>${esc(v.absender)}</b></div>
+    ${empfBaustein("vts", v)}
+    <label class="v2-feld"><small>Betreff *</small><input id="vts-betreff" value="${esc(v.betreff)}"></label>
+    <label class="v2-feld"><small>Text *</small><textarea id="vts-text" class="v2-inp" rows="9">${esc(v.text)}</textarea></label>
+    <div class="v2-kv"><span>Anhang</span><a href="/api/crm/auftraege/${encodeURIComponent(nr)}/vertrag/pdf" target="_blank" rel="noopener">📎 ${esc(v.pdf)}</a></div>${agbZeile(v)}${mailBlock("vertrag", nr, v)}
+    <div class="v2-card-actions"><button class="v2-btn pri" data-act="vt-senden" data-id="${esc(nr)}" ${sendSperre(v)}>✉️ Jetzt senden</button><button class="v2-btn" data-act="ab-senden-abbruch">Abbrechen</button></div>
+    <div id="vts-msg" class="v2-msg"></div></div>`;
+  box.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+async function vtSenden(nr) {
+  const an = $("#vts-an").value.trim();
+  if (!an || !an.includes("@")) return kundenMsg("vts-msg", "Bitte eine gültige Empfänger-Adresse eintragen.", false);
+  if (!confirm(`Kooperationsvertrag zu ${nr} jetzt an ${an} senden?\n\nDas lässt sich nicht zurückholen.`)) return;
+  const r = await jpost(`/api/crm/auftraege/${encodeURIComponent(nr)}/vertrag/senden`, { an, betreff: $("#vts-betreff").value.trim(), text: $("#vts-text").value.trim(), bestaetigt: true });
+  if (!r || !r.ok) return kundenMsg("vts-msg", (r && r.hinweis) || "Senden fehlgeschlagen.", false);
+  return abDetail(nr, `Kooperationsvertrag an ${r.an} gesendet und in der Firmenakte abgelegt.`);
+}
+async function vtHoch(nr) {
+  const f = ($("#vt-datei") || {}).files; if (!f || !f.length) return kundenMsg("vt-msg", "Bitte eine Datei wählen.", false);
+  const r = await jpost(`/api/crm/auftraege/${encodeURIComponent(nr)}/vertrag/unterschrieben`, { datei: await blLesen(f[0]), datum: $("#vt-datum").value });
+  if (!r || !r.ok) return kundenMsg("vt-msg", (r && r.hinweis) || "Keine Verbindung.", false);
+  glockeAktualisieren(); return vtLaden(nr);
+}
+/* Vertrag zusammen mit der Auftragsbestaetigung: Haken -> Text und Anhaenge neu aus der Vorschau */
+function abVertragZeile(nr, v) {
+  const t = v.vertrag; if (!t) return "";
+  return `<label class="v2-modlbl"><input type="checkbox" id="abs-vertrag" data-nr="${esc(nr)}" ${t.mit ? "checked" : ""} ${t.fehlt.length ? "disabled" : ""}> 📝 Kooperationsvertrag mitsenden</label>
+    ${t.fehlt.length ? `<small class="v2-sub">Vertrag noch nicht möglich: ${esc(t.fehlt.join("; "))}</small>` : t.mit && t.hinweise.length ? `<div class="v2-msg warn">${t.hinweise.map(esc).join("<br>")}</div>` : ""}`;
+}
+const abMitVertrag = (art) => art === "auftrag" && !!($("#abs-vertrag") || {}).checked;
+function abAnhaenge(nr, v) {
+  return `<div class="v2-kv"><span>Anhang</span><a href="/api/crm/auftraege/${encodeURIComponent(nr)}/pdf" target="_blank" rel="noopener">📎 ${esc(v.pdf)}</a></div>${v.vertrag && v.vertrag.mit ? `<div class="v2-kv"><span>Anhang</span><a class="v2-umbruch" href="${esc(v.vertrag.url)}" target="_blank" rel="noopener">📎 Kooperationsvertrag</a></div>` : ""}${agbZeile(v)}`;
+}
+document.addEventListener("change", async (e) => {
+  if (!e.target || e.target.id !== "abs-vertrag") return;
+  const nr = e.target.dataset.nr, vl = (document.querySelector('.v2-mp-vorlage[data-art="auftrag"]') || {}).value || "";
+  const v = await jget(`/api/crm/auftraege/${encodeURIComponent(nr)}/versandvorschau?vertrag=${e.target.checked ? 1 : 0}&vorlage=${encodeURIComponent(vl)}`);
+  if (!v) { e.target.checked = !e.target.checked; return kundenMsg("abs-msg", "Vorschau nicht verfügbar.", false); }
+  $("#abs-betreff").value = v.betreff; $("#abs-text").value = v.text; $("#abs-anh").innerHTML = abAnhaenge(nr, v); $("#abs-vt").innerHTML = abVertragZeile(nr, v);
+  mpVorbereiten("auftrag", nr, mpBeilagen(v));
+});
 /* EINWILLIGUNG_AUFNAHMEN E2/E3: Einwilligung je Person am iPad (Apple Pencil), PDF am Auftrag, Kopie + Widerruf */
 let EW = null;
 async function ewLaden(nr) {
@@ -3416,8 +3486,8 @@ async function bvMini(nr) {
     <button class="v2-btn sm" data-act="bv-oeffnen" data-id="${esc(nr)}">Zeitstrahl öffnen</button>`;
 }
 // BELEGVERFOLGUNG B2: verbundene Belege als Zeitstrahl (Rechner waagerecht, iPad/iPhone senkrecht), Klick oeffnet
-const BV_ICON = { angebot: "📝", auftrag: "📋", entwurf: "✎", vorkasse: "💶", rechnung: "🧾", schlussrechnung: "🧾", teilrechnung: "🧾", storno: "↩️", zahlung: "💰", mahnung: "⚠️", mahnverfahren: "⚖️", lieferung: "📦", bericht: "📊", dokument: "📎" };
-const BV_EIN = { "beauftragt": "aus", "Vorkasse": "zu", "berechnet": "zu", "storniert durch": "storniert", "ersetzt durch": "ersetzt", "abgezogen in": "zieht ab:", "bezahlt": "für", "gemahnt": "zu", "Mahnverfahren": "zu", "geliefert": "zu", "Bericht gesendet": "zu", "Dokument": "zu" };
+const BV_ICON = { angebot: "📝", auftrag: "📋", entwurf: "✎", vorkasse: "💶", rechnung: "🧾", schlussrechnung: "🧾", teilrechnung: "🧾", storno: "↩️", zahlung: "💰", mahnung: "⚠️", mahnverfahren: "⚖️", lieferung: "📦", bericht: "📊", dokument: "📎", vertrag: "📝" };
+const BV_EIN = { "beauftragt": "aus", "Vorkasse": "zu", "berechnet": "zu", "storniert durch": "storniert", "ersetzt durch": "ersetzt", "abgezogen in": "zieht ab:", "bezahlt": "für", "gemahnt": "zu", "Mahnverfahren": "zu", "geliefert": "zu", "Bericht gesendet": "zu", "Vertrag gesendet": "zu", "unterschrieben": "zu", "Dokument": "zu" };
 const BV_AUS = { "storniert durch": "storniert durch", "ersetzt durch": "ersetzt durch", "abgezogen in": "abgezogen in" };
 async function belegVerfolgung(kennung) {
   openModal("🔗 Belegverfolgung · " + kennung, `<div class="v2-empty">Lade…</div>`, true);
@@ -3656,7 +3726,7 @@ async function abSendenVorschau(nr) {
     ${empfBaustein("abs", v)}
     <label class="v2-feld"><small>Betreff *</small><input id="abs-betreff" value="${esc(v.betreff)}"></label>
     <label class="v2-feld"><small>Text *</small><textarea id="abs-text" class="v2-inp" rows="9">${esc(v.text)}</textarea></label>
-    <div class="v2-kv"><span>Anhang</span><a href="/api/crm/auftraege/${encodeURIComponent(nr)}/pdf" target="_blank" rel="noopener">📎 ${esc(v.pdf)}</a></div>${agbZeile(v)}${mailBlock("auftrag", nr, v)}
+    <div id="abs-vt">${abVertragZeile(nr, v)}</div><div id="abs-anh">${abAnhaenge(nr, v)}</div>${mailBlock("auftrag", nr, v)}
     <div class="v2-card-actions"><button class="v2-btn pri" data-act="ab-senden-jetzt" data-id="${esc(nr)}" ${sendSperre(v)}>✉️ Jetzt senden</button><button class="v2-btn" data-act="ab-senden-abbruch">Abbrechen</button></div>
     <div id="abs-msg" class="v2-msg"></div></div>`;
   box.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -3664,8 +3734,9 @@ async function abSendenVorschau(nr) {
 async function abSendenJetzt(nr) {
   const an = $("#abs-an").value.trim();
   if (!an || !an.includes("@")) return kundenMsg("abs-msg", "Bitte eine gültige Empfänger-Adresse eintragen.", false);
-  if (!confirm(`Auftragsbestätigung ${nr} jetzt an ${an} senden?`)) return;
-  const r = await jpost(`/api/crm/auftraege/${encodeURIComponent(nr)}/senden`, { an, betreff: $("#abs-betreff").value.trim(), text: $("#abs-text").value.trim(), bestaetigt: true });
+  const mit = abMitVertrag("auftrag");
+  if (!confirm(`Auftragsbestätigung ${nr}${mit ? " mit Kooperationsvertrag" : ""} jetzt an ${an} senden?`)) return;
+  const r = await jpost(`/api/crm/auftraege/${encodeURIComponent(nr)}/senden`, { an, betreff: $("#abs-betreff").value.trim(), text: $("#abs-text").value.trim(), bestaetigt: true, vertrag: mit });
   if (!r || !r.ok) return kundenMsg("abs-msg", (r && r.hinweis) || "Senden fehlgeschlagen.", false);
   return abDetail(nr, `Auftragsbestätigung an ${r.an} gesendet.`);
 }
@@ -3718,6 +3789,7 @@ const MP = {
   auftrag: { px: "abs", msg: "abs-msg", vorschau: n => `/api/crm/auftraege/${E_(n)}/versandvorschau`, senden: n => `/api/crm/auftraege/${E_(n)}/senden`, fertig: (n, m) => abDetail(n, m) },
   rechnung: { px: "res", msg: "res-msg", vorschau: n => `/api/finanzen/rechnungen/${E_(n)}/versandvorschau`, senden: n => `/api/finanzen/rechnungen/${E_(n)}/senden`, fertig: (n, m) => { if (AKTIV === "rechnungen") renderRechnungen(); return reDetail(n, m); } },
   mahnung: { px: "mas", msg: "mas-msg", vorschau: n => `/api/finanzen/mahnungen/${E_(n)}/versandvorschau`, senden: n => `/api/finanzen/mahnungen/${E_(n)}/senden`, fertig: (n, m) => reDetail(RE_DETAIL && RE_DETAIL.rechnung ? RE_DETAIL.rechnung.nummer : n, m) },
+  vertrag: { px: "vts", msg: "vts-msg", vorschau: n => `/api/crm/auftraege/${E_(n)}/vertrag/versandvorschau`, senden: n => `/api/crm/auftraege/${E_(n)}/vertrag/senden`, fertig: (n, m) => abDetail(n, m) },
   bericht: { px: "ber", msg: "bers-msg", vorschau: n => `/api/crm/auftraege/${E_(n)}/bericht/versandvorschau`, senden: n => `/api/crm/auftraege/${E_(n)}/bericht/senden`, fertig: (n, m) => abDetail(n, m) },
   konzept: { px: "kzs", msg: "kzs-msg", vorschau: n => `/api/crm/konzept-versand/${E_(n)}`, senden: n => `/api/crm/konzept-versand/${E_(n)}`, fertig: async (n, m) => { await konzeptLaden(KZ.beleg); kundenMsg("kz-msg", m, true); } },
 };
@@ -3756,7 +3828,7 @@ document.addEventListener("input", (e) => { const b = e.target.closest && e.targ
 document.addEventListener("change", (e) => { const b = e.target.closest && e.target.closest(".v2-empf"); if (b) empfSync(b.dataset.px); });
 /* VERTRAGSWERK V4: zweite Anhang-Zeile, wenn gepruefte AGB zum Beleg gehoeren */
 const agbZeile = (v) => v.agb ? `<div class="v2-kv"><span>Anhang</span><a href="${esc(v.agb.url)}" target="_blank" rel="noopener" title="${esc(v.agb.name)}">📎 ${esc(v.agb.text)}</a></div>` : "";
-const MP_DATEI = {};
+const MP_DATEI = {}, MP_LAUF = {};
 const MP_APPLE = /iPhone|iPad|Macintosh/.test(navigator.userAgent);
 const MP_ERNEUT = {};
 function mailBlock(art, nr, v, erneut) {
@@ -3764,7 +3836,7 @@ function mailBlock(art, nr, v, erneut) {
   MP_ERNEUT[art + "|" + nr] = !!erneut;
   const wahl = vl.length > 1 ? `<label class="v2-feld"><small>Textvorlage</small><select class="v2-inp v2-mp-vorlage" data-art="${esc(art)}" data-nr="${esc(nr)}">${vl.map(x => `<option value="${esc(x.id)}" ${x.id === v.vorlage ? "selected" : ""}>${esc(x.name)}${x.standard && x.name !== "Standard" ? " (Standard)" : ""}</option>`).join("")}</select></label>`
     : `<small class="v2-sub">Textvorlage „${esc((vl[0] || {}).name || "Standard")}“ – weitere Vorlagen und Signatur unter ⚙ Einstellungen.</small>`;
-  setTimeout(() => mpVorbereiten(art, nr, v.agb), 0);
+  setTimeout(() => mpVorbereiten(art, nr, mpBeilagen(v)), 0);
   return `<div class="v2-mp">${wahl}
     <div class="v2-card-actions"><button class="v2-btn" data-act="mp-oeffnen" data-id="${esc(nr)}" data-val="${esc(art)}">✉️ Im Mail-Programm öffnen</button>
       <button class="v2-btn" data-act="mp-adresse" data-val="${esc(art)}">📋 Adresse kopieren</button></div>
@@ -3772,21 +3844,23 @@ function mailBlock(art, nr, v, erneut) {
       <div class="v2-card-actions"><button class="v2-btn ok" data-act="mp-versendet" data-id="${esc(nr)}" data-val="${esc(art)}">${erneut ? "✓ Als erneut gesendet vermerken" : "✓ Als versendet markieren"}</button>
         ${MP_APPLE ? `<button class="v2-btn" data-act="mp-eml" data-id="${esc(nr)}" data-val="${esc(art)}">Als .eml-Datei</button>` : ""}</div></div></div>`;
 }
-async function mpVorbereiten(art, nr, agb) {                   // PDF vorab laden: Teilen muss direkt im Tipp starten (Safari)
+const mpBeilagen = (v) => [...(v.vertrag && v.vertrag.mit ? [v.vertrag.url] : []), ...(v.agb ? [v.agb.url] : [])];
+async function mpVorbereiten(art, nr, beilagen) {                   // PDF vorab laden: Teilen muss direkt im Tipp starten (Safari)
   if (!MP_APPLE || !navigator.canShare) return;
+  const lauf = MP_LAUF[art + "|" + nr] = (MP_LAUF[art + "|" + nr] || 0) + 1;   // nur der letzte Stand zaehlt (Haken gewechselt)
   delete MP_DATEI[art + "|" + nr];
   try { const dateien = [];                                // Beleg und ggf. AGB: nur vollstaendig teilen, sonst .eml
-    for (const url of [`/api/crm/mailentwurf/${art}/${E_(nr)}/pdf`, ...(agb ? [agb.url] : [])]) {
+    for (const url of [`/api/crm/mailentwurf/${art}/${E_(nr)}/pdf`, ...(beilagen || [])]) {
       const r = await fetch(url); if (!r.ok) return;
       const name = decodeURIComponent(r.headers.get("X-Dateiname") || `${nr}.pdf`);
       dateien.push(new File([await r.blob()], name, { type: "application/pdf" })); }
-    MP_DATEI[art + "|" + nr] = dateien; } catch { }
+    if (lauf === MP_LAUF[art + "|" + nr]) MP_DATEI[art + "|" + nr] = dateien; } catch { }
 }
 const mpFeld = (art, f) => ($(`#${MP[art].px}-${f}`) || {}).value || "";
 function mpNach(art, text) { const n = document.querySelector(`[data-mp-nach="${art}"]`); if (n) n.hidden = false; if (text) kundenMsg(MP[art].msg, text, true); }
 async function mpEml(art, nr) {
   const r = await fetch(`/api/crm/mailentwurf/${art}/${E_(nr)}/eml`, { method: "POST", headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ an: mpFeld(art, "an").trim(), betreff: mpFeld(art, "betreff").trim(), text: mpFeld(art, "text").trim() }) });
+    body: JSON.stringify({ an: mpFeld(art, "an").trim(), betreff: mpFeld(art, "betreff").trim(), text: mpFeld(art, "text").trim(), vertrag: abMitVertrag(art) }) });
   if (!r.ok) return kundenMsg(MP[art].msg, (await r.text()).slice(0, 200) || "Mail-Entwurf nicht möglich.", false);
   const url = URL.createObjectURL(await r.blob()), a = document.createElement("a");
   a.href = url; a.download = `${nr}.eml`; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 5000);
@@ -3811,14 +3885,14 @@ async function mpAktion(act, nr, art) {
     const an = mpFeld(art, "an").trim(); if (!an.includes("@")) return kundenMsg(MP[art].msg, "Bitte die Empfänger-Adresse eintragen (für die Ablage).", false);
     const erneut = !!MP_ERNEUT[art + "|" + nr];
     if (!confirm(erneut ? `Hast du die Mail an ${an} erneut verschickt?\n\nLUNA vermerkt sie im Verlauf.` : `Hast du die Mail an ${an} verschickt?\n\nLUNA markiert den Beleg dann als versendet und legt das PDF ab.`)) return;
-    const r = await jpost(MP[art].senden(nr), { an, betreff: mpFeld(art, "betreff").trim(), text: mpFeld(art, "text").trim(), bestaetigt: true, kanal: "mail-programm", erneut });
+    const r = await jpost(MP[art].senden(nr), { an, betreff: mpFeld(art, "betreff").trim(), text: mpFeld(art, "text").trim(), bestaetigt: true, kanal: "mail-programm", erneut, vertrag: abMitVertrag(art) });
     if (!r || !r.ok) return kundenMsg(MP[art].msg, (r && r.hinweis) || "Fehler.", false);
     return MP[art].fertig(nr, erneut ? `Erneut gesendet vermerkt (über dein Mail-Programm an ${an}).` : `Als versendet markiert (über dein Mail-Programm an ${an}).`);
   }
 }
 document.addEventListener("change", async (e) => {         // Vorlage gewechselt -> Betreff/Text neu aus der Vorschau
   const sel = e.target; if (!(sel instanceof HTMLSelectElement) || !sel.classList.contains("v2-mp-vorlage")) return;
-  const art = sel.dataset.art, nr = sel.dataset.nr, v = await jget(MP[art].vorschau(nr) + "?vorlage=" + E_(sel.value));
+  const art = sel.dataset.art, nr = sel.dataset.nr, v = await jget(MP[art].vorschau(nr) + "?vorlage=" + E_(sel.value) + (abMitVertrag(art) ? "&vertrag=1" : ""));
   if (!v) return;
   const b = $(`#${MP[art].px}-betreff`), t = $(`#${MP[art].px}-text`); if (b) b.value = v.betreff; if (t) t.value = v.text;
 });
@@ -8912,6 +8986,14 @@ async function handleAct(act, el) {
     case "ber-vorschau": { const w = window.open("about:blank", "_blank"); if (await berSpeichern(id)) { if (w) w.location = `/api/crm/auftraege/${encodeURIComponent(id)}/bericht/pdf`; kundenMsg("ber-msg", "Gespeichert.", true); } else if (w) w.close(); return; }
     case "ber-senden-form": return berSendenForm(id);
     case "ber-senden": return berSenden(id);
+    case "vt-senden-form": return vtSendenForm(id);
+    case "vt-senden": return vtSenden(id);
+    case "vt-hoch-form": { const h = $("#vt-hoch"); if (h) h.hidden = !h.hidden; return; }
+    case "vt-hoch": return vtHoch(id);
+    case "vt-erledigt": { const g = prompt("Warum ohne Unterschrift erledigt? (z. B. Kunde hat per Mail zugestimmt)", ""); if (!g) return;
+      const r = await jpost(`/api/crm/auftraege/${encodeURIComponent(id)}/vertrag/erledigt`, { grund: g });
+      if (!r || !r.ok) return kundenMsg("vt-msg", (r && r.hinweis) || "Keine Verbindung.", false);
+      glockeAktualisieren(); return vtLaden(id); }
     case "ber-entfaellt": { const g = prompt("Warum ist kein Bericht nötig? (z. B. reiner Dreh ohne Postings)", ""); if (!g) return;
       const r = await jpost(`/api/crm/auftraege/${encodeURIComponent(id)}/bericht/entfaellt`, { grund: g }); return abDetail(id, r && r.ok ? "Vermerkt: kein Bericht nötig." : (r && r.hinweis) || "Fehler.", !(r && r.ok)); }
     case "zt-pos-speichern": { const r = await jpost(`/api/finanzen/zeit/${encodeURIComponent(id)}/details`, { position: $("#zk-pos").value });

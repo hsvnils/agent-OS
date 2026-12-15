@@ -21,12 +21,12 @@ from .mahnungen import STUFEN, MahnStore
 from .rechnungen import RechnungStore
 
 RANG = {"angebot": 0, "auftrag": 1, "lieferung": 2, "entwurf": 3, "vorkasse": 3, "rechnung": 3, "schlussrechnung": 3, "teilrechnung": 3,
-        "storno": 4, "zahlung": 5, "mahnung": 6, "mahnverfahren": 7, "bericht": 8, "dokument": 9}
+        "storno": 4, "zahlung": 5, "mahnung": 6, "mahnverfahren": 7, "bericht": 8, "dokument": 9, "vertrag": 1.5}
 FINANZ = {"entwurf", "vorkasse", "rechnung", "schlussrechnung", "teilrechnung", "storno", "zahlung", "mahnung", "mahnverfahren"}
 ART_TEXT = {"angebot": "Angebot", "auftrag": "Auftrag", "entwurf": "Rechnungsentwurf", "vorkasse": "Vorkasse-Rechnung",
             "rechnung": "Rechnung", "schlussrechnung": "Schlussrechnung", "teilrechnung": "Teilrechnung", "storno": "Stornorechnung", "zahlung": "Zahlung",
             "mahnung": "Mahnung", "mahnverfahren": "Mahnverfahren", "lieferung": "Lieferung", "bericht": "Projektbericht",
-            "dokument": "Dokument"}
+            "dokument": "Dokument", "vertrag": "Kooperationsvertrag"}
 
 
 def _d(x) -> str:
@@ -47,6 +47,10 @@ def kette(eintraege: list[dict], kennung: str, *, finanzen: bool = True) -> dict
             zahl_seq.setdefault(d["nummer"], []).append(i)
         elif e["typ"] == "auftrag_bericht_versendet":
             seq.setdefault(f"B:{d['nummer']}:{len([x for x in seq if x.startswith('B:' + d['nummer'] + ':')]) + 1}", i)
+        elif e["typ"] == "auftrag_vertrag_versendet":
+            seq.setdefault(f"VT:{d['nummer']}:{d['version']}", i)
+        elif e["typ"] == "auftrag_vertrag_unterschrieben":
+            seq[f"VU:{d['nummer']}"] = i
         elif e["typ"] == "rechnung_mahnverfahren":
             seq.setdefault(f"MV:{d['rechnung']}", i)
     knoten: dict[str, dict] = {}
@@ -83,6 +87,16 @@ def kette(eintraege: list[dict], kennung: str, *, finanzen: bool = True) -> dict
                        titel=f"an {b.get('an', '')}",
                        oeffnen={"url": f"/api/crm/auftraege/{a['nummer']}/bericht/pdf?archiv={i}"})
             kante(a["nummer"], bid, "Bericht gesendet")
+        for x in a.get("vertraege") or []:                # VERTRAGSWERK V3
+            vid = f"VT:{a['nummer']}:{x['version']}"
+            knoten_neu(vid, "vertrag", f"Vertrag{' v' + str(x['version']) if x['version'] > 1 else ''}", x["ts"], firma=a["firma"],
+                       titel=f"an {x.get('an', '')}", status="gesendet", oeffnen={"url": f"/api/crm/akte/{x['akte_id']}/datei"})
+            kante(a["nummer"], vid, "Vertrag gesendet")
+        u = a.get("vertrag_unterschrieben")
+        if u:
+            knoten_neu(f"VU:{a['nummer']}", "vertrag", "Vertrag unterschrieben", u["datum"], firma=a["firma"],
+                       status="unterschrieben", oeffnen={"url": f"/api/crm/akte/{u['akte_id']}/datei"})
+            kante(f"VT:{a['nummer']}:{u['version']}", f"VU:{a['nummer']}", "unterschrieben")
     for l in Lieferungen._falte(eintraege).values():
         if l.get("entfernt") or l.get("auftrag") not in auftraege:
             continue
@@ -151,6 +165,7 @@ def kette(eintraege: list[dict], kennung: str, *, finanzen: bool = True) -> dict
                    firma=(rechnungen.get(re_nr) or {}).get("firma", ""), oeffnen={"act": "re-detail", "id": re_nr})
         kante(re_nr, mid, "Mahnverfahren")
     berichte = {b.get("akte_id") for a in auftraege.values() for b in a.get("berichte") or []}
+    berichte |= {x.get("akte_id") for a in auftraege.values() for x in (a.get("vertraege") or []) + [a.get("vertrag_unterschrieben") or {}]}
     for doc in akte_falte(eintraege)[0].values():
         if not doc.get("bezug") or doc["id"] in berichte or doc.get("bezug") not in knoten:
             continue
