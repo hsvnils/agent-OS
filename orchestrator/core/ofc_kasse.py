@@ -94,7 +94,7 @@ def buchungen(st: dict, heute: date | None = None) -> list[dict]:
         out.append({"id": q, "quelle": "import" if b.get("import_id") else "hand", "datum": b.get("datum") or "",
                     "betrag_cent": int(b.get("betrag_cent") or 0), "kategorie": kat.get(q) or b.get("kategorie") or "sonstiges",
                     "text": b.get("text") or "", "status": "storniert" if b.get("storniert") else "gebucht",
-                    "herkunft": "CSV-Import" if b.get("import_id") else "Handbuchung", "beleg": bool(b.get("beleg")),
+                    "herkunft": "CSV-Import" if b.get("import_id") else "PayPal-Mail" if b.get("mail") else "Handbuchung", "beleg": bool(b.get("beleg")),
                     "import_id": b.get("import_id") or "", "transaktionscode": b.get("transaktionscode") or ""})
     erst = {z["erstattet"]: z for z in st.get("zahlungen", {}).values()
             if z.get("erstattet") and ist_auslage(z) and not z.get("storniert")}
@@ -153,7 +153,7 @@ def _datum_ok(d: str) -> bool:
 
 def buchung_anlegen(store: OfcStore, *, datum: str, betrag_cent: int, kategorie: str, text: str,
                     beleg: bytes = b"", beleg_name: str = "", von: str = "", import_id: str = "",
-                    transaktionscode: str = "", bestaetigt: str = "") -> dict:
+                    transaktionscode: str = "", bestaetigt: str = "", mail: bool = False) -> dict:
     """Handbuchung (+ Zugang / - Abgang); Beleg wird nur neu angelegt (`fanclub/belege/<id><endung>`)."""
     if not _datum_ok(datum):
         return {"ok": False, "hinweis": "Datum ungültig."}
@@ -183,6 +183,8 @@ def buchung_anlegen(store: OfcStore, *, datum: str, betrag_cent: int, kategorie:
         d["import_id"] = import_id
     if transaktionscode:
         d["transaktionscode"] = transaktionscode
+    if mail:                                                             # Ausgleich: aus der PayPal-Mail gebucht
+        d["mail"] = True
     if bestaetigt:                                                       # KA4c: bestaetigt eine vorgemerkte Zahlung (ersetzt sie)
         d["bestaetigt"] = bestaetigt
     store.erfassen("ofc_kasse", d, von=von)

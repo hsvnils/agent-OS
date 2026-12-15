@@ -85,6 +85,10 @@ def _paypal_erledigt(st: dict, roh: bytes) -> bool | None:
     if z:
         e = (st.get("eingaenge") or {}).get(z["id"])
         return bool(e and not e.get("ersetzt") and e.get("zuordnung") in FERTIG_EINGANG)
+    from .ofc_ausgleich import erledigt as _ausgleich
+    r = _ausgleich(st, roh)
+    if r is not None:                                       # Ausgleich einer Auslage (Verwendungszweck)
+        return r
     try:
         z = paypal_lesen(roh)
     except Exception:

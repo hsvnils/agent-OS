@@ -154,6 +154,18 @@ und Kassenbericht -- getrennt von der Buchhaltung von Hanserautisch.
 - Risiko / Rueckweg: reine Auswertung, schreibt nichts.
 - Abhaengig von / Aufwand / Risiko: KA3 (KA4 empfohlen) / klein / gering.
 
+### Etappe KA6: Auslagen per Verwendungszweck ausgleichen (CEO 2026-12-15)
+
+- Status: gebaut (2026-12-15, `ai/ofc-auslage-zweck`), wartet auf CEO-OK der Beispielbilder, Merge und Deploy.
+- Ziel / Scope: Code je Auslage (`ofc_ausgleich.code`, aus der ID) + Verwendungszweck in Kassenbuch und Spiel (Kopier-Knopf).
+  PayPal-Mail „Du hast eine Zahlung gesendet“ (an eine Person, nicht Eventim/HSV, keine Rueckzahlung) mit Code -> Abgang in
+  der Kasse (`mail: true`, Transaktionscode) + Erstattung verbunden, wenn der Betrag genau passt. Laeuft im 15-Minuten-Takt
+  des Fanclub-Postfachs; die Mail wird erst danach abgelegt.
+- Nicht-Scope: Teilbetraege (mehrere Ueberweisungen je Auslage), Ueberweisungen ohne Code, Auszahlungen aufs Bankkonto.
+- Gate: Tests mit Gegenproben (7/7 rot ohne die jeweilige Regel); erste echte Ueberweisung mit Code pruefen, ob PayPal die
+  Mitteilung in der Mail mitschickt.
+- Risiko / Rueckweg: Buchung stornierbar, Erstattung loesbar (wie bisher von Hand).
+
 ## Reihenfolge
 
 KA0 -> KA1 -> KA2 (Beitraege fertig, eigenstaendig nutzbar) -> KA3 -> KA4 -> KA5. Jede Etappe einzeln mit Go; nach

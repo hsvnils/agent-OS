@@ -17,6 +17,19 @@ Eintragsformat:
 
 ## Eintraege
 
+### 2026-12-15 10:09 — OFC: Auslagen per Verwendungszweck ausgleichen (KA6, gebaut)
+
+- Auftrag: CEO 2026-12-15 („einen Verwendungszweck fuer den Ausgleich angeben ... du weisst dann aufgrund der Mails, dass spiel
+  xyz beglichen wurde“).
+- Befund vorher: Schalke-Umbuchung (−246 €) war als Handbuchung gebucht, aber nicht mit der Auslage verbunden -> Auslage
+  „offen“, „verfuegbar“ doppelt belastet. PayPal-Mail „Du hast eine Zahlung gesendet“ (200 € an den CEO) wurde ignoriert.
+- Neu: `core/ofc_ausgleich.py` (Code/Zweck je Auslage, Mail lesen, buchen + verbinden, Ablage-Regel), Lauf im OFC-Postfach-Takt
+  (`channels/web/app.py`), `ofc_kasse` Herkunft „PayPal-Mail“, `ofc_zahlung.auslagen` mit `zweck`, `ofc_ablage` legt solche
+  Mails erst nach der Buchung ab; LUNA-OS: Verwendungszweck + Kopieren (Kassenbuch -> Auslagen, Spiel -> Eigene Zahlung), v269.
+- Tests: `test_ofc_ausgleich.py` (7), Gegenproben A-G alle rot. Doku: OFC_KASSE_ROADMAP KA6, Entscheidungs-Register.
+- Offen: CEO-OK der Beispielbilder, Merge, Deploy (luna-os), Schalke-Auslage verbinden (Klick oder Freigabe).
+
+
 ## [2026-12-14 15:19] — Claude Code
 - **Was:** Sammel S06: Vertragsvorlagen AGB, Kooperation, Nutzungsrechte, NDA je Version 2 in LUNA-OS auf „geprueft“ gesetzt
   (Pruefer „CEO (Freigabe ohne Anwaltspruefung)“, Datum 2026-12-07 laut Register), alle vier in Kraft; Einwilligung
