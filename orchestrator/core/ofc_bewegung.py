@@ -153,7 +153,7 @@ def _eur(c: int) -> str:
 def frage(st: dict, b: dict) -> tuple[str, list]:
     """Telegram-Text + Knoepfe (callback `obw:<id>:<wahl>`) fuer eine offene Bewegung."""
     from .ofc_zahlung import auslagen
-    from .ofc_ausgleich import code
+    from .ofc_ausgleich import code, gegner
     tag = ".".join(reversed(b["datum"].split("-")))[:6] if b.get("datum") else ""
     was = ART_TEXT[b["art"]] + ("" if b["art"] == "auszahlung" else f" „{b['gegenueber']}“")
     text = f"💶 Fanclub-PayPal: {was} über {_eur(b['betrag_cent'])} am {tag}\nWofür war das? Ich buche es dann ins Kassenbuch."
@@ -161,7 +161,7 @@ def frage(st: dict, b: dict) -> tuple[str, list]:
     offen.sort(key=lambda a: a["betrag_cent"] != b["betrag_cent"])
     kb = []
     if b["art"] in ("auszahlung", "person"):
-        kb += [[{"text": f"↩️ Auslage {code(a['id'])} {a['spiel'].split(' - ')[-1][:18]} ({_eur(a['betrag_cent'])})"
+        kb += [[{"text": f"↩️ Auslage {code(a['id'])} {gegner(a['spiel'])} ({_eur(a['betrag_cent'])})"
                          + (" ✓" if a["betrag_cent"] == b["betrag_cent"] else ""),
                  "callback_data": f"obw:{b['id']}:a:{a['id']}"}] for a in offen[:3]]
     reihe = [k for k in ("t", "g", "m", "z", "s") if not (b["art"] == "haendler" and k == "z")]
