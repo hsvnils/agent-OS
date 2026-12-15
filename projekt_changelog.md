@@ -17,6 +17,14 @@ Eintragsformat:
 
 ## Eintraege
 
+### 2026-12-15 11:38 — OFC-Kasse mit PayPal-Guthaben abgeglichen (214,73 €)
+
+- CEO-Blick in die App: 214,73 €, Kassenbuch 231,39 €. Aktivitaeten-Export 24.11.-15.12. (nur gelesen, NICHT importiert --
+  waere doppelt) bestaetigt alle Bewegungen ab 27.11. auf den Cent (auch die Handbuchungen vom 15.12.); die 16,66 € lagen
+  schon vor dem 27.11. (PayPal 11,48 € vs. Kassenbuch 28,14 €).
+- CEO-Entscheidung: Korrekturbuchung −16,66 € Sonstiges, 26.11. („Abgleich mit PayPal-Guthaben“). Kassenstand jetzt 214,73 € = PayPal.
+
+
 ### 2026-12-15 11:25 — Deploy OFC KA7 geprueft
 
 - NAS: `ofc_bewegung.py`, `ofc_store.py`, `ofc_ablage.py`, `app.py`, `bot.py` = main. Bot-Abruf 10 min alt (Grenze 45),
