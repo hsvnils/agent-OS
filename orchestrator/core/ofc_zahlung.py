@@ -392,7 +392,9 @@ def auslagen(st: dict) -> list[dict]:
         if b and b["status"] == "storniert":
             b = None
         s = st["spiele"].get(z.get("spiel") or "") or {}
+        from .ofc_ausgleich import zweck
         out.append({"id": z["id"], "spiel_id": z.get("spiel", ""), "spiel": s.get("spiel") or z.get("spiel", ""),
+                    "zweck": zweck(z["id"], s.get("spiel") or ""),
                     "datum": z.get("datum", ""), "betrag_cent": z["betrag_cent"], "weg": z["weg"], "notiz": z.get("notiz", ""),
                     "erstattet": bool(b), "erstattung": {k: b[k] for k in ("id", "datum", "betrag_cent", "text")} if b else None})
     return sorted(out, key=lambda a: (a["erstattet"], a["datum"]))

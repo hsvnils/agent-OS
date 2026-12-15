@@ -154,6 +154,22 @@ und Kassenbericht -- getrennt von der Buchhaltung von Hanserautisch.
 - Risiko / Rueckweg: reine Auswertung, schreibt nichts.
 - Abhaengig von / Aufwand / Risiko: KA3 (KA4 empfohlen) / klein / gering.
 
+### Etappe KA6: Auslagen per Verwendungszweck ausgleichen (CEO 2026-12-15)
+
+- Status: gebaut (2026-12-15, `ai/ofc-auslage-zweck`), wartet auf CEO-OK der Beispielbilder, Merge und Deploy.
+- Ziel / Scope: Kennung je Auslage (`ofc_ausgleich.code`, aus der ID, z. B. „AD3FE“) = Verwendungszweck (CEO: so kurz wie
+  moeglich) in Kassenbuch und Spiel (Kopier-Knopf); zaehlt nur, wenn genau eine Kennung zu einer offenen Auslage gehoert.
+  PayPal-Mail „Du hast eine Zahlung gesendet“ (an eine Person, nicht Eventim/HSV, keine Rueckzahlung) mit Code -> Abgang in
+  der Kasse (`mail: true`, Transaktionscode) + Erstattung verbunden, wenn der Betrag genau passt. Laeuft im 15-Minuten-Takt
+  des Fanclub-Postfachs; die Mail wird erst danach abgelegt.
+- Dazu (CEO 2026-12-15, Gladbach): Handbuchung kann einen vorgemerkten Kauf ersetzen (`ofc_kasse.vormerkung_ersetzen`,
+  `POST /api/ofc/kasse/buchung` mit `ersetzt` + optional `transaktionscode`) -- fuer „Später bezahlen“, das nach
+  fehlgeschlagener Abbuchung anders (ueber das Bankkonto) beglichen wurde; wie KA4c beim CSV-Import.
+- Nicht-Scope: Teilbetraege (mehrere Ueberweisungen je Auslage), Ueberweisungen ohne Code, Auszahlungen aufs Bankkonto.
+- Gate: Tests mit Gegenproben (7/7 rot ohne die jeweilige Regel); erste echte Ueberweisung mit Code pruefen, ob PayPal die
+  Mitteilung in der Mail mitschickt.
+- Risiko / Rueckweg: Buchung stornierbar, Erstattung loesbar (wie bisher von Hand).
+
 ## Reihenfolge
 
 KA0 -> KA1 -> KA2 (Beitraege fertig, eigenstaendig nutzbar) -> KA3 -> KA4 -> KA5. Jede Etappe einzeln mit Go; nach

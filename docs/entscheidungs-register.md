@@ -383,6 +383,17 @@
 
 ## Eintraege (neueste oben)
 
+### 2026-12-15 — OFC-Auslagen per Verwendungszweck ausgleichen
+
+**Was:** Jede offene Auslage (privat/bar fuer den Fanclub bezahlt) hat einen festen Verwendungszweck: **nur die Kennung**, z. B. „AD3FE“
+(CEO 2026-12-15 „moeglichst kurz“; „Auslage AD3FE Schalke“ wird auch erkannt) (LUNA-OS: Kassenbuch -> Auslagen und am Spiel unter „Eigene Zahlung“, mit Kopier-Knopf). Ueberweist der CEO sich das
+Geld vom Fanclub-PayPal mit diesem Text, liest LUNA die PayPal-Mail „Du hast eine Zahlung gesendet“ in moin@, bucht den Abgang
+(mit Transaktionscode, Herkunft „PayPal-Mail“) und hakt die Auslage als erstattet ab -- **keine Handbuchung mehr**. Nur bei
+genau passendem Betrag wird verbunden; sonst gebucht, Auslage bleibt offen (Zuordnen von Hand). Ueberweisungen ohne Code
+oder mit mehreren passenden Kennungen werden nicht angefasst. **Warum:** CEO 2026-12-15 nach der Schalke-Umbuchung (246 € als 200 € PayPal + 46 € Bankkonto, als
+Handbuchung erfasst, aber nicht mit der Auslage verbunden). **Umsetzung:** `core/ofc_ausgleich.py`,
+Tests `test_ofc_ausgleich.py`, `OFC_KASSE_ROADMAP.md` KA6.
+
 ### 2026-12-14 — Twitch-Zahlen vollautomatisch, ohne Handarbeit des CEO
 
 **Was:** Twitch (Kanal „hanserautisch“) wird wie Meta/YouTube automatisch gesichert: Follower, Abos, Bits taeglich, Streams
