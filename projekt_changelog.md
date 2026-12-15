@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-15 13:21] — Claude Code
+- **Was:** Merge `ai/reel-telegram-groesse` nach main (BF-133: zu grosse Reels verkleinert per Telegram; Nachtlauf-Roadmap abgeschlossen). Deploy auf die NAS durch den CEO, Neustart `luna-telegram`.
+- **Warum:** CEO-Go fuer Merge und Deploy (2026-12-15).
+- **Betroffen:** main; `orchestrator/core/reel_telegram.py`, `orchestrator/channels/telegram/bot.py`.
+
 ## [2026-12-15 13:19] — Claude Code
 - **Was:** BF-133 behoben: Reels ueber 48 MiB gehen als verkleinerte, nachgemessene Kopie per Telegram raus (Facebook bekommt das Original), der echte Fehlergrund steht im Log, nach dem dritten Fehlversuch kommt eine Textmeldung. Probe am Reel vom 15.12.: 52,7 -> 43,0 MB, Original unveraendert. NACHTLAUF_MACO_ROADMAP abgeschlossen (auch Sammel S13).
 - **Warum:** CEO-Auftrag 2026-12-15 („Ja, Reel-Versand reparieren und Nachtlauf-Roadmap abschliessen“).
