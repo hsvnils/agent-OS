@@ -90,6 +90,95 @@ class TestAnbieten(unittest.TestCase):
         self.assertEqual(rt.offene(st), [])                                             # ohne Datei nicht
 
 
+class TestGroesse(unittest.TestCase):               # BF-133: Telegram nimmt von Bots hoechstens 50 MB
+    def setUp(self):
+        p = mock.patch.object(rt, "GRENZE_MB", 2 / 1024 / 1024)                          # Grenze fuer den Test: 2 Byte
+        p.start()
+        self.addCleanup(p.stop)
+
+    @staticmethod
+    def _klein(pfad, *, max_mb):
+        Path(pfad).write_bytes(b"k")
+        return True
+
+    def test_1_zu_gross_geht_als_kopie_original_bleibt(self):
+        st, video = _store()
+        rid = _reel(st, video)
+        gesehen = []
+        ok = lambda tok, chat, v, *a: gesehen.append((v, v.read_bytes())) or {"ok": True, "result": {"message_id": 1}}
+        with mock.patch("cutter.ffmpeg_ops.auf_groesse_begrenzen", side_effect=self._klein):
+            self.assertEqual(rt.anbieten(st, "T", "1", senden=ok), [rid])
+        self.assertEqual(gesehen[0][1], b"k")
+        self.assertNotEqual(gesehen[0][0], video)
+        self.assertFalse(gesehen[0][0].exists())                                         # Kopie aufgeraeumt
+        self.assertEqual(video.read_bytes(), b"mp4")                                     # Facebook bekommt das Original
+        self.assertEqual(st.holen(rid)["video"], str(video))
+
+    def test_2_klein_genug_unveraendert(self):
+        st, video = _store()
+        _reel(st, video)
+        video.write_bytes(b"mp")
+        gesehen = []
+        ok = lambda tok, chat, v, *a: gesehen.append(v) or {"ok": True, "result": {}}
+        with mock.patch("cutter.ffmpeg_ops.auf_groesse_begrenzen") as f:
+            rt.anbieten(st, "T", "1", senden=ok)
+        f.assert_not_called()
+        self.assertEqual(gesehen, [video])
+
+    def test_3_fehler_mit_grund_und_einer_meldung(self):
+        st, video = _store()
+        rid = _reel(st, video)
+        gesehen, meldungen = [], []
+        kaputt = lambda tok, chat, v, *a: gesehen.append(v) or {"ok": False, "error": "HTTP Error 413: zu gross"}
+        with mock.patch("cutter.ffmpeg_ops.auf_groesse_begrenzen", return_value=False):
+            for i in range(5):
+                rt.anbieten(st, "T", "1", senden=kaputt, melden=meldungen.append)
+                self.assertEqual(len(meldungen), int(i + 1 >= rt.MAX_VERSUCHE))           # erst nach dem letzten, nur einmal
+        self.assertEqual(gesehen, [video] * rt.MAX_VERSUCHE)
+        self.assertIn("413", meldungen[0])
+        self.assertIn("LUNA-OS", meldungen[0])
+        self.assertEqual({e["fehler"] for e in st._events() if e["typ"] == "telegram"}, {"HTTP Error 413: zu gross"})
+        self.assertEqual(st.holen(rid)["status"], "wartet")
+
+    def test_4_waehrenddessen_entschieden_kein_versand(self):
+        st, video = _store()
+        rid = _reel(st, video)
+        gesehen = []
+
+        def klein(pfad, *, max_mb):
+            st.status_setzen(rid, "abgelehnt")
+            return self._klein(pfad, max_mb=max_mb)
+
+        with mock.patch("cutter.ffmpeg_ops.auf_groesse_begrenzen", side_effect=klein):
+            self.assertEqual(rt.anbieten(st, "T", "1", senden=lambda *a: gesehen.append(1)), [])
+        self.assertEqual(gesehen, [])
+
+    def test_6_ziel_verfehlt_naechster_versuch_kleiner(self):
+        _, video = _store()
+        ziele = []
+
+        def knapp_daneben(pfad, *, max_mb):                                              # wie am 15.12.: erst zu gross
+            ziele.append(max_mb)
+            Path(pfad).write_bytes(b"mp4" if len(ziele) == 1 else b"k")
+            return len(ziele) > 1
+
+        with mock.patch("cutter.ffmpeg_ops.auf_groesse_begrenzen", side_effect=knapp_daneben):
+            with rt.versand_datei(video) as datei:
+                self.assertEqual(datei.read_bytes(), b"k")
+        self.assertEqual(len(ziele), 2)
+        self.assertLess(ziele[1], ziele[0])
+
+    def test_5_bot_meldet(self):
+        quelle = Path("orchestrator/channels/telegram/bot.py").read_text(encoding="utf-8")
+        self.assertIn("bild_senden=bild_senden, melden=melden)", quelle)
+
+
+class TestGrenze(unittest.TestCase):
+    def test_grenze_unter_telegram(self):
+        self.assertLess(rt.GRENZE_MB * 1024 * 1024, 50_000_000 * 1.01)
+        self.assertGreater(rt.GRENZE_MB, 40)
+
+
 class TestKnopf(unittest.TestCase):
     def test_freigeben_und_ablehnen(self):
         st, video = _store()

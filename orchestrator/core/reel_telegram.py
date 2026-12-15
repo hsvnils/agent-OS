@@ -8,10 +8,15 @@ Die LUNA-OS-App Reels bleibt daneben gueltig; wer zuerst entscheidet, gilt.
 
 Nur Reels, die hoechstens `FRISCH_STUNDEN` alt sind, werden angeboten (beim Einfuehren kein Schwall alter Reels).
 Je Reel hoechstens `MAX_VERSUCHE` Sendeversuche; Ereignisse `telegram` im Reel-Log.
+Zu grosse Reels (Telegram-Bots duerfen hoechstens 50 MB senden, BF-133) gehen als verkleinerte Kopie raus; das Original
+bleibt unveraendert und ist das, was auf Facebook gepostet wird. Nach dem letzten Fehlversuch kommt eine Textmeldung.
 """
 from __future__ import annotations
 
 import json
+import shutil
+import tempfile
+from contextlib import contextmanager
 from datetime import datetime, timedelta
 from pathlib import Path
 from zoneinfo import ZoneInfo
@@ -19,6 +24,7 @@ from zoneinfo import ZoneInfo
 FRISCH_STUNDEN = 36
 SENDEN_AB_STUNDE = 9          # CEO 2026-12-14: Reels aus dem Nachtlauf erst ab 9 Uhr (Berlin) per Telegram, nicht um 3 Uhr
 MAX_VERSUCHE = 3
+GRENZE_MB = 48.0              # Telegram nimmt von Bots 50 MB; etwas Reserve fuer die uebrigen Formularfelder
 
 
 def _stunde() -> int:
@@ -47,6 +53,10 @@ def offene(store, jetzt: datetime | None = None) -> list[dict]:
     return sorted(out, key=lambda r: r.get("eingereicht") or "")
 
 
+def _fehlversuche(store, rid: str) -> int:
+    return sum(1 for ev in store._events() if ev.get("typ") == "telegram" and ev.get("id") == rid and not ev.get("ok"))
+
+
 def text(r: dict) -> str:
     dauer = r.get("dauer_sek")
     kopf = f"🎬 Neues Reel ({r.get('thema') or 'Auto'}" + (f", {float(dauer):.0f} s" if dauer else "") + ")"
@@ -72,22 +82,60 @@ def video_felder(reply_markup: dict, dauer: float | None = None) -> dict:
     return f
 
 
+@contextmanager
+def versand_datei(video: Path):
+    """-> Datei fuer Telegram: das Original, oder bei Uebergroesse eine verkleinerte Kopie (danach geloescht).
+    Klappt das Verkleinern nicht, wird das Original versucht -- dann steht der echte Grund im Log."""
+    if video.stat().st_size <= GRENZE_MB * 1024 * 1024:
+        yield video
+        return
+    with tempfile.TemporaryDirectory(prefix="reel-telegram-") as d:
+        kopie = Path(d) / video.name
+        try:
+            from cutter.ffmpeg_ops import auf_groesse_begrenzen
+            klein = False
+            for anteil in (1.0, 0.85, 0.7):           # ffmpeg trifft die Zielgroesse nur ungefaehr -> nachmessen
+                shutil.copyfile(video, kopie)
+                auf_groesse_begrenzen(kopie, max_mb=GRENZE_MB * anteil)
+                klein = kopie.stat().st_size <= GRENZE_MB * 1024 * 1024
+                if klein:
+                    break
+        except Exception as exc:
+            print(f"[reel] Verkleinern: {exc}", flush=True)
+            klein = False
+        yield kopie if klein else video
+
+
+def _grund(res: dict) -> str:
+    """Telegram nennt den Grund unter `description`, der Versandweg des Bots unter `error`."""
+    return str(res.get("description") or res.get("error") or "unbekannt")[:200]
+
+
+def fehl_text(r: dict, grund: str) -> str:
+    return (f"⚠️ Neues Reel ({r.get('thema') or 'Auto'}) konnte ich dir nicht als Video schicken: {grund}\n"
+            "Du kannst es in LUNA-OS unter Reels ansehen und freigeben.")
+
+
 BOGEN_TEXT = "🧩 Kontaktbogen: alle Schnitte auf einen Blick (je Schnitt: kurz davor, auf dem Schnitt, kurz danach)."
 
 
-def anbieten(store, token: str, chat_id: str, *, senden, jetzt: datetime | None = None, bild_senden=None) -> list[str]:
+def anbieten(store, token: str, chat_id: str, *, senden, jetzt: datetime | None = None, bild_senden=None,
+             melden=None) -> list[str]:
     """Alle offenen Reels anbieten. -> IDs der erfolgreich gesendeten. Wirft nie. `bild_senden` (W3): schickt nach dem
-    Video den Kontaktbogen hinterher (best-effort, eigenes Ereignis `telegram_bogen`)."""
+    Video den Kontaktbogen hinterher (best-effort, eigenes Ereignis `telegram_bogen`). `melden(text)`: Textmeldung nach dem letzten Fehlversuch."""
     gesendet = []
     for r in offene(store, jetzt):
         try:
-            res = senden(token, chat_id, Path(r["video"]), text(r), knoepfe(r["id"]), r.get("dauer_sek"))
+            with versand_datei(Path(r["video"])) as datei:
+                if (store.holen(r["id"]) or {}).get("status") != "wartet":      # waehrend des Verkleinerns entschieden
+                    continue
+                res = senden(token, chat_id, datei, text(r), knoepfe(r["id"]), r.get("dauer_sek"))
         except Exception as exc:
             res = {"ok": False, "description": str(exc)[:200]}
         ok = bool(res.get("ok"))
         store._append({"typ": "telegram", "id": r["id"], "ok": ok,
                        **({"message_id": ((res.get("result") or {}).get("message_id"))} if ok else
-                          {"fehler": str(res.get("description") or "unbekannt")[:200]})})
+                          {"fehler": _grund(res)})})
         if ok:
             gesendet.append(r["id"])
             bogen = r.get("kontaktbogen")
@@ -97,7 +145,12 @@ def anbieten(store, token: str, chat_id: str, *, senden, jetzt: datetime | None 
                 except Exception as exc:
                     rb = {"ok": False, "description": str(exc)[:200]}
                 store._append({"typ": "telegram_bogen", "id": r["id"], "ok": bool(rb.get("ok")),
-                               **({} if rb.get("ok") else {"fehler": str(rb.get("description") or "unbekannt")[:200]})})
+                               **({} if rb.get("ok") else {"fehler": _grund(rb)})})
+        elif melden and _fehlversuche(store, r["id"]) >= MAX_VERSUCHE:
+            try:
+                melden(fehl_text(r, _grund(res)))
+            except Exception as exc:
+                print(f"[reel] Fehlmeldung: {exc}", flush=True)
     return gesendet
 
 
