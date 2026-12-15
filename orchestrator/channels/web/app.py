@@ -6834,8 +6834,9 @@ def _ofc_post_starten():
         from ...core.ofc_eingang import lauf as eingang_lauf
         from ...core.ofc_zahlung import lauf as zahl_lauf
         from ...core.ofc_ausgleich import lauf as ausgleich_lauf
+        from ...core.ofc_bewegung import lauf as bewegung_lauf                # KA7: nach dem Ausgleich (der hat Vorrang)
         from ...core.ofc_ablage import lauf as ablage_lauf             # zuletzt: erst verarbeiten, dann ablegen
-        starten(_ofc_store, _ofc_postfach, weitere=(zahl_lauf, ausgleich_lauf, lambda st, pf: eingang_lauf(st, pf, mitglieder=_ofc_mitglieder_daten()),
+        starten(_ofc_store, _ofc_postfach, weitere=(zahl_lauf, ausgleich_lauf, bewegung_lauf, lambda st, pf: eingang_lauf(st, pf, mitglieder=_ofc_mitglieder_daten()),
                                                     _ofc_ticket_auto, _ofc_beitrag_lauf, _ofc_nachrichten_lauf, _ofc_hsv_taeglich,
                                                     _ofc_zustellung_lauf, ablage_lauf))
     except Exception:

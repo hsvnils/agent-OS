@@ -89,6 +89,10 @@ def _paypal_erledigt(st: dict, roh: bytes) -> bool | None:
     r = _ausgleich(st, roh)
     if r is not None:                                       # Ausgleich einer Auslage (Verwendungszweck)
         return r
+    from .ofc_bewegung import erledigt as _bewegung
+    r = _bewegung(st, roh)
+    if r is not None:                                       # KA7: Auszahlung / anderer Haendler / Ueberweisung
+        return r
     try:
         z = paypal_lesen(roh)
     except Exception:

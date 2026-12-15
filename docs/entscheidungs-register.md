@@ -383,6 +383,14 @@
 
 ## Eintraege (neueste oben)
 
+### 2026-12-15 — OFC-Kasse ohne PayPal-Exporte: Rueckfrage per Telegram
+
+**Was:** Der CEO laedt keine PayPal-Exporte mehr hoch. LUNA bucht weitere Bewegungen des Fanclub-PayPal aus den Mails in
+moin@ (Auszahlung aufs Bankkonto, Zahlung an andere Haendler, Ueberweisung ohne Auslage-Kennung) und fragt dafuer per
+Telegram mit Knoepfen; gelernte Haendler werden danach automatisch gebucht und nur gemeldet. Stichtag 16.12.2026 (aeltere
+Bewegungen sind gebucht). **Warum:** CEO 2026-12-15: „ich will keine exporte mehr machen muessen. Dann frage mich lieber
+jetzt, wie du was buchen sollst.“ **Umsetzung:** `core/ofc_bewegung.py`, Bot-Knopf `obw:`, `OFC_KASSE_ROADMAP.md` KA7.
+
 ### 2026-12-15 — OFC-Auslagen per Verwendungszweck ausgleichen
 
 **Was:** Jede offene Auslage (privat/bar fuer den Fanclub bezahlt) hat einen festen Verwendungszweck: **nur die Kennung**, z. B. „AD3FE“

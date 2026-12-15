@@ -170,6 +170,20 @@ und Kassenbericht -- getrennt von der Buchhaltung von Hanserautisch.
   Mitteilung in der Mail mitschickt.
 - Risiko / Rueckweg: Buchung stornierbar, Erstattung loesbar (wie bisher von Hand).
 
+### Etappe KA7: Weitere PayPal-Bewegungen automatisch buchen, Rueckfrage per Telegram (CEO 2026-12-15)
+
+- Status: gebaut (2026-12-15, `ai/ofc-bewegungen`), wartet auf CEO-OK, Merge, Deploy (luna-os + luna-telegram).
+- Anlass: CEO will keine PayPal-Exporte mehr hochladen. Bisher fehlten Auszahlungen aufs Bankkonto, Zahlungen an andere
+  Haendler (z. B. Lightspeed) und Ueberweisungen ohne Auslage-Kennung im Kassenbuch.
+- Scope: `core/ofc_bewegung.py` liest diese PayPal-Mails in moin@ (ab Stichtag `AB` = 2026-12-16), legt je Transaktionscode
+  eine Bewegung an (`ofc_bewegung` in `fanclub/log.jsonl`); der Bot fragt per Knopf (Auslage X / Tickets / Gebuehren / Merch /
+  Auszahlung / Sonstiges / Schon gebucht) und bucht mit Transaktionscode (Herkunft „PayPal-Mail“). Haendler-Kategorie wird
+  gelernt (`ofc_bewegung_regel`) -> naechstes Mal automatisch, nur Meldung. Mail-Ablage erst nach der Entscheidung.
+- Nicht-Scope: geplatzte Einzuege (aendern das Guthaben nicht), Bankgutschriften aufs PayPal-Konto, Gebuehren in Haendler-Mails.
+- Gate: Tests mit Gegenproben (8/8 rot); erste echte Rueckfrage im Betrieb.
+- Risiko / Rueckweg: Buchung stornierbar; Regel durch andere Antwort beim naechsten Mal nicht aenderbar -> Kategorie im
+  Kassenbuch umstellen (Regel neu lernen folgt bei Bedarf).
+
 ## Reihenfolge
 
 KA0 -> KA1 -> KA2 (Beitraege fertig, eigenstaendig nutzbar) -> KA3 -> KA4 -> KA5. Jede Etappe einzeln mit Go; nach
