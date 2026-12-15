@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-15 14:08] — Claude Code
+- **Was:** BF-134 behoben: Karten auf der Reels-Seite ueberlappen nicht mehr (Neuvermessung, wenn ein Video nachlaedt; gilt fuer alle Kartenraster). `app-v2.js` v272. Reel `85268a057a15` ist seit 14:06 auf Facebook gepostet (Freigabe CEO in LUNA-OS).
+- **Warum:** CEO-Hinweis mit Bildschirmfoto 2026-12-15.
+- **Betroffen:** `orchestrator/channels/web/static/app-v2.js`, `index-v2.html`, `orchestrator/tests/test_ui_feinschliff.py`, `UI.md`, `docs/bekannte-fehler.md`.
+
 ## [2026-12-15 14:02] — Claude Code
 - **Was:** MONETARISIERUNG Gate M4 bestanden: Instagram-Zaehlung 08.-14.12. (10 Beitraege, davon 3 Reels) stimmt laut CEO mit der App ueberein; To-do `A-253706d2` erledigt.
 - **Warum:** CEO-Rueckmeldung 2026-12-15.
