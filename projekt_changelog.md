@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-15 13:31] — Claude Code
+- **Was:** KUNDEN_FINANZEN: 19 genutzte Etappen als vom CEO abgenommen eingetragen (1, 10, 11, 13-16, 19, 20, 22-25, 27-32). Offen bleiben 9, 12, 18 (Vorkasse), 21, 26, weil dort keine echte Nutzung belegt ist. To-do `A-72d80098` auf diese Reste und die TKP-Probe gekuerzt, neuer Termin 12.01.2027.
+- **Warum:** CEO „genutzte Teile der Kunden-Finanzen abgenommen“ (2026-12-15).
+- **Betroffen:** `KUNDEN_FINANZEN_ROADMAP.md`, `ROADMAP.md`; To-do auf der NAS (per API).
+
 ## [2026-12-15 13:29] — Claude Code
 - **Was:** Deploy BF-133 auf der NAS geprueft (nur gelesen): `reel_telegram.py`, `bot.py`, `ffmpeg_ops.py` per MD5 gleich main; Bot nach Neustart mit frischem Herzschlag (13:26), Hintergrund-Jobs laufen. Verkleinern auf der NAS noch nicht beobachtet: naechstes Reel ueber 48 MiB.
 - **Warum:** CEO „Deploy und Neustart erledigt“ (2026-12-15).

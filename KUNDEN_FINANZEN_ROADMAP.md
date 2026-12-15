@@ -1,10 +1,10 @@
 # Roadmap: Kunden, Angebote, Rechnungen und Finanzen in LUNA-OS
 
 - Status: in Umsetzung
-- Stand: 2026-11-15
+- Stand: 2026-12-15
 - Arbeitsbranch: `ai/kunden-finanzen` (geschlossen 2026-09-29, alles auf main; naechste Etappe auf neuem Branch)
 - Basiscommit: `649a974`
-- Naechster Schritt: Pruefung 2026-11-15: Sammelabnahme moeglich fuer die genutzten Etappen 10, 13-16, 19, 22-24, 27, 28, 30, 32; je ein Probelauf fuer 9, 11, 12, 18, 20, 21, 25, 26; 3c geparkt (Meta-Exporte). „Deploy offen“ im Text ist ueberholt.
+- Naechster Schritt: Genutzte Etappen am 2026-12-15 vom CEO abgenommen (1, 10, 11, 13-16, 19, 20, 22-25, 27-32). Offen mangels echter Nutzung: 9 (Jahresabschluss), 12 (Barter), 18 (nur Vorkasse), 21 (Artikel-Kalkulation), 26 (kalkulatorische Kosten) -- To-do `A-72d80098`; 3c geparkt (Meta-Exporte). „Deploy offen“ im Text ist ueberholt.
 - Hinweis: Diese Roadmap ist ein geplanter Ablauf und wird nur durch einen ausdruecklichen CEO-Auftrag zur
   aktuellen Arbeit. Sie aktiviert keine Umsetzung automatisch.
 
@@ -126,6 +126,7 @@ Jede Etappe: eigener Branch, Tests + Gegenproben, Probelauf, CEO-Go, Deploy, Ver
 
 ### Etappe 1: Fundament — Buchhaltungs-Speicher, Nummernkreise, Ablage, Backup
 
+- **CEO-Abnahme 2026-12-15:** abgenommen (live und genutzt).
 - Status: live (deployt 2026-09-27, Container-Neustart durch den CEO bestaetigt)
 - Ergebnis: `orchestrator/core/buchhaltung.py` (Hash-Kette, `vergebe_nummer` unter Dateisperre, `beleg_ablegen`,
   `pruefe_kette`/`pruefe_belege`, `tagespruefung`), Bot-Loop 05:00 mit Alarm, Deploy-Schutz, Backup (Log + Beleg-Ordner +
@@ -325,6 +326,7 @@ Jede Etappe: eigener Branch, Tests + Gegenproben, Probelauf, CEO-Go, Deploy, Ver
 
 ### Etappe 9: Jahresabschluss und Export
 
+- **Stand 2026-12-15:** live, Abnahme offen -- noch kein Jahresabschluss.
 - Status: umgesetzt (CEO-Go 2026-09-28 „weiter mit Etappe 9“), Deploy + Abnahme offen (inkl. Verfahrensdokumentation)
 - Ergebnis: `core/jahresabschluss.py` + `core/euer_zeilen.py`: Abschluss-Pruefung (Kette/Belege, Monatsabgleich, Belege
   gebucht, Entwuerfe, offene Posten), EUeR je **Zeile und ELSTER-Kennzahl** der Anlage EUeR (2024/2025 und 2026 aus den
@@ -341,6 +343,7 @@ Jede Etappe: eigener Branch, Tests + Gegenproben, Probelauf, CEO-Go, Deploy, Ver
 
 ### Etappe 10: Mahnwesen
 
+- **CEO-Abnahme 2026-12-15:** abgenommen (live und genutzt).
 - Status: umgesetzt (CEO-Wunsch 2026-09-28 mit Entscheidungen, s. u.), Deploy + Abnahme offen
 - Entscheidungen (CEO 2026-09-28): 1. Mahnung stoesst der CEO an (Frist waehlbar); 2. und 3. Mahnung bereitet LUNA nach
   Fristablauf vor und fragt per Telegram (✅ Senden / ❌ Nicht senden) -- **kein autonomer Versand** (AGENTS.md 4);
@@ -356,6 +359,7 @@ Jede Etappe: eigener Branch, Tests + Gegenproben, Probelauf, CEO-Go, Deploy, Ver
 
 ### Etappe 11: Positionen erkennen und Belege aufteilen
 
+- **CEO-Abnahme 2026-12-15:** abgenommen (live und genutzt).
 - Status: umgesetzt (CEO-Wunsch 2026-09-28: „Belege beim Scannen so anlegen, dass die Positionen auch erkannt und
   einzeln aufgefuehrt werden“, Anlass: gemischte Amazon-Rechnungen mit privaten Artikeln), Deploy + Abnahme offen
 - Ergebnis: Positionen aus E-Rechnungen (UBL/CII, netto + Steuersatz -> brutto), aus PDF-/OCR-Text (Zeilenregel) und
@@ -366,6 +370,7 @@ Jede Etappe: eigener Branch, Tests + Gegenproben, Probelauf, CEO-Go, Deploy, Ver
 
 ### Etappe 12: Barter-Deals (Leistung gegen Ware)
 
+- **Stand 2026-12-15:** live, Abnahme offen -- Feld „Gegenleistung in Ware“ noch nie ausgefuellt.
 - Status: umgesetzt (CEO-Go 2026-09-28 „Go für Etappe 12“; kein Steuerberater -> Zweifelsfaelle als Hinweis in LUNA-OS),
   Deploy + Abnahme offen
 - Ergebnis: Feld „Gegenleistung in Ware“ (Text + Wert) in Angebot, Auftragsbestaetigung (uebernommen) und Rechnung
@@ -428,6 +433,7 @@ Jede Etappe: eigener Branch, Tests + Gegenproben, Probelauf, CEO-Go, Deploy, Ver
 
 ### Etappe 13: Abo-Belege aus Mails (ohne PDF) und automatische Weiterleitungen
 
+- **CEO-Abnahme 2026-12-15:** abgenommen (live und genutzt).
 - Status: umgesetzt (CEO 2026-09-29: „Alle Mails die ich eben geschickt habe, muessen auch erkannt werden ... Kuemmere
   dich bitte drum“), Deploy + Abnahme offen. Probelauf mit den 13 echten Mails (lokal): 11 Mailtext-Rechnungen mit
   richtigem Lieferant/Datum/Betrag, Anthropic/Supabase je ein Beleg mit Quittung als Zahlungsnachweis, Apple-Developer-
@@ -481,6 +487,7 @@ Jede Etappe: eigener Branch, Tests + Gegenproben, Probelauf, CEO-Go, Deploy, Ver
 
 ### Etappe 14: Lieferanten-, Partner- und Dienstleister-Stammdaten mit Nummern
 
+- **CEO-Abnahme 2026-12-15:** abgenommen (live und genutzt).
 - Status: deployt + live befuellt (main 774de97, 2026-09-29), CEO-Abnahme offen. Nachzuordnung live: L-00001..05
   (Calumet, Amazon, J. Fuehr, Adlerfokus, Apple), L-00006..08 (TeamClash, Fiverr, Elgato), P-00001 (Meta); Erstbefuellung aus
   den Belegen + neue Abo-Anbieter L-00009..16 (Anthropic, Supabase, Canva, DR.SIM, Microsoft, DAZN, Grover, Dropbox); Kette intakt
@@ -528,6 +535,7 @@ Jede Etappe: eigener Branch, Tests + Gegenproben, Probelauf, CEO-Go, Deploy, Ver
 
 ### Etappe 15: Wiederkehrende Zahlungen / Abos (manuelle Belege)
 
+- **CEO-Abnahme 2026-12-15:** abgenommen (live und genutzt).
 - Status: umgesetzt (CEO-Go 2026-09-29 „Du hast dann das Go fuer beide Etappen“), Deploy + Abnahme offen
 - Entscheidung (CEO 2026-09-29): **automatisch buchen als Option** -- Haken beim Anlegen/Bearbeiten; ohne Haken To-do mit
   „✓ Buchen“; mit „Beleg kommt per Mail“ bucht LUNA nie selbst.
@@ -564,6 +572,7 @@ Jede Etappe: eigener Branch, Tests + Gegenproben, Probelauf, CEO-Go, Deploy, Ver
 
 ### Etappe 16: TKP-Kalkulation in Preisliste und Angeboten
 
+- **CEO-Abnahme 2026-12-15:** abgenommen (live und genutzt).
 - Status: umgesetzt (CEO-Go 2026-09-29), Deploy + Abnahme offen
 - Entscheidungen (CEO 2026-09-29): (1) OMR-Vorschlaege im System anzeigen und im Angebot per Haken als Vergleich **mit Link**
   zeigen; (2) Spannen/Produktion „erstmal deine Rechnung“; (3) Rechnung Kontakte x TKP im Angebot an-/abwaehlbar.
@@ -617,6 +626,7 @@ Jede Etappe: eigener Branch, Tests + Gegenproben, Probelauf, CEO-Go, Deploy, Ver
 
 ### Etappe 18: Zahlungsbedingungen und Vorkasse mit Payment-Check im Kalender
 
+- **Stand 2026-12-15:** live, Abnahme offen -- Zahlungsziel genutzt, Vorkasse noch nie.
 - Status: umgesetzt (CEO-Go 2026-09-30), Deploy + Abnahme offen
 - Ergebnis: `core/zahlungsbedingungen.py` (pruefen/Vorkasse-Betrag/Frist/Texte); Angebot-Feld `zahlung` (leeres
   Zahlungsziel = Kundendaten, sonst 14), Satz in Angebots- und AB-PDF; Auftrag friert `vorkasse_cent`/`vorkasse_faellig`
@@ -668,6 +678,7 @@ Jede Etappe: eigener Branch, Tests + Gegenproben, Probelauf, CEO-Go, Deploy, Ver
 
 ### Etappe 19: Altrechnungen uebernehmen (vor LUNA geschrieben) inkl. Zahlung und Mahnstufe
 
+- **CEO-Abnahme 2026-12-15:** abgenommen (live und genutzt).
 - Status: live (CEO-Go 2026-09-30: „neue Rechnungen anlegen, aber die alten Nummern nutzen“); uebernommen 2026-09-30:
   RG-18032026 und RG-20092026 (Hands of God, bezahlt), RG-11052026 (Kiez Alm, offen -- Mahnstufen setzt der CEO)
 - Ergebnis: `RechnungStore.alt_erfassen` -- Originalnummer (nicht aus LUNAs Kreisen, eindeutig) + Original-PDF
@@ -694,6 +705,7 @@ Jede Etappe: eigener Branch, Tests + Gegenproben, Probelauf, CEO-Go, Deploy, Ver
 
 ### Etappe 20: EZB-Kurs fuer Fremdwaehrungs-Belege automatisch
 
+- **CEO-Abnahme 2026-12-15:** abgenommen (live und genutzt).
 - Status: umgesetzt (CEO 2026-09-30: „EZB-Kurs bei Dollar nehmen“, „Sehr gut“), Deploy + Abnahme offen
 - Ergebnis: `core/wechselkurse.py` (`EzbKurse` mit Zwischenspeicher `buchhaltung/wechselkurse.json`, Wochenende/
   Feiertag = letzter Kurs davor, eine Luecke gilt als gesichert, sobald ein spaeterer Kurs bekannt ist; `euro_vorschlag`,
@@ -711,6 +723,7 @@ Jede Etappe: eigener Branch, Tests + Gegenproben, Probelauf, CEO-Go, Deploy, Ver
 
 ### Etappe 21: Artikel-Kalkulation (Einkauf, Kosten, Marge) und Lagerbestand im Leistungskatalog
 
+- **Stand 2026-12-15:** live, Abnahme offen -- keine Nutzung gefunden.
 - Status: umgesetzt (CEO-Go 2026-09-30: „die fehlenden einbauen und fuer physische Ware schon mal einen moeglichen
   Lagerbestand als Funktion“ -- aktuell keine physische Ware, Funktion fuer die Zukunft), Deploy offen
 - Ergebnis: Katalog-Artikel mit internen Kosten (`kosten`: Einkauf, Fremdleistung, Material, Reise, Sonstiges) ->
@@ -733,6 +746,7 @@ Jede Etappe: eigener Branch, Tests + Gegenproben, Probelauf, CEO-Go, Deploy, Ver
 
 ### Etappe 22: Firmendaten recherchieren und auf Knopfdruck uebernehmen
 
+- **CEO-Abnahme 2026-12-15:** abgenommen (live und genutzt).
 - Status: umgesetzt (CEO 2026-09-30: „Mach das“), Deploy offen
 - Ergebnis: `core/firmendaten.py` -- Website (hinterlegt oder Brave „<Name> Impressum“, Portale wie North Data/LinkedIn
   ausgeschlossen) -> Impressum (uebliche Pfade, sonst Impressums-Link der Startseite, nur dieselbe Website) -> Muster fuer
@@ -753,6 +767,7 @@ Jede Etappe: eigener Branch, Tests + Gegenproben, Probelauf, CEO-Go, Deploy, Ver
 
 ### Etappe 23: Provisionsmodell (Affiliate) in Angebot, Auftrag und Abrechnung
 
+- **CEO-Abnahme 2026-12-15:** abgenommen (live und genutzt).
 - Status: umgesetzt (CEO 2026-09-30: „im Angebot mit einem Preis ausstatten, z. B. 5 Euro pro verkauftem Artikel oder
   10 % ... um nach der Collab abrechnen zu koennen; auf der Rechnung steht dann ein richtiger Euro-Wert“), Deploy offen
 - Ergebnis: Position mit `provision` (`stueck`: Satz in Cent, `prozent`: Satz in %); ohne Abrechnung Betrag 0 und
@@ -774,6 +789,7 @@ Jede Etappe: eigener Branch, Tests + Gegenproben, Probelauf, CEO-Go, Deploy, Ver
 
 ### Etappe 24: Firmenakte -- Dokumente und Mailverlauf je Firma
 
+- **CEO-Abnahme 2026-12-15:** abgenommen (live und genutzt).
 - Status: umgesetzt (CEO-Go 2026-09-30), Deploy offen
 - Ergebnis: `core/firmenakte.py` -- Upload je Firma (Art, Titel, Datum, Bezug z. B. RG-11052026; Geschaeftsbrief 6 Jahre),
   Mails im 15-min-Poll des Bots: vom CEO weitergeleitete Nicht-Beleg-Mails (Original-Absender, DKIM-geprueft, Text
@@ -801,6 +817,7 @@ Jede Etappe: eigener Branch, Tests + Gegenproben, Probelauf, CEO-Go, Deploy, Ver
 
 ### Etappe 25: Zeiterfassung und Nachkalkulation je Auftrag
 
+- **CEO-Abnahme 2026-12-15:** abgenommen (live und genutzt).
 - Status: umgesetzt (CEO-Go 2026-09-30), Deploy offen
 - Entscheidungen (CEO 2026-09-30): Stundensatz = Brutto-Monatslohn des Arbeitgebers (5.061,21 EUR, 40 h/Woche ->
   29,20 EUR/h, nur kalkulatorisch); Fahrzeit zaehlt; Kilometer erfassen, **Adresse eingeben und LUNA rechnet** (Start =
@@ -831,6 +848,7 @@ Jede Etappe: eigener Branch, Tests + Gegenproben, Probelauf, CEO-Go, Deploy, Ver
 
 ### Etappe 26: Kalkulatorische Kosten in Finanzauswertung und Export (zuschaltbar)
 
+- **Stand 2026-12-15:** live, Abnahme offen -- keine Nutzung gefunden.
 - Status: live (deployt 2026-09-30, `911e8b1`, Neustart durch den CEO, live geprueft) -- CEO-Abnahme offen (CEO-Wunsch 2026-09-30: „fiktive Kosten auch
   anzeigen, aber abwaehlbar ... bei Exporten auswaehlen, ob sie mitgerechnet werden“)
 - Ziel / Scope:
@@ -855,6 +873,7 @@ Jede Etappe: eigener Branch, Tests + Gegenproben, Probelauf, CEO-Go, Deploy, Ver
 
 ### Etappe 27: Plattform-Auszahlungen mit Erzielt-Zeitraum (Facebook-Monetarisierung)
 
+- **CEO-Abnahme 2026-12-15:** abgenommen (live und genutzt).
 - Status: live (deployt 2026-09-30, `b2aca93`, Neustart CEO); Nachtrag Jan/Maer/Jun gebucht (ER-2026-0131..0133) --
   CEO-Abnahme offen
 - Analyse: 4 Facebook-Auszahlungen 2026 (23.01. 146,16 USD, 20.03. 191,74 USD, 22.06. 135,01 USD, 25.09. 282,37 USD).
@@ -885,6 +904,7 @@ Jede Etappe: eigener Branch, Tests + Gegenproben, Probelauf, CEO-Go, Deploy, Ver
 
 ### Etappe 28: Mahnstufen und Mahnverfahren, Anwalts-Post in die Akte, Selgros-Positionen
 
+- **CEO-Abnahme 2026-12-15:** abgenommen (live und genutzt).
 - Status: live (deployt 2026-10-01, `0afc429`, Neustart CEO, live geprueft) -- CEO-Abnahme offen
 - Ziel / Scope:
   - **Begriffe (CEO):** unsere Mahnungen heissen in LUNA **„Mahnstufe 1/2/3“** (Status, Listen, Handlungsbedarf,
@@ -914,6 +934,7 @@ Jede Etappe: eigener Branch, Tests + Gegenproben, Probelauf, CEO-Go, Deploy, Ver
 
 ### Etappe 29: Zeit-Tracker auf der Startseite
 
+- **CEO-Abnahme 2026-12-15:** abgenommen (live und genutzt).
 - Status: umgesetzt (CEO-Go 2026-10-01) -- Deploy offen. Kachel „⏱ Zeit“ neben dem Handlungsbedarf, Fenster mit
   Auftragswahl, Knopf wechselt sofort (vor der Serverantwort), Timer in Fenster/Kachel/Kopfzeilen-Chip/Seitenmenue,
   km nach dem Stoppen; Startzeit zusaetzlich als `start_ms` (Timer stimmt in jeder Geraete-Zeitzone; im Browsertest
@@ -931,6 +952,7 @@ Jede Etappe: eigener Branch, Tests + Gegenproben, Probelauf, CEO-Go, Deploy, Ver
 
 ### Etappe 30: Auftrag „geliefert“ mit Lieferungen (Videos, Bilder, Links)
 
+- **CEO-Abnahme 2026-12-15:** abgenommen (live und genutzt).
 - Status: umgesetzt (CEO-Go 2026-10-01) -- Deploy offen. `core/lieferungen.py` (Ereignisse `lieferung_angelegt/_datei/
   _entfernt`, Ablage `lieferungen/<Auftrag>/`, Upload in 8-MB-Stuecken per `PUT`, kein Multipart), Status „Geliefert“
   mit Lieferdatum + „Wieder oeffnen“ (Grund Pflicht), Zeitsperre in `zeiterfassung._ziel`, Lieferungen im Auftrag und in
@@ -959,6 +981,7 @@ Jede Etappe: eigener Branch, Tests + Gegenproben, Probelauf, CEO-Go, Deploy, Ver
 
 ### Etappe 31: Auftrag ohne Angebot (manuell anlegen)
 
+- **CEO-Abnahme 2026-12-15:** abgenommen (live und genutzt).
 - Status: geplant (CEO 2026-10-02: „Nicht jeder Auftrag braucht ein Angebot. Ich muss Auftraege auch manuell anlegen
   koennen.“), live (deployt 2026-10-02, `cf18f27`, Neustart CEO, live geprueft) -- CEO-Abnahme offen. `AuftragBuch.anlegen` (gleiche Pruefregeln wie das
   Angebot), `POST /api/crm/auftraege`, Angebots-Editor im Auftragsmodus, Knopf „+ Neuer Auftrag (ohne Angebot)“,
@@ -978,6 +1001,7 @@ Jede Etappe: eigener Branch, Tests + Gegenproben, Probelauf, CEO-Go, Deploy, Ver
 
 ### Etappe 32: Bezahlt-Hinweise vom Beleg und Belege im Briefing
 
+- **CEO-Abnahme 2026-12-15:** abgenommen (live und genutzt).
 - Status: gebaut auf `ai/belege-bezahlt-briefing` (CEO-Go 2026-11-06), Deploy und CEO-Abnahme offen.
 - Anlass (CEO 2026-11-06): eine Software-Rechnung per Mail blieb liegen (BF-89); auf PayPal-Belegen u. a. steht schon,
   dass bezahlt ist, trotzdem musste jede Zahlung von Hand erfasst werden (158 von 169 gebuchten Eingangsbelegen).
