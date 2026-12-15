@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-15 14:20] — Claude Code
+- **Was:** Follower-Vergleich fuer die Gates N6e/N7 bestanden: TikTok 5.829 und Twitch 28, jeweils App = LUNA. Notizen der To-dos `A-33dc4f49` und `A-d1deb5ed` angepasst.
+- **Warum:** CEO nannte die Zahlen aus den Apps (2026-12-15).
+- **Betroffen:** `SOCIAL_ZAHLEN_NETZ_ROADMAP.md`; To-dos auf der NAS (per API).
+
 ## [2026-12-15 14:16] — Claude Code
 - **Was:** Deploy BF-134 auf der NAS geprueft (nur gelesen): Dateien per MD5 gleich main, `app-v2.js` v272 wird ausgeliefert, Reel-Liste abrufbar. CEO-Sichtabnahme: „Reels-Seite passt jetzt“.
 - **Warum:** CEO „Deploy und Neustart erledigt“ (2026-12-15).
