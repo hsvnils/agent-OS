@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-15 14:12] — Claude Code
+- **Was:** Merge `ai/reels-karten-ueberlappen` nach main (BF-134, `app-v2.js` v272). Deploy auf die NAS durch den CEO, Neustart `luna-os`.
+- **Warum:** CEO-Go fuer Merge und Deploy (2026-12-15).
+- **Betroffen:** main; `orchestrator/channels/web/static/app-v2.js`, `index-v2.html`.
+
 ## [2026-12-15 14:08] — Claude Code
 - **Was:** BF-134 behoben: Karten auf der Reels-Seite ueberlappen nicht mehr (Neuvermessung, wenn ein Video nachlaedt; gilt fuer alle Kartenraster). `app-v2.js` v272. Reel `85268a057a15` ist seit 14:06 auf Facebook gepostet (Freigabe CEO in LUNA-OS).
 - **Warum:** CEO-Hinweis mit Bildschirmfoto 2026-12-15.
