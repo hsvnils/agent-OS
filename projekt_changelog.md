@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-15 14:16] — Claude Code
+- **Was:** Deploy BF-134 auf der NAS geprueft (nur gelesen): Dateien per MD5 gleich main, `app-v2.js` v272 wird ausgeliefert, Reel-Liste abrufbar. CEO-Sichtabnahme: „Reels-Seite passt jetzt“.
+- **Warum:** CEO „Deploy und Neustart erledigt“ (2026-12-15).
+- **Betroffen:** `docs/bekannte-fehler.md`.
+
 ## [2026-12-15 14:12] — Claude Code
 - **Was:** Merge `ai/reels-karten-ueberlappen` nach main (BF-134, `app-v2.js` v272). Deploy auf die NAS durch den CEO, Neustart `luna-os`.
 - **Warum:** CEO-Go fuer Merge und Deploy (2026-12-15).
