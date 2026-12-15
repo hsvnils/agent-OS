@@ -191,6 +191,20 @@ def buchung_anlegen(store: OfcStore, *, datum: str, betrag_cent: int, kategorie:
     return {"ok": True, "id": bid, "buchung": d}
 
 
+def vormerkung_ersetzen(store: OfcStore, ersetzt: str, *, datum: str, betrag_cent: int, kategorie: str, text: str,
+                        transaktionscode: str = "", von: str = "") -> dict:
+    """Handbuchung, die einen vorgemerkten Kauf („Später bezahlen“, z. B. Abbuchung fehlgeschlagen und anders bezahlt)
+    ersetzt -- wie KA4c beim CSV-Import: die Vormerkung verschwindet, die Buchung zaehlt."""
+    vm = {b["id"] for b in buchungen(store.stand()) if b["status"] == "vorgemerkt"}
+    if ersetzt not in vm:
+        return {"ok": False, "hinweis": "Keine offene Vormerkung mit dieser Kennung."}
+    tc = str(transaktionscode or "").strip()
+    if tc and not re.fullmatch(r"[A-Z0-9]{10,20}", tc):
+        return {"ok": False, "hinweis": "Transaktionscode ungültig."}
+    return buchung_anlegen(store, datum=datum, betrag_cent=betrag_cent, kategorie=kategorie, text=text, von=von,
+                           transaktionscode=tc, bestaetigt=ersetzt)
+
+
 def storno(store: OfcStore, bid: str, *, zurueck: bool = False, von: str = "") -> dict:
     """Handbuchung stornieren (bleibt sichtbar) oder Storno aufheben. Buchungen aus Mails aendert man ueber die Zuordnung."""
     b = (store.stand().get("kasse") or {}).get(bid)

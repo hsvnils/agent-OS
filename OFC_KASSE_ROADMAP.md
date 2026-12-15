@@ -162,6 +162,9 @@ und Kassenbericht -- getrennt von der Buchhaltung von Hanserautisch.
   PayPal-Mail „Du hast eine Zahlung gesendet“ (an eine Person, nicht Eventim/HSV, keine Rueckzahlung) mit Code -> Abgang in
   der Kasse (`mail: true`, Transaktionscode) + Erstattung verbunden, wenn der Betrag genau passt. Laeuft im 15-Minuten-Takt
   des Fanclub-Postfachs; die Mail wird erst danach abgelegt.
+- Dazu (CEO 2026-12-15, Gladbach): Handbuchung kann einen vorgemerkten Kauf ersetzen (`ofc_kasse.vormerkung_ersetzen`,
+  `POST /api/ofc/kasse/buchung` mit `ersetzt` + optional `transaktionscode`) -- fuer „Später bezahlen“, das nach
+  fehlgeschlagener Abbuchung anders (ueber das Bankkonto) beglichen wurde; wie KA4c beim CSV-Import.
 - Nicht-Scope: Teilbetraege (mehrere Ueberweisungen je Auslage), Ueberweisungen ohne Code, Auszahlungen aufs Bankkonto.
 - Gate: Tests mit Gegenproben (7/7 rot ohne die jeweilige Regel); erste echte Ueberweisung mit Code pruefen, ob PayPal die
   Mitteilung in der Mail mitschickt.

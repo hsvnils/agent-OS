@@ -17,6 +17,14 @@ Eintragsformat:
 
 ## Eintraege
 
+### 2026-12-15 10:36 — OFC: Handbuchung ersetzt vorgemerkten Kauf (Gladbach)
+
+- CEO 2026-12-15: Gladbach („Später bezahlen“, Abbuchung fehlgeschlagen) per Auszahlung 330,80 € aufs eigene Konto und von dort
+  bezahlt -> Buchungen −328 € Tickets (ersetzt die Vormerkung) + −2,80 € Gebuehr.
+- Neu: `ofc_kasse.vormerkung_ersetzen` (nur offene Vormerkung, Transaktionscode geprueft, nicht doppelt), Endpunkt
+  `POST /api/ofc/kasse/buchung` mit `ersetzt`. Test `test_9_ersetzt_vormerkung`, Gegenproben K-M rot.
+
+
 ### 2026-12-15 10:31 — OFC KA6: Verwendungszweck nur noch die Kennung
 
 - CEO 2026-12-15: Bilder passen, Verwendungszweck „moeglichst kurz“ -> nur die Kennung (z. B. „AD3FE“); erkannt wird jede

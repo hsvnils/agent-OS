@@ -7524,12 +7524,16 @@ async def ofc_kasse_buchung(request: Request):
     body = await _json(request)
     if body.get("bestaetigt") is not True:
         return {"ok": False, "hinweis": "Braucht die Bestätigung."}
-    from ...core.ofc_kasse import buchung_anlegen
+    from ...core.ofc_kasse import buchung_anlegen, vormerkung_ersetzen
     try:
         beleg, name = _datei_b64(body.get("beleg"))
         betrag = int(body.get("betrag_cent"))
     except (ValueError, TypeError):
         return {"ok": False, "hinweis": "Betrag oder Beleg ungültig."}
+    if body.get("ersetzt"):                                              # ersetzt einen vorgemerkten Kauf (KA4c von Hand)
+        return vormerkung_ersetzen(_ofc_store(), str(body["ersetzt"]), datum=str(body.get("datum") or ""), betrag_cent=betrag,
+                                   kategorie=str(body.get("kategorie") or ""), text=str(body.get("text") or ""),
+                                   transaktionscode=str(body.get("transaktionscode") or ""), von=_von(request))
     return buchung_anlegen(_ofc_store(), datum=str(body.get("datum") or ""), betrag_cent=betrag,
                            kategorie=str(body.get("kategorie") or ""), text=str(body.get("text") or ""),
                            beleg=beleg, beleg_name=name, von=_von(request))

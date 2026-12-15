@@ -101,5 +101,34 @@ class TestAnwenden(_A):
         self.assertEqual(bewerten(self.st.stand(), mail(tc="7Y2222222222222B")["roh"]), "unbekannt")   # ohne Code bleibt liegen
 
 
+class TestVormerkungErsetzen(_Basis):
+    def _spaeter(self):
+        st = self.st
+        st.erfassen("ofc_zahlung", {"id": "z-sp1", "spiel": SP, "art": "spaeter", "betrag_cent": 32800, "datum": "2026-09-28",
+                                    "faellig": "2026-10-28", "haendler": "Eventim", "zuordnung": "auto"})
+        st.erfassen("ofc_zahlung", {"id": "z-f1", "art": "abbuchung_fehler", "betrag_cent": 32800, "datum": "2026-10-28",
+                                    "zuordnung": "info"})
+        return "zahlung:z-sp1"
+
+    def test_9_ersetzt_vormerkung(self):
+        from orchestrator.core.ofc_kasse import vormerkung_ersetzen
+        q = self._spaeter()
+        kb = lambda: kassenbuch(self.st.stand())
+        self.assertEqual(kb()["vorgemerkt_cent"], -32800)
+        self.assertFalse(vormerkung_ersetzen(self.st, "zahlung:gibtsnicht", datum="2026-12-14", betrag_cent=-32800,
+                                             kategorie="tickets", text="x y z")["ok"])
+        self.assertFalse(vormerkung_ersetzen(self.st, q, datum="2026-12-14", betrag_cent=-32800, kategorie="tickets",
+                                             text="xyz", transaktionscode="kaputt!")["ok"])
+        r = vormerkung_ersetzen(self.st, q, datum="2026-12-14", betrag_cent=-32800, kategorie="tickets",
+                                text="Gladbach ueber Bankkonto", transaktionscode="57535518S4465383E")
+        self.assertTrue(r["ok"], r)
+        self.assertEqual(kb()["vorgemerkt_cent"], 0)                                          # Vormerkung weg
+        ids = [b["id"] for b in buchungen(self.st.stand())]
+        self.assertNotIn(q, ids)
+        self.assertIn(f"kasse:{r['id']}", ids)
+        self.assertFalse(vormerkung_ersetzen(self.st, q, datum="2026-12-14", betrag_cent=-32800, kategorie="tickets",
+                                             text="nochmal")["ok"])                          # nicht doppelt
+
+
 if __name__ == "__main__":
     unittest.main()
