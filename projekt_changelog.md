@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+### 2026-12-15 10:38 — Merge OFC KA6 (Auslagen per Verwendungszweck, Vormerkung ersetzen)
+
+- `ai/ofc-auslage-zweck` nach main gemergt (CEO-Go). Deploy: Code-Sync + Neustart luna-os. Danach Gladbach-Buchungen (CEO-Ja).
+
+
 ### 2026-12-15 10:36 — OFC: Handbuchung ersetzt vorgemerkten Kauf (Gladbach)
 
 - CEO 2026-12-15: Gladbach („Später bezahlen“, Abbuchung fehlgeschlagen) per Auszahlung 330,80 € aufs eigene Konto und von dort
