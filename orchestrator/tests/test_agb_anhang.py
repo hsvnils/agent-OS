@@ -123,6 +123,20 @@ class TestAgb(ApiBasis):
         self.assertEqual(self._senden("auftraege", alt)[1:], [])
         self.assertEqual(self._blatt("auftraege", ab)[0], f"Stand 07.12.2026 (Version {v1})")
 
+    def test_5b_gelieferter_auftrag_ohne_ab_bekommt_nichts_nachtraeglich(self):
+        self._agb()
+        neu = lambda: self.c.post("/api/crm/auftraege", json={"auftrag": {"firma": self.k, "titel": "Direkt", "positionen": POS}}).json()["nummer"]
+        for ziel in ("erledigt", "storniert"):
+            nr = neu()
+            self.assertIsNotNone(self._blatt("auftraege", nr)[0])
+            self.w._auftraege().status_setzen(nr, ziel, grund="x")
+            self.assertEqual(self._blatt("auftraege", nr), (None, []))
+            self.assertIsNone(self._vorschau("auftraege", nr))
+        nr = neu()
+        self._senden("auftraege", nr)                                                 # mit AB versendet: bleibt
+        self.w._auftraege().status_setzen(nr, "erledigt")
+        self.assertEqual(self._blatt("auftraege", nr)[0], "Stand 07.12.2026 (Version 1)")
+
     def test_6_neue_fassung_des_angebots_nimmt_geltende_agb(self):
         self._agb()
         nr = self._nochmal()

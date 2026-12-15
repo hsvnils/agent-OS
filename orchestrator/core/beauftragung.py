@@ -345,14 +345,15 @@ class AuftragBuch:
 
     def agb(self, a: dict) -> dict | None:
         """VERTRAGSWERK V4: AGB-Version dieser Auftragsbestaetigung. Schon versendet: die von damals (auch „keine“);
-        mit Angebot: die des Angebots (kein Nachschieben nach der Annahme); direkter Auftrag: die geltende gepruefte."""
+        mit Angebot: die des Angebots (kein Nachschieben nach der Annahme); direkter Auftrag: die geltende gepruefte,
+        aber nur solange er laeuft (geliefert/storniert ohne versendete AB: keine, sie war nie vereinbart)."""
         from .vertraege import VertragStore
         if a.get("pdfs"):
             return a["pdfs"][-1].get("agb")
         if a.get("angebot"):
             an = self.angebote.angebot(a["angebot"])
             return self.angebote.agb(an) if an else None
-        return agb_anhang.aktuell(VertragStore(self.bh))
+        return agb_anhang.aktuell(VertragStore(self.bh)) if a["status"] == "beauftragt" else None
 
     def teile(self, a: dict) -> dict:
         """Texte und Kopfdaten fuer PDF und Belegblatt (DIGITALER_BELEG D2)."""
