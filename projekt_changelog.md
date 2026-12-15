@@ -17,6 +17,12 @@ Eintragsformat:
 
 ## Eintraege
 
+### 2026-12-15 12:35 — Merge VERTRAGSWERK V4 Korrektur
+
+- **Was:** `ai/vertragswerk-v4-fix` nach `main` gemergt; Deploy durch den CEO offen.
+- **Warum:** CEO „Push gemacht, Go für Merge und Deploy“.
+- **Betroffen:** `main`, Container `luna-os`.
+
 ### 2026-12-15 12:30 — VERTRAGSWERK V4 Korrektur: gelieferte Auftraege ohne AB
 
 - **Was:** Direkte Auftraege, die geliefert oder storniert sind und nie eine AB bekommen haben, zeigen keine AGB mehr (sie war
