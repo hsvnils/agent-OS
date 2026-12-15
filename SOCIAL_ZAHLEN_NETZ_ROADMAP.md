@@ -142,6 +142,7 @@ auch wenn sich nichts geaendert hat. Faellt ein Lauf aus, wird er **am selben Ta
   liefert die Abdeckung (alle sieben Reihen vollstaendig, z. B. Facebook-Tageswerte 29/29) und den Story-Status (3 Laeufe seit
   10:16, letzter 11:48, ok).
 - **Sichtabnahme CEO 2026-12-08:** „Sichtabnahme passt“. Offen bleibt nur die Woche ohne Luecke (To-do `A-2f7b3ebe`, 15.12.).
+- **Wochenpruefung 2026-12-15 (nur gelesen): Zahlen bestanden, Stories noch nicht.** Alle Reihen der Abdeckung 08.-15.12. vollstaendig, Waechter ohne offene Meldung. Story-Laeufe: Luecke 10.12. 05 Uhr bis 11.12. 09 Uhr (BF-130, behoben), seither lueckenlos bis auf eine Stunde am 11.12.; volle Tage 12.-14.12. je 24/24. Nachpruefung am 19.12. (`A-2f7b3ebe`), dann CEO-Abnahme.
 
 ### N6 TikTok und YouTube taeglich (Planung, CEO-Tor)
 - Taegliche Zahlen gibt es nur ueber die offiziellen Schnittstellen (YouTube Analytics API, TikTok-API fuer Creator). Das braucht

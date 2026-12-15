@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-15 13:16] — Claude Code
+- **Was:** Kalender aufgeraeumt: 7 OFC- und 6 LUNA-Pruefungen zu Sammelterminen zusammengelegt (28.12. `A-704ab9f8`, 29.12. `A-e5ee93f2`, je 10 Uhr), woechentliche TikTok-Aufgabe beendet (laeuft automatisch), Restabrechnung Fantastic Frames am 31.12. in den Kalender. Faellige Pruefungen vom 15.12. ausgefuehrt (nur gelesen): U3/U4-Gate bestanden; Nachtlauf N4 bestanden (Abschluss = CEO); Social-Zahlen lueckenlos, Story-Laeufe mit Luecke 10./11.12., Nachpruefung 19.12.; Instagram 08.-14.12. = 10 Beitraege, davon 3 Reels. Neuer Fehler BF-133: Reel ueber 50 MiB kommt nicht per Telegram an.
+- **Warum:** CEO-Auftrag 2026-12-15 („Ja, so umsetzen, danach weiter mit den Pruefungen“).
+- **Betroffen:** `NACHTLAUF_MACO_ROADMAP.md`, `SOCIAL_ZAHLEN_NETZ_ROADMAP.md`, `docs/bekannte-fehler.md`; To-dos auf der NAS (per API); kein Code.
+
 ### 2026-12-15 13:06 — Deploy VERTRAGSWERK V3 geprueft
 
 - **Was:** 11 Dateien auf der NAS per MD5 gleich `main`, `app-v2.js` v271, Vertragsstand und Vorschau fuer alle 6 Auftraege
