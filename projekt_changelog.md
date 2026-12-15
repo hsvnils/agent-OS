@@ -17,6 +17,17 @@ Eintragsformat:
 
 ## Eintraege
 
+### 2026-12-15 11:14 — OFC-Kasse: Deploy KA6 geprueft, Nachbuchungen nach CEO-Antworten (ohne Export)
+
+- Deploy geprueft: `ofc_ausgleich.py`, `ofc_kasse.py`, `app.py`, `app-v2.js` auf der NAS = main.
+- Befund: Gladbach-Vormerkung war schon durch den CSV-Import vom 26.11. ersetzt; Luecke seit 24.11. aus den PayPal-Mails
+  rekonstruiert. CEO will keine Exporte mehr -> per Rueckfrage gebucht (CEO-Antworten 2026-12-15):
+  15.12. −328,00 Tickets + −2,80 Gebuehren (Auszahlung 330,80, Gladbach-Schuld ueber Bankkonto beglichen);
+  01.12. +330,80 Tickets / −330,80 Einzahlung (geplatzter Einzug vom 24.11., netto 0); 08.12. −5,95 Gebuehren (Lightspeed);
+  Schalke-Auslage mit der Handbuchung −246 € verbunden.
+- Ergebnis: Kassenstand 231,39 €, offene Auslagen 660 € (Leverkusen AB66B, Augsburg A081C), verfuegbar −428,61 €.
+
+
 ### 2026-12-15 10:38 — Merge OFC KA6 (Auslagen per Verwendungszweck, Vormerkung ersetzen)
 
 - `ai/ofc-auslage-zweck` nach main gemergt (CEO-Go). Deploy: Code-Sync + Neustart luna-os. Danach Gladbach-Buchungen (CEO-Ja).
