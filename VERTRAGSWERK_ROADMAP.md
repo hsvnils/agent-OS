@@ -80,7 +80,8 @@ AGB am Angebot (CEO-Entscheidung 2026-10-05).
   Feld `agb` {version, stand, titel} in `angebot_pdf_abgelegt` / `auftrag_pdf_abgelegt`.
 - Regeln: Entwurf = geltende gepruefte Fassung; mit dem abgelegten PDF festgeschrieben (erneutes Senden gleich);
   neue Version des Angebots nach dem Entsperren = neues Angebot = geltende Fassung; AB zum Angebot = Fassung des Angebots
-  (hatte es keine, bekommt auch die AB keine); direkter Auftrag = geltende Fassung, nach dem ersten Versand fest. Vor V4
+  (hatte es keine, bekommt auch die AB keine); direkter Auftrag = geltende Fassung, nach dem ersten Versand fest;
+  geliefert/storniert ohne versendete AB = keine AGB. Vor V4
   versendete Belege bleiben unveraendert. Ohne auffindbare Fassung wird nicht gesendet.
 - Versandwege: LUNA-Mail, Gmail-Entwurf, .eml (Outlook) und Teilen-Menue (Apple) haengen die AGB an.
 - Ziel / Scope: Verweis „Es gelten unsere AGB (Stand …)“ im Fusstext und die AGB als PDF-Anhang beim Senden von

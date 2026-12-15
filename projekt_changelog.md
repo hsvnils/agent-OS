@@ -17,6 +17,13 @@ Eintragsformat:
 
 ## Eintraege
 
+### 2026-12-15 12:30 — VERTRAGSWERK V4 Korrektur: gelieferte Auftraege ohne AB
+
+- **Was:** Direkte Auftraege, die geliefert oder storniert sind und nie eine AB bekommen haben, zeigen keine AGB mehr (sie war
+  nie vereinbart). Test 5b mit Gegenprobe. Merge/Deploy offen.
+- **Warum:** Befund bei der Deploy-Pruefung V4.
+- **Betroffen:** `core/beauftragung.py`, `tests/test_agb_anhang.py`, `VERTRAGSWERK_ROADMAP.md`.
+
 ### 2026-12-15 12:30 — Deploy VERTRAGSWERK V4 geprueft
 
 - **Was:** 8 Dateien auf der NAS per MD5 gleich `main`, `app-v2.js` v270, AGB-PDF abrufbar; Angebots-Entwurf zeigt die AGB,
