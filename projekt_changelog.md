@@ -17,6 +17,12 @@ Eintragsformat:
 
 ## Eintraege
 
+### 2026-12-15 13:03 — Merge VERTRAGSWERK V3
+
+- **Was:** `ai/vertragswerk-v3` nach `main` gemergt (Kooperationsvertrag je Auftrag); Deploy durch den CEO offen.
+- **Warum:** CEO „Push gemacht, Go für Merge und Deploy“.
+- **Betroffen:** `main`, Container `luna-os`, `luna-telegram`.
+
 ### 2026-12-15 13:03 — VERTRAGSWERK V3: Preisliste und Vorlage Version 3 auf der NAS
 
 - **Was:** Katalog-Text „mit bis zu zwei Freigabeschleifen“ -> „mit einer Korrekturschleife“ (nur dieser Text, Preise
