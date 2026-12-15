@@ -4,7 +4,7 @@
 - Stand: 2026-12-15
 - Arbeitsbranch: `ai/app-kennzahlen` (Teil 1), `ai/app-kennzahlen-live` (Erweiterung Live, AK5-AK7)
 - Basiscommit: `fef5b17`
-- Naechster Schritt: AK0-AK6 live; AK4 bestanden 2026-11-28. Offen: AK7 (Live-Lauf bestanden 2026-12-15; es fehlen Live-Abgleich + Sichtabnahme durch den CEO, `A-90166369`), danach Status „abgeschlossen“.
+- Naechster Schritt: AK0-AK6 live; AK4 bestanden 2026-11-28. Offen: AK7 (Live-Lauf bestanden 2026-12-15; Live-Abgleich ebenso; es fehlt die Sichtabnahme durch den CEO, `A-90166369`), danach Status „abgeschlossen“.
 - Hinweis: Diese Roadmap ist ein geplanter Ablauf und wird nur durch einen ausdruecklichen CEO-Auftrag zur
   aktuellen Arbeit. Sie aktiviert keine Umsetzung automatisch.
 
@@ -340,7 +340,8 @@ Live-Werte sind vorlaeufig und gehoeren **nicht** in die Tageswerte.
      hoechstens eine Fehlermeldung.
   3. Sichtabnahme auf Rechner, iPad und iPhone.
 - Nach dem Deploy wird sofort ein datiertes To-do angelegt (F4).
-- **Punkt 2 bestanden (geprueft 2026-12-15, nur gelesen):** 08.-14.12. je Tag genau 96 Live-Abrufe im Verlauf, letzter Abruf Status 200, 0 Fehlschlaege, keine Meldung zum Live-Abruf. Offen beim CEO: 1 (Live-Abgleich) und 3 (Sichtabnahme).
+- **Punkt 2 bestanden (geprueft 2026-12-15, nur gelesen):** 08.-14.12. je Tag genau 96 Live-Abrufe im Verlauf, letzter Abruf Status 200, 0 Fehlschlaege, keine Meldung zum Live-Abruf. Offen beim CEO: 3 (Sichtabnahme).
+- **Punkt 1 bestanden (2026-12-15):** SQL-Ergebnis des CEO (Stand 14:28) gegen LUNAs letzten Live-Abruf (14:17): alle 12 Werte gleich. Elf Minuten Abstand statt derselben Minute, daher nur moeglich, weil in der Zeit nichts dazukam.
 
 ## Reihenfolge, Aufwand, Deploy
 

@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-15 14:29] — Claude Code
+- **Was:** App-Kennzahlen AK7 Punkt 1 (Live-Abgleich) bestanden: alle 12 Werte aus Supabase gleich mit LUNA. Offen nur noch die Sichtabnahme (`A-90166369`).
+- **Warum:** CEO lieferte das SQL-Ergebnis (2026-12-15).
+- **Betroffen:** `APP_KENNZAHLEN_ROADMAP.md`; To-do-Notiz auf der NAS (per API).
+
 ## [2026-12-15 14:27] — Claude Code
 - **Was:** Posting-Soll je Woche auf der NAS gesetzt: Instagram 8-12, Facebook 5-7 (ab Woche 14.12.); To-do `A-90e6c1dc` erledigt. Netzwerk-Wache (`A-b75cba1a`) auf den 05.01.2027 verschoben.
 - **Warum:** CEO-Freigabe 2026-12-15.
