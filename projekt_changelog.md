@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-15 14:35] — Claude Code
+- **Was:** APP_KENNZAHLEN_ROADMAP abgeschlossen (AK0-AK7 bestanden), To-do `A-90166369` erledigt.
+- **Warum:** CEO „App passt, Roadmap abschliessen“ (2026-12-15).
+- **Betroffen:** `APP_KENNZAHLEN_ROADMAP.md`, `ROADMAP.md`; To-do auf der NAS (per API).
+
 ## [2026-12-15 14:29] — Claude Code
 - **Was:** App-Kennzahlen AK7 Punkt 1 (Live-Abgleich) bestanden: alle 12 Werte aus Supabase gleich mit LUNA. Offen nur noch die Sichtabnahme (`A-90166369`).
 - **Warum:** CEO lieferte das SQL-Ergebnis (2026-12-15).
