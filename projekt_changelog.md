@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-15 14:26] — Claude Code
+- **Was:** Ueberfaellige Aufgaben durchgesehen: App-Kennzahlen AK7 Punkt 2 (Live-Lauf) bestanden; Cutter-Aufgabe `A-10b66414` erledigt, weil die Variante schon am 2026-12-03 gewaehlt wurde („Kombi aus B und C“).
+- **Warum:** CEO „Weiter mit den ueberfaelligen Aufgaben“ (2026-12-15).
+- **Betroffen:** `APP_KENNZAHLEN_ROADMAP.md`; To-do auf der NAS (per API).
+
 ## [2026-12-15 14:20] — Claude Code
 - **Was:** Follower-Vergleich fuer die Gates N6e/N7 bestanden: TikTok 5.829 und Twitch 28, jeweils App = LUNA. Notizen der To-dos `A-33dc4f49` und `A-d1deb5ed` angepasst.
 - **Warum:** CEO nannte die Zahlen aus den Apps (2026-12-15).
