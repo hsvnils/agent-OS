@@ -1,6 +1,7 @@
 """OFC Auslagen-Ausgleich per Verwendungszweck (CEO 2026-12-15) -- regelbasiert, keine KI.
 
-Jede offene Auslage (privat/bar ausgelegt, `ofc_zahlung.ist_auslage`) hat einen festen Code, z. B. „Auslage AD3FE Schalke“.
+Jede offene Auslage (privat/bar ausgelegt, `ofc_zahlung.ist_auslage`) hat eine feste Kennung als Verwendungszweck, z. B.
+„AD3FE“ (CEO 2026-12-15: so kurz wie moeglich; „Auslage AD3FE …“ wird ebenfalls erkannt).
 Ueberweist der CEO sich das Geld vom OFC-PayPal mit diesem Text zurueck, schickt PayPal die Mail „Du hast eine Zahlung
 gesendet“ an moin@. LUNA liest daraus Betrag, Empfaenger, Datum, Transaktionscode und Mitteilung und
 - bucht den Abgang in der Fanclub-Kasse (mit Transaktionscode -> ein spaeterer PayPal-CSV-Import erkennt ihn als bekannt),
@@ -18,7 +19,7 @@ from . import ofc
 from .ofc_store import OfcStore
 from .ofc_zahlung import PAYPAL_DOMAINS, TAGE, _BETRAG, _HAENDLER_OK, _cent, _datum, ist_auslage
 
-_CODE = re.compile(r"\bAuslage\s*[-:#]?\s*(A[0-9A-F]{4})\b", re.I)
+_CODE = re.compile(r"\b(A[0-9A-F]{4})\b", re.I)          # Kennung; gilt nur, wenn sie zu einer offenen Auslage gehoert
 _GESENDET = re.compile(r"(?:Du hast|Sie haben)\s+" + _BETRAG + r"(?:\s*EUR)?\s+an\s+(.+?)\s+gesendet", re.I)
 
 
@@ -36,8 +37,9 @@ def gegner(spiel: str) -> str:
     return re.sub(r"\s+\d{2,4}$", "", t).strip()[:24] or "Spiel"
 
 
-def zweck(zid: str, spiel: str) -> str:
-    return f"Auslage {code(zid)} {gegner(spiel)}".strip()
+def zweck(zid: str, spiel: str = "") -> str:
+    """Verwendungszweck = nur die Kennung (CEO 2026-12-15)."""
+    return code(zid)
 
 
 def ueberweisung_lesen(roh: bytes) -> dict | None:
@@ -65,9 +67,10 @@ def ueberweisung_lesen(roh: bytes) -> dict | None:
     zeilen = [z.strip() for z in text.splitlines() if z.strip()]
     td = next((zeilen[i + 1] for i, z in enumerate(zeilen[:-1]) if z.lower().startswith("transaktionsdatum")), "")
     mitt = _mitteilung(text)
-    c = _CODE.search(f"{mitt}\n{betreff}\n{text}")
+    codes = list(dict.fromkeys(c.upper() for c in _CODE.findall(f"{mitt}\n{betreff}\n{text}")))
     return {"betrag_cent": abs(_cent(g[1])), "empfaenger": empf, "datum": _datum(td) or gesendet,
-            "transaktionscode": tc[1] if tc else "", "mitteilung": mitt[:200], "code": c[1].upper() if c else ""}
+            "transaktionscode": tc[1] if tc else "", "mitteilung": mitt[:200], "codes": codes,
+            "code": codes[0] if codes else ""}
 
 
 def _offene(st: dict) -> dict:
@@ -90,9 +93,11 @@ def anwenden(store: OfcStore, mails: list[dict], *, von: str = "auto") -> dict:
         st = store.stand()
         if any(b.get("transaktionscode") == u["transaktionscode"] for b in (st.get("kasse") or {}).values()):
             continue                                                     # schon gebucht
-        z = _offene(st).get(u["code"])
-        if not z:
-            continue                                                     # Code unbekannt -> nicht anfassen
+        offen = _offene(st)
+        treffer = [c for c in u["codes"] if c in offen]
+        if len(treffer) != 1:
+            continue                                                     # keine oder mehrdeutige Kennung -> nicht anfassen
+        u["code"], z = treffer[0], offen[treffer[0]]
         s = (st.get("spiele") or {}).get(z.get("spiel") or "") or {}
         r = buchung_anlegen(store, datum=u["datum"], betrag_cent=-u["betrag_cent"], kategorie="auslagen",
                             text=f"Ausgleich Auslage {u['code']} an {u['empfaenger']} – {gegner(s.get('spiel') or '')}",
@@ -119,6 +124,9 @@ def erledigt(st: dict, roh: bytes) -> bool | None:
         u = None
     if not u or not u["code"]:
         return None
+    offen = {code(z["id"]) for z in (st.get("zahlungen") or {}).values() if ist_auslage(z)}
+    if not any(c in offen for c in u["codes"]):
+        return None                                                      # Kennung gehoert zu keiner Auslage
     return any(b.get("transaktionscode") == u["transaktionscode"] for b in (st.get("kasse") or {}).values())
 
 

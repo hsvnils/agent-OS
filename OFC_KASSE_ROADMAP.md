@@ -157,7 +157,8 @@ und Kassenbericht -- getrennt von der Buchhaltung von Hanserautisch.
 ### Etappe KA6: Auslagen per Verwendungszweck ausgleichen (CEO 2026-12-15)
 
 - Status: gebaut (2026-12-15, `ai/ofc-auslage-zweck`), wartet auf CEO-OK der Beispielbilder, Merge und Deploy.
-- Ziel / Scope: Code je Auslage (`ofc_ausgleich.code`, aus der ID) + Verwendungszweck in Kassenbuch und Spiel (Kopier-Knopf).
+- Ziel / Scope: Kennung je Auslage (`ofc_ausgleich.code`, aus der ID, z. B. „AD3FE“) = Verwendungszweck (CEO: so kurz wie
+  moeglich) in Kassenbuch und Spiel (Kopier-Knopf); zaehlt nur, wenn genau eine Kennung zu einer offenen Auslage gehoert.
   PayPal-Mail „Du hast eine Zahlung gesendet“ (an eine Person, nicht Eventim/HSV, keine Rueckzahlung) mit Code -> Abgang in
   der Kasse (`mail: true`, Transaktionscode) + Erstattung verbunden, wenn der Betrag genau passt. Laeuft im 15-Minuten-Takt
   des Fanclub-Postfachs; die Mail wird erst danach abgelegt.

@@ -17,6 +17,13 @@ Eintragsformat:
 
 ## Eintraege
 
+### 2026-12-15 10:31 — OFC KA6: Verwendungszweck nur noch die Kennung
+
+- CEO 2026-12-15: Bilder passen, Verwendungszweck „moeglichst kurz“ -> nur die Kennung (z. B. „AD3FE“); erkannt wird jede
+  Kennung in der Mail, die zu genau einer offenen Auslage gehoert (mehrdeutig/unbekannt -> nichts). Hinweistexte angepasst.
+- Tests `test_ofc_ausgleich.py` jetzt 8; Gegenproben H-J rot.
+
+
 ### 2026-12-15 10:09 — OFC: Auslagen per Verwendungszweck ausgleichen (KA6, gebaut)
 
 - Auftrag: CEO 2026-12-15 („einen Verwendungszweck fuer den Ausgleich angeben ... du weisst dann aufgrund der Mails, dass spiel

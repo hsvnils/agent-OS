@@ -39,7 +39,7 @@ class _A(_Basis):
 
 class TestLesen(unittest.TestCase):
     def test_1_echte_form_wird_gelesen(self):
-        u = oa.ueberweisung_lesen(mail(mitteilung="Auslage AD3FE Schalke")["roh"])
+        u = oa.ueberweisung_lesen(mail(mitteilung="AD3FE")["roh"])
         self.assertEqual((u["betrag_cent"], u["empfaenger"], u["transaktionscode"], u["datum"], u["code"]),
                          (24600, "Nils Krüger", "15T11156CM928523F", "2026-12-15", "AD3FE"))
         self.assertEqual(oa.ueberweisung_lesen(mail()["roh"])["code"], "")                   # ohne Text: kein Code
@@ -51,7 +51,9 @@ class TestLesen(unittest.TestCase):
 
     def test_3_code_und_zweck(self):
         self.assertEqual(oa.code("h-d3fe62b87a"), "AD3FE")
-        self.assertEqual(oa.zweck("h-d3fe62b87a", "Hamburger SV - FC Schalke 04"), "Auslage AD3FE Schalke")
+        self.assertEqual(oa.zweck("h-d3fe62b87a", "Hamburger SV - FC Schalke 04"), "AD3FE")          # nur die Kennung
+        u = oa.ueberweisung_lesen(mail(mitteilung="Auslage AD3FE Schalke")["roh"])                     # lang geht auch
+        self.assertEqual(u["code"], "AD3FE")
         self.assertEqual(oa.gegner("Hamburger SV - Bayer 04 Leverkusen"), "Leverkusen")
 
 
@@ -59,7 +61,7 @@ class TestAnwenden(_A):
     def test_4_mit_code_buchen_und_verbinden(self):
         zid = self.auslage()
         z = oz.auslagen(self.st.stand())[0]["zweck"]                                     # in der Anzeige
-        self.assertTrue(z.startswith(f"Auslage {oa.code(zid)} "), z)
+        self.assertEqual(z, oa.code(zid))
         r = oa.anwenden(self.st, [mail(mitteilung=z)])
         self.assertEqual((len(r["gebucht"]), r["verbunden"]), (1, [zid]))
         b = [x for x in buchungen(self.st.stand()) if x["quelle"] == "hand"][0]
@@ -73,10 +75,16 @@ class TestAnwenden(_A):
 
     def test_5_ohne_code_oder_unbekannt_nichts(self):
         zid = self.auslage()
-        for m in (mail(), mail(mitteilung="Auslage AFFFF Irgendwas", tc="9X1111111111111A")):
+        for m in (mail(), mail(mitteilung="AFFFF", tc="9X1111111111111A")):
             self.assertEqual(oa.anwenden(self.st, [m])["gebucht"], [])
         self.assertEqual([x for x in buchungen(self.st.stand()) if x["quelle"] == "hand"], [])
         self.assertEqual(self.offen(), {zid: False})
+
+    def test_5b_zwei_kennungen_mehrdeutig_nichts(self):
+        z1, z2 = self.auslage(), self.auslage(betrag=1000)
+        c1, c2 = oa.code(z1), oa.code(z2)
+        self.assertEqual(oa.anwenden(self.st, [mail(mitteilung=f"{c1} {c2}")])["gebucht"], [])
+        self.assertEqual(self.offen(), {z1: False, z2: False})
 
     def test_6_betrag_weicht_ab_nur_gebucht(self):
         zid = self.auslage()

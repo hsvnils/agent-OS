@@ -6279,7 +6279,7 @@ function ofcZhDialog(sid, zid) {
       <button class="v2-btn sm" data-act="ofc-zh-erst" data-id="${esc(z.id)}">💶 ${a.erstattet ? "Ändern" : "Erstattung zuordnen"}</button></b></div>
       ${!a.erstattet && a.zweck ? `<div class="v2-kv v2-ofc-feld"><span>Verwendungszweck</span><b class="v2-umbruch">${esc(a.zweck)}
         <button class="v2-btn sm" data-act="ofc-zweck-kopie" data-val="${esc(a.zweck)}">📋 Kopieren</button></b></div>
-      <div class="v2-sub">Überweise dir den Betrag vom Fanclub-PayPal mit genau diesem Text – LUNA bucht die Zahlung dann selbst und hakt die Auslage ab.</div>` : ""}` : ""}
+      <div class="v2-sub">Gib beim Überweisen vom Fanclub-PayPal nur diese Kennung als Mitteilung an – LUNA bucht die Zahlung dann selbst und hakt die Auslage ab.</div>` : ""}` : ""}
     <div class="v2-card-actions"><button class="v2-btn pri" data-act="ofc-zh-ok" data-id="${esc(z ? z.id : sid)}" data-val="${z ? "edit" : "neu"}">Speichern</button>
       <button class="v2-btn" data-act="ofc-spiel" data-id="${esc(sp.id)}">← Zurück</button></div><div class="v2-msg" id="ofc-zh-msg"></div>`);
   const HINW = { privat: "Kommt nicht in die Fanclub-Kasse (das Geld kam nicht vom Fanclub-Konto). Bleibt als offene Auslage stehen, bis du die Erstattung aus der Kasse zuordnest.",
@@ -7011,7 +7011,7 @@ async function renderOfcKasse(meldung) {
       ${tile("Vorgemerkt", `<div class="v2-kpi">${esc(cent2eur(Math.abs(d.vorgemerkt_cent)))}</div><div class="v2-sub">„Später bezahlen“ noch nicht abgebucht</div>`, "v2-ofc-kpi")}
       ${(d.auslagen || []).length ? `<div class="v2-tile w12"><div class="v2-tile-h"><span class="t">Auslagen – der OFC schuldet dir ${esc(cent2eur(d.auslagen_offen_cent))}</span></div>
         ${d.verfuegbar_cent === null || d.verfuegbar_cent === undefined ? "" : `<div class="v2-kv"><span>Kassenstand nach Auslagen</span><b>${esc(cent2eur(d.verfuegbar_cent))}</b></div>`}
-        <div class="v2-sub">Privat oder bar bezahlt – kein Abgang vom PayPal-Konto. Überweise dir das Geld vom Fanclub-PayPal mit dem Verwendungszweck der Auslage, dann bucht LUNA die Zahlung selbst und hakt sie ab (keine Handbuchung nötig). Sie zählt dann als Ausgabe Tickets.</div>
+        <div class="v2-sub">Privat oder bar bezahlt – kein Abgang vom PayPal-Konto. Überweise dir das Geld vom Fanclub-PayPal und gib als Mitteilung nur die Kennung der Auslage an, dann bucht LUNA die Zahlung selbst und hakt sie ab (keine Handbuchung nötig). Sie zählt dann als Ausgabe Tickets.</div>
         ${d.auslagen.map(x => `<div class="v2-list-row v2-ofc-zeile"><div class="v2-ofc-datum"><b>${esc(datumDe(x.datum))}</b><small>${esc(cent2eur(x.betrag_cent))}</small></div>
           <div class="grow"><b class="v2-umbruch"><a href="#" data-act="ofc-spiel" data-id="${esc(x.spiel_id)}">${esc(x.spiel)}</a></b><small class="v2-umbruch">${esc(OFC_WEGE[x.weg] || "")}${x.notiz ? " – " + esc(x.notiz) : ""}${x.erstattet ? " · erstattet am " + esc(datumDe(x.erstattung.datum)) : ""}</small>${!x.erstattet && x.zweck ? `<small class="v2-umbruch" style="display:block;margin-top:2px">Verwendungszweck: <b>${esc(x.zweck)}</b> <a href="#" data-act="ofc-zweck-kopie" data-val="${esc(x.zweck)}">📋 kopieren</a></small>` : ""}</div>
           <span class="v2-badge ${x.erstattet ? "ok" : "warn"}">${x.erstattet ? "erstattet" : "offen"}</span></div>`).join("")}</div>` : ""}
