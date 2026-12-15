@@ -66,6 +66,8 @@ class OfcStore:
         abgelegt: dict = {}                                         # Mail-Ablage: Message-ID -> {art, ordner, ts}
         satzung: dict = {}                                          # OFC_PORTAL MP0a: Satzungsfassungen (id -> Fassung)
         beitrag_laeufe: dict = {}                                   # OFC_BEITRAGSLAUF B2: "art|jahr" -> letzter Lauf-Stand
+        bewegungen: dict = {}                                       # KA7: weitere PayPal-Bewegungen aus Mails (id -> Stand)
+        bewegung_regeln: dict = {}                                  # KA7: Haendler (normiert) -> gelernte Kategorie
         letzter_import = ""
         for i, e in enumerate(self.eintraege()):
             d, t = e["daten"], e["typ"]
@@ -119,6 +121,10 @@ class OfcStore:
             elif t == "ofc_satzung_freigabe":                       # MP0a: CEO-Freigabe (Vorstandsbeschluss)
                 f = satzung.setdefault(d["id"], {"id": d["id"]})
                 f.update(freigegeben_am=d.get("datum", ""), freigegeben_ts=e["ts"], freigabe_seq=i)
+            elif t == "ofc_bewegung":
+                bewegungen.setdefault(d["id"], {"id": d["id"], "ts": e["ts"]}).update({k: v for k, v in d.items() if k != "id"})
+            elif t == "ofc_bewegung_regel":
+                bewegung_regeln[d["name"]] = d["kategorie"]
             elif t == "ofc_beitrag_lauf":                           # B2: Versandlauf gestartet/angehalten/fertig
                 lf = beitrag_laeufe.setdefault(f"{d['art']}|{d['jahr']}", {"art": d["art"], "jahr": d["jahr"], "nummern": []})
                 lf.update(aktion=d["aktion"], ts=e["ts"], von=e.get("von", ""))
@@ -145,7 +151,8 @@ class OfcStore:
         return {"spiele": spiele, "tickets": tickets, "zahlungen": zahlungen, "eingaenge": eingaenge, "aliase": aliase,
                 "beitrag_status": beitrag_status, "beitrag_aliase": beitrag_aliase, "kasse": kasse, "kasse_start": kasse_start,
                 "kasse_kat": kasse_kat, "kasse_importe": kasse_importe, "einstellungen": einstellungen, "mails": mails, "personen": personen, "verzeichnis": verzeichnis,
-                "abgelegt": abgelegt, "satzung": satzung, "beitrag_laeufe": beitrag_laeufe, "letzter_import": letzter_import}
+                "abgelegt": abgelegt, "satzung": satzung, "beitrag_laeufe": beitrag_laeufe,
+                "bewegungen": bewegungen, "bewegung_regeln": bewegung_regeln, "letzter_import": letzter_import}
 
 
 # -- Import -------------------------------------------------------------------------------------------------------------

@@ -202,6 +202,32 @@ def _reel_store():
 
 
 _REEL_THREAD: dict = {}
+_OFC_BEW: dict = {"zuletzt": 0.0}
+
+
+def _ofc_bewegungen(token: str, chat_id) -> None:
+    """OFC_KASSE KA7: neue PayPal-Bewegungen des Fanclubs mit Knoepfen erfragen bzw. automatisch Gebuchtes melden
+    (hoechstens einmal je Minute; der Fanclub-Speicher liegt im Repo, die Web-App erfasst die Mails)."""
+    if time.time() - _OFC_BEW["zuletzt"] < 60:
+        return
+    _OFC_BEW["zuletzt"] = time.time()
+    try:
+        from ...core.ofc_bewegung import frage, meldung, zu_fragen, zu_melden
+        from ...core.ofc_store import OfcStore
+        store = OfcStore(ROOT / "fanclub")
+        st = store.stand()
+        for b in zu_fragen(st)[:5]:
+            text, kb = frage(st, b)
+            r = _api(token, "sendMessage", {"chat_id": chat_id, "text": fuer_telegram(text),
+                                            "reply_markup": json.dumps({"inline_keyboard": kb})})
+            if (r or {}).get("ok"):
+                store.erfassen("ofc_bewegung", {"id": b["id"], "gefragt": True}, von="telegram")
+        for b in zu_melden(st)[:5]:
+            r = _api(token, "sendMessage", {"chat_id": chat_id, "text": fuer_telegram(meldung(b))})
+            if (r or {}).get("ok"):
+                store.erfassen("ofc_bewegung", {"id": b["id"], "gemeldet": True}, von="telegram")
+    except Exception as exc:
+        print(f"[ofc-bewegung] {exc}", flush=True)
 
 
 def _reels_anbieten(token: str, chat_id) -> None:
@@ -3076,6 +3102,7 @@ def main() -> None:
         if allowed:
             _deliver_approvals(token, allowed, ctx)
             _reels_anbieten(token, allowed)              # CEO 2026-12-03: neue Reels als Video mit Knoepfen
+            _ofc_bewegungen(token, allowed)              # KA7: Fanclub-PayPal-Bewegungen erfragen (CEO 2026-12-15)
         for u in upd.get("result", []):
             offset = u["update_id"] + 1
             # Button-Klick (callback_query) auf eine Freigabe-Anfrage
@@ -3110,6 +3137,20 @@ def main() -> None:
                         except Exception as exc:
                             res = "⚠️ Fehler"
                             print(f"[wochenplan] Knopf: {exc}", flush=True)
+                        if mid:
+                            _api(token, "editMessageReplyMarkup", {"chat_id": cbchat, "message_id": mid,
+                                                                   "reply_markup": json.dumps({"inline_keyboard": []})})
+                        _api(token, "sendMessage", {"chat_id": cbchat, "text": fuer_telegram(res)})
+                    elif data.startswith("obw:"):                  # KA7: Fanclub-PayPal-Bewegung buchen (CEO 2026-12-15)
+                        mid = (cb.get("message") or {}).get("message_id")
+                        try:
+                            from ...core.ofc_bewegung import knopf as _obwknopf
+                            from ...core.ofc_store import OfcStore as _OS
+                            res = _obwknopf(_OS(ROOT / "fanclub"), data)
+                        except Exception as exc:
+                            res = "⚠️ Fehler"
+                            print(f"[ofc-bewegung] Knopf: {exc}", flush=True)
+                        _api(token, "answerCallbackQuery", {"callback_query_id": cb["id"], "text": res[:180]})
                         if mid:
                             _api(token, "editMessageReplyMarkup", {"chat_id": cbchat, "message_id": mid,
                                                                    "reply_markup": json.dumps({"inline_keyboard": []})})

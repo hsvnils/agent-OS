@@ -17,6 +17,16 @@ Eintragsformat:
 
 ## Eintraege
 
+### 2026-12-15 11:18 — OFC KA7: PayPal-Bewegungen automatisch buchen, Rueckfrage per Telegram (gebaut)
+
+- Auftrag: CEO 2026-12-15 („Ja, bau das automatische Buchen mit Telegram-Rueckfrage“), keine PayPal-Exporte mehr.
+- Neu: `core/ofc_bewegung.py` (Auszahlung / anderer Haendler / Ueberweisung an Person, ab 16.12.; Frage + Knoepfe, Lernen je
+  Haendler, Buchung mit Transaktionscode, Ablage-Regel); `ofc_store` Ereignisse `ofc_bewegung`, `ofc_bewegung_regel`;
+  Web-App-Takt (nach dem Auslagen-Ausgleich); Bot: `_ofc_bewegungen` (1x/Minute) + Knopf `obw:`.
+- Tests `test_ofc_bewegung.py` (9), Gegenproben A-H rot. Doku: OFC_KASSE_ROADMAP KA7, Entscheidungs-Register.
+- Offen: CEO-OK der Telegram-Frage, Merge, Deploy (luna-os + luna-telegram neu starten).
+
+
 ### 2026-12-15 11:14 — OFC-Kasse: Deploy KA6 geprueft, Nachbuchungen nach CEO-Antworten (ohne Export)
 
 - Deploy geprueft: `ofc_ausgleich.py`, `ofc_kasse.py`, `app.py`, `app-v2.js` auf der NAS = main.
