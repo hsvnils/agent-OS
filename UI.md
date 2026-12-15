@@ -389,3 +389,7 @@ das einzige Design. UI-V2 ist ein **helles, glasiges, dashboard-/sektionsbasiert
 - **AGB in der Versandvorschau (VERTRAGSWERK V4, 2026-12-15):** Angebot/Auftragsbestaetigung zeigen unter „Anhang“ eine
   zweite Zeile „AGB (Stand TT.MM.JJJJ)“ (`agbZeile(v)`, Link auf `/api/crm/agb/<art>/<nr>/pdf`), nur mit gepruefter
   Fassung; Belegblatt-Kopf: „AGB: Stand … (Version n)“. Teilen-Menue teilt beide PDFs.
+
+- **Kooperationsvertrag am Auftrag (VERTRAGSWERK V3, 2026-12-15):** Box „📝 Kooperationsvertrag“ (`vtLaden`, `#vt-box`) mit
+  Status-Badge, Versionen, fehlenden Angaben, Vorschau, Senden, „Unterschrieben zurueck“ (Upload). AB-Versand: Haken
+  „Kooperationsvertrag mitsenden“ (`#abs-vertrag`) laedt Text und Anhaenge neu.

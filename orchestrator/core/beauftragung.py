@@ -20,7 +20,7 @@ from .angebote import (AngebotStore, _bloecke, _empfaenger, _summen_zeilen, anre
 from .beleg_pdf import HINWEIS_19, beleg_pdf, datum_de, eur, hanserautisch_pdf
 from .buchhaltung import Buchhaltung, jetzt
 from .kunden import KundenStore
-from . import agb_anhang, tkp_abrechnung
+from . import agb_anhang, tkp_abrechnung, vertrag_auftrag
 from . import zahlungsbedingungen as zb
 
 STATUS = ("beauftragt", "erledigt", "storniert")
@@ -90,6 +90,10 @@ class AuftragBuch:
                 a = out[d["nummer"]]
                 a["bericht_entfaellt"] = d.get("grund", "")
                 a["verlauf"].append(spur | {"grund": d.get("grund", "")})
+            elif t.startswith("auftrag_vertrag_"):        # VERTRAGSWERK V3
+                vertrag_auftrag.falte(out[d["nummer"]], t, d, e["ts"])
+                out[d["nummer"]]["verlauf"].append(spur | {"an": d.get("an", ""), "grund": d.get("grund") or (
+                    f"an {d['an']}" if d.get("an") else "")})
             elif t == "auftrag_status":
                 a = out[d["nummer"]]
                 if d["status"] in STATUS:

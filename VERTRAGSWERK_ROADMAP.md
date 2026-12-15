@@ -5,7 +5,8 @@
 - Basiscommit: `6636d02`
 - Naechster Schritt: V2 erledigt 2026-12-14 -- AGB, Kooperation, Nutzungsrechte, NDA je Version 2 auf „geprueft“ (Pruefer
   „CEO (Freigabe ohne Anwaltspruefung)“, Datum 2026-12-07, CEO-Go Sammel S06), in Kraft. V4 (AGB am Angebot/AB)
-  live 2026-12-15 (CEO-Go). Danach V3 (Vertrag je Auftrag), zuerst mit Beispielen. Einwilligung (v1) gehoert zu EINWILLIGUNG_AUFNAHMEN.
+  live 2026-12-15 (CEO-Go). V3 (Vertrag je Auftrag) gebaut 2026-12-15 (CEO-Go), Merge/Deploy offen;
+  danach setzt der CEO die Vorlage Kooperation Version 3 auf „geprueft“. Einwilligung (v1) gehoert zu EINWILLIGUNG_AUFNAHMEN.
 - Hinweis: Diese Roadmap ist ein geplanter Ablauf und wird nur durch einen ausdruecklichen CEO-Auftrag zur
   aktuellen Arbeit. Sie aktiviert keine Umsetzung automatisch.
 
@@ -62,7 +63,15 @@ AGB am Angebot (CEO-Entscheidung 2026-10-05).
 
 ## Etappe V3: Vertrag je Auftrag
 
-- Status: geplant
+- Status: gebaut 2026-12-15 (Branch `ai/vertragswerk-v3`; Beispiel-PDFs vom CEO freigegeben), Merge/Deploy offen
+- CEO-Entscheidungen 2026-12-15: (1) eine Korrekturschleife (Preisliste an die AGB angeglichen), (2) Anzeigen/Whitelisting
+  waehrend des Leistungszeitraums, (3) Nutzungsrechte ab Veroeffentlichung des jeweiligen Inhalts, Exklusivitaet ab der
+  ersten Veroeffentlichung, (4) Vorlage Version 3: Schlussbestimmungen am Ende, Ort/Datum nur bei den Unterschriften.
+- Umsetzung: `core/vertrag_auftrag.py`, Ereignisse `auftrag_vertrag_versendet` / `_unterschrieben` / `_erledigt`, Routen
+  `/api/crm/auftraege/<nr>/vertrag*`, Textbaustein „Kooperationsvertrag“, Kachel am Auftrag, Haken „mitsenden“ an der AB.
+- Regeln: nur laufender Auftrag, gepruefte Vorlage und AGB, vollstaendige Anschriften; ein Zuschlag mit Rechten, den der Text
+  nicht kennt, sperrt. Gleicher Inhalt = dieselbe Fassung (Original aus der Akte), Aenderung = neue Version und die
+  Unterschrift ist wieder offen. Erinnerung 7 Tage nach dem Versand.
 - Ziel / Scope: aus der geprueften Vorlage automatisch befuellt -- Parteien (Firmendaten/Kunde), Leistungen
   (Positionen/Postings), Verguetung + Zahlungsbedingungen, Nutzungsrechte/Whitelisting/Exklusivitaet aus den
   gewaehlten Zuschlaegen, Kennzeichnung, Freigabeprozess, Leistungszeitraum; Vorschau, PDF, Senden nach CEO-Klick

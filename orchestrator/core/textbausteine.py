@@ -20,6 +20,7 @@ import uuid
 
 ARTEN = {"angebot": "Angebot", "auftrag": "Auftragsbestätigung", "rechnung": "Rechnung", "storno": "Stornorechnung",
          "zahlungserinnerung": "Zahlungserinnerung",                                             # ZAHLUNGSERINNERUNG Z1
+         "vertrag": "Kooperationsvertrag",                                                       # VERTRAGSWERK V3
          "mahnung": "Mahnung", "bericht": "Projektbericht", "konzept": "Konzept",
          "vorstellung": "Vorstellung", "vorstellung_nachfassen": "Vorstellung – Nachfassen",   # SERIEN_UND_VORSTELLUNG V1/V2
          "einwilligung": "Einwilligung (Kopie)",                                                  # EINWILLIGUNG_AUFNAHMEN E3
@@ -35,6 +36,7 @@ PLATZHALTER: dict[str, dict[str, str]] = {
                              "gueltig_bis": "Gültig bis (Datum)", "praesentation": "Canva-Link-Zeile (leer, wenn keine)"},
     "auftrag": _GEMEINSAM | {"betrag": "Auftragssumme", "zu_angebot": "„zu unserem Angebot AN-…“ (leer ohne Angebot)",
                              "angebot": "Angebotsnummer"},
+    "vertrag": _GEMEINSAM | {"betrag": "Auftragssumme"},
     "rechnung": _GEMEINSAM | {"betrag": "Rechnungsbetrag", "faellig": "Zahlbar bis (Datum)",
                               "rechnungsart": "Rechnung / Vorkasse-Rechnung / Schlussrechnung"},
     "storno": _GEMEINSAM | {"bezug": "Nummer der stornierten Rechnung", "betrag": "Betrag"},
@@ -72,6 +74,10 @@ STANDARD: dict[str, dict] = {
     "auftrag": {"betreff": "Auftragsbestätigung {nummer}{titel_zusatz}",
                 "text": "{anrede}\n\nvielen Dank für Ihren Auftrag. Anbei erhalten Sie unsere Auftragsbestätigung {nummer} "
                         "{zu_angebot} über {betrag}.\n\nBei Fragen melden Sie sich gerne."},
+    "vertrag": {"betreff": "Kooperationsvertrag zum Auftrag {nummer}{titel_zusatz}",
+                "text": "{anrede}\n\nanbei erhalten Sie den Kooperationsvertrag zu unserem Auftrag {nummer} sowie unsere "
+                        "Allgemeinen Geschäftsbedingungen. Bitte senden Sie uns den Vertrag unterschrieben zurück, gern als "
+                        "Scan oder Foto per Mail.\n\nBei Fragen melden Sie sich gerne."},
     "rechnung": {"betreff": "{rechnungsart} {nummer}{titel_zusatz}",
                  "text": "{anrede}\n\nanbei erhalten Sie unsere {rechnungsart} {nummer} über {betrag}, zahlbar bis "
                          "{faellig}.\n\nBei Fragen melden Sie sich gerne."},

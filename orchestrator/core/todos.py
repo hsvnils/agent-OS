@@ -11,6 +11,7 @@ from __future__ import annotations
 
 from datetime import date, datetime, timedelta
 
+from . import vertrag_auftrag
 from .angebote import AngebotStore
 from .beauftragung import AuftragBuch
 from .beleg_pdf import eur
@@ -234,6 +235,14 @@ def geschaefts_todos(bh: Buchhaltung, kunden, *, finanzen: bool = True, crm: boo
                     out.append(_todo(f"po-30:{p['id']}", "Aufträge", "📈", f"30-Tage-Zahlen (optional): {p['titel']} · {a['nummer']}",
                                      f"{firmen.get(a['firma'], a['firma'])} · Reels laufen lange – zweiter Messpunkt im Auftrag",
                                      "ab-detail", a["nummer"], "", h) | {"stufe": "spaeter"})
+            if vertrag_auftrag.offen(a):                 # VERTRAGSWERK V3: 7 Tage nach dem (letzten) Versand
+                x = a["vertraege"][-1]
+                f = (date.fromisoformat((x.get("erneut") or [x])[-1]["ts"][:10]) + timedelta(days=7)).isoformat()
+                if f <= h:
+                    out.append(_todo(f"ab-vertrag:{a['nummer']}", "Aufträge", "✍️", f"Vertrag noch nicht unterschrieben: {a['nummer']}",
+                                     f"{firmen.get(a['firma'], a['firma'])} · gesendet am {x['ts'][8:10]}.{x['ts'][5:7]}. – nachfragen "
+                                     "oder den unterschriebenen Vertrag im Auftrag hochladen", "ab-detail", a["nummer"], f, h)
+                               | {"dringend": False, "stufe": "woche"})
             if a.get("berichte") and not a.get("folge_erledigt"):   # P4: 14 Tage nach dem Bericht Folgeauftrag anfragen
                 f = (date.fromisoformat(a["berichte"][0]["ts"][:10]) + timedelta(days=14)).isoformat()
                 if f <= h:

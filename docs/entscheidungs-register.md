@@ -22,6 +22,7 @@
 
 | Quelle / Idee | Geprueft | Entscheidung | Ergebnis / wohin |
 |---|---|---|---|
+| **Kooperationsvertrag je Auftrag**: eine Korrekturschleife (auch Preisliste), Anzeigen waehrend des Leistungszeitraums, Nutzungsrechte ab Veroeffentlichung je Inhalt, Exklusivitaet ab der ersten Veroeffentlichung, Vorlage Version 3 mit Schlussbestimmungen am Ende | 2026-12-15 | **BESCHLOSSEN** (CEO: „1 bis 4 wie empfohlen, Go für V3“) | `VERTRAGSWERK_ROADMAP.md` V3 |
 | **AGB am Angebot und an der Auftragsbestaetigung** (Verweis mit Stand + AGB-PDF als Anhang, Fassung beim Senden festgeschrieben, alte Belege unveraendert); **Gerichtsstand Tangstedt** (= Ort der Firmendaten) | 2026-12-15 | **BESCHLOSSEN** (CEO: „PDFs passen, Gerichtsstand Tangstedt, Go für V4“) | `VERTRAGSWERK_ROADMAP.md` V4 |
 | **GitHub-Repo bleibt vorerst `agent-OS`** (U1 der Umbenennung) | 2026-12-09 | **ZURUECKGESTELLT** (CEO) | `UMBENENNUNG_LUNA_OS_ROADMAP.md` U1 |
 | **Umbenennung „ki-unternehmen“ -> „LUNA-OS“** (Repo und Ordner auf MACO470/NAS; Containernamen bleiben; Uebergangs-Verknuepfung 2 Wochen; Reihenfolge U1-U5; Wartungsfenster tagsueber nach erfolgreichem Nachtlauf) | 2026-12-09 | **BESCHLOSSEN** (CEO, E-U1 bis E-U4 wie empfohlen); Umsetzung nach Go je Etappe | `UMBENENNUNG_LUNA_OS_ROADMAP.md` |

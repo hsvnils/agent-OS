@@ -17,6 +17,24 @@ Eintragsformat:
 
 ## Eintraege
 
+### 2026-12-15 13:03 — VERTRAGSWERK V3: Preisliste und Vorlage Version 3 auf der NAS
+
+- **Was:** Katalog-Text „mit bis zu zwei Freigabeschleifen“ -> „mit einer Korrekturschleife“ (nur dieser Text, Preise
+  unveraendert); Vorlage Kooperation Version 3 als **Entwurf** angelegt (Schlussbestimmungen am Ende, Ort/Datum nur bei den
+  Unterschriften). In Kraft bleibt Version 2, bis der CEO Version 3 auf „geprueft“ setzt.
+- **Warum:** CEO „1 bis 4 wie empfohlen“.
+- **Betroffen:** NAS `buchhaltung/katalog.json`, Kette (`katalog_geaendert`, `vertrag_vorlage_version`).
+
+### 2026-12-15 13:01 — VERTRAGSWERK V3: Kooperationsvertrag je Auftrag
+
+- **Was:** Vertrag aus der geprueften Vorlage je Auftrag (Vorschau, Senden einzeln oder mit der AB, AGB immer dabei,
+  Unterschrift hochladen, Erinnerung nach 7 Tagen, Belegverfolgung, Textbaustein). Fehlende Angaben sperren den Versand.
+  Preislisten-Text im Code: eine Korrekturschleife. 7 Tests, 21 Gegenproben rot. Merge/Deploy offen.
+- **Warum:** CEO „Verträge passen, 1 bis 4 wie empfohlen, Go für V3“.
+- **Betroffen:** `core/vertrag_auftrag.py` (neu), `agb_anhang.py`, `beauftragung.py`, `belegverfolgung.py`, `todos.py`,
+  `textbausteine.py`, `katalog.py`, Web-App (`app-v2.js` v271), `tests/test_vertrag_auftrag.py`, Roadmaps, Register,
+  Datenfluesse, UI.md.
+
 ### 2026-12-15 12:52 — Deploy VERTRAGSWERK V4 Korrektur geprueft
 
 - **Was:** `core/beauftragung.py` auf der NAS gleich `main`; gelieferte Auftraege ohne AB zeigen keine AGB mehr, der laufende
