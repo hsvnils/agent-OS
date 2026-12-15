@@ -17,6 +17,13 @@ Eintragsformat:
 
 ## Eintraege
 
+### 2026-12-15 12:52 — Deploy VERTRAGSWERK V4 Korrektur geprueft
+
+- **Was:** `core/beauftragung.py` auf der NAS gleich `main`; gelieferte Auftraege ohne AB zeigen keine AGB mehr, der laufende
+  direkte Auftrag weiterhin.
+- **Warum:** CEO „Deploy und Neustart erledigt“.
+- **Betroffen:** NAS (nur gelesen).
+
 ### 2026-12-15 12:35 — Merge VERTRAGSWERK V4 Korrektur
 
 - **Was:** `ai/vertragswerk-v4-fix` nach `main` gemergt; Deploy durch den CEO offen.
