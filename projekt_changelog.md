@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-15 14:51] — Claude Code
+- **Was:** Geschaetzte Stunden je Saeule fuer November 2026 auf der NAS eingetragen (S2, S3, S5); To-do `A-8a372003` erledigt, die Serie laeuft monatlich weiter.
+- **Warum:** CEO-Schaetzung 2026-12-15.
+- **Betroffen:** Buchhaltungs-Log (Ereignis `saeule_stunden`) und To-dos auf der NAS (per API); kein Code.
+
 ## [2026-12-15 14:35] — Claude Code
 - **Was:** APP_KENNZAHLEN_ROADMAP abgeschlossen (AK0-AK7 bestanden), To-do `A-90166369` erledigt.
 - **Warum:** CEO „App passt, Roadmap abschliessen“ (2026-12-15).
