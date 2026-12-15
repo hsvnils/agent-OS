@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-15 14:27] — Claude Code
+- **Was:** Posting-Soll je Woche auf der NAS gesetzt: Instagram 8-12, Facebook 5-7 (ab Woche 14.12.); To-do `A-90e6c1dc` erledigt. Netzwerk-Wache (`A-b75cba1a`) auf den 05.01.2027 verschoben.
+- **Warum:** CEO-Freigabe 2026-12-15.
+- **Betroffen:** `MONETARISIERUNG_ROADMAP.md`; Reichweiten-Log und To-dos auf der NAS (per API).
+
 ## [2026-12-15 14:26] — Claude Code
 - **Was:** Ueberfaellige Aufgaben durchgesehen: App-Kennzahlen AK7 Punkt 2 (Live-Lauf) bestanden; Cutter-Aufgabe `A-10b66414` erledigt, weil die Variante schon am 2026-12-03 gewaehlt wurde („Kombi aus B und C“).
 - **Warum:** CEO „Weiter mit den ueberfaelligen Aufgaben“ (2026-12-15).

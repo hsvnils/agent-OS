@@ -120,6 +120,7 @@ M7 braucht die erste Store-Abrechnung (Anfang Februar 2027). M8 kann jederzeit.
   Importen; Hinweis im Briefing, wo nachzulegen ist (z. B. TikTok-Videos ueber 1 Minute fuer Creator Rewards).
 - **Gate:** Ist-Zaehlung stimmt mit einer Stichwoche ueberein.
 - **Gate bestanden 2026-12-15:** Stichwoche 08.-14.12.: LUNA zaehlt 10 Beitraege, davon 3 Reels; CEO bestaetigt die Uebereinstimmung mit der Instagram-App.
+- **Soll-Werte angepasst 2026-12-15 (CEO, nach 4 Wochen):** Instagram Beitraege gesamt 8-12 (vorher 3-5), Facebook 5-7 (vorher 3-5), gueltig ab Woche 14.12.; Instagram-Reels, TikTok und YouTube unveraendert.
 
 ### M5 App-Kennzahlen (mittel, Risiko mittel; braucht L4b und Daten ab 01.01.2027)
 - **Ersetzt (2026-11-26):** wird mit `APP_KENNZAHLEN_ROADMAP.md` umgesetzt -- statt Datenbank-Rolle `luna_reader` eine
