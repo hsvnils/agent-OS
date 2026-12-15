@@ -264,9 +264,9 @@ class TextbausteinStore:
         return {"geaendert": True, "arten": arten, "signatur": sig}
 
 
-def eml(an: str, betreff: str, text: str, anhang: tuple[str, bytes]) -> bytes:
+def eml(an: str, betreff: str, text: str, *anhaenge: tuple[str, bytes]) -> bytes:
     """Mail-Entwurf fuer das eigene Mail-Programm (TEXTBAUSTEINE T3): Kennung „ungesendet“ (X-Unsent), damit Outlook die
-    Datei als neue Mail zum Bearbeiten oeffnet; Absender setzt das Mail-Programm selbst. PDF als Anhang."""
+    Datei als neue Mail zum Bearbeiten oeffnet; Absender setzt das Mail-Programm selbst. PDFs als Anhang."""
     from email.message import EmailMessage
     from email.utils import formatdate
     m = EmailMessage()
@@ -285,5 +285,6 @@ def eml(an: str, betreff: str, text: str, anhang: tuple[str, bytes]) -> bytes:
     m["Date"] = formatdate(localtime=True)
     m["X-Unsent"] = "1"
     mail_inhalt(m, text)
-    m.add_attachment(anhang[1], maintype="application", subtype="pdf", filename=anhang[0])
+    for name, pdf in anhaenge:
+        m.add_attachment(pdf, maintype="application", subtype="pdf", filename=name)
     return m.as_bytes()

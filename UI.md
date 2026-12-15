@@ -385,3 +385,7 @@ das einzige Design. UI-V2 ist ein **helles, glasiges, dashboard-/sektionsbasiert
   Wochenbalken `.v2-mz-netto`). **Detail je Posting** nur per Klick (`data-act="mz-beitrag"`) als ganzseitiges Modal:
   Kachel „Letzter Stand“ (`.v2-mz-kpis`), Kurven ueber Stunden seit Veroeffentlichung, Zuschauer-Kurve, Tabelle der Staende.
 
+
+- **AGB in der Versandvorschau (VERTRAGSWERK V4, 2026-12-15):** Angebot/Auftragsbestaetigung zeigen unter „Anhang“ eine
+  zweite Zeile „AGB (Stand TT.MM.JJJJ)“ (`agbZeile(v)`, Link auf `/api/crm/agb/<art>/<nr>/pdf`), nur mit gepruefter
+  Fassung; Belegblatt-Kopf: „AGB: Stand … (Version n)“. Teilen-Menue teilt beide PDFs.
