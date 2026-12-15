@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-15 13:29] — Claude Code
+- **Was:** Deploy BF-133 auf der NAS geprueft (nur gelesen): `reel_telegram.py`, `bot.py`, `ffmpeg_ops.py` per MD5 gleich main; Bot nach Neustart mit frischem Herzschlag (13:26), Hintergrund-Jobs laufen. Verkleinern auf der NAS noch nicht beobachtet: naechstes Reel ueber 48 MiB.
+- **Warum:** CEO „Deploy und Neustart erledigt“ (2026-12-15).
+- **Betroffen:** `docs/bekannte-fehler.md`.
+
 ## [2026-12-15 13:21] — Claude Code
 - **Was:** Merge `ai/reel-telegram-groesse` nach main (BF-133: zu grosse Reels verkleinert per Telegram; Nachtlauf-Roadmap abgeschlossen). Deploy auf die NAS durch den CEO, Neustart `luna-telegram`.
 - **Warum:** CEO-Go fuer Merge und Deploy (2026-12-15).
