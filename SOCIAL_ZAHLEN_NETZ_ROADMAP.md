@@ -194,7 +194,21 @@ auch wenn sich nichts geaendert hat. Faellt ein Lauf aus, wird er **am selben Ta
   - *N6e TikTok bauen:* taeglicher Stand bzw. Tageswerte, Waechter und Abdeckung wie oben.
   - Gate je Etappe wie bei N1-N5 (Tests mit Gegenprobe, Readback auf der NAS, eine Woche ohne Luecke).
 - **CEO 2026-12-14 (N6a, TikTok):** Kontotyp laut App **privat** („personal account“, Hinweis auf Business-Verifizierung).
-  Damit Weg A ohne Wechsel moeglich; Weg B nur nach Wechsel auf Business (Musikbibliothek!). Entscheidung A/B offen.
+  Damit Weg A ohne Wechsel moeglich; Weg B nur nach Wechsel auf Business (Musikbibliothek!).
+- **CEO 2026-12-14: Go fuer Weg A** (privat bleiben, Trend-Sounds behalten; Empfehlung Claude).
+- **N6e gebaut 2026-12-14** (Branch `ai/social-netz-n6e`): `orchestrator/core/tiktok_zahlen.py`, Teil `tiktok` im Social-Lauf
+  (ohne Zugang „erledigt, nicht eingerichtet“, laeuft sofort nach Einrichtung erneut): `stand` je Tag (Follower, folgt, Likes,
+  Videoanzahl + Summen Aufrufe/Likes/Kommentare/Shares aller oeffentlichen Videos -- Summen nur bei vollstaendiger Liste),
+  `tag` = Differenz zweier aufeinanderfolgender Staende (neue Follower netto, neue Likes, Aufrufe, Kommentare, Shares),
+  `beitrag` je Video (Tagesstand bis 30 Tage), Texte/Vorschaubilder. „Erledigt“ = Konto erreichbar, Follower und vollstaendige
+  Videoliste gesichert. Token: TikTok tauscht den Refresh-Token bei jeder Erneuerung aus (alter sofort ungueltig) -> aktueller
+  Stand in `tiktok/zugang.json` (NAS, 600, nicht im Backup); TikTok liefert auch bei Erfolg `error.code = "ok"` (wird entfernt).
+  Zustimmung per `deploy/tiktok_oauth.py` (Desktop-App, PKCE mit hex-SHA-256 wie von TikTok verlangt, `localhost:8798/callback/`).
+  Luecken-Waechter: Reihe `tiktok/stand` ab dem ersten Tag (nicht nachholbar). Tests `test_tiktok_zahlen.py` (11), 9 Gegenproben rot.
+- **N6d (CEO, offen):** App „LUNA-OS“ bei developers.tiktok.com anlegen (Plattform Desktop, Login Kit + Display API, drei
+  Scopes, Redirect-URI `http://localhost:8798/callback/`); zuerst **Sandbox** mit dem eigenen Konto als Target User versuchen
+  (dann keine Pruefung noetig), sonst zur Pruefung einreichen (laut TikTok einige Tage bis zwei Wochen). Danach
+  `.venv/bin/python deploy/tiktok_oauth.py` und `force-recreate` von luna-telegram.
 - **CEO 2026-12-08 (N6a, Teil 1):** YouTube „klingt gut“ -- Anleitung fuer die Vorarbeiten erhalten (Kanal-Inhaber pruefen,
   zwei YouTube-Schnittstellen im Google-Projekt „LUNA“ aktivieren, zwei Lese-Rechte im Zustimmungsbildschirm eintragen). TikTok
   ist nach Einschaetzung des CEO bereits ein Business-Konto -- Pruefung durch den CEO in der App steht aus. Bau (N6c) erst nach

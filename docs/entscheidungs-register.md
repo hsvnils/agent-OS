@@ -401,6 +401,13 @@ genau passendem Betrag wird verbunden; sonst gebucht, Auslage bleibt offen (Zuor
 oder mit mehreren passenden Kennungen werden nicht angefasst. **Warum:** CEO 2026-12-15 nach der Schalke-Umbuchung (246 € als 200 € PayPal + 46 € Bankkonto, als
 Handbuchung erfasst, aber nicht mit der Auslage verbunden). **Umsetzung:** `core/ofc_ausgleich.py`,
 Tests `test_ofc_ausgleich.py`, `OFC_KASSE_ROADMAP.md` KA6.
+### 2026-12-14 — TikTok ueber das private Konto anbinden (Weg A), kein Wechsel auf Business
+
+**Was:** TikTok-Zahlen kommen ueber die Display API des privaten Kontos (Follower, Likes, Aufrufe je Video, taeglicher Stand);
+echte Tageswerte von TikTok (Weg B) gibt es nur fuer Business-Konten und werden bewusst nicht genutzt. **Warum:** Business-Konten
+duerfen nur die kommerzielle Musikbibliothek nutzen -- Trend-Sounds sind fuer Reels wichtiger als die zusaetzlichen Tageswerte
+(CEO-Go 2026-12-14 auf Empfehlung). Folge: verpasste Tage sind nicht nachholbar (Nachversuch + Waechter sichern ab).
+**Umsetzung:** `core/tiktok_zahlen.py`, `deploy/tiktok_oauth.py`, `SOCIAL_ZAHLEN_NETZ_ROADMAP.md` N6e.
 
 ### 2026-12-14 — Twitch-Zahlen vollautomatisch, ohne Handarbeit des CEO
 

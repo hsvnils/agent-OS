@@ -1785,6 +1785,16 @@ def _social_aufgaben(ctx, jetzt) -> dict:
         _mzw.pruefen("twitch", {k: v for k, v in tr["fehler"].items() if k not in ("abos", "bits")}, notify=_mzn)
         return _tz.lauf_ok(tr)
 
+    def tiktok():                                       # SOCIAL_ZAHLEN_NETZ N6e: eigenes Konto (privat), nur lesend
+        from ...core import tiktok_zahlen as _tk
+        if not _mz.aktiv(env) or not _tk.verfuegbar(env):
+            return True, "nicht eingerichtet"
+        kr = _tk.tiktok_lauf(meta(), _tk.TikTokAbruf(env, ROOT / "tiktok" / "zugang.json"), jetzt.date())
+        print(f"[tiktok] Stand {kr['stand'].get('follower')} Follower, {kr['tage_neu']} Tage, {kr['videos']} Videos "
+              f"({kr['videos_neu']} neue Staende)" + (f", Fehler bei {', '.join(sorted(kr['fehler']))}" if kr["fehler"] else ""), flush=True)
+        _mzw.pruefen("tiktok", kr["fehler"], notify=_mzn)
+        return _tk.lauf_ok(kr)
+
     def engagement():
         if not _mz.aktiv(env):
             return True, ""
@@ -1813,7 +1823,7 @@ def _social_aufgaben(ctx, jetzt) -> dict:
         return True, ""
 
     return {"reichweite": reichweite, "facebook": facebook, "instagram": instagram, "youtube": youtube,
-            "twitch": twitch, "engagement": engagement, "luecken": luecken}
+            "twitch": twitch, "tiktok": tiktok, "engagement": engagement, "luecken": luecken}
 
 
 def _start_social_loop(ctx) -> None:
@@ -1838,6 +1848,9 @@ def _start_social_loop(ctx) -> None:
                 from ...core.twitch_zahlen import verfuegbar as _tw_da
                 if _tw_da(ctx.secret_dict or {}):           # N7: dito fuer Twitch
                     st.neu_einrichten(status, jetzt.date().isoformat(), "twitch")
+                from ...core.tiktok_zahlen import verfuegbar as _tk_da
+                if _tk_da(ctx.secret_dict or {}):           # N6e: dito fuer TikTok
+                    st.neu_einrichten(status, jetzt.date().isoformat(), "tiktok")
                 if st.faellige_teile(status, jetzt):
                     erg = st.tageslauf(status, jetzt, _social_aufgaben(ctx, jetzt))
                     print("[social] " + ", ".join(f"{t} {'ok' if ok else 'offen: ' + f}" for t, (ok, f) in erg.items()), flush=True)
