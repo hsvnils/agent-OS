@@ -17,6 +17,12 @@ Eintragsformat:
 
 ## Eintraege
 
+### 2026-12-15 12:21 — Merge VERTRAGSWERK V4
+
+- **Was:** `ai/vertragswerk-v4` nach `main` gemergt (AGB am Angebot und an der Auftragsbestaetigung); Deploy durch den CEO offen.
+- **Warum:** CEO „Push gemacht, Go für Merge und Deploy“.
+- **Betroffen:** `main`, Container `luna-os`.
+
 ### 2026-12-15 12:19 — VERTRAGSWERK V4: AGB am Angebot und an der Auftragsbestaetigung
 
 - **Was:** Verweis „Es gelten unsere Allgemeinen Geschaeftsbedingungen (Stand …)“ im PDF und Belegblatt, AGB als PDF-Anhang
