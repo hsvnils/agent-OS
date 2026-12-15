@@ -248,7 +248,10 @@ def _reels_anbieten(token: str, chat_id) -> None:
             def bild_senden(tok, chat, bild, text):          # W3: Kontaktbogen nach dem Video
                 return _send_document(tok, chat, bild.name, bild.read_bytes(), text, methode="sendPhoto",
                                       feldname="photo", content_type="image/jpeg", timeout=60)
-            ids = anbieten(_reel_store(), token, str(chat_id), senden=senden, bild_senden=bild_senden)
+
+            def melden(text):                                # BF-133: kein stiller Ausfall nach dem letzten Versuch
+                _api(token, "sendMessage", {"chat_id": chat_id, "text": fuer_telegram(text)})
+            ids = anbieten(_reel_store(), token, str(chat_id), senden=senden, bild_senden=bild_senden, melden=melden)
             if ids:
                 print(f"[reel] per Telegram angeboten: {ids}", flush=True)
         except Exception as exc:

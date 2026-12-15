@@ -47,7 +47,7 @@ Wer: **CEO** = Schritt bei dir, **Claude** = Schritt bei mir, **beide** = erst d
 | S10 | A14: Exporte TikTok Studio / YouTube Studio (und Facebook) schicken, dann Import kalibrieren (Gate M3) | beide | `MONETARISIERUNG_ROADMAP.md` | Teil | ⏳ wartet auf Exporte |
 | S11 | BF-98: `.wslconfig` um `[wsl2]` / `memory=24GB` ergaenzen, `wsl --shutdown`; danach Dienste und 24 GB pruefen | beide | `FRONTDESK_BACKOFFICE_ROADMAP.md` | Teil | ⏳ Anleitung liegt vor |
 | S12 | Doppelte Rohvideos: Cloud-Sync-Richtung von `Dropbox-Medien` in DSM nachsehen, dann robusten Loesch-Mechanismus bauen (nur exakt gleiche SHA-256, je Paar eine Datei behalten, Trockenlauf zuerst; 33 Paare, 1,64 GB) | beide | F4 (`strategie/clip-doppel-2026-12-07.json`) | - | ⏳ wartet auf Cloud-Sync-Richtung |
-| S13 | Nachtlauf 08.12. pruefen (Toneffekte, Tabelle, Kontaktbogen), Wochenauswertung N4 am 15.12. (To-do A-2bfde83c) | Claude | `NACHTLAUF_MACO_ROADMAP.md` | schliesst | ⏳ |
+| S13 | Nachtlauf 08.12. pruefen (Toneffekte, Tabelle, Kontaktbogen), Wochenauswertung N4 am 15.12. (To-do A-2bfde83c) | Claude | `NACHTLAUF_MACO_ROADMAP.md` | schliesst | ✅ 2026-12-15 (abgeschlossen) |
 | S14 | Hoerabnahme Toneffekte am naechsten echten Reel, danach Gesamtabnahme | CEO | `CUTTER_ARBEITSWEISE_ROADMAP.md` | schliesst | ⏳ |
 | S15 | BF-117 Teil 2: Ursache des HTTP 500 beim ersten Instagram-Rueckblick (Container-Log noetig) | beide | BF-117 | - | ⏳ |
 | S16 | MZ6 am naechsten Kunden-Posting (To-do A-71c80e6b, 21.12.); Meta-Datenzugang erneuern 26.02.2027 (A-5f674957) | Claude | `META_ZAHLEN_ROADMAP.md` (abgeschlossen) | - | ⏳ Beobachtung |

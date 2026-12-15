@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-15 13:19] — Claude Code
+- **Was:** BF-133 behoben: Reels ueber 48 MiB gehen als verkleinerte, nachgemessene Kopie per Telegram raus (Facebook bekommt das Original), der echte Fehlergrund steht im Log, nach dem dritten Fehlversuch kommt eine Textmeldung. Probe am Reel vom 15.12.: 52,7 -> 43,0 MB, Original unveraendert. NACHTLAUF_MACO_ROADMAP abgeschlossen (auch Sammel S13).
+- **Warum:** CEO-Auftrag 2026-12-15 („Ja, Reel-Versand reparieren und Nachtlauf-Roadmap abschliessen“).
+- **Betroffen:** `orchestrator/core/reel_telegram.py`, `orchestrator/channels/telegram/bot.py`, `orchestrator/tests/test_reel_telegram.py`, `NACHTLAUF_MACO_ROADMAP.md`, `ROADMAP.md`, `SAMMEL_OFFEN_ROADMAP.md`, `docs/bekannte-fehler.md`, `docs/datenfluesse.md`.
+
 ## [2026-12-15 13:16] — Claude Code
 - **Was:** Kalender aufgeraeumt: 7 OFC- und 6 LUNA-Pruefungen zu Sammelterminen zusammengelegt (28.12. `A-704ab9f8`, 29.12. `A-e5ee93f2`, je 10 Uhr), woechentliche TikTok-Aufgabe beendet (laeuft automatisch), Restabrechnung Fantastic Frames am 31.12. in den Kalender. Faellige Pruefungen vom 15.12. ausgefuehrt (nur gelesen): U3/U4-Gate bestanden; Nachtlauf N4 bestanden (Abschluss = CEO); Social-Zahlen lueckenlos, Story-Laeufe mit Luecke 10./11.12., Nachpruefung 19.12.; Instagram 08.-14.12. = 10 Beitraege, davon 3 Reels. Neuer Fehler BF-133: Reel ueber 50 MiB kommt nicht per Telegram an.
 - **Warum:** CEO-Auftrag 2026-12-15 („Ja, so umsetzen, danach weiter mit den Pruefungen“).
