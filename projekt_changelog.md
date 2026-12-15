@@ -17,6 +17,12 @@ Eintragsformat:
 
 ## Eintraege
 
+### 2026-12-15 11:25 — Deploy OFC KA7 geprueft
+
+- NAS: `ofc_bewegung.py`, `ofc_store.py`, `ofc_ablage.py`, `app.py`, `bot.py` = main. Bot-Abruf 10 min alt (Grenze 45),
+  0 unzugestellt; Kassenbuch antwortet (Stand 231,39 €, offene Auslagen 660 €). Erste echte Rueckfrage ab 16.12. beobachten.
+
+
 ### 2026-12-15 11:22 — Merge OFC KA7 (PayPal-Bewegungen, Telegram-Rueckfrage)
 
 - `ai/ofc-bewegungen` nach main gemergt (CEO-Go). Deploy: Code-Sync + Neustart luna-os und luna-telegram.
