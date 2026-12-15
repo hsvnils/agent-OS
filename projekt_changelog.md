@@ -17,6 +17,12 @@ Eintragsformat:
 
 ## Eintraege
 
+### 2026-12-15 11:39 — TikTok N6e auf aktuellen main uebertragen
+
+- `c9f8b6f` (TikTok Weg A) kollidierte mit main (Changelog/Register) -> neu auf `ai/tiktok-n6e` uebertragen, beide Seiten
+  behalten; alter Branch `ai/social-netz-n6e` (nie gepusht) geloescht.
+
+
 ### 2026-12-15 11:38 — OFC-Kasse mit PayPal-Guthaben abgeglichen (214,73 €)
 
 - CEO-Blick in die App: 214,73 €, Kassenbuch 231,39 €. Aktivitaeten-Export 24.11.-15.12. (nur gelesen, NICHT importiert --
