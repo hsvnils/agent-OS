@@ -17,6 +17,14 @@ Eintragsformat:
 
 ## Eintraege
 
+### 2026-12-15 11:48 — Deploy TikTok N6e geprueft
+
+- NAS: `tiktok_zahlen.py`, `social_tageslauf.py`, `bot.py` = main. TikTok bis zum Zugang „nicht eingerichtet“.
+- CEO legt die TikTok-App an (Einzelperson); Angaben: Website https://hanserautisch.de, Nutzungsbedingungen
+  /nutzungsbedingungen, Datenschutz /datenschutz (beide Seiten erreichbar); Redirect-URI gehoert in Login Kit, nicht ins
+  Website-Feld.
+
+
 ### 2026-12-15 11:43 — Merge TikTok N6e (Weg A)
 
 - `ai/tiktok-n6e` nach main gemergt (CEO-Go). Deploy: Code-Sync + Neustart luna-telegram. Zugang folgt (CEO legt die
