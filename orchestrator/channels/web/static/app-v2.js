@@ -316,6 +316,13 @@ function zweispaltigeListen(wurzel) {
    sie hoch ist). Ab 621 px (iPad 2 Spalten, Rechner automatisch); auf dem iPhone eine Spalte ohne Mauerwerk. Gekuerzte Texte
    (.v2-kuerzen) zeigen „mehr …“ nur, wenn wirklich etwas abgeschnitten ist. */
 const MAUER_ZEILE = 8, MAUER_ABSTAND = 16;
+/* BF-134: waechst eine Karte nach dem Aufbau (Video/Bild laedt, Textfeld gezogen), wird sie neu vermessen -- sonst liegt die
+   naechste Karte darueber und verdeckt z. B. „Freigeben“. Die Hoehe haengt nicht an der Spanne (align-items: start), keine Schleife. */
+function mauerSpanne(c) {
+  c.style.gridRowEnd = c.parentElement && c.parentElement.classList.contains("v2-mauer")
+    ? "span " + Math.ceil((c.getBoundingClientRect().height + MAUER_ABSTAND) / (MAUER_ZEILE + MAUER_ABSTAND)) : "";
+}
+const MAUER_WAECHTER = "ResizeObserver" in window ? new ResizeObserver(es => es.forEach(e => mauerSpanne(e.target))) : null;
 function mauerwerk(wurzel) {
   (wurzel || document).querySelectorAll("#v2-app .v2-kuerzen").forEach(t => {
     const k = t.nextElementSibling; if (k && k.classList.contains("v2-mehr")) k.hidden = !t.classList.contains("offen") && t.scrollHeight <= t.clientHeight + 2;
@@ -323,8 +330,8 @@ function mauerwerk(wurzel) {
   (wurzel || document).querySelectorAll("#v2-app .v2-cards").forEach(g => {
     const an = !SCHMAL.matches; g.classList.toggle("v2-mauer", an);
     [...g.children].forEach(c => {
-      c.style.gridRowEnd = "";
-      if (an) c.style.gridRowEnd = "span " + Math.ceil((c.getBoundingClientRect().height + MAUER_ABSTAND) / (MAUER_ZEILE + MAUER_ABSTAND));
+      mauerSpanne(c);
+      if (MAUER_WAECHTER) MAUER_WAECHTER.observe(c);
     });
   });
 }
@@ -5407,7 +5414,7 @@ async function renderReels() {
     const wartet = r.status === "wartet", postbar = r.status === "freigegeben" || r.status === "fehler";
     return `<div class="v2-card"><div class="v2-card-h"><span class="v2-badge ${badge[r.status] || "neutral"}">${lbl[r.status] || esc(r.status)}</span><b>${esc(r.thema || "Reel")}</b> <small>${esc(r.datum || "")}${r.dauer_sek ? " · " + r.dauer_sek + "s" : ""}</small></div>
     ${r.video_geloescht ? `<div class="v2-sub" style="margin:8px 0">🗑 Video gelöscht (${r.status === "verfallen" ? "verfallen" : "abgelehnt"}, nach 14 Tagen) – Text und Daten bleiben erhalten.</div>`
-      : `<video src="/api/reel/${esc(r.id)}/video" controls playsinline preload="metadata" style="width:100%;max-height:60vh;border-radius:12px;background:#000;margin:8px 0"></video>`}
+      : `<video src="/api/reel/${esc(r.id)}/video" controls playsinline preload="metadata" style="width:100%;aspect-ratio:9/16;max-height:60vh;border-radius:12px;background:#000;margin:8px 0"></video>`}
     ${wartet && verfaelltAm(r) ? `<div class="v2-sub">⏳ verfällt am ${esc(datumDe(verfaelltAm(r)))}, wenn du nicht entscheidest</div>` : ""}
     <div class="v2-sub">Text fürs Video (wird so gepostet – kurz halten):</div>
     <textarea id="cap-${esc(r.id)}" rows="2" maxlength="180" ${wartet ? "" : "readonly"} style="width:100%;resize:vertical;font:inherit">${esc(r.caption || "")}</textarea>

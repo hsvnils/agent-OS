@@ -185,9 +185,16 @@ class TestF6Karten(unittest.TestCase):
     def test_2_mauerwerk(self):
         f = _funktion("mauerwerk")
         self.assertIn("const an = !SCHMAL.matches;", f)                               # iPhone ohne Mauerwerk
-        self.assertIn('c.style.gridRowEnd = "span " + Math.ceil((c.getBoundingClientRect().height + MAUER_ABSTAND) / (MAUER_ZEILE + MAUER_ABSTAND));', f)
+        self.assertIn("mauerSpanne(c);", f)
+        self.assertIn('"span " + Math.ceil((c.getBoundingClientRect().height + MAUER_ABSTAND) / (MAUER_ZEILE + MAUER_ABSTAND))', _funktion("mauerSpanne"))
         self.assertIn("#v2-app .v2-cards.v2-mauer { grid-auto-rows: 8px; grid-auto-flow: row dense; row-gap: 16px; align-items: start; }", CSS)
         self.assertIn("mauerwerk(a); }", JS)
+
+    def test_2b_karte_waechst_nach_dem_aufbau(self):
+        """BF-134: Video laedt nach -> Karte neu vermessen, sonst verdeckt die naechste Karte den Freigabe-Knopf."""
+        self.assertIn("new ResizeObserver(es => es.forEach(e => mauerSpanne(e.target)))", JS)
+        self.assertIn("MAUER_WAECHTER.observe(c)", _funktion("mauerwerk"))
+        self.assertIn("aspect-ratio:9/16;max-height:60vh", _funktion("renderReels"))        # Platz von Anfang an
 
     def test_3_ipad_zwei_spalten_und_umbruch(self):
         self.assertIn("@media (min-width: 621px) and (max-width: 1000px) { #v2-app .v2-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }", CSS)
