@@ -17,6 +17,14 @@ Eintragsformat:
 
 ## Eintraege
 
+### 2026-12-15 13:03 — VERTRAGSWERK V3: Preisliste und Vorlage Version 3 auf der NAS
+
+- **Was:** Katalog-Text „mit bis zu zwei Freigabeschleifen“ -> „mit einer Korrekturschleife“ (nur dieser Text, Preise
+  unveraendert); Vorlage Kooperation Version 3 als **Entwurf** angelegt (Schlussbestimmungen am Ende, Ort/Datum nur bei den
+  Unterschriften). In Kraft bleibt Version 2, bis der CEO Version 3 auf „geprueft“ setzt.
+- **Warum:** CEO „1 bis 4 wie empfohlen“.
+- **Betroffen:** NAS `buchhaltung/katalog.json`, Kette (`katalog_geaendert`, `vertrag_vorlage_version`).
+
 ### 2026-12-15 13:01 — VERTRAGSWERK V3: Kooperationsvertrag je Auftrag
 
 - **Was:** Vertrag aus der geprueften Vorlage je Auftrag (Vorschau, Senden einzeln oder mit der AB, AGB immer dabei,
