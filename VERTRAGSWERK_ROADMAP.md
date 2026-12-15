@@ -5,7 +5,7 @@
 - Basiscommit: `6636d02`
 - Naechster Schritt: V2 erledigt 2026-12-14 -- AGB, Kooperation, Nutzungsrechte, NDA je Version 2 auf „geprueft“ (Pruefer
   „CEO (Freigabe ohne Anwaltspruefung)“, Datum 2026-12-07, CEO-Go Sammel S06), in Kraft. V4 (AGB am Angebot/AB)
-  gebaut 2026-12-15 (CEO-Go), Merge/Deploy offen. Danach V3 (Vertrag je Auftrag), zuerst mit Beispielen. Einwilligung (v1) gehoert zu EINWILLIGUNG_AUFNAHMEN.
+  live 2026-12-15 (CEO-Go). Danach V3 (Vertrag je Auftrag), zuerst mit Beispielen. Einwilligung (v1) gehoert zu EINWILLIGUNG_AUFNAHMEN.
 - Hinweis: Diese Roadmap ist ein geplanter Ablauf und wird nur durch einen ausdruecklichen CEO-Auftrag zur
   aktuellen Arbeit. Sie aktiviert keine Umsetzung automatisch.
 
@@ -75,7 +75,7 @@ AGB am Angebot (CEO-Entscheidung 2026-10-05).
 ## Etappe V4: AGB am Angebot und an der Auftragsbestaetigung
 
 - Status: gebaut 2026-12-15 (Branch `ai/vertragswerk-v4`; Beispiel-PDFs und Gerichtsstand Tangstedt vom CEO freigegeben),
-  Merge/Deploy offen
+  live 2026-12-15
 - Umsetzung: `core/agb_anhang.py` (Verweis, PDF, Anhang), `AngebotStore.agb` / `AuftragBuch.agb` (welche Fassung gilt),
   Feld `agb` {version, stand, titel} in `angebot_pdf_abgelegt` / `auftrag_pdf_abgelegt`.
 - Regeln: Entwurf = geltende gepruefte Fassung; mit dem abgelegten PDF festgeschrieben (erneutes Senden gleich);

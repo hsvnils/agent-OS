@@ -17,6 +17,14 @@ Eintragsformat:
 
 ## Eintraege
 
+### 2026-12-15 12:30 — Deploy VERTRAGSWERK V4 geprueft
+
+- **Was:** 8 Dateien auf der NAS per MD5 gleich `main`, `app-v2.js` v270, AGB-PDF abrufbar; Angebots-Entwurf zeigt die AGB,
+  angenommene/abgelehnte Angebote unveraendert. Befund: zwei gelieferte direkte Auftraege ohne versendete AB zeigen im
+  Belegblatt die AGB -- Korrektur auf `ai/vertragswerk-v4-fix`.
+- **Warum:** CEO „Deploy und Neustart erledigt“.
+- **Betroffen:** NAS (nur gelesen), `VERTRAGSWERK_ROADMAP.md`, `ROADMAP.md`, `SAMMEL_OFFEN_ROADMAP.md`.
+
 ### 2026-12-15 12:21 — Merge VERTRAGSWERK V4
 
 - **Was:** `ai/vertragswerk-v4` nach `main` gemergt (AGB am Angebot und an der Auftragsbestaetigung); Deploy durch den CEO offen.
