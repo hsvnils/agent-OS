@@ -17,6 +17,12 @@ Eintragsformat:
 
 ## Eintraege
 
+### 2026-12-15 11:43 — Merge TikTok N6e (Weg A)
+
+- `ai/tiktok-n6e` nach main gemergt (CEO-Go). Deploy: Code-Sync + Neustart luna-telegram. Zugang folgt (CEO legt die
+  TikTok-App an, Developer-Konto mit derselben Mail angelegt).
+
+
 ### 2026-12-15 11:39 — TikTok N6e auf aktuellen main uebertragen
 
 - `c9f8b6f` (TikTok Weg A) kollidierte mit main (Changelog/Register) -> neu auf `ai/tiktok-n6e` uebertragen, beide Seiten
