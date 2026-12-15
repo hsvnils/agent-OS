@@ -24,7 +24,7 @@ from .beleg_pdf import (HINWEIS_19, beleg_pdf, cent, datum_de, eur, hanserautisc
 from .buchhaltung import Buchhaltung, jetzt
 from .katalog import OMR, kalkulation_texte, tkp_preis
 from .kunden import KundenStore
-from . import tkp_abrechnung
+from . import agb_anhang, tkp_abrechnung
 from . import zahlungsbedingungen as zb
 
 STATUS = ("entwurf", "versendet", "angenommen", "abgelehnt")
@@ -427,7 +427,8 @@ class AngebotStore:
                 a["verlauf"].append(spur | {"felder": sorted(d.get("felder", {}))})
             elif t == "angebot_pdf_abgelegt":
                 a = out[d["nummer"]]
-                a["pdfs"].append({k: d.get(k) for k in ("pfad", "sha256", "inhalt", "entwurf_id", "an")} | {"ts": e["ts"]})
+                a["pdfs"].append({k: d.get(k) for k in ("pfad", "sha256", "inhalt", "entwurf_id", "an")} | {"ts": e["ts"]}
+                                 | ({"agb": d["agb"]} if d.get("agb") else {}))       # VERTRAGSWERK V4
                 a["verlauf"].append(spur | {"an": d.get("an", "")})
             elif t == "angebot_antwort":                     # Kundenantwort im Mailverlauf (Etappe 4 Google-Konto)
                 a = out[d["nummer"]]
@@ -591,16 +592,28 @@ class AngebotStore:
             return {"geaendert": []}
         return {"geaendert": sorted(diff)}
 
+    def agb(self, a: dict) -> dict | None:
+        """VERTRAGSWERK V4: AGB-Version dieses Angebots -- Entwurf: die geltende gepruefte; versendet: die mit dem PDF
+        festgeschriebene (Angebote von vor V4 haben keine und bleiben so)."""
+        from .vertraege import VertragStore
+        if a["status"] == "entwurf":
+            return agb_anhang.aktuell(VertragStore(self.bh))
+        pfad = self._gesendet_pfad(a)
+        return next((p.get("agb") for p in reversed(a.get("pdfs") or []) if p["pfad"] == pfad), None) if pfad else None
+
     def teile(self, a: dict, firmendaten: dict) -> dict:
         """Texte und Kopfdaten fuer PDF und Belegblatt (DIGITALER_BELEG D2) -- je Layout wie im PDF."""
         f = self.kunden.firma(a["firma"]) or {}
         ap = next((x for x in f.get("ansprechpartner_liste", []) if x["nummer"] == a.get("ansprechpartner")), None)
+        agb = self.agb(a)
         hinweise = ([HINWEIS_19] + ware_hinweis(a["summe_cent"], a.get("ware"))
                     + [x for x in [tkp_abrechnung.angebot_text(a), zb.text(a.get("zahlung"), a["geld_cent"],
                                                                            basis_cent=a.get("vorkasse_basis_cent"))] if x]
-                    + [f"Dieses Angebot ist gültig bis {datum_de(a['gueltig_bis'])}."])
+                    + [f"Dieses Angebot ist gültig bis {datum_de(a['gueltig_bis'])}."]
+                    + [x for x in [agb_anhang.verweis(agb)] if x])
         infos = [("Datum", datum_de(a["datum"])), ("Angebot", a["nummer"]), ("Gültig bis", datum_de(a["gueltig_bis"])),
                  ("Kundennummer", a["firma"])] + ([("Version", str(a["fassung"]))] if int(a.get("fassung") or 1) > 1 else [])
+        infos += [("AGB", agb_anhang.anzeige(agb))] if agb else []                  # nur Belegblatt (V4)
         if a["layout"] == "hanserautisch":
             b = a.get("bloecke") or _bloecke({})
             texte = kalkulation_texte(b, formate=a["positionen"], tkp_zeigen=b.get("tkp_zeigen", True),
@@ -648,7 +661,8 @@ class AngebotStore:
             hinweise=[HINWEIS_19] + ware_hinweis(a["summe_cent"], a.get("ware"))
             + [x for x in [tkp_abrechnung.angebot_text(a)] if x]
             + [zb.text(a.get("zahlung"), a["geld_cent"], basis_cent=a.get("vorkasse_basis_cent")),
-               f"Dieses Angebot ist gültig bis {datum_de(a['gueltig_bis'])}."],
+               f"Dieses Angebot ist gültig bis {datum_de(a['gueltig_bis'])}."]
+            + [x for x in [agb_anhang.verweis(self.agb(a))] if x],
             gesamt_label=a["summen"].get("gesamt_label", "Gesamtbetrag"),
             schluss=schluss, link=_link(a))
 
@@ -676,18 +690,21 @@ class AngebotStore:
             fuss_zusatz=" ".join(x for x in ware_hinweis(a["summe_cent"], a.get("ware"))
                                  + [tkp_abrechnung.angebot_text(a),
                                     zb.text(a.get("zahlung"), a["geld_cent"], basis_cent=a.get("vorkasse_basis_cent")),
-                                    f"Dieses Angebot ist gültig bis {datum_de(a['gueltig_bis'])}."] if x),
+                                    f"Dieses Angebot ist gültig bis {datum_de(a['gueltig_bis'])}.",
+                                    agb_anhang.verweis(self.agb(a))] if x),
             praesentation=_link(a))
 
     def pdf_ablegen(self, nummer: str, pdf: bytes, *, an: str = "", entwurf_id: str = "", von: str = "") -> dict:
         a = self.angebot(nummer)
         if not a:
             raise KeyError(nummer)
+        agb = self.agb(a)                                       # V4: Version mit dem PDF festschreiben
         ev = self.bh.beleg_ablegen(pdf, f"Angebot_{a['nummer']}.pdf", jahr=int(a["datum"][:4]), art="geschaeftsbrief",
                                    bezug=a["nummer"], von=von)
         d = ev["daten"]
         self.bh.erfassen("angebot_pdf_abgelegt", {"nummer": a["nummer"], "pfad": d["pfad"], "sha256": d["sha256"],
-                                                   "inhalt": a["inhalt"], "an": an, "entwurf_id": entwurf_id}, von=von)
+                                                   "inhalt": a["inhalt"], "an": an, "entwurf_id": entwurf_id}
+                         | ({"agb": agb} if agb else {}), von=von)
         return {"pfad": d["pfad"], "sha256": d["sha256"]}
 
     def erinnerungen_ergaenzen(self, nummer: str, termine: list[dict], *, von: str = "") -> None:
@@ -706,9 +723,13 @@ class AngebotStore:
         """TEXTBAUSTEINE T5: bereits versendetes Angebot erneut geschickt (Nachfassen) -- Status und Erinnerungen bleiben."""
         self.bh.erfassen("angebot_erneut_gesendet", {"nummer": nummer, "mail": mail}, von=von)
 
+    @staticmethod
+    def _gesendet_pfad(a: dict) -> str:
+        return a.get("versendet_pdf") or next((p["pfad"] for p in reversed(a.get("pdfs") or []) if p.get("inhalt") == a.get("inhalt")), "")
+
     def gesendetes_pdf(self, a: dict) -> bytes:
         """Das eingefrorene, beim Versand abgelegte PDF (T5)."""
-        pfad = a.get("versendet_pdf") or next((p["pfad"] for p in reversed(a.get("pdfs") or []) if p.get("inhalt") == a.get("inhalt")), "")
+        pfad = self._gesendet_pfad(a)
         if not pfad:
             raise ValueError("Kein abgelegtes PDF zu diesem Angebot gefunden.")
         return (self.bh.dir / pfad).read_bytes()

@@ -3642,7 +3642,7 @@ def auftrag_versandvorschau(nummer: str, vorlage: str = ""):
                                       signatur=tb["signatur"], kunde=_kunde_name(d["auftrag"].get("firma")))
     vs = _versand_absender()
     return {"an": d["mail_an"], "adressen": _adressen(d["auftrag"].get("firma")), "betreff": betreff, "text": text, "pdf": f"Auftragsbestaetigung_{d['auftrag']['nummer']}.pdf",
-            "absender": vs["absender"], "google": d["google"] if vs["bereit"] is None else vs["bereit"], "versand_kanal": vs["kanal"]} | tb["auswahl"]
+            "absender": vs["absender"], "google": d["google"] if vs["bereit"] is None else vs["bereit"], "versand_kanal": vs["kanal"]} | _agb_vorschau("auftrag", d["auftrag"]["nummer"]) | tb["auswahl"]
 
 
 @app.post("/api/crm/auftraege/{nummer}/senden")
@@ -3674,7 +3674,8 @@ async def auftrag_senden(nummer: str, request: Request):
             raise ValueError("Google ist nicht verbunden -- Senden nicht moeglich.")
         pdf = ab.pdf(a["nummer"], fd)
         r = g.mail_senden(an, betreff, text, bestaetigt=True, absender_name=ABSENDER_NAME,
-                          anhaenge=[(f"Auftragsbestaetigung_{a['nummer']}.pdf", pdf, "application/pdf")])
+                          anhaenge=[(f"Auftragsbestaetigung_{a['nummer']}.pdf", pdf, "application/pdf")]
+                          + _agb_anhang("auftrag", a["nummer"]))
         if not r.get("ok"):
             raise ValueError(r.get("hinweis") or "Senden fehlgeschlagen.")
         ab.pdf_ablegen(a["nummer"], pdf, an=an, von=_von(request))
@@ -5331,7 +5332,8 @@ async def angebot_mailentwurf(nummer: str, request: Request):
             raise ValueError("Google ist nicht verbunden -- Mail-Entwurf nicht moeglich.")
         pdf = st.pdf(a["nummer"], fd)
         betreff, text = angebot_mail_text(a, d["firma"], d["ansprechpartner"], fd)
-        r = g.mail_entwurf(an, betreff, text, anhaenge=[(f"Angebot_{a['nummer']}.pdf", pdf, "application/pdf")])
+        r = g.mail_entwurf(an, betreff, text, anhaenge=[(f"Angebot_{a['nummer']}.pdf", pdf, "application/pdf")]
+                           + _agb_anhang("angebot", a["nummer"]))
         if not r.get("ok"):
             raise ValueError(r.get("hinweis") or "Gmail-Entwurf fehlgeschlagen.")
         abl = st.pdf_ablegen(a["nummer"], pdf, an=an, entwurf_id=r.get("entwurf_id", ""), von=_von(request))
@@ -5357,6 +5359,8 @@ async def angebot_versendet(nummer: str, request: Request):
             if not _firmendaten():
                 raise ValueError("Firmendaten fehlen (buchhaltung/firmendaten.json auf der NAS).")
             pdf = _angebot_pdf_ablegen(st, a, an="", entwurf_id="", von=_von(request))["pfad"]
+            if st.agb(a):                                        # selbst verschickt: die Beilage nicht vergessen
+                hinweise.append("Das Angebot verweist auf die AGB – bitte das AGB-PDF mitschicken (Vorschau „Senden“).")
             if a["pdfs"]:
                 hinweise.append("Inhalt wurde nach dem letzten Mail-Entwurf geaendert -- aktueller Stand wurde abgelegt.")
         termine, weitere = _als_versendet(st, a, pdf=pdf, von=_von(request))
@@ -5922,6 +5926,46 @@ def _kunde_name(firma: str) -> str:
 _MAIL_ARTEN = ("angebot", "auftrag", "rechnung", "mahnung", "bericht", "konzept")
 
 
+def _agb_version(art: str, nummer: str) -> dict | None:
+    """VERTRAGSWERK V4: festgeschriebene bzw. geltende AGB-Version zu Angebot/Auftrag (andere Belege: keine)."""
+    st = {"angebot": _angebote, "auftrag": _auftraege}.get(art)
+    if not st:
+        return None
+    st = st()
+    a = st.angebot(nummer) if art == "angebot" else st.auftrag(nummer)
+    if not a:
+        raise KeyError(nummer)
+    return st.agb(a)
+
+
+def _agb_anhang(art: str, nummer: str) -> list[tuple[str, bytes, str]]:
+    from ...core import agb_anhang
+    return agb_anhang.anhang(_vertraege(), _agb_version(art, nummer), _firmendaten(), kunden_store.bh.dir / "logo.jpg")
+
+
+def _agb_vorschau(art: str, nummer: str) -> dict:
+    """Zweite Anhang-Zeile der Versandvorschau (leer ohne gepruefte AGB)."""
+    from ...core import agb_anhang
+    agb = _agb_version(art, nummer)
+    return {"agb": {"name": agb_anhang.dateiname(agb), "text": f"AGB (Stand {agb_anhang.stand_de(agb['stand'])})",
+                    "url": f"/api/crm/agb/{art}/{nummer}/pdf"} if agb else None}
+
+
+@app.get("/api/crm/agb/{art}/{nummer}/pdf")
+def agb_pdf(art: str, nummer: str):
+    from urllib.parse import quote
+    try:
+        anh = _agb_anhang(art, nummer)
+    except KeyError:
+        anh = []
+    except ValueError as exc:
+        raise HTTPException(status.HTTP_409_CONFLICT, str(exc))
+    if not anh:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "keine AGB zu diesem Beleg")
+    return Response(anh[0][1], media_type="application/pdf", headers={
+        "Content-Disposition": f'inline; filename="{anh[0][0]}"', "X-Dateiname": quote(anh[0][0])})
+
+
 def _beleg_pdf(art: str, nummer: str) -> tuple[str, bytes]:
     """PDF genau wie beim Senden (Gmail-Weg) -- fuer Teilen-Menue und .eml-Entwurf (TEXTBAUSTEINE T3)."""
     fd = _firmendaten()
@@ -5993,12 +6037,13 @@ async def mailentwurf_eml(art: str, nummer: str, request: Request):
         raise HTTPException(status.HTTP_400_BAD_REQUEST, "Betreff und Text sind Pflicht.")
     try:
         anhang = _beleg_pdf(art, nummer)
+        agb = [x[:2] for x in _agb_anhang(art, nummer)]
     except KeyError:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "unbekannter Beleg")
     except ValueError as exc:
         raise HTTPException(status.HTTP_409_CONFLICT, str(exc))
     name = anhang[0].rsplit(".", 1)[0] + ".eml"
-    return Response(eml(_an(body, pruefen=False), betreff, text, anhang), media_type="message/rfc822",
+    return Response(eml(_an(body, pruefen=False), betreff, text, anhang, *agb), media_type="message/rfc822",
                     headers={"Content-Disposition": f"attachment; filename*=UTF-8''{quote(name)}"})
 
 
@@ -6030,7 +6075,7 @@ def angebot_versandvorschau(nummer: str, vorlage: str = ""):
     vs = _versand_absender()
     return {"an": d["mail_an"], "adressen": _adressen(a.get("firma")), "betreff": betreff, "text": text, "pdf": f"Angebot_{a['nummer']}.pdf",
             "absender": vs["absender"], "google": d["google"] if vs["bereit"] is None else vs["bereit"], "versand_kanal": vs["kanal"],
-            "status": a["status"]} | tb["auswahl"]
+            "status": a["status"]} | _agb_vorschau("angebot", a["nummer"]) | tb["auswahl"]
 
 
 @app.get("/api/crm/angebote/{nummer}/mail/{message_id}")
@@ -6084,8 +6129,9 @@ async def angebot_senden(nummer: str, request: Request):
         if not g.verfuegbar():
             raise ValueError("Google ist nicht verbunden -- Senden nicht moeglich.")
         pdf = st.gesendetes_pdf(a) if erneut else st.pdf(a["nummer"], fd)
+        agb = _agb_anhang("angebot", a["nummer"])                 # V4: gleiche Version wie im PDF
         r = g.mail_senden(an, betreff, text, bestaetigt=True, absender_name=ABSENDER_NAME,
-                          anhaenge=[(f"Angebot_{a['nummer']}.pdf", pdf, "application/pdf")])
+                          anhaenge=[(f"Angebot_{a['nummer']}.pdf", pdf, "application/pdf")] + agb)
         if not r.get("ok"):
             raise ValueError(r.get("hinweis") or "Senden fehlgeschlagen.")
         if erneut:

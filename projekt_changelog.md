@@ -17,6 +17,16 @@ Eintragsformat:
 
 ## Eintraege
 
+### 2026-12-15 12:19 — VERTRAGSWERK V4: AGB am Angebot und an der Auftragsbestaetigung
+
+- **Was:** Verweis „Es gelten unsere Allgemeinen Geschaeftsbedingungen (Stand …)“ im PDF und Belegblatt, AGB als PDF-Anhang
+  auf allen Versandwegen (LUNA-Mail, Gmail-Entwurf, .eml, Teilen-Menue); nur gepruefte Fassung, beim Senden am Beleg
+  festgeschrieben, AB uebernimmt die Fassung des Angebots, alte Belege unveraendert. Neuer Endpunkt
+  `GET /api/crm/agb/<art>/<nr>/pdf`. 9 Tests, 15 Gegenproben rot. Merge/Deploy offen.
+- **Warum:** CEO „PDFs passen, Gerichtsstand Tangstedt, Go für V4“.
+- **Betroffen:** `core/agb_anhang.py` (neu), `core/angebote.py`, `core/beauftragung.py`, `core/textbausteine.py`, Web-App
+  (`app-v2.js` v270), `tests/test_agb_anhang.py`, Roadmap, Register, Datenfluesse, UI.md.
+
 ### 2026-12-15 12:08 — TikTok N6e live (Sandbox)
 
 - CEO hat die TikTok-App „LUNA-OS“ angelegt (Einzelperson, Desktop, Login Kit, Scopes user.info.basic/stats, video.list),

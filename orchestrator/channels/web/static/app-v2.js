@@ -3656,7 +3656,7 @@ async function abSendenVorschau(nr) {
     ${empfBaustein("abs", v)}
     <label class="v2-feld"><small>Betreff *</small><input id="abs-betreff" value="${esc(v.betreff)}"></label>
     <label class="v2-feld"><small>Text *</small><textarea id="abs-text" class="v2-inp" rows="9">${esc(v.text)}</textarea></label>
-    <div class="v2-kv"><span>Anhang</span><a href="/api/crm/auftraege/${encodeURIComponent(nr)}/pdf" target="_blank" rel="noopener">📎 ${esc(v.pdf)}</a></div>${mailBlock("auftrag", nr, v)}
+    <div class="v2-kv"><span>Anhang</span><a href="/api/crm/auftraege/${encodeURIComponent(nr)}/pdf" target="_blank" rel="noopener">📎 ${esc(v.pdf)}</a></div>${agbZeile(v)}${mailBlock("auftrag", nr, v)}
     <div class="v2-card-actions"><button class="v2-btn pri" data-act="ab-senden-jetzt" data-id="${esc(nr)}" ${sendSperre(v)}>✉️ Jetzt senden</button><button class="v2-btn" data-act="ab-senden-abbruch">Abbrechen</button></div>
     <div id="abs-msg" class="v2-msg"></div></div>`;
   box.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -3694,7 +3694,7 @@ async function anSendenVorschau(nr, erneut) {
     ${empfBaustein("as", v)}
     <label class="v2-feld"><small>Betreff *</small><input id="as-betreff" value="${esc(v.betreff)}"></label>
     <label class="v2-feld"><small>Text * (Signatur anpassbar)</small><textarea id="as-text" class="v2-inp" rows="10">${esc(v.text)}</textarea></label>
-    <div class="v2-kv"><span>Anhang</span><a href="/api/crm/angebote/${encodeURIComponent(nr)}/pdf" target="_blank" rel="noopener">📎 ${esc(v.pdf)}</a></div>${mailBlock("angebot", nr, v, erneut)}
+    <div class="v2-kv"><span>Anhang</span><a href="/api/crm/angebote/${encodeURIComponent(nr)}/pdf" target="_blank" rel="noopener">📎 ${esc(v.pdf)}</a></div>${agbZeile(v)}${mailBlock("angebot", nr, v, erneut)}
     <div class="v2-card-actions"><button class="v2-btn pri" data-act="an-senden-jetzt" data-id="${esc(nr)}" ${erneut ? 'data-val="erneut"' : ""} ${sendSperre(v)}>✉️ Jetzt senden</button><button class="v2-btn" data-act="an-senden-abbruch">Abbrechen</button></div>
     <div id="as-msg" class="v2-msg"></div>
     <small class="v2-sub">${erneut ? "„Jetzt senden“ geht aus LUNAs Google-Konto raus; Status und Erinnerungen bleiben unverändert, die Mail steht im Verlauf." : "Geht aus LUNAs Google-Konto raus. Danach ist das Angebot „versendet“ (nicht mehr änderbar), die Erinnerungen werden angelegt, Antworten des Kunden erscheinen hier und kommen per Telegram."}</small></div>`;
@@ -3754,6 +3754,8 @@ function empfSync(px) {
 }
 document.addEventListener("input", (e) => { const b = e.target.closest && e.target.closest(".v2-empf"); if (b) empfSync(b.dataset.px); });
 document.addEventListener("change", (e) => { const b = e.target.closest && e.target.closest(".v2-empf"); if (b) empfSync(b.dataset.px); });
+/* VERTRAGSWERK V4: zweite Anhang-Zeile, wenn gepruefte AGB zum Beleg gehoeren */
+const agbZeile = (v) => v.agb ? `<div class="v2-kv"><span>Anhang</span><a href="${esc(v.agb.url)}" target="_blank" rel="noopener" title="${esc(v.agb.name)}">📎 ${esc(v.agb.text)}</a></div>` : "";
 const MP_DATEI = {};
 const MP_APPLE = /iPhone|iPad|Macintosh/.test(navigator.userAgent);
 const MP_ERNEUT = {};
@@ -3762,7 +3764,7 @@ function mailBlock(art, nr, v, erneut) {
   MP_ERNEUT[art + "|" + nr] = !!erneut;
   const wahl = vl.length > 1 ? `<label class="v2-feld"><small>Textvorlage</small><select class="v2-inp v2-mp-vorlage" data-art="${esc(art)}" data-nr="${esc(nr)}">${vl.map(x => `<option value="${esc(x.id)}" ${x.id === v.vorlage ? "selected" : ""}>${esc(x.name)}${x.standard && x.name !== "Standard" ? " (Standard)" : ""}</option>`).join("")}</select></label>`
     : `<small class="v2-sub">Textvorlage „${esc((vl[0] || {}).name || "Standard")}“ – weitere Vorlagen und Signatur unter ⚙ Einstellungen.</small>`;
-  setTimeout(() => mpVorbereiten(art, nr), 0);
+  setTimeout(() => mpVorbereiten(art, nr, v.agb), 0);
   return `<div class="v2-mp">${wahl}
     <div class="v2-card-actions"><button class="v2-btn" data-act="mp-oeffnen" data-id="${esc(nr)}" data-val="${esc(art)}">✉️ Im Mail-Programm öffnen</button>
       <button class="v2-btn" data-act="mp-adresse" data-val="${esc(art)}">📋 Adresse kopieren</button></div>
@@ -3770,11 +3772,15 @@ function mailBlock(art, nr, v, erneut) {
       <div class="v2-card-actions"><button class="v2-btn ok" data-act="mp-versendet" data-id="${esc(nr)}" data-val="${esc(art)}">${erneut ? "✓ Als erneut gesendet vermerken" : "✓ Als versendet markieren"}</button>
         ${MP_APPLE ? `<button class="v2-btn" data-act="mp-eml" data-id="${esc(nr)}" data-val="${esc(art)}">Als .eml-Datei</button>` : ""}</div></div></div>`;
 }
-async function mpVorbereiten(art, nr) {                   // PDF vorab laden: Teilen muss direkt im Tipp starten (Safari)
+async function mpVorbereiten(art, nr, agb) {                   // PDF vorab laden: Teilen muss direkt im Tipp starten (Safari)
   if (!MP_APPLE || !navigator.canShare) return;
-  try { const r = await fetch(`/api/crm/mailentwurf/${art}/${E_(nr)}/pdf`); if (!r.ok) return;
-    const name = decodeURIComponent(r.headers.get("X-Dateiname") || `${nr}.pdf`);
-    MP_DATEI[art + "|" + nr] = new File([await r.blob()], name, { type: "application/pdf" }); } catch { }
+  delete MP_DATEI[art + "|" + nr];
+  try { const dateien = [];                                // Beleg und ggf. AGB: nur vollstaendig teilen, sonst .eml
+    for (const url of [`/api/crm/mailentwurf/${art}/${E_(nr)}/pdf`, ...(agb ? [agb.url] : [])]) {
+      const r = await fetch(url); if (!r.ok) return;
+      const name = decodeURIComponent(r.headers.get("X-Dateiname") || `${nr}.pdf`);
+      dateien.push(new File([await r.blob()], name, { type: "application/pdf" })); }
+    MP_DATEI[art + "|" + nr] = dateien; } catch { }
 }
 const mpFeld = (art, f) => ($(`#${MP[art].px}-${f}`) || {}).value || "";
 function mpNach(art, text) { const n = document.querySelector(`[data-mp-nach="${art}"]`); if (n) n.hidden = false; if (text) kundenMsg(MP[art].msg, text, true); }
@@ -3790,8 +3796,8 @@ async function mpAktion(act, nr, art) {
   if (!MP[art]) return;
   if (act === "mp-oeffnen") {
     const f = MP_DATEI[art + "|" + nr];
-    if (MP_APPLE && f && navigator.canShare && navigator.canShare({ files: [f] })) {
-      try { await navigator.share({ files: [f], title: mpFeld(art, "betreff").trim(), text: mpFeld(art, "text").trim() }); }
+    if (MP_APPLE && f && navigator.canShare && navigator.canShare({ files: f })) {
+      try { await navigator.share({ files: f, title: mpFeld(art, "betreff").trim(), text: mpFeld(art, "text").trim() }); }
       catch (e) { if (e && e.name === "AbortError") return; return mpEml(art, nr); }
       return mpNach(art, `Im Teilen-Menü „Mail“ wählen. Empfänger: ${mpFeld(art, "an").trim() || "bitte eintragen"} (mit „📋 Adresse kopieren“ übernehmen).`);
     }

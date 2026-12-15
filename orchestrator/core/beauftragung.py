@@ -20,7 +20,7 @@ from .angebote import (AngebotStore, _bloecke, _empfaenger, _summen_zeilen, anre
 from .beleg_pdf import HINWEIS_19, beleg_pdf, datum_de, eur, hanserautisch_pdf
 from .buchhaltung import Buchhaltung, jetzt
 from .kunden import KundenStore
-from . import tkp_abrechnung
+from . import agb_anhang, tkp_abrechnung
 from . import zahlungsbedingungen as zb
 
 STATUS = ("beauftragt", "erledigt", "storniert")
@@ -67,7 +67,8 @@ class AuftragBuch:
                 a["verlauf"].append(spur | {"grund": d.get("grund", ""), "fassung": a["fassung"]})
             elif t == "auftrag_pdf_abgelegt":
                 a = out[d["nummer"]]
-                a["pdfs"].append({k: d.get(k) for k in ("pfad", "sha256", "an")} | {"ts": e["ts"]})
+                a["pdfs"].append({k: d.get(k) for k in ("pfad", "sha256", "an")} | {"ts": e["ts"]}
+                                 | ({"agb": d["agb"]} if d.get("agb") else {}))       # VERTRAGSWERK V4
                 a["verlauf"].append(spur | {"an": d.get("an", "")})
             elif t == "auftrag_bericht":                  # PROJEKTBERICHT P3: Entwurf (Fazit, Haken Stunden/km)
                 a = out[d["nummer"]]
@@ -342,6 +343,17 @@ class AuftragBuch:
         self.bh.erfassen_geprueft("auftrag_status", daten, von=von, pruefe=pruefe)
         return {"status": status}
 
+    def agb(self, a: dict) -> dict | None:
+        """VERTRAGSWERK V4: AGB-Version dieser Auftragsbestaetigung. Schon versendet: die von damals (auch „keine“);
+        mit Angebot: die des Angebots (kein Nachschieben nach der Annahme); direkter Auftrag: die geltende gepruefte."""
+        from .vertraege import VertragStore
+        if a.get("pdfs"):
+            return a["pdfs"][-1].get("agb")
+        if a.get("angebot"):
+            an = self.angebote.angebot(a["angebot"])
+            return self.angebote.agb(an) if an else None
+        return agb_anhang.aktuell(VertragStore(self.bh))
+
     def teile(self, a: dict) -> dict:
         """Texte und Kopfdaten fuer PDF und Belegblatt (DIGITALER_BELEG D2)."""
         f = self.kunden.firma(a["firma"]) or {}
@@ -352,14 +364,17 @@ class AuftragBuch:
         einleitung = ("vielen Dank für Ihren Auftrag. Hiermit bestätigen wir die Beauftragung"
                       + (f" auf Grundlage unseres Angebots {a['angebot']}" if a.get("angebot") else "")   # Etappe 31
                       + (f" für den Leistungszeitraum {zeitraum}" if zeitraum else "") + ".")
+        agb = self.agb(a)
         hinweise = ([HINWEIS_19] + ware_hinweis(a["summe_cent"], a.get("ware"))
                     + [x for x in [tkp_abrechnung.angebot_text(a),
                                    zb.text(a.get("zahlung"), a["geld_cent"], ab_datum=a["datum"],
                                            basis_cent=a.get("vorkasse_basis_cent"))] if x]
+                    + [x for x in [agb_anhang.verweis(agb, "auftrag")] if x]
                     + ([f"Anmerkung: {a['notiz']}"] if a.get("notiz") else []))
         infos = ([("Datum", datum_de(a["datum"])), ("Auftrag", a["nummer"])] + ([("Angebot", a["angebot"])] if a.get("angebot") else [])
                  + [("Kundennummer", a["firma"])] + ([("Leistung", zeitraum)] if zeitraum else [])
-                 + ([("Version", str(a["fassung"]))] if int(a.get("fassung") or 1) > 1 else []))   # B2
+                 + ([("Version", str(a["fassung"]))] if int(a.get("fassung") or 1) > 1 else [])   # B2
+                 + ([("AGB", agb_anhang.anzeige(agb))] if agb else []))                        # nur Belegblatt (V4)
         return {"firma": f, "ap": ap, "zeitraum": zeitraum, "einleitung": einleitung, "hinweise": hinweise, "infos": infos,
                 "anrede": anrede_moin(ap, f.get("name", ""))}
 
@@ -399,11 +414,12 @@ class AuftragBuch:
         a = self.auftrag(nummer)
         if not a:
             raise KeyError(nummer)
+        agb = self.agb(a)                                       # V4: Version mit dem PDF festschreiben
         ev = self.bh.beleg_ablegen(pdf, f"Auftragsbestaetigung_{a['nummer']}.pdf", jahr=int(a["datum"][:4]),
                                    art="geschaeftsbrief", bezug=a["nummer"], von=von)
         d = ev["daten"]
         self.bh.erfassen("auftrag_pdf_abgelegt", {"nummer": a["nummer"], "pfad": d["pfad"], "sha256": d["sha256"],
-                                                  "an": an}, von=von)
+                                                  "an": an} | ({"agb": agb} if agb else {}), von=von)
         return {"pfad": d["pfad"]}
 
 

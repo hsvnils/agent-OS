@@ -1,11 +1,11 @@
 # Roadmap: Vertragswerk (Vorlagen-Bibliothek, Vertrag je Auftrag, AGB am Angebot)
 - Status: in Umsetzung
-- Stand: 2026-12-14
+- Stand: 2026-12-15
 - Arbeitsbranch: `ai/plan-konzept-vertrag` (Plan); Umsetzung auf eigenem Branch
 - Basiscommit: `6636d02`
 - Naechster Schritt: V2 erledigt 2026-12-14 -- AGB, Kooperation, Nutzungsrechte, NDA je Version 2 auf „geprueft“ (Pruefer
-  „CEO (Freigabe ohne Anwaltspruefung)“, Datum 2026-12-07, CEO-Go Sammel S06), in Kraft. Offen: V3 (Vertrag je Auftrag) und
-  V4 (AGB am Angebot/AB) sind noch nicht gebaut -- nur nach CEO-Go. Einwilligung (v1) gehoert zu EINWILLIGUNG_AUFNAHMEN.
+  „CEO (Freigabe ohne Anwaltspruefung)“, Datum 2026-12-07, CEO-Go Sammel S06), in Kraft. V4 (AGB am Angebot/AB)
+  gebaut 2026-12-15 (CEO-Go), Merge/Deploy offen. Danach V3 (Vertrag je Auftrag), zuerst mit Beispielen. Einwilligung (v1) gehoert zu EINWILLIGUNG_AUFNAHMEN.
 - Hinweis: Diese Roadmap ist ein geplanter Ablauf und wird nur durch einen ausdruecklichen CEO-Auftrag zur
   aktuellen Arbeit. Sie aktiviert keine Umsetzung automatisch.
 
@@ -74,7 +74,15 @@ AGB am Angebot (CEO-Entscheidung 2026-10-05).
 
 ## Etappe V4: AGB am Angebot und an der Auftragsbestaetigung
 
-- Status: geplant
+- Status: gebaut 2026-12-15 (Branch `ai/vertragswerk-v4`; Beispiel-PDFs und Gerichtsstand Tangstedt vom CEO freigegeben),
+  Merge/Deploy offen
+- Umsetzung: `core/agb_anhang.py` (Verweis, PDF, Anhang), `AngebotStore.agb` / `AuftragBuch.agb` (welche Fassung gilt),
+  Feld `agb` {version, stand, titel} in `angebot_pdf_abgelegt` / `auftrag_pdf_abgelegt`.
+- Regeln: Entwurf = geltende gepruefte Fassung; mit dem abgelegten PDF festgeschrieben (erneutes Senden gleich);
+  neue Version des Angebots nach dem Entsperren = neues Angebot = geltende Fassung; AB zum Angebot = Fassung des Angebots
+  (hatte es keine, bekommt auch die AB keine); direkter Auftrag = geltende Fassung, nach dem ersten Versand fest. Vor V4
+  versendete Belege bleiben unveraendert. Ohne auffindbare Fassung wird nicht gesendet.
+- Versandwege: LUNA-Mail, Gmail-Entwurf, .eml (Outlook) und Teilen-Menue (Apple) haengen die AGB an.
 - Ziel / Scope: Verweis „Es gelten unsere AGB (Stand …)“ im Fusstext und die AGB als PDF-Anhang beim Senden von
   Angebot/AB -- nur mit gepruefter Version; die AGB-Version wird am Beleg festgeschrieben und im Belegblatt angezeigt.
 - Gate: Tests (Version am Beleg, ohne gepruefte AGB kein Anhang/Verweis); Browsertest.
