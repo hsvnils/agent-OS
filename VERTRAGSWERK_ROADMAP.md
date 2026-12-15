@@ -5,8 +5,8 @@
 - Basiscommit: `6636d02`
 - Naechster Schritt: V2 erledigt 2026-12-14 -- AGB, Kooperation, Nutzungsrechte, NDA je Version 2 auf „geprueft“ (Pruefer
   „CEO (Freigabe ohne Anwaltspruefung)“, Datum 2026-12-07, CEO-Go Sammel S06), in Kraft. V4 (AGB am Angebot/AB)
-  live 2026-12-15 (CEO-Go). V3 (Vertrag je Auftrag) gebaut 2026-12-15 (CEO-Go), Merge/Deploy offen;
-  danach setzt der CEO die Vorlage Kooperation Version 3 auf „geprueft“. Einwilligung (v1) gehoert zu EINWILLIGUNG_AUFNAHMEN.
+  live 2026-12-15 (CEO-Go). V3 (Vertrag je Auftrag) live 2026-12-15 (CEO-Go).
+  Offen: CEO setzt Vorlage Kooperation Version 3 auf „geprueft“; Abnahme am ersten echten Vertrag (To-do A-41e60f24, 15.01.2027). Einwilligung (v1) gehoert zu EINWILLIGUNG_AUFNAHMEN.
 - Hinweis: Diese Roadmap ist ein geplanter Ablauf und wird nur durch einen ausdruecklichen CEO-Auftrag zur
   aktuellen Arbeit. Sie aktiviert keine Umsetzung automatisch.
 
@@ -63,7 +63,7 @@ AGB am Angebot (CEO-Entscheidung 2026-10-05).
 
 ## Etappe V3: Vertrag je Auftrag
 
-- Status: gebaut 2026-12-15 (Branch `ai/vertragswerk-v3`; Beispiel-PDFs vom CEO freigegeben), Merge/Deploy offen
+- Status: gebaut 2026-12-15 (Branch `ai/vertragswerk-v3`; Beispiel-PDFs vom CEO freigegeben), live 2026-12-15
 - CEO-Entscheidungen 2026-12-15: (1) eine Korrekturschleife (Preisliste an die AGB angeglichen), (2) Anzeigen/Whitelisting
   waehrend des Leistungszeitraums, (3) Nutzungsrechte ab Veroeffentlichung des jeweiligen Inhalts, Exklusivitaet ab der
   ersten Veroeffentlichung, (4) Vorlage Version 3: Schlussbestimmungen am Ende, Ort/Datum nur bei den Unterschriften.

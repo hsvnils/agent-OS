@@ -17,6 +17,13 @@ Eintragsformat:
 
 ## Eintraege
 
+### 2026-12-15 13:06 — Deploy VERTRAGSWERK V3 geprueft
+
+- **Was:** 11 Dateien auf der NAS per MD5 gleich `main`, `app-v2.js` v271, Vertragsstand und Vorschau fuer alle 6 Auftraege
+  abrufbar, nichts gesendet. Vorlage Kooperation: Version 2 in Kraft, Version 3 wartet auf „geprueft“. To-do A-41e60f24 (15.01.2027).
+- **Warum:** CEO „Deploy und Neustart erledigt“.
+- **Betroffen:** NAS (gelesen, ein To-do), `VERTRAGSWERK_ROADMAP.md`, `ROADMAP.md`, `SAMMEL_OFFEN_ROADMAP.md`.
+
 ### 2026-12-15 13:03 — Merge VERTRAGSWERK V3
 
 - **Was:** `ai/vertragswerk-v3` nach `main` gemergt (Kooperationsvertrag je Auftrag); Deploy durch den CEO offen.
