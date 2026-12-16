@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-16 15:43] — Claude Code
+- **Was:** Doppelte Supabase-Buchung Oktober storniert (EB-2026-0036, bleibt im Verlauf; gueltig ist ER-2026-0166). Interessent K-00023 angelegt und die offene Collab-Mail vom 09.11. dort zugeordnet.
+- **Warum:** CEO-Freigabe 2026-12-16.
+- **Betroffen:** Buchhaltungs-Log auf der NAS (per API); kein Code.
+
 ## [2026-12-16 15:41] — Claude Code
 - **Was:** Offene Finanz-To-dos auf der NAS abgearbeitet, soweit durch Beleg und Vormonate eindeutig: ER-2026-0172 (klarmobil, Aufteilung betrieblich/privat wie bisher, Zahlung noch offen), ER-2026-0173 (Supabase, EZB-Kurs) und ER-2026-0176 (Canva) gebucht; ER-2026-0160 und ER-2026-0169 als Nachweis zur gemeinsamen Facebook-Auszahlung ER-2026-0175 gelegt (sonst Einnahme doppelt); WISO-Mail der Firma L-00033 zugeordnet; Abo-Preis ABO-00005 an die aktuelle Rechnung angepasst. Fund, nicht geaendert: Supabase Oktober doppelt gebucht (EB-2026-0036 und ER-2026-0166).
 - **Warum:** CEO-Auftrag 2026-12-16 (uebernehmbare Punkte erledigen).
