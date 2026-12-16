@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-16 15:47] — Claude Code
+- **Was:** Facebook-Auszahlung ER-2026-0175 zum EZB-Kurs gebucht und der Saeule S2a zugeordnet. Rechnungsentwurf zu AB-2026-0004 mit Gegenleistung in Ware angelegt (nicht festgeschrieben, nicht gesendet). Fehlende Abo-Belege in beiden LUNA-Postfaechern, Belegliste und Belegordnern gesucht: nicht vorhanden. Fund: Meta-Abrechnung vom 09.12. wurde vom Mail-Import als „kein Beleg“ uebergangen.
+- **Warum:** CEO-Antworten 2026-12-16 (bei Meta immer EZB-Kurs; Ware direkt erhalten).
+- **Betroffen:** Buchhaltungs-Log auf der NAS (per API); kein Code.
+
 ## [2026-12-16 15:43] — Claude Code
 - **Was:** Doppelte Supabase-Buchung Oktober storniert (EB-2026-0036, bleibt im Verlauf; gueltig ist ER-2026-0166). Interessent K-00023 angelegt und die offene Collab-Mail vom 09.11. dort zugeordnet.
 - **Warum:** CEO-Freigabe 2026-12-16.
