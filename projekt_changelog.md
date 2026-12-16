@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-16 15:51] — Claude Code
+- **Was:** ER-2026-0174 mit Aufteilung betrieblich/privat gebucht.
+- **Warum:** CEO-Freigabe 2026-12-16.
+- **Betroffen:** Buchhaltungs-Log auf der NAS (per API); kein Code.
+
 ## [2026-12-16 15:47] — Claude Code
 - **Was:** Facebook-Auszahlung ER-2026-0175 zum EZB-Kurs gebucht und der Saeule S2a zugeordnet. Rechnungsentwurf zu AB-2026-0004 mit Gegenleistung in Ware angelegt (nicht festgeschrieben, nicht gesendet). Fehlende Abo-Belege in beiden LUNA-Postfaechern, Belegliste und Belegordnern gesucht: nicht vorhanden. Fund: Meta-Abrechnung vom 09.12. wurde vom Mail-Import als „kein Beleg“ uebergangen.
 - **Warum:** CEO-Antworten 2026-12-16 (bei Meta immer EZB-Kurs; Ware direkt erhalten).
