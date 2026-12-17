@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-17 11:28] — Claude Code
+- **Was:** Branch `ai/rechnungsmail-ohne-betrag` (BF-135) nach main gemergt, Deploy vorbereitet.
+- **Warum:** CEO-Go 2026-12-17.
+- **Betroffen:** `orchestrator/core/eingangsbelege.py`, Tests, Doku.
+
 ## [2026-12-17 11:27] — Claude Code
 - **Was:** ER-2026-0193 (klarmobil Dezember) mit Aufteilung laut Einzelposten gebucht, Lastschrift am 23.12. noch offen.
 - **Warum:** CEO 2026-12-17, PDF per Mail geschickt.
