@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-17 12:22] — Claude Code
+- **Was:** Deploy „✓ Nicht nötig“ geprueft (Dateien auf der NAS identisch mit main) und die beiden offenen 30-Tage-Hinweise (AB-2026-0004, AB-2026-0005) damit geschlossen.
+- **Warum:** CEO-Anweisung 2026-12-17.
+- **Betroffen:** Daten auf der NAS (per API); kein Code.
+
 ## [2026-12-17 12:19] — Claude Code
 - **Was:** Branch `ai/30-tage-nicht-noetig` nach main gemergt, Deploy vorbereitet.
 - **Warum:** CEO-Go 2026-12-17.
