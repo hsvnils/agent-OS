@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-17 11:20] — Claude Code
+- **Was:** BF-135 aufgenommen: klarmobil-Mails nennen den Betrag nicht mehr und werden deshalb nicht als Beleg erkannt (mit der echten Mail nachgestellt, nichts geaendert).
+- **Warum:** CEO-Hinweis 2026-12-17, Rechnung war nicht in LUNA-OS angekommen.
+- **Betroffen:** `docs/bekannte-fehler.md`.
+
 ## [2026-12-17 10:58] — Claude Code
 - **Was:** Riverside September (ER-2026-0189) und November (ER-2026-0191) gebucht; Original-Rechnungen Oktober und Dezember an ER-2026-0161 und ER-2026-0188 gehaengt.
 - **Warum:** CEO-Anweisung 2026-12-17.
