@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-17 10:58] — Claude Code
+- **Was:** Riverside September (ER-2026-0189) und November (ER-2026-0191) gebucht; Original-Rechnungen Oktober und Dezember an ER-2026-0161 und ER-2026-0188 gehaengt.
+- **Warum:** CEO-Anweisung 2026-12-17.
+- **Betroffen:** Buchhaltungs-Log auf der NAS (per API); kein Code.
+
 ## [2026-12-17 10:55] — Claude Code
 - **Was:** ER-2026-0172 als bezahlt markiert; Riverside Dezember mit Screenshot als Beleg gebucht (Abo gekuendigt zum 10.01.2027).
 - **Warum:** CEO-Anweisung 2026-12-17.
