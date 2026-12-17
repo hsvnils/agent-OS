@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-17 12:16] — Claude Code
+- **Was:** Drei Nachfass-Hinweise auf Anweisung abgehakt (Folgeauftrag AB-2026-0001 und AB-2026-0004, Kontakt P-00002). Nicht abgehakt: 30-Tage-Zahlen zweier Reels (kein Haken vorhanden, kein echter 30-Tage-Messwert gesichert) und Mahnverfahren RG-11052026 (Forderung weiter offen).
+- **Warum:** CEO-Anweisung 2026-12-17.
+- **Betroffen:** Daten auf der NAS (per API); kein Code.
+
 ## [2026-12-17 11:40] — Claude Code
 - **Was:** Deploy BF-135 geprueft: Dateien auf der NAS identisch mit main, LUNA-OS antwortet, Bot laeuft. Die klarmobil-Mail vom 17.12. wurde im ersten Abruf erkannt und wie vorgesehen ohne Meldung vermerkt (PDF schon gebucht).
 - **Warum:** CEO hat Deploy und Neustart ausgefuehrt.
