@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-17 10:17] — Claude Code
+- **Was:** Zehn offene Abo-Faelligkeiten bis heute ohne Beleg gebucht (EB-2026-0043 bis EB-2026-0052, Betraege laut Abo); Grover bleibt offen (gekuendigt, Abschlusszahlung folgt). Fund, nicht geaendert: All-Inkl Oktober doppelt gebucht (EB-2026-0035 und ER-2026-0163).
+- **Warum:** CEO-Anweisung 2026-12-17.
+- **Betroffen:** Buchhaltungs-Log auf der NAS (per API); kein Code.
+
 ## [2026-12-17 10:12] — Claude Code
 - **Was:** Hinweise „Kontoauszug abgleichen“ fuer 10/2026 und 11/2026 quittiert, ohne dass ein Abgleich stattfand (kein Geschaeftskonto). Weiterleitungen geprueft: automatisch kommt bei LUNA nur an, was an rechnung@hanserautisch.de geht; die Abo-Belege vom September/Oktober waren einzeln von Hand weitergeleitet.
 - **Warum:** CEO 2026-12-17.
