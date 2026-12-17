@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-17 12:33] — Claude Code
+- **Was:** Deploy BF-136 geprueft: NAS identisch mit main, erste Story-Sicherung nach dem Neustart ohne Fehler, Waechter leer, CDO-Entwarnung gesendet. Drei faelschlich abgeschlossene Instagram-Beitraege vom 29.11. im Pruefplan wieder geoeffnet. Abnahme-Kriterium der Wochenpruefung praezisiert (auch Einzelfehler je Story-Lauf zaehlen).
+- **Warum:** CEO hat Deploy und Neustart ausgefuehrt.
+- **Betroffen:** `meta_zahlen/pruefplan.json` auf der NAS, `docs/bekannte-fehler.md`, `SOCIAL_ZAHLEN_NETZ_ROADMAP.md`.
+
 ## [2026-12-17 12:26] — Claude Code
 - **Was:** Branch `ai/story-ohne-facebook` (BF-136) nach main gemergt, Deploy vorbereitet.
 - **Warum:** CEO-Go 2026-12-17.
