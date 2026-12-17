@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-17 10:12] — Claude Code
+- **Was:** Hinweise „Kontoauszug abgleichen“ fuer 10/2026 und 11/2026 quittiert, ohne dass ein Abgleich stattfand (kein Geschaeftskonto). Weiterleitungen geprueft: automatisch kommt bei LUNA nur an, was an rechnung@hanserautisch.de geht; die Abo-Belege vom September/Oktober waren einzeln von Hand weitergeleitet.
+- **Warum:** CEO 2026-12-17.
+- **Betroffen:** Buchhaltungs-Log auf der NAS (per API); kein Code.
+
 ## [2026-12-17 10:07] — Claude Code
 - **Was:** Rechnung RE-2026-0004 zu AB-2026-0004 festgeschrieben und abgelegt, bewusst nicht versendet; Gegenleistung in Ware als erhalten gebucht (Anlagegut, 7 Jahre; Eingangsdatum und fehlender Preisnachweis im Buchungstext offengelegt). Monatsaufgabe Auszahlungen November erledigt. Damit ist die Ware-Funktion (Kunden-Finanzen Etappe 12) erstmals echt benutzt.
 - **Warum:** CEO-Anweisung 2026-12-17.
