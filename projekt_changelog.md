@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-17 10:07] — Claude Code
+- **Was:** Rechnung RE-2026-0004 zu AB-2026-0004 festgeschrieben und abgelegt, bewusst nicht versendet; Gegenleistung in Ware als erhalten gebucht (Anlagegut, 7 Jahre; Eingangsdatum und fehlender Preisnachweis im Buchungstext offengelegt). Monatsaufgabe Auszahlungen November erledigt. Damit ist die Ware-Funktion (Kunden-Finanzen Etappe 12) erstmals echt benutzt.
+- **Warum:** CEO-Anweisung 2026-12-17.
+- **Betroffen:** Buchhaltungs-Log und Aufgaben auf der NAS (per API); kein Code.
+
 ## [2026-12-16 15:51] — Claude Code
 - **Was:** ER-2026-0174 mit Aufteilung betrieblich/privat gebucht.
 - **Warum:** CEO-Freigabe 2026-12-16.
