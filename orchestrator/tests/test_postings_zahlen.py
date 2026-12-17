@@ -77,6 +77,40 @@ class TestP1Instagram(unittest.TestCase):
         self.assertEqual((w, code), ({}, 100))
         self.assertTrue(msg)
 
+    def test_2b_nicht_auf_facebook_geteilt(self):
+        """BF-136: Meta lehnt wegen facebook_views die ganze Abfrage ab (Code -1 „Fatal“) -> alles andere trotzdem holen."""
+        fatal = {"error": {"message": "Fatal", "code": -1, "error_subcode": 2207086, "is_transient": False,
+                           "error_user_title": "Insights sind nicht verfügbar", "error_user_msg": "nicht crossgepostet"}}
+        abrufe = []
+
+        def http(pfad, p):
+            abrufe.append(p["metric"])
+            ms = p["metric"].split(",")
+            return fatal if "facebook_views" in ms else {"data": [{"name": m, "values": [{"value": 0 if m == "profile_activity" else 5}]}
+                                                                  for m in ms]}
+        ohne_nav = tuple(m for m in mz.IG_STORY if m != "navigation")
+        for liste in (mz.IG_MEDIEN, ohne_nav):
+            abrufe.clear()
+            w, msg, _ = mz._ig_werte("X", liste, "T", http)
+            self.assertEqual((msg, set(w)), ("", set(liste) - {"facebook_views"}))
+            self.assertEqual(len(abrufe), 2)                                              # ein Zusatzabruf, nicht je Kennzahl
+        w, msg, code = mz._ig_werte("X", mz.IG_MEDIEN, "T", lambda pfad, p: fatal)         # alles abgelehnt -> Fehler mit Grund
+        self.assertEqual((w, code), ({}, -1))
+        self.assertIn("nicht crossgepostet", msg)
+
+    def test_2c_story_lauf_ohne_facebook(self):
+        def http(pfad, p):
+            if pfad == "IG/stories":
+                return {"data": [{"id": "S1", "media_type": "IMAGE", "timestamp": f"{H.isoformat()}T07:00:00+0000"}]}
+            ms = p["metric"].split(",")
+            if "facebook_views" in ms:
+                return {"error": {"message": "Fatal", "code": -1}}
+            return {"data": [{"name": m, "values": [{"value": 5 if m != "profile_activity" else 0}]} for m in ms]}
+        meta = _meta()
+        r = mz.stories_lauf(meta, "IG", "T", http=http)
+        self.assertEqual((r["neu"], r["fehler"]), (1, {}))
+        self.assertEqual(meta.letzte("story")["S1"]["views"], 5)
+
     def test_3_kennzahl_listen(self):
         self.assertTrue({"follows", "profile_visits", "profile_activity", "facebook_views"} <= set(mz.IG_MEDIEN))
         self.assertIn("reels_skip_rate", mz.IG_REELS)

@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-17 12:25] — Claude Code
+- **Was:** BF-136 behoben: Stories und Beitraege, die nicht auf Facebook geteilt sind, lieferten wegen der Kennzahl `facebook_views` gar keine Werte („Fatal“). LUNA fragt jetzt ohne diese Kennzahl nach; die CDO-Meldung nennt Metas Begruendung. Zwei Tests, zwei Gegenproben, live gegen die Schnittstelle geprueft (nur lesend).
+- **Warum:** CEO-Hinweis 2026-12-17 auf die CDO-Meldung.
+- **Betroffen:** `orchestrator/core/meta_zahlen.py`, `orchestrator/tests/test_postings_zahlen.py`, `docs/bekannte-fehler.md`.
+
 ## [2026-12-17 12:22] — Claude Code
 - **Was:** Deploy „✓ Nicht nötig“ geprueft (Dateien auf der NAS identisch mit main) und die beiden offenen 30-Tage-Hinweise (AB-2026-0004, AB-2026-0005) damit geschlossen.
 - **Warum:** CEO-Anweisung 2026-12-17.
