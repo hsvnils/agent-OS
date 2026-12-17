@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-17 12:26] — Claude Code
+- **Was:** Branch `ai/story-ohne-facebook` (BF-136) nach main gemergt, Deploy vorbereitet.
+- **Warum:** CEO-Go 2026-12-17.
+- **Betroffen:** `orchestrator/core/meta_zahlen.py`, Tests, Doku.
+
 ## [2026-12-17 12:25] — Claude Code
 - **Was:** BF-136 behoben: Stories und Beitraege, die nicht auf Facebook geteilt sind, lieferten wegen der Kennzahl `facebook_views` gar keine Werte („Fatal“). LUNA fragt jetzt ohne diese Kennzahl nach; die CDO-Meldung nennt Metas Begruendung. Zwei Tests, zwei Gegenproben, live gegen die Schnittstelle geprueft (nur lesend).
 - **Warum:** CEO-Hinweis 2026-12-17 auf die CDO-Meldung.
