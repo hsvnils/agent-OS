@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-17 10:54] — Claude Code
+- **Was:** Drei Abschlussrechnungen der Geraetemiete (Kauf der Geraete am 20.10.2026) hochgeladen und gebucht, ABO-00014 zum 20.10.2026 beendet.
+- **Warum:** CEO-Anweisung 2026-12-17.
+- **Betroffen:** Buchhaltungs-Log auf der NAS (per API); kein Code.
+
 ## [2026-12-17 10:51] — Claude Code
 - **Was:** ABO-00006 und ABO-00007 eindeutig benannt (AppleCare+ Apple Watch bzw. iPhone); Absender, Betraege und Faelligkeiten der vier ueber Apple abgerechneten Abos geprueft.
 - **Warum:** CEO 2026-12-17, automatische Weiterleitung der Apple-Rechnungen eingerichtet.
