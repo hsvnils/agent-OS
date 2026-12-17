@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-17 17:26] — Claude Code
+- **Was:** Roadmap `GOOGLE_MCP_ROADMAP.md` geschrieben (Plan G0-G4, Plan B, Zeitplan vor dem 2027-02-01) und im Verzeichnis eingetragen. Nichts umgesetzt.
+- **Warum:** CEO-Auftrag 2026-12-17 nach den Google-Mails zu KI-Zugriffen auf Workspace-Daten.
+- **Betroffen:** `GOOGLE_MCP_ROADMAP.md`, `ROADMAP.md`.
+
 ## [2026-12-17 12:33] — Claude Code
 - **Was:** Deploy BF-136 geprueft: NAS identisch mit main, erste Story-Sicherung nach dem Neustart ohne Fehler, Waechter leer, CDO-Entwarnung gesendet. Drei faelschlich abgeschlossene Instagram-Beitraege vom 29.11. im Pruefplan wieder geoeffnet. Abnahme-Kriterium der Wochenpruefung praezisiert (auch Einzelfehler je Story-Lauf zaehlen).
 - **Warum:** CEO hat Deploy und Neustart ausgefuehrt.

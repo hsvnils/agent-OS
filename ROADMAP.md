@@ -64,6 +64,7 @@ Diese Datei ist die **Master-Roadmap**. Neue Roadmaps entstehen nach `governance
 
 | Roadmap | Thema | Art |
 |---|---|---|
+| `GOOGLE_MCP_ROADMAP.md` | Google-Zugang der KI (Mail, Kalender, Drive, Tabellen im Chat) auf Googles MCP-Server umstellen, Stichtag 2027-02-01; fester Code bleibt REST | geplant |
 | `SOCIAL_ZAHLEN_NETZ_ROADMAP.md` | Dichtes Netz fuer Social-Media-Zahlen: jede Zahl jeden Tag sichern, Nachholen/Nachversuch, Luecken-Waechter mit Nachtrag, Abdeckung in LUNA-OS, TikTok/YouTube (Planung) | zurueckgestellt (2026-12-08; N1-N5 + YouTube live, Wochenpruefung 15.12., TikTok/Twitch in Sammel S18/S19) |
 | `POSTINGS_ROADMAP.md` | Postings: jeder Beitrag (Instagram, Facebook, YouTube) mit Herkunft und allen Zahlen, die die Schnittstellen liefern (inkl. neue Follower je Beitrag, Text, Vorschaubild); neuer Unterpunkt „Postings“ unter Social-Media | abgeschlossen (2026-12-08; Beobachtung To-do A-19ea469a, 12.12.) |
 | `UI_FEINSCHLIFF_ROADMAP.md` | LUNA-OS Feinschliff: leere Flaechen und Asymmetrien auf allen Seiten (80 Ansichten, iPhone + Rechner gemessen), 12 Befunde, Etappen F0-F7 | abgeschlossen (2026-12-07, CEO-Sichtabnahme: F0-F7) |
