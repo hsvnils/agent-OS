@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-17 12:19] — Claude Code
+- **Was:** Branch `ai/30-tage-nicht-noetig` nach main gemergt, Deploy vorbereitet.
+- **Warum:** CEO-Go 2026-12-17.
+- **Betroffen:** `orchestrator/core/postings.py`, `todos.py`, `alltag.py`, `channels/web/app.py`, Tests, Doku.
+
 ## [2026-12-17 12:18] — Claude Code
 - **Was:** Hinweis „30-Tage-Zahlen (optional)“ hat jetzt den Knopf „✓ Nicht nötig“ (Ereignis `posting_lang_verzichtet`, `POST /api/crm/postings/<id>/30-tage-verzicht`). Es wird keine Zahl eingetragen, der Wert kann spaeter trotzdem nachgetragen werden, der Klick zaehlt nicht als Kundenkontakt. Zwei Tests, vier Gegenproben.
 - **Warum:** CEO-Freigabe 2026-12-17; der freiwillige Punkt liess sich bisher nicht schliessen.
