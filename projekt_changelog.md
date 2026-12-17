@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-17 19:01] — Claude Code
+- **Was:** Deploy BF-138 geprueft (NAS identisch mit main, Bot laeuft). Ein Einkaufsbeleg laut CEO ganz auf privat korrigiert; EUeR 2026 in LUNA und WISO stimmen bis auf die Rundung der Abschreibung ueberein.
+- **Warum:** CEO hat Deploy und Neustart ausgefuehrt und die Umbuchung angewiesen.
+- **Betroffen:** Buchhaltung auf der NAS (ER-2026-0137).
+
 ## [2026-12-17 18:58] — Claude Code
 - **Was:** Branch `ai/privat-und-wiso-regeln` (BF-138) nach main gemergt, Deploy vorbereitet.
 - **Warum:** CEO-Go 2026-12-17.
