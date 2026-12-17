@@ -1136,7 +1136,10 @@ def _fehler(d) -> tuple[str, int]:
     if not err:
         return "", 0
     if isinstance(err, dict):
-        return str(err.get("message") or err)[:160], int(err.get("code") or 0)
+        msg = str(err.get("message") or err)
+        if msg.strip().lower() == "fatal" and (err.get("error_user_title") or err.get("error_user_msg")):   # BF-136
+            msg = f"Fatal: {err.get('error_user_title') or ''} {err.get('error_user_msg') or ''}".strip()
+        return msg[:160], int(err.get("code") or 0)
     return str(err)[:160], 0
 
 
@@ -1281,7 +1284,11 @@ def _ig_werte(mid: str, metriken: tuple, token: str, http) -> tuple[dict, str, i
     oder fuer dieses Format nicht unterstuetzt), werden die uebrigen einzeln geholt -- eine fehlende Kennzahl kostet nie den
     ganzen Beitrag. Profil-Aktivitaet > 0 zusaetzlich nach Art (Link, Mail, Anruf, Route)."""
     w, msg, code = _ig_medien_werte(mid, metriken, token, http)
-    if msg and code == 100 and len(metriken) > 1 and not _zu_wenig_zuschauer(msg):
+    if msg and code == -1 and "facebook_views" in metriken and len(metriken) > 1:
+        # BF-136: nicht auf Facebook geteilter Inhalt -> Meta lehnt wegen facebook_views die ganze Abfrage ab („Fatal“)
+        metriken = tuple(m for m in metriken if m != "facebook_views")
+        w, msg, code = _ig_medien_werte(mid, metriken, token, http)
+    if msg and code in (100, -1) and len(metriken) > 1 and not _zu_wenig_zuschauer(msg):
         einzeln = {}
         for m in metriken:
             x, m1, c1 = _ig_medien_werte(mid, (m,), token, http)
