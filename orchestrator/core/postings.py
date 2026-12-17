@@ -109,6 +109,8 @@ class Postings:
                 x["bilder"].append({k: d.get(k) for k in ("pfad", "name", "sha256")} | {"ts": e["ts"]})
             elif t == "posting_erinnert":
                 x["erinnert"] = e["ts"]
+            elif t == "posting_lang_verzichtet":               # freiwilliger 30-Tage-Wert: „✓ Nicht noetig“
+                x["lang_verzichtet"] = e["ts"]
             elif t == "posting_geplant":                       # CONTENT_PLAN C2: geplantes Datum ("" = entfernt)
                 x["geplant"] = d.get("datum") or ""
             x["verlauf"].append(spur)
@@ -195,6 +197,15 @@ class Postings:
         d = {"id": pid, "werte": out, "quelle": quelle[:40]} | ({"messpunkt": messpunkt} if messpunkt != ERINNERN_TAGE else {})
         self.bh.erfassen("posting_kennzahlen", d, von=von)
         return {"id": pid, "werte": out, "messpunkt": messpunkt}
+
+    def lang_verzichten(self, pid: str, *, von: str = "") -> dict:
+        """Auf den freiwilligen 30-Tage-Wert verzichten (CEO 2026-12-17): nur der Hinweis verschwindet, es wird keine Zahl
+        erfunden; ein spaeter eingetragener Wert bleibt moeglich."""
+        p = self._pruefe(pid)
+        if not lang_faellig(p):
+            raise ValueError("Fuer dieses Posting ist kein 30-Tage-Wert offen.")
+        self.bh.erfassen("posting_lang_verzichtet", {"id": pid}, von=von)
+        return {"id": pid, "verzichtet": True}
 
     def bild_ablegen(self, pid: str, daten: bytes, name: str, *, von: str = "") -> dict:
         """Screenshot der Insights am Posting ablegen (`lieferungen/<Auftrag>/kennzahlen/`, wie Lieferungen nur NAS)."""
@@ -308,6 +319,7 @@ def vergleich(postings: list[dict]) -> dict:
 def lang_faellig(p: dict, heute: date | None = None) -> bool:
     """P4: Reel mit 7-Tage-Zahlen, aber ohne 30-Tage-Wert, 30 Tage nach der Veroeffentlichung."""
     if (p.get("format") != "reel" or not p.get("datum") or not p.get("kennzahlen") or p.get("kennzahlen_30")
+            or p.get("lang_verzichtet")
             or int(p.get("messtage") or ERINNERN_TAGE) >= MESSPUNKT_LANG):          # T4: schon nach 30 Tagen gemessen
         return False
     return date.fromisoformat(p["datum"]) + timedelta(days=MESSPUNKT_LANG) <= (heute or jetzt().date())

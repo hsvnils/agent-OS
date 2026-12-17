@@ -204,7 +204,7 @@ def abfahrt_text(x: dict, jetzt: datetime) -> str:
 
 KONTAKT_TAGE = 60
 _KONTAKT_TYPEN = ("angebot_", "auftrag_", "rechnung_", "akte_", "konzept_", "posting_", "kundenpflege_", "mail_antwort")
-_INTERN = {"posting_erinnert", "angebot_erinnerungen", "rechnung_erinnerung", "akte_mail_offen"}   # LUNA selbst, kein Kontakt
+_INTERN = {"posting_erinnert", "posting_lang_verzichtet", "angebot_erinnerungen", "rechnung_erinnerung", "akte_mail_offen"}   # LUNA selbst, kein Kontakt
 
 
 def letzte_kontakte(eintraege: list[dict]) -> dict[str, str]:

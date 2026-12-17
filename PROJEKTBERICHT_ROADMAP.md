@@ -112,7 +112,7 @@ muessen an jedem Auftrag klar erkennbar sein.“
 
 - Status: umgesetzt (2026-10-03) -- gemessene Kontakte je Katalog-Artikel (Median) als Vorschlag im Katalog-Editor
   („übernehmen“, gespeichert wird erst mit dem Katalog), Kampagnen-Historie in der Firmenakte, optionaler 30-Tage-Wert
-  fuer Reels (Bericht rechnet mit 7 Tagen), „Folgeauftrag anfragen?“ 14 Tage nach dem Bericht im Handlungsbedarf,
+  fuer Reels (Bericht rechnet mit 7 Tagen; seit 2026-12-17 per „✓ Nicht nötig“ schliessbar), „Folgeauftrag anfragen?“ 14 Tage nach dem Bericht im Handlungsbedarf,
   Bitte um Kundenstimme nur als Gmail-Entwurf (gesendet wird von Hand). Tests in `test_projektbericht.py` mit
   Gegenprobe; Browsertest 1300/820/390 px.
 - Ziel / Scope: Ist-Kennzahlen fliessen in die **Katalog-Kontakte** (zusammen mit Etappe 3c: Median statt Handwert)

@@ -2729,6 +2729,12 @@ async def posting_kennzahlen(pid: str, request: Request):
                                                                 messpunkt=int(body.get("messpunkt") or 7), von=_von(request)))
 
 
+@app.post("/api/crm/postings/{pid}/30-tage-verzicht")
+def posting_lang_verzicht(pid: str, request: Request):
+    """Freiwilliger 30-Tage-Wert: „✓ Nicht noetig“ -- schliesst nur den Hinweis."""
+    return _kunden_aktion(lambda: _postings().lang_verzichten(pid, von=_von(request)))
+
+
 @app.get("/api/crm/postings/{pid}/meta-vorschlag")
 def posting_meta_vorschlag(pid: str, messpunkt: int = 7):
     """META_ZAHLEN MZ6: Kennzahlen eines Kunden-Postings auf der eigenen Seite/dem eigenen Konto aus den gesicherten

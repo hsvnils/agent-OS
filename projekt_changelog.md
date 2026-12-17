@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-17 12:18] — Claude Code
+- **Was:** Hinweis „30-Tage-Zahlen (optional)“ hat jetzt den Knopf „✓ Nicht nötig“ (Ereignis `posting_lang_verzichtet`, `POST /api/crm/postings/<id>/30-tage-verzicht`). Es wird keine Zahl eingetragen, der Wert kann spaeter trotzdem nachgetragen werden, der Klick zaehlt nicht als Kundenkontakt. Zwei Tests, vier Gegenproben.
+- **Warum:** CEO-Freigabe 2026-12-17; der freiwillige Punkt liess sich bisher nicht schliessen.
+- **Betroffen:** `orchestrator/core/postings.py`, `orchestrator/core/todos.py`, `orchestrator/core/alltag.py`, `orchestrator/channels/web/app.py`, `orchestrator/tests/test_projektbericht.py`, `PROJEKTBERICHT_ROADMAP.md`.
+
 ## [2026-12-17 12:16] — Claude Code
 - **Was:** Drei Nachfass-Hinweise auf Anweisung abgehakt (Folgeauftrag AB-2026-0001 und AB-2026-0004, Kontakt P-00002). Nicht abgehakt: 30-Tage-Zahlen zweier Reels (kein Haken vorhanden, kein echter 30-Tage-Messwert gesichert) und Mahnverfahren RG-11052026 (Forderung weiter offen).
 - **Warum:** CEO-Anweisung 2026-12-17.
