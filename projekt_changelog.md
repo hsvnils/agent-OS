@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-17 11:40] — Claude Code
+- **Was:** Deploy BF-135 geprueft: Dateien auf der NAS identisch mit main, LUNA-OS antwortet, Bot laeuft. Die klarmobil-Mail vom 17.12. wurde im ersten Abruf erkannt und wie vorgesehen ohne Meldung vermerkt (PDF schon gebucht).
+- **Warum:** CEO hat Deploy und Neustart ausgefuehrt.
+- **Betroffen:** `docs/bekannte-fehler.md`.
+
 ## [2026-12-17 11:28] — Claude Code
 - **Was:** Branch `ai/rechnungsmail-ohne-betrag` (BF-135) nach main gemergt, Deploy vorbereitet.
 - **Warum:** CEO-Go 2026-12-17.
