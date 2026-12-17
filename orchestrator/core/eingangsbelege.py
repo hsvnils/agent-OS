@@ -44,10 +44,10 @@ KATEGORIEN = {
     "fahrzeug": ("Fahrzeugkosten", ("tank", "kraftstoff", "benzin", "diesel", "parken", "werkstatt", "kfz")),
     "bewirtung": ("Bewirtung (70 % absetzbar)", ("restaurant", "bewirtung", "gastronomie", "café", "cafe")),
     "fortbildung": ("Fortbildung / Fachliteratur", ("seminar", "kurs", "fortbildung", "buch", "schulung", "konferenz")),
-    "gwg": ("Technik & Equipment bis 800 € (Kamera, Licht, Ton, Streaming – GWG)",
+    "gwg": ("Technik & Equipment bis 800 € netto = 952 € brutto (Kamera, Licht, Ton, Streaming – GWG)",
             ("kamera", "mikrofon", "objektiv", "stativ", "monitor", "tastatur", "cage", "gimbal", "akku", "smallrig", "rode",
              "sony alpha", "key light", "stream deck", "elgato", "capture", "streambox", "headset", "softbox", "ringlicht")),
-    "anlage": ("Technik & Geräte über 800 € (Abschreibung)", ("laptop", "macbook", "computer", "pc ", "iphone", "server", "nas")),
+    "anlage": ("Technik & Geräte über 800 € netto (Abschreibung)", ("laptop", "macbook", "computer", "pc ", "iphone", "server", "nas")),
     "gebuehren": ("Gebühren, Beiträge, Versicherungen", ("gebühr", "gebuehr", "beitrag", "versicherung", "ihk", "kontoführung")),
     "sonstiges": ("Sonstiges", ()),
 }
@@ -59,7 +59,9 @@ _GUTSCHRIFT = re.compile(r"(?i)gutschrift|self[- ]?billing|selbstfakturierung|cr
                          r"remittance|zahlungsavis|"
                          r"werbeeinnahmen|in\s+ihrem\s+namen|on\s+your\s+behalf")
 STATUS = ("zu_pruefen", "gebucht", "verworfen")
-GWG_GRENZE_CENT = 80000        # 800 €; beim Kleinunternehmer zaehlt der Bruttobetrag (kein Vorsteuerabzug)
+# § 6 Abs. 2 EStG: 800 € immer ohne Umsatzsteuer, auch beim Kleinunternehmer (R 9b Abs. 2 EStR) = 952 € brutto bei 19 %.
+# Rechnungen ohne deutsche USt bleiben bei 800 €; das prueft der Mensch beim Buchen (Hinweistext).
+GWG_GRENZE_CENT = 95200
 PRIVAT = "privat"              # Etappe 11: Position einer gemischten Rechnung, die nicht fuer die Firma war (§ 12 EStG)
 
 
@@ -74,7 +76,7 @@ def _teil_pruefen(p: dict) -> dict:
         raise ValueError(f"Position „{p.get('text', '')}“: bitte Kategorie oder „privat“ waehlen.")
     t = {"text": str(p.get("text") or "").strip()[:200], "betrag_cent": c, "kategorie": k}
     if k == "gwg" and abs(c) > GWG_GRENZE_CENT:
-        raise ValueError(f"{t['text'] or 'Position'}: ueber 800 € ist es kein geringwertiges Wirtschaftsgut -- bitte als "
+        raise ValueError(f"{t['text'] or 'Position'}: ueber 800 € netto (952 € brutto) ist es kein geringwertiges Wirtschaftsgut -- bitte als "
                          "Anlagegut buchen (Abschreibung ueber die Nutzungsdauer).")
     if k == "anlage":
         try:

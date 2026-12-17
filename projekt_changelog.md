@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-17 17:50] — Claude Code
+- **Was:** EUeR „Wie in WISO“: gleiche Seiten, Feldnamen und Reihenfolge wie WISO Steuer, je Feld Betrag oder Liste kopieren und abhaken, Einzelposten, Vorschlag bei auffaelligen Buchungen, Umsortieren per Klick (Ereignis `wiso_feld`, Betraege unveraendert). GWG-Grenze auf 800 EUR netto (952 EUR brutto) korrigiert. 8 Tests, 4 Gegenproben, Summen mit den echten Buchungen gleich der EUeR; Rechner, iPad und iPhone im Bild geprueft.
+- **Warum:** CEO-Auftrag 2026-12-17, EUeR wird in WISO abgegeben.
+- **Betroffen:** `orchestrator/core/wiso.py` (neu), `finanzen.py`, `eingangsbelege.py`, `channels/web/app.py`, `app-v2.js`, `style-v2.css`, `index-v2.html`, Tests, Doku.
+
 ## [2026-12-17 17:26] — Claude Code
 - **Was:** Roadmap `GOOGLE_MCP_ROADMAP.md` geschrieben (Plan G0-G4, Plan B, Zeitplan vor dem 2027-02-01) und im Verzeichnis eingetragen. Nichts umgesetzt.
 - **Warum:** CEO-Auftrag 2026-12-17 nach den Google-Mails zu KI-Zugriffen auf Workspace-Daten.

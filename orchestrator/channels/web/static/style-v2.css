@@ -1856,6 +1856,33 @@ i.v2-ak-fdash { background: transparent !important; border: 2px dashed var(--v2-
   .v2-abd.ok { font-size: 0; }               /* schmal: gruene Flaeche genuegt, Zeichen nur fuer Abweichungen */
 }
 
+/* EUeR wie in WISO (Feld fuer Feld uebertragen) */
+.v2-grid > .v2-w12 { grid-column: 1 / -1; margin-bottom: 0; }
+.v2-wiso-pfad { margin-bottom: 6px; }
+.v2-wiso-h { margin: 14px 0 2px; font-size: 13px; color: var(--v2-accent); }
+.v2-wiso-leiste { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.v2-wiso-feld { display: grid; grid-template-columns: 1fr auto auto; gap: 6px 14px; align-items: center; padding: 9px 0; border-bottom: 1px solid var(--v2-line-soft); }
+.v2-wiso-feld .kopf { display: flex; gap: 8px; align-items: baseline; text-align: left; background: none; border: 0; padding: 0; color: inherit; font: inherit; cursor: pointer; min-width: 0; }
+.v2-wiso-feld.leer { grid-template-columns: 1fr auto; } .v2-wiso-feld.leer .kopf { cursor: default; } .v2-wiso-feld.leer > * { color: var(--v2-muted); }
+.v2-wiso-feld .name { font-weight: 600; font-size: 14px; } .v2-wiso-feld.leer .name { font-weight: 400; }
+.v2-wiso-feld .name small { display: block; font-weight: 400; color: var(--v2-muted); margin-top: 2px; }
+.v2-wiso-feld .pfeil { color: var(--v2-muted); width: 12px; flex: none; }
+.v2-wiso-feld .betrag { font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; text-align: right; }
+.v2-wiso-feld.leer .betrag { font-weight: 400; }
+.v2-wiso-feld .knoepfe { display: flex; gap: 6px; } .v2-wiso-feld .knoepfe .v2-btn { white-space: nowrap; }
+.v2-wiso-feld.fertig > .kopf .name { color: var(--v2-muted); }
+.v2-wiso-liste { grid-column: 1 / -1; background: var(--v2-line-soft); border-radius: 12px; padding: 10px 14px; }
+.v2-wiso-liste > .v2-btn { margin-top: 8px; }
+.v2-wiso-posten { display: flex; gap: 10px; align-items: center; padding: 5px 0; font-size: 13px; }
+.v2-wiso-posten .tag { color: var(--v2-muted); font-variant-numeric: tabular-nums; width: 46px; flex: none; }
+.v2-wiso-posten .grow { flex: 1; min-width: 0; overflow-wrap: anywhere; } .v2-wiso-posten .grow small { display: block; color: var(--v2-muted); }
+.v2-wiso-posten .betrag { font-weight: 600; }
+.v2-wiso-vorschlag { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 4px; }
+.v2-wiso-summe { display: flex; justify-content: space-between; gap: 12px; padding-top: 12px; }
+@media (max-width: 700px) {
+  .v2-wiso-feld { grid-template-columns: 1fr auto; } .v2-wiso-feld .knoepfe { grid-column: 1 / -1; } .v2-wiso-feld .knoepfe .v2-btn { flex: 1; }
+}
+
 /* ============================================================================
    GLAS G1 (CEO 2026-12-07): Stil „Glas“ (Liquid-Glass-Anmutung) als Umschalter neben „Jarvis“.
    Nur ueber html.v2-glas aktiv; Jarvis bleibt unveraendert. Text bleibt auf ausreichend deckenden Flaechen.

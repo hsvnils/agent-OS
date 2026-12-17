@@ -4285,10 +4285,10 @@ async function reWareForm(nr) {
   const box = $("#re-aktion-box"); if (!box || !RE_DETAIL) return;
   const r = RE_DETAIL.rechnung, w = r.ware || {};
   if (!FIN_KAT) FIN_KAT = ((await jget("/api/finanzen/eigenbelege")) || {}).kategorien || { einnahme: {}, ausgabe: {} };
-  const kat = Object.entries(FIN_KAT.ausgabe || {}).concat([["anlage", "Anlagegut > 800 € (Abschreibung)"]]);
+  const kat = Object.entries(FIN_KAT.ausgabe || {}).concat([["anlage", "Anlagegut > 800 € netto (Abschreibung)"]]);
   const std = w.wert_cent > 80000 ? "anlage" : "gwg";
   box.innerHTML = `<h3>📦 Ware erhalten (Barter)</h3><div class="v2-form" style="max-width:620px">
-    <div class="v2-msg">Der Wert der Ware ist eine <b>Einnahme</b> (üblicher Ladenpreis, § 8 Abs. 2 EStG) und zählt zur Kleinunternehmer-Grenze. Nutzt du sie für Content, ist sie zugleich eine Anschaffung (bis 800 € sofort absetzbar). Leihgaben, die zurückgehen, sind keine Einnahme.</div>
+    <div class="v2-msg">Der Wert der Ware ist eine <b>Einnahme</b> (üblicher Ladenpreis, § 8 Abs. 2 EStG) und zählt zur Kleinunternehmer-Grenze. Nutzt du sie für Content, ist sie zugleich eine Anschaffung (bis 800 € netto sofort absetzbar). Leihgaben, die zurückgehen, sind keine Einnahme.</div>
     <div class="v2-an-zeile"><label class="v2-feld"><small>Erhalten am *</small><input id="rw-datum" type="date" value="${heuteIso()}"></label>
       <label class="v2-feld" style="grid-column: span 2"><small>Ware</small><input id="rw-text" value="${esc(w.text || "")}"></label></div>
     <div class="v2-an-zeile"><label class="v2-feld"><small>Wert laut Marke (€)</small><input id="rw-marke" inputmode="decimal" value="${esc(cent2feld(w.wert_cent || 0))}"></label>
@@ -4497,7 +4497,7 @@ async function blDetail(nr, meldung, fehler) {
       <div id="bl-aktion-box"></div>
       ${zahlungen ? `<h3>Zahlungen</h3>${zahlungen}` : ""}
       ${ein ? `<div class="v2-msg" style="margin:8px 0">Gutschrift = Einnahme: zählt zum Umsatz und zur Kleinunternehmer-Grenze. Achtung: Weist die Gutschrift <b>Umsatzsteuer</b> aus, kannst du sie dem Finanzamt schulden (§ 14c UStG), solange du nicht widersprichst — dann dem Aussteller widersprechen und im Konto „Kleinunternehmer“ hinterlegen.</div>` : ""}
-      <small class="v2-sub">Kleinunternehmer: Der Bruttobetrag ist die Ausgabe (kein Vorsteuerabzug). Über 800 € ist es kein geringwertiges Wirtschaftsgut, sondern ein Anlagegut (Abschreibung). Das Original bleibt unverändert archiviert.</small>
+      <small class="v2-sub">Kleinunternehmer: Der Bruttobetrag ist die Ausgabe (kein Vorsteuerabzug). Über 800 € ohne Umsatzsteuer (952 € brutto bei 19 %) ist es kein geringwertiges Wirtschaftsgut, sondern ein Anlagegut (Abschreibung). Das Original bleibt unverändert archiviert.</small>
     </div></div>`, true);
   const kt = $("#bl-kat"); if (kt) kt.addEventListener("change", () => { const nd = $("#bl-nd-feld"); if (nd) nd.hidden = kt.value !== "anlage" || blPosAktiv(); });
   const pw = $("#bl-pos-wrap"); if (pw) { pw.addEventListener("input", blPosSync); pw.addEventListener("change", blPosSync); }
@@ -5058,7 +5058,66 @@ async function finJournal(jahr) {
   const inhalt = d.zeilen.length ? finTabelle(d.zeilen, true) : emptyRow("Keine Zahlungen in " + jahr + ".");
   return tile("Journal " + jahr + " — alle Zahlungen, neueste oben", inhalt + `<div class="v2-card-actions" style="margin-top:10px"><a class="v2-btn" data-kalk-link href="/api/finanzen/journal?jahr=${jahr}&format=csv">⬇ Als CSV (Excel/Numbers)</a><label class="v2-modlbl"><input type="checkbox" data-act="fin-kalk-export"> kalkulatorische Kosten beilegen</label><small class="v2-sub">Stornierte Zahlungen bleiben sichtbar, zählen aber nicht. „→ Jahr“ = 10-Tage-Regel.</small></div>`, "w12");
 }
-async function finEuer(jahr) {
+// EÜR wie in WISO Steuer: gleiche Seiten, Feldnamen und Reihenfolge; je Feld Betrag/Liste kopieren und abhaken
+const wisoLesen = (k, std) => { try { return JSON.parse(localStorage.getItem(k)) ?? std; } catch { return std; } };
+const wisoMerken = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { } };
+let WISO = null, WISO_AUF = new Set(), WISO_LEER = false;
+const wisoZahl = (c) => (Number(c || 0) / 100).toLocaleString("de-DE", { minimumFractionDigits: 2, maximumFractionDigits: 2, useGrouping: false });
+const wisoFelder = () => WISO ? WISO.seiten.flatMap(s => s.abschnitte.flatMap(a => a.felder)) : [];
+const wisoHaken = () => wisoLesen("luna-v2-wiso-" + WISO.jahr, {});
+const euerSicht = () => wisoLesen("luna-v2-euer-sicht", "wiso");
+const euerWahl = () => `<div class="v2-tabs v2-w12 v2-wiso-wahl">${[["wiso", "Wie in WISO"], ["luna", "Nach LUNA-Kategorien"]].map(([k, l]) => `<button class="${euerSicht() === k ? "active" : ""}" data-act="euer-sicht" data-val="${k}">${l}</button>`).join("")}</div>`;
+function wisoZeile(f, z) {
+  const tag = z.datum.slice(8, 10) + "." + z.datum.slice(5, 7) + ".";
+  const g = z.geraet;
+  return `<div class="v2-wiso-posten"><span class="tag">${esc(tag)}</span><div class="grow"><span>${esc(z.bezeichnung)}</span>
+      ${g ? `<small>Gekauft ${esc(datumDe(z.datum))} für ${esc(cent2eur(g.kosten_cent))} · Nutzungsdauer ${g.jahre} ${g.jahre === 1 ? "Jahr" : "Jahre"} · Restwert ${esc(cent2eur(g.rest_cent))}</small>` : ""}
+      ${z.umsortiert ? `<small>von dir hierher gelegt</small>` : ""}
+      ${z.vorschlag ? `<div class="v2-wiso-vorschlag"><span>Gehört vermutlich zu <b>${esc(z.vorschlag.label)}</b> – ${esc(z.vorschlag.grund)}.</span><button class="v2-btn sm pri" data-act="wiso-umlegen" data-id="${esc(z.bezug)}|${esc(z.von_feld)}" data-val="${esc(z.vorschlag.feld)}">Dorthin legen</button></div>` : ""}</div>
+    <span class="betrag">${esc(cent2eur(z.cent))}</span>${f.aenderbar && z.von_feld ? `<button class="v2-btn sm" data-act="wiso-feld" data-id="${esc(z.bezug)}|${esc(z.von_feld)}" data-val="${esc(f.key)}" title="In ein anderes WISO-Feld legen" aria-label="In ein anderes WISO-Feld legen">⇄</button>` : ""}</div>`;
+}
+function wisoFeld(f, haken) {
+  const auf = WISO_AUF.has(f.key), h = haken[f.key], fertig = h === f.cent, anders = h != null && !fertig, n = f.zeilen.length;
+  const vs = f.zeilen.filter(z => z.vorschlag).length;
+  if (!n) return `<div class="v2-wiso-feld leer"><div class="kopf"><span class="name">${esc(f.label)}</span></div><span class="betrag">0,00 €</span></div>`;
+  return `<div class="v2-wiso-feld${fertig ? " fertig" : ""}">
+    <button class="kopf" data-act="wiso-auf" data-val="${esc(f.key)}" aria-expanded="${auf}"><span class="pfeil">${auf ? "▾" : "▸"}</span><span class="name">${esc(f.label)}<small>${n} ${n === 1 ? "Eintrag" : "Einträge"}${anders ? ` · <b class="v2-rot">geändert, vorher ${esc(cent2eur(h))}</b>` : ""}${vs ? ` · <span class="v2-badge wartet">${vs} prüfen</span>` : ""}</small></span></button>
+    <span class="betrag">${esc(cent2eur(f.cent))}</span>
+    <span class="knoepfe"><button class="v2-btn sm" data-act="wiso-kopie" data-val="${esc(f.key)}">Betrag kopieren</button><button class="v2-btn sm${fertig ? " pri" : ""}" data-act="wiso-fertig" data-val="${esc(f.key)}" aria-pressed="${fertig}">${fertig ? "✓ In WISO" : "Eingetragen"}</button></span>
+    ${auf ? `<div class="v2-wiso-liste">${f.hinweis ? `<div class="v2-sub">${esc(f.hinweis)}</div>` : ""}${f.zeilen.map(z => wisoZeile(f, z)).join("")}<button class="v2-btn sm" data-act="wiso-liste" data-val="${esc(f.key)}">Liste kopieren (Datum, Bezeichnung, Bruttobetrag)</button></div>` : ""}</div>`;
+}
+async function finWiso(jahr) {
+  const d = WISO = await jget("/api/finanzen/wiso?jahr=" + jahr);
+  if (!d) return emptyRow("EÜR nicht verfügbar.");
+  const haken = wisoHaken(), mit = wisoFelder().filter(f => f.zeilen.length), fertig = mit.filter(f => haken[f.key] === f.cent).length;
+  const seiten = d.seiten.map(s => {
+    const ab = s.abschnitte.map(a => ({ ...a, felder: a.felder.filter(f => WISO_LEER || f.zeilen.length) })).filter(a => a.felder.length);
+    if (!ab.length) return "";
+    return tile(s.titel, `<div class="v2-sub v2-wiso-pfad">In WISO: ${esc(s.pfad)}</div>${ab.map(a => `${a.titel !== s.titel ? `<h4 class="v2-wiso-h">${esc(a.titel)}</h4>` : ""}${a.felder.map(f => wisoFeld(f, haken)).join("")}`).join("")}
+      <div class="v2-wiso-summe"><span>Summe dieser Seite</span><b>${esc(cent2eur(s.summe_cent))}</b></div>`, "w12");
+  }).join("");
+  return kpiTile("Summe der Betriebseinnahmen", cent2eur(d.einnahmen_cent)).replace("v2-tile ", "v2-tile w4 ") + kpiTile("Summe der Betriebsausgaben", cent2eur(d.ausgaben_cent)).replace("v2-tile ", "v2-tile w4 ")
+    + kpiTile(d.gewinn_cent >= 0 ? "Gewinn" : "Verlust", cent2eur(d.gewinn_cent), null, "muss am Ende auch in WISO stehen").replace("v2-tile ", "v2-tile w4 ")
+    + `<div class="v2-w12 v2-wiso-leiste"><span><b>${fertig} von ${mit.length}</b> Feldern eingetragen${d.vorschlaege ? ` · <b>${d.vorschlaege}</b> ${d.vorschlaege === 1 ? "Buchung" : "Buchungen"} vorher prüfen` : ""}</span><button class="v2-btn sm" data-act="wiso-leer">${WISO_LEER ? "Leere Felder ausblenden" : "Leere Felder anzeigen"}</button></div>`
+    + seiten + `<small class="v2-sub v2-w12">Kleinunternehmer: alle Beträge brutto, gezählt nach Zahlungsdatum. Feldnamen aus WISO Steuer 2025. ${d.jahr === new Date().getFullYear() ? "Das Jahr läuft noch – erst nach dem 31.12. übertragen. " : ""}Eingabehilfe, die Verantwortung für die Erklärung bleibt bei dir.</small>`;
+}
+async function wisoKopieren(text, knopf, gut) {
+  try { await navigator.clipboard.writeText(text); } catch { return alert("Kopieren ging nicht. Text: " + text.slice(0, 300)); }
+  const alt = knopf.textContent; knopf.textContent = gut; setTimeout(() => { knopf.textContent = alt; }, 1500);
+}
+async function wisoUmlegen(id, feld) {
+  const [bezug, von_feld] = id.split("|");
+  const r = await jpost("/api/finanzen/wiso/feld", { bezug, von_feld, feld });
+  if (!r || !r.ok) return alert((r && r.hinweis) || "Fehler.");
+  closeModal(); return renderFinanzen(`${bezug} liegt jetzt in „${r.label}“.`);
+}
+function wisoFeldWahl(id, jetzt) {
+  openModal("In welches WISO-Feld?", `<div class="v2-form" style="max-width:560px"><div class="v2-sub">${esc(id.split("|")[0])} – Betrag und Ergebnis ändern sich nicht, nur das Feld.</div>
+    <label class="v2-feld"><small>Feld in WISO</small><select id="wiso-ziel">${Object.entries(WISO.waehlbar).map(([k, l]) => `<option value="${esc(k)}" ${k === jetzt ? "selected" : ""}>${esc(l)}</option>`).join("")}</select></label>
+    <div class="v2-card-actions"><button class="v2-btn pri" data-act="wiso-speichern" data-id="${esc(id)}">Umlegen</button><button class="v2-btn" data-modal-close>Abbrechen</button></div></div>`);
+}
+async function finEuer(jahr) { return euerWahl() + (euerSicht() === "wiso" ? await finWiso(jahr) : await finEuerLuna(jahr)); }
+async function finEuerLuna(jahr) {
   const e = await jget("/api/finanzen/euer?jahr=" + jahr);
   if (!e) return emptyRow("EÜR nicht verfügbar.");
   const zeile = (name, c, fett) => `<tr><td>${fett ? "<b>" + esc(name) + "</b>" : esc(name)}</td><td style="text-align:right">${fett ? "<b>" + esc(cent2eur(c)) + "</b>" : esc(cent2eur(c))}</td></tr>`;
@@ -8748,6 +8807,18 @@ async function handleAct(act, el) {
       if (!r || !r.ok) return kundenMsg("rw-msg", (r && r.hinweis) || "Keine Verbindung zum Server.", false);
       RW_PL = $("#rw-pl").value; return renderReichweite("Gespeichert."); }
     case "fin-drill": return finDrill(val);
+    case "euer-sicht": wisoMerken("luna-v2-euer-sicht", val); return renderFinanzen();
+    case "wiso-auf": WISO_AUF.has(val) ? WISO_AUF.delete(val) : WISO_AUF.add(val); return renderFinanzen();
+    case "wiso-leer": WISO_LEER = !WISO_LEER; return renderFinanzen();
+    case "wiso-kopie": case "wiso-liste": {
+      const f = wisoFelder().find(x => x.key === val), k = document.querySelector(`[data-act="${act}"][data-val="${val}"]`); if (!f || !k) return;
+      return act === "wiso-kopie" ? wisoKopieren(wisoZahl(f.cent), k, "Kopiert ✓")
+        : wisoKopieren(f.zeilen.map(z => [z.datum.slice(8, 10) + "." + z.datum.slice(5, 7) + ".", z.bezeichnung.replace(/\s+/g, " "), wisoZahl(z.cent)].join("\t")).join("\n"), k, "Liste kopiert ✓"); }
+    case "wiso-fertig": { const f = wisoFelder().find(x => x.key === val); if (!f) return; const h = wisoHaken();
+      if (h[val] === f.cent) delete h[val]; else h[val] = f.cent; wisoMerken("luna-v2-wiso-" + WISO.jahr, h); return renderFinanzen(); }
+    case "wiso-feld": return wisoFeldWahl(id, val);
+    case "wiso-speichern": return wisoUmlegen(id, $("#wiso-ziel").value);
+    case "wiso-umlegen": return wisoUmlegen(id, val);
     case "fin-vv": {
       const betrag = prompt(`Verbleibender Verlust aus ${val} in € (z. B. 2.622,59):`, ""); if (betrag === null) return;
       const r = await jpost("/api/finanzen/verlustvortrag", { jahr: Number(val), betrag, notiz: "per LUNA-OS" });
