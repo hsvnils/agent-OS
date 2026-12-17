@@ -118,7 +118,7 @@ class TestProbejahr(ProbejahrBasis, unittest.TestCase):
 
     def test_4_regeln(self):
         with self.assertRaises(ValueError):
-            _beleg(self.eb, "Teure Kamera", "900,00", "gwg", d("03-01"))                    # > 800 € kein GWG
+            _beleg(self.eb, "Teure Kamera", "960,00", "gwg", d("03-01"))                    # > 800 € netto kein GWG
         with self.assertRaises(ValueError):
             _beleg(self.eb, "Server", "900,00", "anlage", d("03-01"))                       # ND fehlt
         with self.assertRaises(ValueError):

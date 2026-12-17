@@ -27,6 +27,7 @@ from .buchhaltung import Buchhaltung, jetzt
 from .eigenbelege import EINNAHME_KATEGORIEN, EigenbelegStore
 from .eingangsbelege import KATEGORIEN, PRIVAT, EingangStore, anteile, teile
 from .rechnungen import RechnungStore
+from .wiso import anwenden as wiso_anwenden, zuordnungen as wiso_zuordnungen
 
 POSITIONEN = {                                               # Anzeige-Texte (LUNA-OS) -> echte Umlaute
     "umsatz": "Betriebseinnahmen als umsatzsteuerlicher Kleinunternehmer",
@@ -159,7 +160,10 @@ class Finanzen:
             for z in zeilen:
                 if z["bezug"] == r["nummer"]:
                     z.setdefault("firma", r.get("firma", ""))
+        wahl = wiso_zuordnungen(st["e"])                      # EUeR wie in WISO: Feld je Ausgabe, Umsortierung des CEO
         for z in zeilen:
+            if z["art"] == "ausgabe" and z["kategorie"] != PRIVAT:
+                wiso_anwenden(z, wahl)
             z.setdefault("firma", "")
             z["firma_nr"] = st["firmen_nr"].get(z["firma"], z["firma"])
             z["jahr"] = int(z.get("zuordnung_jahr") or z["datum"][:4])

@@ -394,3 +394,7 @@ das einzige Design. UI-V2 ist ein **helles, glasiges, dashboard-/sektionsbasiert
 - **Kooperationsvertrag am Auftrag (VERTRAGSWERK V3, 2026-12-15):** Box „📝 Kooperationsvertrag“ (`vtLaden`, `#vt-box`) mit
   Status-Badge, Versionen, fehlenden Angaben, Vorschau, Senden, „Unterschrieben zurueck“ (Upload). AB-Versand: Haken
   „Kooperationsvertrag mitsenden“ (`#abs-vertrag`) laedt Text und Anhaenge neu.
+
+## EÜR wie in WISO (2026-12-17)
+- Finanzen -> EÜR, Umschalter „Wie in WISO“ / „Nach LUNA-Kategorien“. Je WISO-Seite eine Kachel mit Weg, Feldern in WISO-Reihenfolge und Seitensumme.
+- `.v2-wiso-feld`: Name, Betrag, „Betrag kopieren“, „Eingetragen“; aufgeklappt Einzelposten, „Liste kopieren“ und ⇄ (Feld wechseln). iPhone: Knoepfe unter dem Feld.

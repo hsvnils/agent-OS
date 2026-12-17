@@ -5106,6 +5106,22 @@ def finanzen_euer(jahr: int = 0):
     return _finanzen().euer(jahr or int(jetzt_iso()[:4]))
 
 
+@app.get("/api/finanzen/wiso")
+def finanzen_wiso(jahr: int = 0):
+    """EUeR in der Gliederung von WISO Steuer (Seiten, Feldnamen, Einzelposten) -- Eingabehilfe, gleiche Summen wie die EUeR."""
+    from ...core.wiso import ansicht
+    return ansicht(_finanzen(), jahr or int(jetzt_iso()[:4]))
+
+
+@app.post("/api/finanzen/wiso/feld")
+async def finanzen_wiso_feld(request: Request):
+    """Buchung in ein anderes WISO-Feld legen: {"bezug", "von_feld", "feld"} (additiv, Betraege unveraendert)."""
+    from ...core.wiso import umsortieren
+    b = await _json(request)
+    return _kunden_aktion(lambda: umsortieren(kunden_store.bh, _finanzen().journal(), str(b.get("bezug") or ""),
+                                              str(b.get("von_feld") or ""), str(b.get("feld") or ""), von=_von(request)))
+
+
 @app.get("/api/finanzen/anlagen")
 def finanzen_anlagen(jahr: int = 0):
     j = jahr or int(jetzt_iso()[:4])

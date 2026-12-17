@@ -129,6 +129,11 @@ neuem Wert protokolliert; Nummern werden nie wiederverwendet.
 - Die EUeR wird aus dem Kassenbuch berechnet; LUNA-OS zeigt sie je Position mit der Zeile der Anlage EUeR als
   Eingabehilfe fuer ELSTER. Die Uebermittlung macht der Inhaber selbst.
 
+**Sicht „Wie in WISO“ (2026-12-17).** Dieselben Zahlen in den Seiten, Feldnamen und der Reihenfolge von WISO Steuer als Eingabehilfe.
+Legt der CEO eine Buchung in ein anderes Feld, entsteht ein zusaetzlicher Eintrag `wiso_feld` in der Hash-Kette (Beleg, bisheriges Feld,
+neues Feld, Nutzer, Zeit); der urspruengliche Buchungssatz bleibt unveraendert. Kategorie und amtliche Zeile ziehen mit, Betraege und Gewinn
+nie; Abschreibung, Bewirtung und Privatanteile sind gesperrt. GWG-Grenze seit 2026-12-17: 800 EUR netto (952 EUR brutto bei 19 %).
+
 ## 3. Technische Systemdokumentation
 
 - **Speicher:** `buchhaltung/log.jsonl` auf der NAS -- nur anhaengend (append-only). Jeder Eintrag enthaelt

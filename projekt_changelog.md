@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-17 17:50] — Claude Code
+- **Was:** EUeR „Wie in WISO“: gleiche Seiten, Feldnamen und Reihenfolge wie WISO Steuer, je Feld Betrag oder Liste kopieren und abhaken, Einzelposten, Vorschlag bei auffaelligen Buchungen, Umsortieren per Klick (Ereignis `wiso_feld`, Betraege unveraendert). GWG-Grenze auf 800 EUR netto (952 EUR brutto) korrigiert. 8 Tests, 4 Gegenproben, Summen mit den echten Buchungen gleich der EUeR; Rechner, iPad und iPhone im Bild geprueft.
+- **Warum:** CEO-Auftrag 2026-12-17, EUeR wird in WISO abgegeben.
+- **Betroffen:** `orchestrator/core/wiso.py` (neu), `finanzen.py`, `eingangsbelege.py`, `channels/web/app.py`, `app-v2.js`, `style-v2.css`, `index-v2.html`, Tests, Doku.
+
 ## [2026-12-17 12:33] — Claude Code
 - **Was:** Deploy BF-136 geprueft: NAS identisch mit main, erste Story-Sicherung nach dem Neustart ohne Fehler, Waechter leer, CDO-Entwarnung gesendet. Drei faelschlich abgeschlossene Instagram-Beitraege vom 29.11. im Pruefplan wieder geoeffnet. Abnahme-Kriterium der Wochenpruefung praezisiert (auch Einzelfehler je Story-Lauf zaehlen).
 - **Warum:** CEO hat Deploy und Neustart ausgefuehrt.
