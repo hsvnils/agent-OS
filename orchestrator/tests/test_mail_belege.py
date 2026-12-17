@@ -1,11 +1,13 @@
 """KUNDEN_FINANZEN Etappe 13 (CEO 2026-09-29): Abo-Rechnungen ohne PDF (Rechnung im Mailtext), Quittung neben der
 Rechnung als Zahlungsnachweis, automatische Weiterleitungen mit Original-Absender. Nachbauten echter Mails (anonymisiert).
 """
+import tempfile
 import unittest
 from email.message import EmailMessage
+from pathlib import Path
 
-from orchestrator.core.buchhaltung import jetzt
-from orchestrator.core.eingangsbelege import (BELEG_ABSENDER_STANDARD, MAIL_ABGELEGT, auto_weitergeleitet, mail_eingang_pruefen, vorschlag_regeln)
+from orchestrator.core.buchhaltung import Buchhaltung, jetzt
+from orchestrator.core.eingangsbelege import (BELEG_ABSENDER_STANDARD, EingangStore, MAIL_ABGELEGT, auto_weitergeleitet, mail_eingang_pruefen, vorschlag_regeln)
 from orchestrator.tests.test_angebote import ApiBasis
 from orchestrator.tests.test_eingangsbelege import TEXT, _pdf, _store
 
@@ -202,6 +204,47 @@ class TestAutoWeiterleitung(unittest.TestCase):
         self.assertNotIn("w1", g.abrufe)                                             # ohne Rechnungswort nie geladen
         self.assertEqual(sorted(m for m, _ in g.abgelegt), ["e1", "g1"])
         self.assertEqual(sum(1 for e in st.bh.eintraege() if e["typ"] == MAIL_ABGELEGT), 2)
+
+
+class TestRechnungOhneBetrag(unittest.TestCase):
+    """BF-135: klarmobil nennt den Betrag seit 12/2026 nicht mehr in der Mail."""
+    AUTH = "mx.google.com; dkim=pass header.i=@klarmobil.de; dmarc=pass header.from=klarmobil.de"
+    TEXT = ("Kundennummer 123 Rechnung Nr. F26038441121 Rechnungsdatum 16.12.2026 Hallo, Ihre neue Rechnung steht bereit. "
+            "Die Begleichung der Rechnung vom 16.12.2026 erfolgt am 23.12.2026 im Lastschriftverfahren.")
+
+    def _m(self, betreff, text):
+        return _mail("noreply@klarmobil.de", betreff, text=text, auth=self.AUTH, koepfe={"To": "rechnung@hanserautisch.de"})
+
+    def _lauf(self, st, g, meldungen):
+        return mail_eingang_pruefen(st, g, absender=BELEG_ABSENDER_STANDARD.split(","),
+                                    notify=lambda t, **k: meldungen.append(t))
+
+    def test_meldet_einmal_und_nur_echte_rechnungen(self):
+        with tempfile.TemporaryDirectory() as d:
+            st, meld = EingangStore(Buchhaltung(Path(d))), []
+            g = _G({"k1": self._m("Neue Klarmobil Rechnung F26038441121", self.TEXT),
+                    "k2": self._m("Registrierung Ihrer Rechnungs-E-Mail-Adresse bei klarmobil",
+                                  "Datum: 17.12.2026 Bitte bestaetigen Sie Ihre E-Mail-Adresse fuer die Rechnungsbenachrichtigung.")})
+            self.assertEqual(self._lauf(st, g, meld), [])
+            self.assertEqual(len(meld), 1)
+            self.assertIn("klarmobil.de F26038441121", meld[0])
+            self._lauf(st, g, meld)                                                  # neuer Lauf (auch nach Neustart)
+            self.assertEqual(len(meld), 1)
+
+    def test_pdf_schon_da_keine_meldung(self):
+        with tempfile.TemporaryDirectory() as d:
+            st, meld = EingangStore(Buchhaltung(Path(d))), []
+            st.aufnehmen(b"%PDF-1.4 x", "r.pdf", quelle="upload", text="x",
+                         vorschlag={"rechnungsnummer": "F26038441121", "betrag": "23,98"})
+            self._lauf(st, _G({"k1": self._m("Neue Klarmobil Rechnung F26038441121", self.TEXT)}), meld)
+            self.assertEqual(meld, [])
+
+    def test_mit_betrag_weiter_beleg(self):
+        with tempfile.TemporaryDirectory() as d:
+            st, meld = EingangStore(Buchhaltung(Path(d))), []
+            t = self.TEXT.replace("vom 16.12.2026 erfolgt", "vom 16.12.2026 in Höhe von 23,98 € erfolgt")
+            self.assertEqual(len(self._lauf(st, _G({"k1": self._m("Neue Klarmobil Rechnung F26038441121", t)}), meld)), 1)
+            self.assertFalse([m for m in meld if "ohne Betrag" in m])
 
 
 class TestRegelnEnglisch(unittest.TestCase):
