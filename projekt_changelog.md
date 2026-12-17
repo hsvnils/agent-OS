@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-17 10:31] — Claude Code
+- **Was:** Doppelte All-Inkl-Buchung Oktober storniert (EB-2026-0035; gueltig ist ER-2026-0163). ER-2026-0165 (klarmobil Oktober) auf die Aufteilung betrieblich/privat der anderen Monate korrigiert. Zahlungsweg von ABO-00015 (Dropbox) aktualisiert.
+- **Warum:** CEO-Freigabe 2026-12-17.
+- **Betroffen:** Buchhaltungs-Log auf der NAS (per API); kein Code.
+
 ## [2026-12-17 10:17] — Claude Code
 - **Was:** Zehn offene Abo-Faelligkeiten bis heute ohne Beleg gebucht (EB-2026-0043 bis EB-2026-0052, Betraege laut Abo); Grover bleibt offen (gekuendigt, Abschlusszahlung folgt). Fund, nicht geaendert: All-Inkl Oktober doppelt gebucht (EB-2026-0035 und ER-2026-0163).
 - **Warum:** CEO-Anweisung 2026-12-17.
