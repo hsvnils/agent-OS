@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-17 10:55] — Claude Code
+- **Was:** ER-2026-0172 als bezahlt markiert; Riverside Dezember mit Screenshot als Beleg gebucht (Abo gekuendigt zum 10.01.2027).
+- **Warum:** CEO-Anweisung 2026-12-17.
+- **Betroffen:** Buchhaltungs-Log auf der NAS (per API); kein Code.
+
 ## [2026-12-17 10:54] — Claude Code
 - **Was:** Drei Abschlussrechnungen der Geraetemiete (Kauf der Geraete am 20.10.2026) hochgeladen und gebucht, ABO-00014 zum 20.10.2026 beendet.
 - **Warum:** CEO-Anweisung 2026-12-17.
