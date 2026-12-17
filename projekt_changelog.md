@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-17 18:58] — Claude Code
+- **Was:** Branch `ai/privat-und-wiso-regeln` (BF-138) nach main gemergt, Deploy vorbereitet.
+- **Warum:** CEO-Go 2026-12-17.
+- **Betroffen:** siehe Eintrag darunter.
+
 ## [2026-12-17 18:51] — Claude Code
 - **Was:** Gebuchter Beleg kann per Korrektur ganz privat werden (zaehlt 0, Beleg und Verlauf bleiben). WISO-Vorschlaege verbessert: Geraete bis 250 € netto zu Arbeitsmitteln, Parken zu Weitere, keine Mehrheitsregel bei Haendlern mit gemischtem Sortiment (BF-138).
 - **Warum:** CEO-Anweisung 2026-12-17 (Einkauf privat buchen); Fehler beim Eintragen in WISO aufgefallen.
