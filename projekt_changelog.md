@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-17 10:51] — Claude Code
+- **Was:** ABO-00006 und ABO-00007 eindeutig benannt (AppleCare+ Apple Watch bzw. iPhone); Absender, Betraege und Faelligkeiten der vier ueber Apple abgerechneten Abos geprueft.
+- **Warum:** CEO 2026-12-17, automatische Weiterleitung der Apple-Rechnungen eingerichtet.
+- **Betroffen:** Buchhaltungs-Log auf der NAS (per API); kein Code.
+
 ## [2026-12-17 10:31] — Claude Code
 - **Was:** Doppelte All-Inkl-Buchung Oktober storniert (EB-2026-0035; gueltig ist ER-2026-0163). ER-2026-0165 (klarmobil Oktober) auf die Aufteilung betrieblich/privat der anderen Monate korrigiert. Zahlungsweg von ABO-00015 (Dropbox) aktualisiert.
 - **Warum:** CEO-Freigabe 2026-12-17.
