@@ -1,6 +1,6 @@
 """EUeR wie in WISO Steuer: gleiche Seiten, Feldnamen und Reihenfolge wie dort, damit der CEO Feld fuer Feld uebertragen kann.
 
-Quelle der Bezeichnungen: Bildschirmfotos des CEO aus WISO Steuer (Web, 2026-12-17, Steuerjahr 2025). Nur gelesen und gefaltet;
+Quelle der Bezeichnungen: Bildschirmfotos des CEO aus WISO Steuer (Web, 2026-12-17, Steuerjahr 2025), am selben Tag mit der Ausgabe fuer 2026 abgeglichen. Nur gelesen und gefaltet;
 die Zahlen sind dieselben wie in `Finanzen.euer`. Jede Buchung bekommt ein Standardfeld (Kategorie + Text). Der CEO kann eine Buchung in ein
 anderes Feld legen: additives Ereignis `wiso_feld` in der Hash-Kette, der letzte Eintrag gilt. Das aendert die Kategorie ueberall in der EUeR
 mit (WISO-Sicht, amtliche Zeilen, Export), aber **nie einen Betrag** -- Felder mit anderer Rechenregel (Abschreibung, Bewirtung 70 %,
@@ -55,6 +55,8 @@ _REGELN = (                                                        # nur innerha
     ({"buero"}, "porto", re.compile(r"(?i)\bporto\b|briefmarke|paketmarke|deutsche post")),
     ({"buero", "fortbildung"}, "literatur", re.compile(r"(?i)fachliteratur|fachbuch|fachzeitschrift")),
 )
+GERAET_KLEIN_CENT = 29750                                          # 250 € netto + 19 %: in WISO kein GWG, sondern Arbeitsmittel
+_GEMISCHT = re.compile(r"(?i)amazon|ebay|selgros|transgourmet|\bmetro\b|kaufland|rewe|edeka|\blidl\b|\baldi\b|mediamarkt|media markt|saturn|\botto\b|temu")
 _PARKEN = re.compile(r"(?i)easypark|paybyphone|parkster|parkgebühr|parkhaus|parkschein")
 
 
@@ -99,11 +101,17 @@ def _gleiche_firma(a: str, b: str) -> bool:
 
 
 def vorschlag(z: dict, alle: list[dict]) -> dict | None:
-    """Faellt eine Buchung aus der Reihe? Regel: Parken -> Fahrzeugkosten; sonst das Feld, in dem dieselbe Firma sonst liegt."""
+    """Faellt eine Buchung aus der Reihe? Regeln: Geraete bis 250 € netto -> Arbeitsmittel, Parken -> Weitere (das Feld
+    Fahrzeugkosten verlangt in WISO ein Betriebsfahrzeug); sonst das Feld, in dem dieselbe Firma sonst liegt (nicht bei Haendlern mit
+    gemischtem Sortiment)."""
     if z["wiso"] in GESPERRT or z["wiso"] != z["wiso_standard"]:
         return None                                                # gesperrt oder vom CEO bereits entschieden
     if _PARKEN.search(f"{z['gegenpartei']} {z['text']}"):
-        return None if z["wiso"] == "kfz" else {"feld": "kfz", "grund": "Parken gehört zu den Fahrzeugkosten"}
+        return None if z["wiso"] == "weitere" else {"feld": "weitere", "grund": "Parken ohne Firmenauto: WISO hat dafür kein eigenes Feld"}
+    if z["wiso"] == "gwg" and abs(z["betrag_cent"]) <= GERAET_KLEIN_CENT:
+        return {"feld": "buero", "grund": "Geräte bis 250 € netto gehören in WISO zu den Arbeitsmitteln"}
+    if _GEMISCHT.search(z["gegenpartei"]):
+        return None
     felder = {x["bezug"]: x["wiso"] for x in alle if x["bezug"] != z["bezug"] and _gleiche_firma(x["gegenpartei"], z["gegenpartei"])}
     n = len(felder)
     if n < 3:
@@ -148,6 +156,8 @@ HINWEISE = {
     "afa": "Geräte einzeln anlegen: Einnahmen-Überschuss-Rechnung › Betriebsvermögen › Übriges Anlagevermögen › Zum Betriebsvermögen gehörend. "
            "WISO rechnet die Abschreibung selbst; hier steht, was herauskommen soll.",
     "bewirtung": "Vollen Rechnungsbetrag eintragen, WISO kürzt selbst auf 70 %.",
+    "gwg": "Nur Geräte über 250 € netto, jedes einzeln. Günstigere gehören in WISO zu „Bürobedarf und sonstige Arbeitsmittel“.",
+    "kfz": "Nur mit Firmenauto: WISO verlangt dafür ein angelegtes Betriebsfahrzeug.",
     "ein_davon": "Nur nachrichtlich – ist im Feld darüber schon enthalten.",
     "gemischt": "Nur Geräte, die du auch privat nutzt. LUNA sortiert hier nichts von selbst ein.",
 }

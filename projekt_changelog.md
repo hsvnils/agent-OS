@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-17 18:51] — Claude Code
+- **Was:** Gebuchter Beleg kann per Korrektur ganz privat werden (zaehlt 0, Beleg und Verlauf bleiben). WISO-Vorschlaege verbessert: Geraete bis 250 € netto zu Arbeitsmitteln, Parken zu Weitere, keine Mehrheitsregel bei Haendlern mit gemischtem Sortiment (BF-138).
+- **Warum:** CEO-Anweisung 2026-12-17 (Einkauf privat buchen); Fehler beim Eintragen in WISO aufgefallen.
+- **Betroffen:** `orchestrator/core/eingangsbelege.py`, `wiso.py`, `test_wiso.py`, `docs/bekannte-fehler.md`, `docs/verfahrensdokumentation-buchhaltung.md`.
+
 ## [2026-12-17 18:48] — Claude Code
 - **Was:** EUeR 2026: 24 Buchungen in LUNA den richtigen WISO-Feldern zugeordnet (additiv, Summen unveraendert) und die Feldsummen in WISO Steuer 2026 eingetragen, nichts abgegeben. Ein Feld wartet auf CEO-Antwort. Sortierfehler als BF-138 notiert.
 - **Warum:** CEO-Auftrag 2026-12-17.

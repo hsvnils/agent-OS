@@ -112,7 +112,7 @@ neuem Wert protokolliert; Nummern werden nie wiederverwendet.
    Einnahme (Gutschrift, z. B. Plattform-Verguetung).
 4. **Fremdwaehrung**: Es zaehlt der Euro-Betrag laut Kontoauszug; der Fremdbetrag steht in der Notiz.
    **Gemischte Rechnungen** (z. B. Amazon mit privaten Artikeln) werden in Positionen aufgeteilt; private Positionen
-   sind als „privat – nicht absetzbar“ gekennzeichnet und zaehlen nicht als Betriebsausgabe (§ 12 EStG). Die Summe der
+   sind als „privat – nicht absetzbar“ gekennzeichnet und zaehlen nicht als Betriebsausgabe (§ 12 EStG); stellt sich ein gebuchter Beleg ganz als privat heraus, wird er per Korrektur so gekennzeichnet (Verlauf bleibt). Die Summe der
    Positionen muss dem Rechnungsbetrag entsprechen; Zahlungen werden anteilig verteilt.
 5. **Zahlung** (Abfluss/Zufluss) wird von Hand erfasst; falsch erfasste Zahlungen werden mit Grund storniert
    (bleiben sichtbar).
