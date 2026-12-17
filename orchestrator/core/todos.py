@@ -234,7 +234,9 @@ def geschaefts_todos(bh: Buchhaltung, kunden, *, finanzen: bool = True, crm: boo
                 elif lang_faellig(p | x, heute):              # P4: optionaler 30-Tage-Wert fuer Reels
                     out.append(_todo(f"po-30:{p['id']}", "Aufträge", "📈", f"30-Tage-Zahlen (optional): {p['titel']} · {a['nummer']}",
                                      f"{firmen.get(a['firma'], a['firma'])} · Reels laufen lange – zweiter Messpunkt im Auftrag",
-                                     "ab-detail", a["nummer"], "", h) | {"stufe": "spaeter"})
+                                     "ab-detail", a["nummer"], "", h,
+                                     {"pfad": f"/api/crm/postings/{p['id']}/30-tage-verzicht", "label": "✓ Nicht nötig"})
+                               | {"stufe": "spaeter"})
             if vertrag_auftrag.offen(a):                 # VERTRAGSWERK V3: 7 Tage nach dem (letzten) Versand
                 x = a["vertraege"][-1]
                 f = (date.fromisoformat((x.get("erneut") or [x])[-1]["ts"][:10]) + timedelta(days=7)).isoformat()

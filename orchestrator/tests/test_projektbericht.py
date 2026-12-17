@@ -145,6 +145,28 @@ class TestLernenP4(unittest.TestCase):
         self.assertNotIn(f"po-30:{pid}", [t["id"] for t in geschaefts_todos(self.bh, self.ks)])
         self.assertFalse(lang_faellig(self.ps.get(f"{self.nr}-P2-1") | {"kennzahlen": {"impressionen": 1}, "datum": "2026-01-01"}))
 
+    def test_2b_messpunkt_30_nicht_noetig(self):
+        """CEO 2026-12-17: „✓ Nicht noetig“ schliesst den Hinweis, ohne Zahlen zu erfinden; spaeter eintragen geht."""
+        from orchestrator.core.alltag import _INTERN
+        a, b = f"{self.nr}-P1-1", f"{self.nr}-P1-2"
+        for pid in (a, b):
+            self.ps.veroeffentlichen(pid, datum=(HEUTE - timedelta(days=30)).isoformat())
+        with self.assertRaisesRegex(ValueError, "kein 30-Tage-Wert offen"):       # noch keine 7-Tage-Zahlen
+            self.ps.lang_verzichten(a)
+        for pid in (a, b):
+            self.ps.kennzahlen_setzen(pid, {"aufrufe": 50000})
+        todos = {t["id"]: t for t in geschaefts_todos(self.bh, self.ks)}
+        self.assertEqual(todos[f"po-30:{a}"]["erledigen"],
+                         {"pfad": f"/api/crm/postings/{a}/30-tage-verzicht", "label": "✓ Nicht nötig"})
+        self.ps.lang_verzichten(a, von="test")
+        ids = [t["id"] for t in geschaefts_todos(self.bh, self.ks)]
+        self.assertNotIn(f"po-30:{a}", ids)
+        self.assertIn(f"po-30:{b}", ids)                                           # nur dieses eine Posting
+        self.assertIsNone(self.ps.get(a).get("kennzahlen_30"))
+        self.assertIn("posting_lang_verzichtet", _INTERN)                          # zaehlt nicht als Kundenkontakt
+        self.ps.kennzahlen_setzen(a, {"aufrufe": 90000}, messpunkt=30)
+        self.assertEqual(self.ps.get(a)["kennzahlen_30"]["aufrufe"], 90000)
+
     def test_3_folgeauftrag_14_tage(self):
         self.bh.erfassen("auftrag_bericht_versendet", {"nummer": self.nr, "akte_id": "D-1", "an": "a@b.de", "version": 1})
         folge = lambda heute: [t for t in geschaefts_todos(self.bh, self.ks, heute=heute) if t["id"] == f"ab-folge:{self.nr}"]
@@ -165,6 +187,18 @@ class TestApi(ApiBasis):
             self.c.post(f"/api/crm/postings/{pid}/veroeffentlicht", json={"datum": GESTERN})
             self.c.post(f"/api/crm/postings/{pid}/kennzahlen", json={"werte": {"aufrufe": 40000}})
         return nr
+
+    def test_a0_30_tage_nicht_noetig(self):
+        """Der Knopf im To-do ruft genau den Pfad auf, den das To-do liefert."""
+        nr = self._auftrag()
+        pid = f"{nr}-P1-1"
+        self.c.post(f"/api/crm/postings/{pid}/veroeffentlicht", json={"datum": (HEUTE - timedelta(days=31)).isoformat()})
+        offen = lambda: [t for t in self.c.get("/api/todos").json()["todos"] if t["id"] == f"po-30:{pid}"]
+        pfad = offen()[0]["erledigen"]["pfad"]
+        self.assertTrue(self.c.post(pfad, json={"schluessel": ""}).json()["ok"])
+        self.assertEqual(offen(), [])
+        self.assertFalse(self.c.post(pfad, json={}).json()["ok"])                 # zweiter Klick: nichts mehr offen
+        self.assertFalse(self.c.post("/api/crm/postings/AB-2020-9999-P1-1/30-tage-verzicht", json={}).json()["ok"])
 
     def test_a1_vorschau_senden_akte(self):
         nr = self._auftrag()
