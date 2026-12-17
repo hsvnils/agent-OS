@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-17 18:10] — Claude Code
+- **Was:** Deploy EUeR wie in WISO geprueft: NAS identisch mit main (7 Dateien), Summen der neuen Sicht gleich der EUeR, Bot laeuft.
+- **Warum:** CEO hat Deploy und Neustart ausgefuehrt.
+- **Betroffen:** nur Pruefung.
+
 ## [2026-12-17 17:54] — Claude Code
 - **Was:** Branches `ai/euer-wie-wiso` (EUeR wie in WISO, GWG-Grenze netto) und `ai/plan-google-mcp` (nur Plan) nach main gemergt, Deploy vorbereitet.
 - **Warum:** CEO-Go 2026-12-17.
