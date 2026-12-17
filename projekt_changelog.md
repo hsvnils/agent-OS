@@ -17,6 +17,16 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-17 11:27] — Claude Code
+- **Was:** ER-2026-0193 (klarmobil Dezember) mit Aufteilung laut Einzelposten gebucht, Lastschrift am 23.12. noch offen.
+- **Warum:** CEO 2026-12-17, PDF per Mail geschickt.
+- **Betroffen:** Buchhaltungs-Log auf der NAS (per API); kein Code.
+
+## [2026-12-17 11:24] — Claude Code
+- **Was:** BF-135: Automatisch weitergeleitete Rechnungsmails ohne Geldbetrag (klarmobil seit 12/2026) loesen einmalig eine Telegram-Meldung mit Bitte um das PDF aus, statt still liegen zu bleiben. Drei Tests, vier Gegenproben; an allen echten Mails an rechnung@ geprueft (nur die klarmobil-Rechnung schlaegt an).
+- **Warum:** CEO-Freigabe 2026-12-17.
+- **Betroffen:** `orchestrator/core/eingangsbelege.py`, `orchestrator/tests/test_mail_belege.py`, `docs/bekannte-fehler.md`.
+
 ## [2026-12-17 11:20] — Claude Code
 - **Was:** BF-135 aufgenommen: klarmobil-Mails nennen den Betrag nicht mehr und werden deshalb nicht als Beleg erkannt (mit der echten Mail nachgestellt, nichts geaendert).
 - **Warum:** CEO-Hinweis 2026-12-17, Rechnung war nicht in LUNA-OS angekommen.

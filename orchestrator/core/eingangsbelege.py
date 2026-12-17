@@ -1542,6 +1542,14 @@ def mail_ist_beleg(betreff: str, text: str) -> bool:
     return bool(_BELEG_WORT.search(f"{betreff}\n{text[:3000]}") and (_EUR_BETRAG.search(text) or _FREMD_BETRAG.search(text)))
 
 
+def rechnung_ohne_betrag(betreff: str, text: str) -> str:
+    """BF-135: Rechnungsmail, die keinen Geldbetrag nennt (nur „Ihre Rechnung steht bereit“) -> Rechnungsnummer, sonst ''.
+    Ohne Rechnungsnummer (z. B. „Rechnungs-E-Mail-Adresse bestaetigen“) ist es keine Rechnungsmail."""
+    if mail_ist_beleg(betreff, text) or not _BELEG_WORT.search(betreff):
+        return ""
+    return str(vorschlag_regeln(text).get("rechnungsnummer") or "").strip()
+
+
 def _datum_kopf(w: str) -> str:
     from email.utils import parsedate_to_datetime
     try:
@@ -1764,7 +1772,7 @@ def mail_eingang_pruefen(st: EingangStore, google, *, absender: list[str], backo
     bekannt = ({x.get("mail_id") for x in st._falte(eintraege).values() if x.get("mail_id")} | _abgelegt(eintraege)
                | {e["daten"].get("mail_id") for e in eintraege if e["typ"] == MAIL_KEIN_BELEG})
     gesehen = gesehen if gesehen is not None else set()
-    neu, keine, in_akte = [], [], []
+    neu, keine, in_akte, ohne_betrag = [], [], [], []
 
     def _akte(roh: bytes, mid: str, namen: list[str]) -> None:
         if akte is None:
@@ -1843,6 +1851,16 @@ def mail_eingang_pruefen(st: EingangStore, google, *, absender: list[str], backo
             try:
                 if (res := _mail_beleg(st, roh, mid, eigen=eigen)):
                     ergebnisse.append(res)
+                elif not eigen:                             # BF-135: Anbieter nennt keinen Betrag -> PDF anfordern
+                    orig, rest, _m = weiterleitung(roh, mail_text(roh))
+                    if (nr := rechnung_ohne_betrag(orig.get("betreff", ""), rest)):
+                        st.bh.erfassen(MAIL_KEIN_BELEG, {"mail_id": mid, "dateien": [], "grund": "ohne Betrag",
+                                                         "rechnungsnummer": nr}, von="LUNA-Mail")
+                        if not _gleicher_beleg(st, {"rechnungsnummer": nr}):        # PDF schon da -> nichts zu tun
+                            von = str(orig.get("von_name") or "").strip().strip('"')
+                            if not von or "@" in von:
+                                von = str(orig.get("von") or "").rsplit("@", 1)[-1].strip("> ")
+                            ohne_betrag.append(f"{von} {nr}")
             except ValueError:
                 pass
         zweck = zweck_aus_mail(roh) if eigen else ""
@@ -1884,6 +1902,13 @@ def mail_eingang_pruefen(st: EingangStore, google, *, absender: list[str], backo
             notify(f"📎 Nicht als Rechnung übernommen (keine Rechnungsmerkmale): {', '.join(keine[:8])}"
                    + (f" und {len(keine) - 8} weitere" if len(keine) > 8 else "")
                    + ". Falls doch eine Rechnung dabei ist: in LUNA-OS unter Belege hochladen.",
+                   abteilung="CFO", kategorie="finanzen", quelle="belege", detail="LUNA-OS -> Belege")
+        except Exception:
+            pass
+    if ohne_betrag and notify:
+        try:
+            notify(f"📄 Rechnung ist da, aber ohne Betrag in der Mail: {', '.join(ohne_betrag[:8])}. Bitte das PDF beim "
+                   "Anbieter herunterladen und in LUNA-OS unter Belege hochladen oder an rechnung@hanserautisch.de schicken.",
                    abteilung="CFO", kategorie="finanzen", quelle="belege", detail="LUNA-OS -> Belege")
         except Exception:
             pass
