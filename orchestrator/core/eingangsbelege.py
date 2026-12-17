@@ -845,9 +845,12 @@ class EingangStore:
                 raise ValueError(f"Summe der Positionen {eur(summe)} passt nicht zum Rechnungsbetrag {eur(f['betrag_cent'])} "
                                  "-- Versand/Rabatt als eigene Position ergaenzen.")
             betrieb = [t for t in teile_ if t["kategorie"] != PRIVAT]
-            if not betrieb:
+            if not betrieb and (self.get(nummer) or {}).get("status") != "gebucht":
                 raise ValueError("Alles privat -- das ist kein Betriebsbeleg: bitte „Kein Beleg / verwerfen“.")
-            if len(teile_) == 1:                                   # eine Position = ganz normale Buchung
+            if not betrieb:                                        # Korrektur: gebuchter Beleg war doch ganz privat (zaehlt 0)
+                f["aufteilung"] = teile_
+                felder = felder | {"kategorie": "sonstiges"}
+            elif len(teile_) == 1:                                   # eine Position = ganz normale Buchung
                 felder = felder | {"kategorie": teile_[0]["kategorie"],
                                    "nutzungsdauer_jahre": teile_[0].get("nutzungsdauer_jahre")}
             else:

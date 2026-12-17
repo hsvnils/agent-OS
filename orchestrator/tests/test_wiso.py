@@ -94,6 +94,30 @@ class TestAnsicht(ProbejahrBasis, unittest.TestCase):
         self.assertEqual([(z["cent"], "2 Positionen" in z["bezeichnung"]) for z in f["waren"]["zeilen"]], [(1500, True)])
         self.assertEqual([z["cent"] for z in f["buero"]["zeilen"]], [800])
 
+    def test_7b_vorschlaege_geraete_parken_haendler(self):
+        def zeile(gp, kat, text="x", cent=5000, bezug="N"):
+            z = {"gegenpartei": gp, "text": text, "kategorie": kat, "betrag_cent": cent, "bezug": bezug}
+            wiso.anwenden(z, {})
+            return z
+        feld = lambda z, alle=(): (wiso.vorschlag(z, list(alle)) or {}).get("feld")
+        self.assertEqual([feld(zeile("X", "gwg", cent=c)) for c in (29750, 29751)], ["buero", None])
+        self.assertEqual([feld(zeile("EasyPark GmbH", k)) for k in ("werbung", "fahrzeug", "sonstiges")], ["weitere", "weitere", None])
+        for firma, soll in (("Amazon.de", None), ("Dropbox Inc", "edv")):
+            alle = [zeile(firma, "software", bezug=str(i)) for i in range(4)]
+            self.assertEqual(feld(zeile(firma, "werbung"), alle), soll, firma)
+
+    def test_7c_gebuchter_beleg_ganz_privat(self):
+        teil = [{"text": "Einkauf", "betrag": "50,00", "kategorie": "privat"}]
+        nr = _beleg(self.eb, "Markt", "50,00", "wareneinkauf", d("02-01"))
+        self.eb.bezahlt(nr, d("02-01"))
+        self.assertEqual(self.f.euer(VJ)["ausgaben_cent"], 5000)
+        self.eb.buchen(nr, {"lieferant": "Markt", "rechnungsdatum": d("02-01"), "betrag": "50,00", "aufteilung": teil})
+        eu, x = self.f.euer(VJ), self.eb.get(nr)
+        self.assertEqual((eu["ausgaben_cent"], x["status"], x["bezahlt_am"], x["bezahlt_cent"]), (0, "gebucht", d("02-01"), 5000))
+        self.assertFalse(any(f["cent"] for f in _felder(wiso.ansicht(self.f, VJ)).values()))
+        with self.assertRaises(ValueError):                                                  # neuer Beleg: weiter „verwerfen“
+            _beleg(self.eb, "Markt 2", "50,00", "wareneinkauf", d("02-02"), aufteilung=teil)
+
     def test_7_gwg_grenze_netto(self):
         _beleg(self.eb, "Objektiv", "952,00", "gwg", d("03-01"))                             # 800 € netto + 19 %
         with self.assertRaises(ValueError):
