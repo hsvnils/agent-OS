@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-17 18:48] — Claude Code
+- **Was:** EUeR 2026: 24 Buchungen in LUNA den richtigen WISO-Feldern zugeordnet (additiv, Summen unveraendert) und die Feldsummen in WISO Steuer 2026 eingetragen, nichts abgegeben. Ein Feld wartet auf CEO-Antwort. Sortierfehler als BF-138 notiert.
+- **Warum:** CEO-Auftrag 2026-12-17.
+- **Betroffen:** Buchhaltung auf der NAS (Ereignis `wiso_feld`), `docs/bekannte-fehler.md`.
+
 ## [2026-12-17 18:10] — Claude Code
 - **Was:** Deploy EUeR wie in WISO geprueft: NAS identisch mit main (7 Dateien), Summen der neuen Sicht gleich der EUeR, Bot laeuft.
 - **Warum:** CEO hat Deploy und Neustart ausgefuehrt.
