@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-17 17:54] — Claude Code
+- **Was:** Branches `ai/euer-wie-wiso` (EUeR wie in WISO, GWG-Grenze netto) und `ai/plan-google-mcp` (nur Plan) nach main gemergt, Deploy vorbereitet.
+- **Warum:** CEO-Go 2026-12-17.
+- **Betroffen:** siehe die beiden Eintraege darunter; dazu BF-137 (wackliger Test, ohne Bezug) in `docs/bekannte-fehler.md`.
+
 ## [2026-12-17 17:50] — Claude Code
 - **Was:** EUeR „Wie in WISO“: gleiche Seiten, Feldnamen und Reihenfolge wie WISO Steuer, je Feld Betrag oder Liste kopieren und abhaken, Einzelposten, Vorschlag bei auffaelligen Buchungen, Umsortieren per Klick (Ereignis `wiso_feld`, Betraege unveraendert). GWG-Grenze auf 800 EUR netto (952 EUR brutto) korrigiert. 8 Tests, 4 Gegenproben, Summen mit den echten Buchungen gleich der EUeR; Rechner, iPad und iPhone im Bild geprueft.
 - **Warum:** CEO-Auftrag 2026-12-17, EUeR wird in WISO abgegeben.
