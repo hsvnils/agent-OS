@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-17 11:27] — Claude Code
+- **Was:** ER-2026-0193 (klarmobil Dezember) mit Aufteilung laut Einzelposten gebucht, Lastschrift am 23.12. noch offen.
+- **Warum:** CEO 2026-12-17, PDF per Mail geschickt.
+- **Betroffen:** Buchhaltungs-Log auf der NAS (per API); kein Code.
+
 ## [2026-12-17 11:24] — Claude Code
 - **Was:** BF-135: Automatisch weitergeleitete Rechnungsmails ohne Geldbetrag (klarmobil seit 12/2026) loesen einmalig eine Telegram-Meldung mit Bitte um das PDF aus, statt still liegen zu bleiben. Drei Tests, vier Gegenproben; an allen echten Mails an rechnung@ geprueft (nur die klarmobil-Rechnung schlaegt an).
 - **Warum:** CEO-Freigabe 2026-12-17.
