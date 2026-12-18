@@ -111,15 +111,23 @@ entwicklung/
 
 # Backoffice-Auftraege (Live-Daten auf der NAS)
 backoffice/log.jsonl
-todos/                              # TODOS_ROADMAP: eigene To-dos (nur NAS + Backup)
-fanclub/                            # OFC_ROADMAP O1: Fanclub-Speicher (nur NAS + Backup)
-app_kennzahlen/                     # APP_KENNZAHLEN: Archiv der App-Kennzahlen (nur NAS + Backup)
-meta_zahlen/                        # META_ZAHLEN: Tageswerte der Facebook-Seite (nur NAS + Backup)
+# TODOS_ROADMAP: eigene To-dos (nur NAS + Backup)
+todos/
+# OFC_ROADMAP O1: Fanclub-Speicher (nur NAS + Backup)
+fanclub/
+# APP_KENNZAHLEN: Archiv der App-Kennzahlen (nur NAS + Backup)
+app_kennzahlen/
+# META_ZAHLEN: Tageswerte der Facebook-Seite (nur NAS + Backup)
+meta_zahlen/
 reichweite/
-regeln/                             # JARVIS J7: feste Regeln des CEO fuer LUNA (nur NAS + Backup)
-gedaechtnis/                        # JARVIS J8: Suchverzeichnis (abgeleitet, nur NAS)
-wochenplan/                         # JARVIS J9: Wochenplanung (nur NAS + Backup)
-mail_auftraege/                     # Auftrag per weitergeleiteter Mail (nur NAS + Backup)
+# JARVIS J7: feste Regeln des CEO fuer LUNA (nur NAS + Backup)
+regeln/
+# JARVIS J8: Suchverzeichnis (abgeleitet, nur NAS)
+gedaechtnis/
+# JARVIS J9: Wochenplanung (nur NAS + Backup)
+wochenplan/
+# Auftrag per weitergeleiteter Mail (nur NAS + Backup)
+mail_auftraege/
 
 # Strategie- und Geschaeftsplaene mit echten Zahlen (oeffentliches Repo) -- nur lokal und NAS
 strategie/
