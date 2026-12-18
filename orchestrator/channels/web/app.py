@@ -4674,6 +4674,7 @@ def handlungsbedarf(request: Request):
         except Exception:
             app_st = None
     ofc_an = ofc_kue = ofc_hsv_offen = ofc_loe = ofc_mails = 0
+    ofc_mails_bis = ""
     if u.get("role") == "owner":                   # OFC_PORTAL MP3: neue Mitgliedsantraege aus dem Formular (nur CEO)
         try:
             from ...core.ofc_antrag import offene_formular_anfragen
@@ -4694,14 +4695,15 @@ def handlungsbedarf(request: Request):
             ofc_loe = 0
         try:                                       # OFC_NACHRICHTEN N3 (E-N7): neue Mails von Mitgliedern, ohne Namen
             from ...core import ofc_nachrichten as _on
+            ofc_mails_bis = _on._bis("", None)
             ofc_mails = sum(x["neu"] for x in _on.uebersicht(_on.NachrichtenStore(ROOT / "fanclub")).values())
         except Exception:
-            ofc_mails = 0
+            ofc_mails, ofc_mails_bis = 0, ""
     return zusammenstellen(_todos_fuer(u), antraege=antraege.list(status="eingereicht") if admin else None,
                            investment=inv, betrieb=betrieb_status() if admin else None,
                            heute=_date.fromisoformat(jetzt_iso()[:10]), app_stoerung=app_st, ofc_anfragen=ofc_an,
                            ofc_kuendigungen=ofc_kue, ofc_hsv=ofc_hsv_offen,
-                           ofc_loeschung=ofc_loe, ofc_mails=ofc_mails)
+                           ofc_loeschung=ofc_loe, ofc_mails=ofc_mails, ofc_mails_bis=ofc_mails_bis)
 
 
 @app.post("/api/finanzen/hinweis-quittieren")
@@ -6883,13 +6885,21 @@ def ofc_nachrichten_person(request: Request, pid: str):
 
 
 @app.post("/api/ofc/nachrichten/person/{pid}/gesehen")
-async def ofc_nachrichten_gesehen(request: Request, pid: str):
-    """N3: Verlauf angesehen -> Mails dieser Person nicht mehr „neu“ (Glocke, Liste)."""
+async def ofc_nachrichten_gesehen(request: Request, pid: str, bis: str = ""):
+    """N3: Verlauf angesehen oder „✓ Gelesen“ -> Mails dieser Person nicht mehr „neu“ (Glocke, Liste). `bis` = Stand der Anzeige."""
     _nur_ceo(request)
     if pid not in (_ofc_store().stand().get("verzeichnis") or {}):
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Eintrag nicht gefunden.")
     from ...core import ofc_nachrichten as on
-    return on.gesehen(on.NachrichtenStore(ROOT / "fanclub"), pid)
+    return on.gesehen(on.NachrichtenStore(ROOT / "fanclub"), pid, bis=bis)
+
+
+@app.post("/api/ofc/nachrichten/gesehen")
+async def ofc_nachrichten_alle_gesehen(request: Request, bis: str = ""):
+    """CEO 2026-12-18: alle neuen Mails von Mitgliedern als gelesen markieren (Glocke, Mitgliederliste) -- nur CEO."""
+    _nur_ceo(request)
+    from ...core import ofc_nachrichten as on
+    return on.alle_gesehen(on.NachrichtenStore(ROOT / "fanclub"), bis=bis)
 
 
 @app.get("/api/ofc/nachrichten/anhang/{nid}/{datei}")
@@ -8317,10 +8327,12 @@ def ofc_verzeichnis_liste(request: Request):
     ofc_zustellung.markieren(u["personen"], ofc_zustellung.stand(store))   # Zustellfehler (CEO 2026-12-02)
     try:                                                                  # OFC_NACHRICHTEN N3: Zahl/neu je Person
         from ...core import ofc_nachrichten as on
+        nach_stand = on._bis("", None)
         nach = on.uebersicht(on.NachrichtenStore(ROOT / "fanclub"))
     except Exception:
-        nach = {}
-    return u | {"unzustellbar": sum(1 for p in u["personen"] if p.get("zustellung")), "nachrichten": nach}
+        nach, nach_stand = {}, ""
+    return u | {"nachrichten_stand": nach_stand,
+                "unzustellbar": sum(1 for p in u["personen"] if p.get("zustellung")), "nachrichten": nach}
 
 
 @app.get("/api/ofc/verzeichnis/export.csv")

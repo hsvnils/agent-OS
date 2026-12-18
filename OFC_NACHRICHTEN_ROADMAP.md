@@ -1,11 +1,13 @@
 # Roadmap: OFC-Nachrichtenverlauf -- alle Mails mit einem Mitglied am Mitglied in LUNA-OS
 
 - Status: in Umsetzung
-- Stand: 2026-12-14
+- Stand: 2026-12-18
 - Arbeitsbranch: `ai/plan-mitglieder-nachrichten` (Plan); Umsetzung je Etappe auf eigenem Branch `ai/ofc-nachrichten-n<n>`
 - Basiscommit: `473a739`
 - Naechster Schritt: N4 gebaut (Branch `ai/ofc-nachrichten-n4`) -> Push, Merge, Deploy (luna-os). Danach ist die Roadmap
   umgesetzt; offen bleibt die Sichtabnahme N3/Geschaefts-Chat durch den CEO (Sammeltermin OFC-Abnahme).
+- Nachtrag 2026-12-18 (CEO): beantwortete Mails gelten als gelesen, dazu Knoepfe „Gelesen“ je Person, fuer alle und in der Glocke
+  (Branch `ai/ofc-mails-gelesen`).
 - Hinweis: Diese Roadmap ist ein geplanter Ablauf und wird nur durch einen ausdruecklichen CEO-Auftrag zur aktuellen Arbeit.
   Sie aktiviert keine Umsetzung automatisch.
 

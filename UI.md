@@ -398,3 +398,7 @@ das einzige Design. UI-V2 ist ein **helles, glasiges, dashboard-/sektionsbasiert
 ## EÜR wie in WISO (2026-12-17)
 - Finanzen -> EÜR, Umschalter „Wie in WISO“ / „Nach LUNA-Kategorien“. Je WISO-Seite eine Kachel mit Weg, Feldern in WISO-Reihenfolge und Seitensumme.
 - `.v2-wiso-feld`: Name, Betrag, „Betrag kopieren“, „Eingetragen“; aufgeklappt Einzelposten, „Liste kopieren“ und ⇄ (Feld wechseln). iPhone: Knoepfe unter dem Feld.
+
+**OFC-Mails gelesen (2026-12-18):** In der Mitgliederliste stehen bei neuen Mails „✓ Gelesen“ je Person (Text auch auf dem iPhone sichtbar) und
+darueber „✓ Alle Mails als gelesen markieren“; der Filter „neue Mails“ zeigt auch Anfragen und Archiv. Glocke und „Zu erledigen“ haben denselben
+Knopf. Markiert wird nur bis zum Stand der Anzeige, spaeter eingetroffene Mails bleiben neu.

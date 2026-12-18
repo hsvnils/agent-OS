@@ -22,6 +22,7 @@
 
 | Quelle / Idee | Geprueft | Entscheidung | Ergebnis / wohin |
 |---|---|---|---|
+| **OFC-Mails: Antwort im System = gelesen.** Antwort = gesendete Mail mit Bezug (In-Reply-To) oder „Re:/AW:“ mit gleichem Betreff an dieselbe Person; automatische Mails (Tickets, Beitrag, Info) zaehlen nie als Antwort | 2026-12-18 | **BESCHLOSSEN** (CEO) | `orchestrator/core/ofc_nachrichten.py` |
 | **Fernzugriff auf den MACO470 von unterwegs** nur ueber das VPN des Heimrouters, keine Portfreigabe fuer den Remote-Desktop | 2026-12-18 | **BESCHLOSSEN** (vom CEO eingerichtet, Test von ausserhalb ok) | Router-Einstellung, kein Code |
 | **EUeR in LUNA-OS gegliedert wie WISO Steuer** (Seiten, Feldnamen, Einzelposten, Abhaken); Umsortieren als additives Ereignis statt Storno und Neubuchung, Betraege unveraendert; kein Import in WISO bekannt (CSV nicht gefunden, XML nur aus WISO MeinBuero), daher Kopieren je Feld oder Liste | 2026-12-17 | **BESCHLOSSEN** (CEO-Auftrag) | `orchestrator/core/wiso.py` |
 | **GWG-Grenze 800 EUR netto statt brutto** auch fuer Kleinunternehmer (§ 6 Abs. 2 EStG, R 9b Abs. 2 EStR; WISO-Hilfetext nennt 952 EUR) | 2026-12-17 | **REVIDIERT** (bisher 800 EUR brutto) | `eingangsbelege.GWG_GRENZE_CENT` |

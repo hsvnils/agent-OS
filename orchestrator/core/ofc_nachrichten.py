@@ -103,6 +103,7 @@ def zerlegen(roh: bytes) -> dict:
             daten = b""
         anh.append((teil.get_filename() or "anhang", daten, len(daten)))
     return {"message_id": str(m.get("Message-ID") or "").strip(), "datum": datum,
+            "antwort_auf": " ".join(str(m.get("In-Reply-To") or "").split())[:300],
             "von": [a.lower() for _, a in getaddresses([str(m.get("From") or "")]) if a],
             "an": [a.lower() for _, a in getaddresses([str(m.get("To") or ""), str(m.get("Cc") or "")]) if a],
             "betreff": str(m.get("Subject") or "").strip()[:300], "text": _text(m), "anhaenge": anh}
@@ -135,7 +136,7 @@ def speichern(ns: NachrichtenStore, roh: bytes, postfach: str, richtung: str, in
         anhaenge.append({"name": str(name)[:200], "groesse": groesse, "datei": gespeichert})
     n = {"id": nid, "message_id": mid, "postfach": postfach, "richtung": richtung, "datum": z["datum"],
          "von": z["von"], "an": z["an"], "betreff": z["betreff"], "text": z["text"], "anhaenge": anhaenge,
-         "personen": personen, "erfasst": datetime.now(timezone.utc).isoformat(timespec="seconds")}
+         **({"antwort_auf": z["antwort_auf"]} if z["antwort_auf"] else {}), "personen": personen, "erfasst": datetime.now(timezone.utc).isoformat(timespec="seconds")}
     ns.erfassen(n)
     bekannt.add(mid)
     return n
@@ -197,31 +198,84 @@ def zuletzt_gesehen(ns: NachrichtenStore) -> dict[str, str]:
     return out
 
 
-def gesehen(ns: NachrichtenStore, pid: str, *, jetzt: datetime | None = None) -> dict:
-    """Verlauf einer Person angesehen -> ihre Mails gelten nicht mehr als neu."""
-    ts = (jetzt or datetime.now(timezone.utc)).isoformat(timespec="seconds")
+def _bis(bis: str, jetzt: datetime | None) -> str:
+    """Zeitpunkt, bis zu dem als gelesen gilt: Stand der Anzeige, nie in der Zukunft; ungueltig/leer = jetzt."""
+    nun = (jetzt or datetime.now(timezone.utc)).astimezone(timezone.utc)
+    try:
+        t = datetime.fromisoformat(str(bis).replace(" ", "+")) if bis else nun       # „+“ kommt aus der Adresse als Leerzeichen
+        nun = min(nun, t.astimezone(timezone.utc)) if t.tzinfo else nun
+    except ValueError:
+        pass
+    return nun.isoformat(timespec="seconds")
+
+
+def gesehen(ns: NachrichtenStore, pid: str, *, bis: str = "", jetzt: datetime | None = None) -> dict:
+    """Mails einer Person gelesen (Verlauf geoeffnet oder „✓ Gelesen“) -> gelten nicht mehr als neu."""
+    return _gesehen_merken(ns, [str(pid)], _bis(bis, jetzt))
+
+
+def alle_gesehen(ns: NachrichtenStore, *, bis: str = "", jetzt: datetime | None = None) -> dict:
+    """„Alle als gelesen“: jede Person mit neuen Mails. `bis` = Stand der Anzeige, spaeter Eingetroffenes bleibt neu."""
+    pids = [pid for pid, x in uebersicht(ns, jetzt=jetzt).items() if x["neu"]]
+    return _gesehen_merken(ns, pids, _bis(bis, jetzt))
+
+
+def _gesehen_merken(ns: NachrichtenStore, pids: list[str], ts: str) -> dict:
+    if not pids:
+        return {"ok": True, "ts": ts, "personen": 0}
     with _LOCK:
         ns.dir.mkdir(parents=True, exist_ok=True)
         with _gesehen_pfad(ns).open("a", encoding="utf-8") as f:
-            f.write(json.dumps({"pid": str(pid), "ts": ts}) + "\n")
-    return {"ok": True, "ts": ts}
+            for pid in pids:
+                f.write(json.dumps({"pid": pid, "ts": ts}) + "\n")
+    return {"ok": True, "ts": ts, "personen": len(pids)}
 
 
-def _ist_neu(n: dict, gesehen_ts: str, grenze: str) -> bool:
-    return n.get("richtung") == "rein" and (n.get("datum") or "") >= grenze and (n.get("erfasst") or "") > gesehen_ts
+_ANTWORT = re.compile(r"(?i)^\s*(?:(?:re|aw|antw|antwort)\s*(?:\[\d+\])?\s*:\s*)+")
+_VORSATZ = re.compile(r"(?i)^\s*(?:(?:re|aw|antw|antwort|fwd?|wg)\s*(?:\[\d+\])?\s*:\s*)+")
+
+
+def _betreff(s: str) -> str:
+    return re.sub(r"\s+", " ", _VORSATZ.sub("", str(s or ""))).strip().lower()
+
+
+class Antworten:
+    """CEO 2026-12-18: Mail eines Mitglieds mit gespeicherter Antwort ist nicht mehr „neu“. Antwort = gesendete Mail, die sich auf die
+    Message-ID bezieht (In-Reply-To) **oder** „Re:/AW:“ mit gleichem Betreff an dieselbe Person, nicht aelter als die Mail. Automatische
+    Mails (Tickets, Beitrag, Info) haben beides nicht und zaehlen deshalb nie als Antwort."""
+
+    def __init__(self, alle: list[dict]):
+        self.auf, self.betreff = set(), {}
+        for n in alle:
+            if n.get("richtung") != "raus":
+                continue
+            self.auf.update((n.get("antwort_auf") or "").split())
+            if _ANTWORT.match(n.get("betreff") or "") and _betreff(n["betreff"]):
+                for p in n.get("personen") or []:
+                    k = (p["pid"], _betreff(n["betreff"]))
+                    self.betreff[k] = max(self.betreff.get(k, ""), n.get("datum") or "")
+
+    def hat(self, n: dict, pid: str) -> bool:
+        return n.get("message_id") in self.auf or self.betreff.get((pid, _betreff(n.get("betreff"))), "") >= (n.get("datum") or "~")
+
+
+def _ist_neu(n: dict, pid: str, gesehen_ts: str, grenze: str, antworten: Antworten) -> bool:
+    return n.get("richtung") == "rein" and (n.get("datum") or "") >= grenze and (n.get("erfasst") or "") > gesehen_ts \
+        and not antworten.hat(n, pid)
 
 
 def uebersicht(ns: NachrichtenStore, *, jetzt: datetime | None = None) -> dict[str, dict]:
     """pid -> {zahl, neu, letzte} fuer die Mitgliederliste und die Glocke (keine Inhalte)."""
     from datetime import timedelta
     grenze = ((jetzt or datetime.now(timezone.utc)) - timedelta(days=NEU_TAGE)).isoformat(timespec="seconds")
-    ges, out = zuletzt_gesehen(ns), {}
-    for n in ns.alle():
+    alle = ns.alle()
+    ges, antw, out = zuletzt_gesehen(ns), Antworten(alle), {}
+    for n in alle:
         for p in n.get("personen") or []:
             x = out.setdefault(p["pid"], {"zahl": 0, "neu": 0, "letzte": ""})
             x["zahl"] += 1
             x["letzte"] = max(x["letzte"], n.get("datum") or "")
-            x["neu"] += _ist_neu(n, ges.get(p["pid"], ""), grenze)
+            x["neu"] += _ist_neu(n, p["pid"], ges.get(p["pid"], ""), grenze, antw)
     return out
 
 
@@ -229,17 +283,18 @@ def person(ns: NachrichtenStore, pid: str, *, jetzt: datetime | None = None) -> 
     """Verlauf einer Person, aelteste zuerst; je Mail `neu` und Anhaenge mit Abruf-Adresse (nur gespeicherte)."""
     from datetime import timedelta
     grenze = ((jetzt or datetime.now(timezone.utc)) - timedelta(days=NEU_TAGE)).isoformat(timespec="seconds")
-    g = zuletzt_gesehen(ns).get(str(pid), "")
-    liste = []
-    for n in ns.alle():
+    stand_ts = _bis("", jetzt)                           # vor dem Lesen: was danach eintrifft, bleibt neu
+    g, alle, liste = zuletzt_gesehen(ns).get(str(pid), ""), ns.alle(), []
+    antw = Antworten(alle)
+    for n in alle:
         if not any(p.get("pid") == pid for p in n.get("personen") or []):
             continue
         liste.append({k: n.get(k) for k in ("id", "postfach", "richtung", "datum", "von", "an", "betreff", "text")}
-                     | {"neu": _ist_neu(n, g, grenze),
+                     | {"neu": _ist_neu(n, pid, g, grenze, antw),
                         "anhaenge": [a | {"url": f"/api/ofc/nachrichten/anhang/{n['id']}/{a['datei']}" if a.get("datei") else ""}
                                      for a in n.get("anhaenge") or []]})
     liste.sort(key=lambda x: x.get("datum") or "")
-    return {"ok": True, "pid": pid, "nachrichten": liste, "zahl": len(liste),
+    return {"ok": True, "pid": pid, "stand": stand_ts, "nachrichten": liste, "zahl": len(liste),
             "rein": sum(1 for x in liste if x["richtung"] == "rein"), "raus": sum(1 for x in liste if x["richtung"] == "raus"),
             "neu": sum(1 for x in liste if x["neu"]), "letzte": liste[-1]["datum"] if liste else ""}
 
