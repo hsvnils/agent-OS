@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-18 10:47] — Claude Code
+- **Was:** Deploy Mitglieder-Mails gelesen geprueft: NAS identisch mit main (5 Dateien), beantwortete Mail zaehlt nicht mehr als neu, Knopf in der Glocke vorhanden, Bot laeuft.
+- **Warum:** CEO hat Deploy und Neustart ausgefuehrt.
+- **Betroffen:** nur Pruefung.
+
 ## [2026-12-18 10:42] — Claude Code
 - **Was:** Branch `ai/ofc-mails-gelesen` (Mitglieder-Mails gelesen, BF-139) nach main gemergt, Deploy vorbereitet.
 - **Warum:** CEO-Go 2026-12-18.
