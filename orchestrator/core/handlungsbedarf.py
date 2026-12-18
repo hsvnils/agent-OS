@@ -15,6 +15,7 @@ Sicherheits-Befunde (landen als Antrag und damit unter „Freigaben“).
 from __future__ import annotations
 
 from datetime import date, timedelta
+from urllib.parse import quote
 
 from .betriebswaechter import BOT_STUMM_MIN, ZUSTELLUNG_MIN
 
@@ -34,7 +35,8 @@ def _stufe(p: dict, woche_bis: str) -> str:
 
 def zusammenstellen(todos: list[dict], *, antraege: list[dict] | None = None, investment: list[dict] | None = None,
                     betrieb: dict | None = None, heute: date, app_stoerung: str | None = None, ofc_anfragen: int = 0,
-                    ofc_kuendigungen: int = 0, ofc_hsv: int = 0, ofc_loeschung: int = 0, ofc_mails: int = 0) -> dict:
+                    ofc_kuendigungen: int = 0, ofc_hsv: int = 0, ofc_loeschung: int = 0, ofc_mails: int = 0,
+                    ofc_mails_bis: str = "") -> dict:
     punkte = [dict(t) for t in todos]
     if antraege:
         aeltester = min((a.get("verlauf") or [{}])[0].get("ts", "") for a in antraege)[:10]
@@ -85,7 +87,8 @@ def zusammenstellen(todos: list[dict], *, antraege: list[dict] | None = None, in
         punkte.append({"id": "ofc-mails", "bereich": "OFC", "icon": "✉️",
                        "titel": f"{ofc_mails} neue Mail{'s' if ofc_mails > 1 else ''} von Mitgliedern",
                        "detail": "OFC → Mitglieder → ✉️ neue Mails", "act": "go:ofc:nachrichten", "act_id": "",
-                       "faellig": heute.isoformat(), "dringend": False, "erledigen": None})
+                       "faellig": heute.isoformat(), "dringend": False,
+                       "erledigen": {"pfad": "/api/ofc/nachrichten/gesehen?bis=" + quote(ofc_mails_bis), "label": "✓ Gelesen"}})
     if ofc_hsv:                                    # OFC_PORTAL MP9: HSV-Bewerbungsformular offen, noch nicht angefragt
         punkte.append({"id": "ofc-hsv", "bereich": "OFC", "icon": "⚽",
                        "titel": f"{ofc_hsv} HSV-Kartenbewerbung{'en' if ofc_hsv > 1 else ''} offen",

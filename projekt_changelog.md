@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-18 10:27] — Claude Code
+- **Was:** Mails von Mitgliedern mit gespeicherter Antwort gelten als gelesen. Neue Knoepfe „Gelesen“ je Person, fuer alle und in der Glocke bzw. „Zu erledigen“; Filter „neue Mails“ zeigt auch Anfragen und Archiv.
+- **Warum:** CEO-Auftrag 2026-12-18.
+- **Betroffen:** `orchestrator/core/ofc_nachrichten.py`, `handlungsbedarf.py`, `channels/web/app.py`, `app-v2.js`, `index-v2.html`, `test_ofc_nachrichten.py`, `UI.md`, `OFC_NACHRICHTEN_ROADMAP.md`, `docs/entscheidungs-register.md`.
+
 ## [2026-12-18 10:23] — Claude Code
 - **Was:** Fernzugriff auf den MACO470 per VPN des Heimrouters im Entscheidungs-Register festgehalten; To-do fuer den EUeR-Abgleich im Januar in LUNA-OS angelegt.
 - **Warum:** CEO hat das VPN eingerichtet und von ausserhalb getestet.

@@ -363,6 +363,69 @@ class TestAnzeige(unittest.TestCase):
         p = [x for x in zusammenstellen([], heute=date.today(), ofc_mails=3)["punkte"] if x["id"] == "ofc-mails"][0]
         self.assertEqual((p["titel"], p["act"]), ("3 neue Mails von Mitgliedern", "go:ofc:nachrichten"))
         self.assertFalse([x for x in zusammenstellen([], heute=date.today())["punkte"] if x["id"] == "ofc-mails"])
+        p = [x for x in zusammenstellen([], heute=date.today(), ofc_mails=1, ofc_mails_bis="2026-12-18T09:00:00+00:00")["punkte"]
+             if x["id"] == "ofc-mails"][0]
+        self.assertEqual(p["erledigen"], {"pfad": "/api/ofc/nachrichten/gesehen?bis=2026-12-18T09%3A00%3A00%2B00%3A00", "label": "✓ Gelesen"})
+
+
+class TestGelesen(unittest.TestCase):
+    """CEO 2026-12-18: beantwortete Mails sind nicht mehr „neu“; gelesen je Person oder alle auf einmal."""
+    def setUp(self):
+        self.st = _verzeichnis()
+        self.ns = on.NachrichtenStore(Path(tempfile.mkdtemp()))
+        self.idx = on.adressen_index(self.st.stand())
+        self.t = _dt.now(_tz.utc) - _td(hours=5)
+
+    def _m(self, von, an, mid, std, betreff, richtung, auf=""):
+        roh = _mail(von, an, mid, datum=(self.t + _td(hours=std)).strftime("%a, %d %b %Y %H:%M:%S +0000"), betreff=betreff)
+        if auf:
+            roh = b"In-Reply-To: <" + auf.encode() + b">\r\n" + roh
+        self.assertIsNotNone(on.speichern(self.ns, roh, "moin", richtung, self.idx))
+
+    def _neu(self, pid="P-a"):
+        u = on.uebersicht(self.ns).get(pid, {}).get("neu", 0)
+        self.assertEqual(on.person(self.ns, pid)["neu"], u)                                  # Liste und Verlauf gleich
+        return u
+
+    def test_1_antwort_zaehlt_als_gelesen(self):
+        a, w = "anna@example.org", "moin@hsvinside.de"
+        self._m(a, w, "f1", 0, "AW: HSVInside: Mitgliedsbeitrag 2027", "rein")
+        self._m(w, a, "auto", 1, "HSVInside: Mitgliedsbeitrag 2027", "raus")                 # automatische Mail ist keine Antwort
+        self._m(w, a, "wl", 1, "WG: HSVInside: Mitgliedsbeitrag 2027", "raus")               # Weiterleitung auch nicht
+        self._m(w, a, "and", 1, "Re: Ganz anderes Thema", "raus")
+        self.assertEqual(self._neu(), 1)
+        self._m(w, a, "frueh", -1, "Re: HSVInside: Mitgliedsbeitrag 2027", "raus")           # Antwort aelter als die Mail
+        self.assertEqual(self._neu(), 1)
+        self._m(w, a, "antw", 2, "Re: AW: HSVInside:  Mitgliedsbeitrag 2027", "raus")
+        self.assertEqual(self._neu(), 0)
+        self._m(a, w, "f2", 3, "AW: HSVInside: Mitgliedsbeitrag 2027", "rein")               # Rueckfrage nach der Antwort
+        self.assertEqual(self._neu(), 1)
+        self._m(w, a, "auf", 4, "Neuer Betreff", "raus", auf="f2")                           # Bezug ueber In-Reply-To
+        self.assertEqual(self._neu(), 0)
+
+    def test_2_antwort_gilt_nur_fuer_die_person(self):
+        self._m("anna@example.org", "moin@hsvinside.de", "g1", 0, "Frage", "rein")
+        self._m("familie@example.org", "moin@hsvinside.de", "g2", 0, "Frage", "rein")
+        stand = lambda u: (u["P-a"]["neu"], sum(x["neu"] for k, x in u.items() if k != "P-a"))
+        self.assertEqual(stand(on.uebersicht(self.ns)), (1, 2))                                           # Familie = 2 Personen
+        self._m("moin@hsvinside.de", "familie@example.org", "g3", 1, "Re: Frage", "raus")
+        self.assertEqual(stand(on.uebersicht(self.ns)), (1, 0))
+
+    def test_3_alle_gelesen_nur_bis_zum_stand(self):
+        self._m("anna@example.org", "moin@hsvinside.de", "h1", 0, "Frage", "rein")
+        self._m("familie@example.org", "moin@hsvinside.de", "h2", 0, "Frage", "rein")
+        vorher = (_dt.now(_tz.utc) - _td(minutes=5)).isoformat(timespec="seconds")
+        on.alle_gesehen(self.ns, bis=vorher)                                                 # Anzeige aelter als die Mails
+        self.assertEqual(sum(x["neu"] for x in on.uebersicht(self.ns).values()), 3)
+        spaeter = _dt.now(_tz.utc) + _td(seconds=5)
+        r = on.alle_gesehen(self.ns, bis=spaeter.isoformat().replace("+", " "), jetzt=spaeter)
+        self.assertEqual((r["personen"], sum(x["neu"] for x in on.uebersicht(self.ns).values())), (3, 0))
+        self.assertEqual(on.alle_gesehen(self.ns)["personen"], 0)
+        leer = on.NachrichtenStore(Path(tempfile.mkdtemp()))
+        on.alle_gesehen(leer)
+        self.assertFalse(leer.dir.exists())                                                  # nichts neu -> nichts schreiben
+        self.assertEqual(on._bis("2999-01-01T00:00:00+00:00", spaeter), on._bis("", spaeter))     # nie in der Zukunft
+        self.assertEqual(on._bis("quatsch", spaeter), on._bis("", spaeter))
 
 
 class TestN3Api(ApiBasis):
@@ -372,6 +435,8 @@ class TestN3Api(ApiBasis):
             self.assertEqual(self.c.get("/api/ofc/nachrichten/person/P-a").status_code, 403)
             self.assertEqual(self.c.get("/api/ofc/nachrichten/anhang/0123456789abcdef/x.pdf").status_code, 403)
             self.assertEqual(self.c.post("/api/ofc/nachrichten/person/P-a/gesehen", json={}).status_code, 403)
+            self.assertEqual(self.c.post("/api/ofc/nachrichten/gesehen", json={}).status_code, 403)
+        self.assertTrue(self.c.post("/api/ofc/nachrichten/gesehen?bis=2026-01-01T00%3A00%3A00%2B00%3A00", json={}).json()["ok"])
 
     def test_oberflaeche(self):
         js = (Path(__file__).resolve().parents[1] / "channels" / "web" / "static" / "app-v2.js").read_text(encoding="utf-8")
@@ -379,6 +444,9 @@ class TestN3Api(ApiBasis):
         self.assertIn('<div id="ofc-person-nv">', person)
         self.assertIn("ofcPersonNachrichten(pid);", person)
         self.assertIn('data-act="ofc-nv"', js)
+        for knopf in ("ofc-nv-gelesen", "ofc-nv-alle"):
+            self.assertIn(f'data-act="{knopf}"', js)
+            self.assertIn(f'case "{knopf}":', js)
         self.assertIn('class="v2-nv-mail ${n.richtung === "raus" ? "raus" : "rein"}', js)
         self.assertIn('${esc(n.text || "")}', js)                                                # Mailtext immer maskiert
         self.assertIn('if (SUBTAB.ofc === "nachrichten")', js)

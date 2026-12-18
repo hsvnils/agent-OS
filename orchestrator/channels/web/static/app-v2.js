@@ -7348,7 +7348,7 @@ async function renderOfcVz(meldung, fehler) {
       <div class="v2-tile w12"><div class="v2-card-actions" style="margin:0 0 8px">${tab("mitglied", "Mitglieder", d.mitglieder)} ${tab("anfrage", "Anfragen", d.anfragen)} ${tab("archiv", "🗄 Archiv", d.archiv + (d.abgelehnt || 0))}</div>
         <div class="v2-card-actions" style="margin:0 0 8px">${chip("", "Alle")} ${OFC_V.ansicht === "mitglied" ? `${chip("gold", "Gold")} ${chip("standard", "Standard")} ${chip("foerder", "Förder")} ${chip("vorstand", "Vorstand")} ${chip("unklar", "ohne Mitgliedschaft")} ` : ""}${Object.values(d.nachrichten || {}).some(x => x.neu) ? chip("neu_mail", `✉️ neue Mails (${Object.values(d.nachrichten).filter(x => x.neu).length})`) + " " : ""}${chip("unzustellbar", `✉️ nicht zustellbar (${d.personen.filter(p => p.zustellung && (p.status === OFC_V.ansicht || (OFC_V.ansicht === "archiv" && p.status === "abgelehnt"))).length})`)}</div>
         <input id="ofc-v-suche" class="v2-inp" style="width:100%;box-sizing:border-box" type="search" autocomplete="off" placeholder="Name, Nummer oder E-Mail suchen" value="${esc(OFC_V.suche)}">
-        <div id="ofc-v-liste" style="margin-top:8px"></div></div>
+        <div id="ofc-v-neu"></div><div id="ofc-v-liste" style="margin-top:8px"></div></div>
     </div><div class="v2-sub" style="margin-top:8px">Quelle: LUNA-Verzeichnis (Fanclub-Speicher auf der NAS, nur für dich, keine KI). Gekündigte stehen im Archiv und bekommen keine Nachrichten mehr.</div>`;
   const s = $("#ofc-v-suche"); s.addEventListener("input", () => { OFC_V.suche = s.value; ofcVListe(); });
   ofcVListe();
@@ -7670,8 +7670,11 @@ function ofcVZeilenKnopf(p) {
 }
 function ofcVListe() {
   const d = OFC_V.daten, q = OFC_V.suche.trim().toLowerCase(), el = $("#ofc-v-liste"); if (!d || !el) return;
-  const f = OFC_V.filter;
-  const liste = d.personen.filter(p => p.status === OFC_V.ansicht || (OFC_V.ansicht === "archiv" && p.status === "abgelehnt"))
+  const nach = d.nachrichten || {}, mitNeu = d.personen.filter(p => (nach[p.id] || {}).neu).length;
+  if (OFC_V.filter === "neu_mail" && !mitNeu) OFC_V.filter = "";
+  const f = OFC_V.filter, leiste = $("#ofc-v-neu");                                  // Filter „neue Mails“ zeigt alle, auch Anfragen und Archiv
+  if (leiste) leiste.innerHTML = mitNeu ? `<div class="v2-card-actions" style="margin:8px 0 0"><button class="v2-btn ok sm" data-act="ofc-nv-alle">✓ Alle Mails als gelesen markieren (${mitNeu})</button></div>` : "";
+  const liste = d.personen.filter(p => f === "neu_mail" || p.status === OFC_V.ansicht || (OFC_V.ansicht === "archiv" && p.status === "abgelehnt"))
     .filter(p => !f || (f === "unzustellbar" ? p.zustellung : f === "neu_mail" ? ((d.nachrichten || {})[p.id] || {}).neu : OFC_V.ansicht !== "mitglied" || (f === "vorstand" ? p.vorstand : f === "unklar" ? !p.mitgliedschaft : p.mitgliedschaft === f)))
     .filter(p => !q || [ofcVName(p), p.nummer, p.email].some(x => String(x || "").toLowerCase().includes(q)));
   el.innerHTML = liste.map(p => `<div class="v2-list-row klick" data-act="ofc-v-person" data-id="${esc(p.id)}">
@@ -7680,7 +7683,7 @@ function ofcVListe() {
         <small>${[OFC_V_ART[p.mitgliedschaft] || (p.status === "mitglied" ? "ohne Mitgliedschaft" : ""), p.vorstand ? "Vorstand" : "", p.seit ? "seit " + p.seit : "",
           p.status === "anfrage" && p.anfrage_am ? "angefragt " + datumDe(p.anfrage_am) : "", p.quelle === "formular" ? "📝 Formular" : "", p.antrag_hinweis ? "⚠ " + p.antrag_hinweis : "",
           p.status === "abgelehnt" && p.abgelehnt_am ? "abgelehnt " + datumDe(p.abgelehnt_am) : "", p.status === "archiv" && p.gekuendigt_am ? "gekündigt " + datumDe(p.gekuendigt_am) : "",
-          p.zustellung ? "✉️ nicht zustellbar: " + p.zustellung.grund : ""].filter(Boolean).map(esc).join(" · ")}</small></div>${((d.nachrichten || {})[p.id] || {}).neu ? `<span class="v2-badge wartet">✉️ ${d.nachrichten[p.id].neu} neu</span>` : ""}${ofcVZeilenKnopf(p)}</div>`).join("")
+          p.zustellung ? "✉️ nicht zustellbar: " + p.zustellung.grund : ""].filter(Boolean).map(esc).join(" · ")}</small></div>${(nach[p.id] || {}).neu ? `<span class="v2-badge wartet">✉️ ${nach[p.id].neu} neu</span><button class="v2-btn ok sm" data-act="ofc-nv-gelesen" data-id="${esc(p.id)}" title="Neue Mails als gelesen markieren" aria-label="Mails von ${esc(ofcVName(p))} als gelesen markieren">✓ Gelesen</button>` : ""}${ofcVZeilenKnopf(p)}</div>`).join("")
     || emptyRow(q || f ? "Kein Treffer." : "Keine Einträge.");
 }
 async function ofcVPerson(pid) {
@@ -7708,7 +7711,7 @@ async function ofcPersonNachrichten(pid) {
   const r = await jget(`/api/ofc/nachrichten/person/${encodeURIComponent(pid)}`);
   if (!r || !r.ok || !r.zahl) { el.innerHTML = emptyRow("Noch keine Mails mit dieser Person gespeichert."); return; }
   el.innerHTML = `<div class="v2-kv v2-ofc-feld"><span>${r.zahl} Mail${r.zahl > 1 ? "s" : ""} · ${r.rein} von, ${r.raus} an</span><b>zuletzt ${esc(datumDe(r.letzte.slice(0, 10)))}${r.neu ? ` <span class="v2-badge wartet">${r.neu} neu</span>` : ""}</b></div>
-    <div class="v2-card-actions"><button class="v2-btn pri" data-act="ofc-nv" data-id="${esc(pid)}">💬 Verlauf öffnen</button></div>`;
+    <div class="v2-card-actions"><button class="v2-btn pri" data-act="ofc-nv" data-id="${esc(pid)}">💬 Verlauf öffnen</button>${r.neu ? ` <button class="v2-btn ok" data-act="ofc-nv-gelesen" data-id="${esc(pid)}">✓ Als gelesen markieren</button>` : ""}</div>`;
 }
 const NV = { pid: "", daten: null, suche: "" };
 const NV_PF = { moin: "moin@", nils: "nils@" };
@@ -7722,8 +7725,18 @@ async function ofcVerlauf(pid) {
   $("#nv-suche").addEventListener("input", (e) => { NV.suche = e.target.value; nvListe(); });
   nvListe();
   const l = $("#nv-liste"); if (l) l.scrollTop = l.scrollHeight;                       // neueste unten, wie im Chat
-  if (r.neu) jpost(`/api/ofc/nachrichten/person/${encodeURIComponent(pid)}/gesehen`, { bestaetigt: true }).then(() => {
-    if (OFC_V.daten && OFC_V.daten.nachrichten && OFC_V.daten.nachrichten[pid]) OFC_V.daten.nachrichten[pid].neu = 0; });
+  if (r.neu) ofcGelesen(pid, r.stand);
+}
+/* CEO 2026-12-18: gelesen mit einem Klick (Person oder alle); `bis` = Stand der Anzeige, spaeter eingetroffene Mails bleiben neu */
+async function ofcGelesen(pid, bis) {
+  const d = OFC_V.daten || {}, q = `?bis=${encodeURIComponent(bis || d.nachrichten_stand || "")}`;
+  const r = await jpost((pid ? `/api/ofc/nachrichten/person/${encodeURIComponent(pid)}/gesehen` : "/api/ofc/nachrichten/gesehen") + q, { bestaetigt: true });
+  if (!r || r.ok === false) return alert((r && r.hinweis) || "Nicht gespeichert – keine Verbindung zum Server.");
+  Object.entries(d.nachrichten || {}).forEach(([k, x]) => { if (!pid || k === pid) x.neu = 0; });
+  const chip = $('[data-act="ofc-v-filter"][data-id="neu_mail"]'), n = Object.values(d.nachrichten || {}).filter(x => x.neu).length;
+  if (chip) { if (n) chip.textContent = `✉️ neue Mails (${n})`; else chip.remove(); }
+  ofcVListe(); glockeAktualisieren();
+  if (pid && $("#ofc-person-nv")) ofcPersonNachrichten(pid);
 }
 function nvListe(ziel, daten, suche) {   // Chat-Baustein (OFC N3, seit 2026-12-09 auch Geschaeftsbereich)
   const el = ziel || $("#nv-liste"), r = daten || NV.daten; if (!el || !r) return;
@@ -8645,6 +8658,8 @@ async function handleAct(act, el) {
     case "ofc-auff-stopp": return ofcAuffAktion("stopp");
     case "ofc-auff-einzeln": return ofcAuffAktion("einzeln", id, val === "erneut");
     case "ofc-nv": return ofcVerlauf(id);
+    case "ofc-nv-gelesen": el.disabled = true; return ofcGelesen(id).then(() => { el.disabled = false; });
+    case "ofc-nv-alle": el.disabled = true; return ofcGelesen("").then(() => { el.disabled = false; });
     case "nv-mehr": { const x = el.previousElementSibling; if (x) { x.classList.toggle("zu"); el.textContent = x.classList.contains("zu") ? "mehr anzeigen" : "weniger"; } return; }
     case "sl-zum-plan": return go("meilensteine");
     case "sl-auf": return slKlappen(id, el);
