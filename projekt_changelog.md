@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-18 10:23] — Claude Code
+- **Was:** Fernzugriff auf den MACO470 per VPN des Heimrouters im Entscheidungs-Register festgehalten; To-do fuer den EUeR-Abgleich im Januar in LUNA-OS angelegt.
+- **Warum:** CEO hat das VPN eingerichtet und von ausserhalb getestet.
+- **Betroffen:** `docs/entscheidungs-register.md`.
+
 ## [2026-12-17 19:01] — Claude Code
 - **Was:** Deploy BF-138 geprueft (NAS identisch mit main, Bot laeuft). Ein Einkaufsbeleg laut CEO ganz auf privat korrigiert; EUeR 2026 in LUNA und WISO stimmen bis auf die Rundung der Abschreibung ueberein.
 - **Warum:** CEO hat Deploy und Neustart ausgefuehrt und die Umbuchung angewiesen.

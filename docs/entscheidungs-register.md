@@ -22,6 +22,7 @@
 
 | Quelle / Idee | Geprueft | Entscheidung | Ergebnis / wohin |
 |---|---|---|---|
+| **Fernzugriff auf den MACO470 von unterwegs** nur ueber das VPN des Heimrouters, keine Portfreigabe fuer den Remote-Desktop | 2026-12-18 | **BESCHLOSSEN** (vom CEO eingerichtet, Test von ausserhalb ok) | Router-Einstellung, kein Code |
 | **EUeR in LUNA-OS gegliedert wie WISO Steuer** (Seiten, Feldnamen, Einzelposten, Abhaken); Umsortieren als additives Ereignis statt Storno und Neubuchung, Betraege unveraendert; kein Import in WISO bekannt (CSV nicht gefunden, XML nur aus WISO MeinBuero), daher Kopieren je Feld oder Liste | 2026-12-17 | **BESCHLOSSEN** (CEO-Auftrag) | `orchestrator/core/wiso.py` |
 | **GWG-Grenze 800 EUR netto statt brutto** auch fuer Kleinunternehmer (§ 6 Abs. 2 EStG, R 9b Abs. 2 EStR; WISO-Hilfetext nennt 952 EUR) | 2026-12-17 | **REVIDIERT** (bisher 800 EUR brutto) | `eingangsbelege.GWG_GRENZE_CENT` |
 | **Kooperationsvertrag je Auftrag**: eine Korrekturschleife (auch Preisliste), Anzeigen waehrend des Leistungszeitraums, Nutzungsrechte ab Veroeffentlichung je Inhalt, Exklusivitaet ab der ersten Veroeffentlichung, Vorlage Version 3 mit Schlussbestimmungen am Ende | 2026-12-15 | **BESCHLOSSEN** (CEO: „1 bis 4 wie empfohlen, Go für V3“) | `VERTRAGSWERK_ROADMAP.md` V3 |
