@@ -17,6 +17,11 @@ Eintragsformat:
 
 ## Eintraege
 
+## [2026-12-18 10:42] — Claude Code
+- **Was:** Branch `ai/ofc-mails-gelesen` (Mitglieder-Mails gelesen, BF-139) nach main gemergt, Deploy vorbereitet.
+- **Warum:** CEO-Go 2026-12-18.
+- **Betroffen:** siehe die beiden Eintraege darunter.
+
 ## [2026-12-18 10:30] — Claude Code
 - **Was:** `.gitignore` repariert (BF-139): acht Datenordner waren wegen nachgestellter Kommentare nicht ausgeschlossen. Keiner war je im Repo. Waechter-Test ergaenzt.
 - **Warum:** Beim Testen der Mitglieder-Mails aufgefallen; das Repo ist oeffentlich.
